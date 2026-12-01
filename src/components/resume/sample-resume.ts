@@ -46,10 +46,6 @@ export const SAMPLE_RESUME: ResumeData = {
       ],
     },
   ],
-  publications: [
-    { title: 'Article title goes here', href: 'https://example.com/article-1', role: 'Author', outlet: 'Medium' },
-    { title: 'Talk or case study title', href: 'https://example.com/article-2', role: 'Speaker', outlet: 'Event' },
-  ],
   skills: [
     'Product Design',
     'Design Systems',

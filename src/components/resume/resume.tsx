@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -17,13 +17,6 @@ export type ResumeRole = {
   bullets: string[];
 };
 
-export type ResumePublication = {
-  title: string;
-  href: string;
-  role: string;
-  outlet: string;
-};
-
 export type ResumeData = {
   name: string;
   headline: string;
@@ -31,7 +24,6 @@ export type ResumeData = {
   contact: string[];
   pdfHref?: string;
   experience: ResumeRole[];
-  publications?: ResumePublication[];
   skills?: string[];
 };
 
@@ -163,36 +155,6 @@ export function ExperienceTimeline({ roles }: { roles: ResumeRole[] }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Publications                                                        */
-/* ------------------------------------------------------------------ */
-
-export function PublicationList({ items }: { items: ResumePublication[] }) {
-  return (
-    <ul className="flex flex-col gap-5">
-      {items.map((item) => (
-        <li key={item.href}>
-          <a
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 text-base text-foreground underline-offset-4 hover:underline"
-          >
-            {item.title}
-            <ArrowUpRight
-              aria-hidden
-              className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-px group-hover:translate-x-px"
-            />
-          </a>
-          <p className={cn(monoMeta, 'mt-1')}>
-            {item.role} · {item.outlet}
-          </p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-/* ------------------------------------------------------------------ */
 /* Skills                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -230,12 +192,6 @@ export function ResumeBody({ data }: { data: ResumeData }) {
         <ExperienceTimeline roles={data.experience} />
       </section>
 
-      {data.publications && data.publications.length > 0 && (
-        <section className="flex flex-col gap-6">
-          <SectionLabel>Publications</SectionLabel>
-          <PublicationList items={data.publications} />
-        </section>
-      )}
 
       {data.skills && data.skills.length > 0 && (
         <section className="flex flex-col gap-6">

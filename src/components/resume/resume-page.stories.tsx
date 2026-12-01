@@ -1,8 +1,8 @@
-import { Mail } from 'lucide-react';
-
 import preview from '../../../.storybook/preview';
 
 import { ResumePage } from './resume-page';
+import { JUSTIN_RESUME } from '@/content/justin-resume';
+
 import { SAMPLE_RESUME } from './sample-resume';
 
 const meta = preview.meta({
@@ -10,7 +10,7 @@ const meta = preview.meta({
   component: ResumePage,
   parameters: { layout: 'fullscreen' },
   args: {
-    data: SAMPLE_RESUME,
+    data: JUSTIN_RESUME,
     brand: 'JG',
     nav: [
       { label: 'Work', href: '#work' },
@@ -18,8 +18,7 @@ const meta = preview.meta({
       { label: 'Resume', href: '#resume', active: true },
     ],
     footerLinks: [
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-      { label: 'Email', href: 'mailto:hello@example.com', icon: <Mail /> },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
     ],
     onToggleTheme: () => document.documentElement.classList.toggle('dark'),
   },
@@ -27,9 +26,7 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 
-export const WithoutPublications = meta.story({
-  args: { data: { ...SAMPLE_RESUME, publications: [] } },
-});
+export const Placeholder = meta.story({ args: { data: SAMPLE_RESUME } });
 
 export const Mobile = meta.story({
   globals: { viewport: { value: 'mobile2', isRotated: false } },

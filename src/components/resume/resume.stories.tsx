@@ -3,7 +3,6 @@ import preview from '../../../.storybook/preview';
 import {
   ExperienceItem,
   ExperienceTimeline,
-  PublicationList,
   ResumeHeader,
   SectionLabel,
   SkillTags,
@@ -49,15 +48,6 @@ export const Timeline = meta.story({
     <section className="flex flex-col gap-10">
       <SectionLabel>Experience</SectionLabel>
       <ExperienceTimeline roles={SAMPLE_RESUME.experience} />
-    </section>
-  ),
-});
-
-export const Publications = meta.story({
-  render: () => (
-    <section className="flex flex-col gap-6">
-      <SectionLabel>Publications</SectionLabel>
-      <PublicationList items={SAMPLE_RESUME.publications ?? []} />
     </section>
   ),
 });
