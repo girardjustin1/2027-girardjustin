@@ -45,8 +45,11 @@ const meta = preview.meta({
 
 export const NoCipher = meta.story({ args: { cipher: false } });
 
-/** Subtle white React Bits Contour Tide ocean behind the hero. */
+/** Subtle white React Bits Contour Tide ocean behind the hero. Waves are random per load. */
 export const WithContourTide = meta.story({ args: { backdrop: 'contour-tide' } });
+
+/** Same backdrop with fixed, non-random waves (for comparison). */
+export const WithContourTideFixed = meta.story({ args: { backdrop: 'contour-tide', randomWaves: false } });
 
 /** Contour Tide + the numbered list. */
 export const WithContourTideList = meta.story({ args: { backdrop: 'contour-tide', workLayout: 'list' } });

@@ -190,9 +190,63 @@ function useIsDark() {
   return dark;
 }
 
+type TideRandom = {
+  seed: number;
+  wavelength: number;
+  choppiness: number;
+  windAngle: number;
+  baseHeight: number;
+  phaseA: number;
+  phaseB: number;
+};
+
+/** Random wave settings, picked once per page load (subtle ranges). */
+function rollTide(): TideRandom {
+  const r = Math.random;
+  return {
+    seed: Math.round(r() * 1000),
+    wavelength: 1.0 + r() * 0.9, // 1.0–1.9: shorter chop to long rolling swells
+    choppiness: 0.4 + r() * 0.4, // 0.4–0.8
+    windAngle: -30 + r() * 60, // -30°–30°
+    baseHeight: 0.6 + r() * 0.45, // 0.6–1.05
+    phaseA: r() * Math.PI * 2,
+    phaseB: r() * Math.PI * 2,
+  };
+}
+
+/** Wave height that slowly rises and falls on two overlapping cycles, so swells never repeat. */
+function useBreathingHeight(t: TideRandom, enabled: boolean) {
+  const [height, setHeight] = useState(t.baseHeight);
+  useEffect(() => {
+    if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const start = performance.now();
+    const id = window.setInterval(() => {
+      const s = (performance.now() - start) / 1000;
+      const k = 1 + 0.35 * Math.sin(s * 0.11 + t.phaseA) + 0.15 * Math.sin(s * 0.29 + t.phaseB);
+      setHeight(Math.max(0.2, t.baseHeight * k));
+    }, 60);
+    return () => window.clearInterval(id);
+  }, [t, enabled]);
+  return height;
+}
+
 /** Subtle particle ocean behind the hero (React Bits Contour Tide), fading into the page. */
-export function TideBackdrop({ className }: { className?: string }) {
+export function TideBackdrop({
+  className,
+  randomize = true,
+}: {
+  className?: string;
+  /** Random waves per load + slowly varying wave height. Off = fixed settings. */
+  randomize?: boolean;
+}) {
   const dark = useIsDark();
+  const [tide] = useState<TideRandom>(() =>
+    randomize
+      ? rollTide()
+      : { seed: 0, wavelength: 1.3, choppiness: 0.6, windAngle: 0, baseHeight: 0.8, phaseA: 0, phaseB: 0 },
+  );
+  const waveHeight = useBreathingHeight(tide, randomize);
+
   return (
     <div aria-hidden className={cn('pointer-events-none absolute inset-x-0 top-0 h-[820px]', className)}>
       <ContourTide
@@ -201,9 +255,11 @@ export function TideBackdrop({ className }: { className?: string }) {
         colors={dark ? ['#3a3a44', '#8a8a98'] : ['#e4e6ec', '#aab0bc']}
         density={0.7}
         particleSize={0.9}
-        waveHeight={0.8}
-        choppiness={0.6}
-        wavelength={1.3}
+        seed={tide.seed}
+        waveHeight={waveHeight}
+        choppiness={tide.choppiness}
+        wavelength={tide.wavelength}
+        windAngle={tide.windAngle}
         horizon={0.42}
         glow={0.2}
         foam={0.6}
@@ -235,6 +291,8 @@ export type HomePageProps = {
   workLabel?: string;
   /** Background behind the hero. */
   backdrop?: 'none' | 'contour-tide';
+  /** Contour Tide: random waves per load and slowly varying height. */
+  randomWaves?: boolean;
   nav: SideNavItem[];
   socials?: SocialLink[];
   onToggleTheme?: () => void;
@@ -251,13 +309,14 @@ export function HomePage({
   workLayout = 'grid',
   workLabel = 'Selected work',
   backdrop = 'none',
+  randomWaves = true,
   nav,
   socials = [],
   onToggleTheme,
 }: HomePageProps) {
   return (
     <div className="relative isolate min-h-svh overflow-x-clip bg-background text-foreground">
-      {backdrop === 'contour-tide' && <TideBackdrop className="-z-10" />}
+      {backdrop === 'contour-tide' && <TideBackdrop className="-z-10" randomize={randomWaves} />}
       <header className="relative flex items-center justify-between px-6 py-5 text-sm">
         <a href="#" className="text-muted-foreground hover:text-foreground">
           {name}
