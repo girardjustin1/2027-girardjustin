@@ -2,7 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { CONFIRMED_LOGOS, LOGOS } from '@/content/logos';
+import { LOGOS, ROLL_LOGOS } from '@/content/logos';
 
 import { LogoMark } from './logo-mark';
 import { LogoRoll } from './logo-roll';
@@ -11,7 +11,7 @@ const meta = preview.meta({
   component: LogoRoll,
   parameters: { layout: 'fullscreen' },
   args: {
-    logos: CONFIRMED_LOGOS,
+    logos: ROLL_LOGOS,
     slots: 4,
     interval: 2600,
     stagger: 450,
@@ -67,7 +67,7 @@ export const Light = meta.story({
 
 /** Every logo collected, including ones that still need Justin's OK. */
 export const AllLogosIncludingUnconfirmed = meta.story({
-  args: { logos: LOGOS, slots: 5 },
+  args: { logos: LOGOS.filter((l) => !l.hideInRoll), slots: 5 },
   decorators: DarkFooter.input.decorators,
 });
 

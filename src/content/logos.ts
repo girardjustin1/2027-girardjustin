@@ -19,6 +19,8 @@ export type LogoEntry = {
   status: LogoStatus;
   /** How Justin is connected to it, per the master profile. */
   note: string;
+  /** Keep in the library but leave out of the footer logo roll. */
+  hideInRoll?: boolean;
 };
 
 export const LOGOS: LogoEntry[] = [
@@ -36,7 +38,7 @@ export const LOGOS: LogoEntry[] = [
   { id: 'webmd', name: 'WebMD', status: 'confirmed', note: 'Mondo client' },
   { id: 'dentsu', name: 'Dentsu', status: 'confirmed', note: 'Mondo client (Dentsu Aegis Network)' },
   { id: 'nuts-com', name: 'Nuts.com', status: 'confirmed', note: 'Mondo client' },
-  { id: 'sea-cup-2026', name: 'SEA Cup 2026', status: 'confirmed', note: 'Personal project' },
+  { id: 'sea-cup-2026', name: 'SEA Cup 2026', status: 'confirmed', note: 'Personal project', hideInRoll: true },
   { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project' },
 
   { id: 'netflix', name: 'Netflix', status: 'confirm', note: 'Local nf-ds-v1 project; not in master profile' },
@@ -51,6 +53,9 @@ export const LOGOS: LogoEntry[] = [
 ];
 
 export const CONFIRMED_LOGOS = LOGOS.filter((l) => l.status === 'confirmed');
+
+/** Logos shown in the footer roll: confirmed and not hidden. */
+export const ROLL_LOGOS = CONFIRMED_LOGOS.filter((l) => !l.hideInRoll);
 
 const urls = import.meta.glob('../assets/logos/*.svg', {
   query: '?url',
