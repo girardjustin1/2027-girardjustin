@@ -29,7 +29,7 @@ export const LOGOS: LogoEntry[] = [
   { id: 'nimbus', name: 'Nimbus', status: 'confirmed', note: 'Design Systems Designer (Contract)' },
   { id: 'fusion-worldwide', name: 'Fusion Worldwide', status: 'confirmed', note: 'Freelance Product Designer' },
   { id: 'pawlicy-advisor', name: 'Pawlicy Advisor', status: 'confirmed', note: 'Principal Designer' },
-  { id: 'toweriq', name: 'TowerIQ', status: 'confirmed', note: 'Principal Designer (Freelance)' },
+  { id: 'toweriq', name: 'TowerIQ', status: 'confirmed', note: 'Principal Designer (Freelance)', hideInRoll: true },
   { id: 'barstool-sports', name: 'Barstool Sports', status: 'confirmed', note: 'Interdisciplinary Art Director' },
   { id: 'draftkings', name: 'DraftKings', status: 'confirmed', note: 'Sr. Product Designer' },
   { id: 'tablelist', name: 'Tablelist', status: 'confirmed', note: 'Principal Designer' },
