@@ -1,5 +1,6 @@
 import type { AboutContent } from '@/components/about/about-section';
-import photo from '@/assets/about/justin-about.jpg';
+import photo from '@/assets/about/justin-about-color.jpg';
+import photoBw from '@/assets/about/justin-about.jpg';
 
 /**
  * DRAFT COPY — not final.
@@ -25,7 +26,14 @@ export const JUSTIN_ABOUT: AboutContent = {
   ],
   photo: {
     src: photo,
-    alt: 'Justin Girard sitting in the sand at the beach with his daughter, in black and white.',
-    focus: '50% 78%',
+    alt: 'Justin Girard on a rocky beach at sunset, lifting his daughter and kissing her cheek.',
+    focus: '50% 62%',
   },
+};
+
+/** Alternate black-and-white photo (the first one Justin supplied). */
+export const JUSTIN_ABOUT_PHOTO_BW: AboutContent['photo'] = {
+  src: photoBw,
+  alt: 'Justin Girard sitting in the sand at the beach with his daughter, in black and white.',
+  focus: '50% 78%',
 };

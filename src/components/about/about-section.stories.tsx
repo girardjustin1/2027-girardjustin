@@ -1,7 +1,7 @@
 import preview from '../../../.storybook/preview';
 
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
-import { JUSTIN_ABOUT } from '@/content/justin-about';
+import { JUSTIN_ABOUT, JUSTIN_ABOUT_PHOTO_BW } from '@/content/justin-about';
 
 import { AboutSection } from './about-section';
 
@@ -25,6 +25,11 @@ const contained = (Story: () => React.ReactNode) => (
 );
 
 export const Default = meta.story({ decorators: [contained] });
+
+export const BlackAndWhitePhoto = meta.story({
+  args: { content: { ...JUSTIN_ABOUT, photo: JUSTIN_ABOUT_PHOTO_BW } },
+  decorators: [contained],
+});
 
 export const WithoutHighlights = meta.story({
   args: { content: { ...JUSTIN_ABOUT, highlights: [], outro: [] } },
