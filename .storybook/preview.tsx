@@ -29,6 +29,7 @@ export default definePreview({
           { value: 'default', title: 'Current: Inter / Plus Jakarta / DM Mono' },
           { value: 'fragment-labels', title: 'Fragment Mono labels' },
           { value: 'inter-fragment', title: 'Inter + Fragment Mono (hansoljang.com)' },
+          { value: 'serif-headings', title: 'Serif headings: Libre Baskerville (rachelchen.tech)' },
           { value: 'all-mono', title: 'All mono: Fragment Mono' },
         ],
         dynamicTitle: true,

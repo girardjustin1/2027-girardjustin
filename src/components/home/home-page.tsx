@@ -1,0 +1,196 @@
+import type { ReactNode } from 'react';
+import { SunMoon } from 'lucide-react';
+
+import { LogoMark } from '@/components/logos/logo-mark';
+import { cn } from '@/lib/utils';
+import type { Project } from '@/content/projects';
+import { LOGOS } from '@/content/logos';
+
+export type SideNavItem = { label: string; href: string; active?: boolean };
+export type SocialLink = { label: string; href: string };
+
+/* ------------------------------------------------------------------ */
+/* Side nav (vertical on desktop, a row on small screens)              */
+/* ------------------------------------------------------------------ */
+
+export function SideNav({ items, className }: { items: SideNavItem[]; className?: string }) {
+  return (
+    <nav aria-label="Primary" className={className}>
+      <ul className="flex gap-5 lg:flex-col lg:gap-1.5">
+        {items.map((item) => (
+          <li key={item.href}>
+            <a
+              href={item.href}
+              aria-current={item.active ? 'page' : undefined}
+              className={cn(
+                'relative text-sm transition-colors',
+                item.active ? 'text-brand' : 'text-muted-foreground hover:text-foreground',
+              )}
+            >
+              {item.active && (
+                <span
+                  aria-hidden
+                  className="absolute top-1/2 -left-2.5 size-1 -translate-y-1/2 rounded-full bg-brand"
+                />
+              )}
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Project card                                                        */
+/* ------------------------------------------------------------------ */
+
+export function ProjectCard({ project }: { project: Project }) {
+  const logoName = LOGOS.find((l) => l.id === project.logo)?.name ?? project.name;
+  const cover = (
+    <div
+      className="relative flex w-full items-center justify-center overflow-hidden border border-border/60"
+      style={{ aspectRatio: project.aspect, background: project.cover }}
+    >
+      {project.image ? (
+        <img
+          src={project.image}
+          alt=""
+          className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+        />
+      ) : (
+        <LogoMark
+          id={project.logo}
+          name={logoName}
+          className="w-1/2 text-white transition-transform duration-500 group-hover:scale-[1.04]"
+          style={{ height: `${2.5 * (project.logoScale ?? 1)}rem` }}
+        />
+      )}
+    </div>
+  );
+
+  const caption = (
+    <p className="mt-2.5 text-sm">
+      <span className="text-foreground">{project.name}</span>
+      <span className="mx-1.5 text-muted-foreground/60">/</span>
+      <span className="text-muted-foreground">
+        {project.kind} {project.year}
+      </span>
+    </p>
+  );
+
+  return project.href ? (
+    <a href={project.href} target="_top" className="group block">
+      {cover}
+      {caption}
+    </a>
+  ) : (
+    <div className="group">
+      {cover}
+      {caption}
+    </div>
+  );
+}
+
+/** Two staggered columns: items alternate left/right, each keeps its own aspect ratio. */
+export function ProjectGrid({ projects }: { projects: Project[] }) {
+  const cols = [projects.filter((_, i) => i % 2 === 0), projects.filter((_, i) => i % 2 === 1)];
+  return (
+    <div className="grid grid-cols-1 gap-x-4 gap-y-8 sm:grid-cols-2">
+      {cols.map((col, c) => (
+        <div key={c} className="flex flex-col gap-8">
+          {col.map((p) => (
+            <ProjectCard key={p.id} project={p} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Home page                                                           */
+/* ------------------------------------------------------------------ */
+
+export type HomePageProps = {
+  name: string;
+  /** Big statement line. */
+  statement: ReactNode;
+  currently: ReactNode;
+  previously: ReactNode;
+  projects: Project[];
+  nav: SideNavItem[];
+  socials?: SocialLink[];
+  onToggleTheme?: () => void;
+};
+
+/** Home page modelled on rachelchen.tech: side nav, statement, current/previous, staggered work grid. */
+export function HomePage({
+  name,
+  statement,
+  currently,
+  previously,
+  projects,
+  nav,
+  socials = [],
+  onToggleTheme,
+}: HomePageProps) {
+  return (
+    <div className="relative min-h-svh bg-background text-foreground">
+      <header className="flex items-center justify-between px-6 py-5 text-sm">
+        <a href="#" className="text-muted-foreground hover:text-foreground">
+          {name}
+        </a>
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label="Toggle theme"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <SunMoon className="size-4" />
+          </button>
+        )}
+      </header>
+
+      <SideNav items={nav} className="px-6 lg:fixed lg:top-40 lg:left-6 lg:px-0" />
+
+      <main className="mx-auto w-full max-w-[1040px] px-6 pt-16 pb-24 lg:pt-28">
+        <h1 className="max-w-[18ch] font-heading text-4xl leading-[1.12] font-normal tracking-tight text-foreground/90 sm:text-6xl">
+          {statement}
+        </h1>
+
+        <dl className="mt-10 grid max-w-2xl grid-cols-1 gap-6 text-sm sm:grid-cols-[1fr_1.6fr]">
+          <div>
+            <dt className="text-muted-foreground">Currently</dt>
+            <dd className="mt-1.5 text-foreground/80">{currently}</dd>
+          </div>
+          <div>
+            <dt className="text-muted-foreground">Previously</dt>
+            <dd className="mt-1.5 text-foreground/80">{previously}</dd>
+          </div>
+        </dl>
+
+        <section aria-label="Work" className="mt-14">
+          <ProjectGrid projects={projects} />
+        </section>
+      </main>
+
+      <footer className="flex items-center justify-between px-6 py-5 text-sm text-muted-foreground">
+        <span className="flex items-center gap-2">
+          <span aria-hidden className="size-1 rounded-full bg-brand" />© {new Date().getFullYear()} {name}
+        </span>
+        <ul className="flex gap-6">
+          {socials.map((s) => (
+            <li key={s.href}>
+              <a href={s.href} className="hover:text-foreground">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </footer>
+    </div>
+  );
+}
