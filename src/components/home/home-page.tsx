@@ -110,6 +110,68 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
   );
 }
 
+/** Numbered list like carlthomasiv.com: rail + number, thumbnail, company/tags, title, summary. */
+export function ProjectList({ projects }: { projects: Project[] }) {
+  return (
+    <ol className="flex flex-col gap-10">
+      {projects.map((p, i) => {
+        const row = (
+          <>
+            <span className="relative z-10 mt-1 flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background font-mono text-[11px] text-muted-foreground">
+              {String(i + 1).padStart(2, '0')}
+            </span>
+            <div
+              className="relative aspect-[4/3] w-40 shrink-0 overflow-hidden border border-border/70 sm:w-52"
+              style={{ background: p.cover }}
+            >
+              {p.image ? (
+                <img
+                  src={p.image}
+                  alt=""
+                  className="size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+              ) : (
+                <LogoMark id={p.logo} name={p.name} className="absolute inset-0 m-auto h-8 w-1/2 text-foreground/70" />
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col gap-2 pt-0.5">
+              <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+                <span>{p.name}</span>
+                {p.tags?.map((t) => (
+                  <span key={t} className="rounded-sm border border-border px-1.5 py-0.5">
+                    {t}
+                  </span>
+                ))}
+              </p>
+              <h3 className="font-heading text-2xl leading-tight tracking-tight text-foreground group-hover:underline group-hover:underline-offset-4">
+                {p.name}
+              </h3>
+              {p.summary && <p className="text-sm leading-relaxed text-muted-foreground">{p.summary}</p>}
+              <p className="font-mono text-[11px] text-muted-foreground/80">
+                {p.kind} · {p.year}
+              </p>
+            </div>
+          </>
+        );
+        return (
+          <li key={p.id} className="relative">
+            {i < projects.length - 1 && (
+              <span aria-hidden className="absolute top-9 bottom-[-2.5rem] left-4 w-px bg-border" />
+            )}
+            {p.href ? (
+              <a href={p.href} target="_top" className="group flex items-start gap-5">
+                {row}
+              </a>
+            ) : (
+              <div className="group flex items-start gap-5">{row}</div>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* Home page                                                           */
 /* ------------------------------------------------------------------ */
@@ -123,6 +185,9 @@ export type HomePageProps = {
   currently: ReactNode;
   previously: ReactNode;
   projects: Project[];
+  /** Work section layout: staggered grid (rachelchen.tech) or numbered list (carlthomasiv.com). */
+  workLayout?: 'grid' | 'list';
+  workLabel?: string;
   nav: SideNavItem[];
   socials?: SocialLink[];
   onToggleTheme?: () => void;
@@ -136,6 +201,8 @@ export function HomePage({
   currently,
   previously,
   projects,
+  workLayout = 'grid',
+  workLabel = 'Selected work',
   nav,
   socials = [],
   onToggleTheme,
@@ -191,8 +258,11 @@ export function HomePage({
           </div>
         </dl>
 
-        <section aria-label="Work" className="mt-14">
-          <ProjectGrid projects={projects} />
+        <section aria-label="Work" className="mt-14 flex flex-col gap-8">
+          {workLayout === 'list' && (
+            <p className="font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">{workLabel}</p>
+          )}
+          {workLayout === 'list' ? <ProjectList projects={projects} /> : <ProjectGrid projects={projects} />}
         </section>
       </main>
 

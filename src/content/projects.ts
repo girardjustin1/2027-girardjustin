@@ -1,3 +1,8 @@
+import eventpipeCover from '@/assets/projects/eventpipe.jpg';
+import merakiCover from '@/assets/projects/meraki.jpg';
+import rollinAsiaCover from '@/assets/projects/rollin-asia.jpg';
+import tenforeCover from '@/assets/projects/tenfore-golf.jpg';
+
 /**
  * Home page project grid.
  * Names, engagement types and years come from Resume-Master/master-experience.md and
@@ -20,8 +25,13 @@ export type Project = {
   /** Optional cover image; replaces the logo-on-color cover. */
   image?: string;
   href?: string;
+  /** Small mono tags (list layout), e.g. "Design system". */
+  tags?: string[];
+  /** One factual line under the title (list layout). */
+  summary?: string;
 };
 
+/** Earlier full list (all roles). The home page now features FEATURED_PROJECTS. */
 export const PROJECTS: Project[] = [
   {
     id: 'nimbus',
@@ -96,5 +106,73 @@ export const PROJECTS: Project[] = [
     cover: 'linear-gradient(160deg, #4a2a05 0%, #c27a12 70%, #faa221 130%)',
     aspect: '4 / 3',
     logoScale: 3,
+  },
+];
+
+/**
+ * Home page case studies: design-system work. Covers are ls.graphics mockups of the live work
+ * on simple colour backgrounds (carlthomasiv.com style).
+ * Meraki and Rollin' Asia are concept work that is NOT in the master profile yet: labels say Concept,
+ * and Justin should confirm how to describe them before they ship.
+ */
+export const FEATURED_PROJECTS: Project[] = [
+  {
+    id: 'nimbus',
+    name: 'Nimbus',
+    kind: 'Contract',
+    year: '2026',
+    logo: 'nimbus',
+    cover: '#dde9f6',
+    aspect: '4 / 3',
+    tags: ['Design system', 'Ad tech', 'Prototypes'],
+    summary: 'Design system and clickable product prototypes for adsbynimbus.com.',
+  },
+  {
+    id: 'tenfore-golf',
+    name: 'TenFore Golf',
+    kind: 'Contract',
+    year: '2025',
+    logo: 'tenfore-golf',
+    cover: '#dfeee4',
+    aspect: '4 / 3',
+    image: tenforeCover,
+    tags: ['Design systems', 'POS', 'Golf'],
+    summary: 'Design systems for a golf venue platform, from point of sale to kiosk and email.',
+  },
+  {
+    id: 'eventpipe',
+    name: 'EventPipe',
+    kind: 'Contract',
+    year: '2024',
+    logo: 'eventpipe',
+    cover: '#e7e4fb',
+    aspect: '4 / 3',
+    image: eventpipeCover,
+    tags: ['Design system', 'Booking', 'Vue'],
+    summary: 'Presto booking design system and prototypes for event hotel booking.',
+  },
+  {
+    id: 'meraki',
+    name: 'Meraki Spa',
+    kind: 'Concept',
+    year: '2026',
+    logo: 'nimbus',
+    cover: '#dcefee',
+    aspect: '4 / 3',
+    image: merakiCover,
+    tags: ['Website', 'Booking', 'Brand'],
+    summary: 'Website audit, booking prototypes and a growth plan pitch for a two-location spa.',
+  },
+  {
+    id: 'rollin-asia',
+    name: "Rollin' Asia",
+    kind: 'Concept',
+    year: '2026',
+    logo: 'nimbus',
+    cover: '#f6eedd',
+    aspect: '4 / 3',
+    image: rollinAsiaCover,
+    tags: ['Website', 'Brand', 'Restaurant'],
+    summary: 'Website mockups and brand for a noodle restaurant in Woburn, MA.',
   },
 ];

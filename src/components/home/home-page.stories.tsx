@@ -3,7 +3,7 @@ import { expect } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { DEFAULT_INTRO, INTRO_STATEMENTS } from '@/content/intro-statements';
-import { PROJECTS } from '@/content/projects';
+import { FEATURED_PROJECTS } from '@/content/projects';
 
 import { HomePage } from './home-page';
 
@@ -26,7 +26,7 @@ const meta = preview.meta({
     ),
     previously: <>Designed @ EventPipe, Scholastic and Pawlicy Advisor, and more.</>,
     // First card opens the case study template so the flow can be clicked through.
-    projects: PROJECTS.map((p, i) => (i === 0 ? { ...p, href: CASE_STUDY_STORY } : p)),
+    projects: FEATURED_PROJECTS.map((p, i) => (i === 0 ? { ...p, href: CASE_STUDY_STORY } : p)),
     nav: [
       { label: 'Work', href: '#', active: true },
       { label: 'About', href: '#about' },
@@ -44,6 +44,9 @@ const meta = preview.meta({
 });
 
 export const NoCipher = meta.story({ args: { cipher: false } });
+
+/** Case studies as a numbered list with mockup thumbnails (carlthomasiv.com). */
+export const WorkAsList = meta.story({ args: { workLayout: 'list' } });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
