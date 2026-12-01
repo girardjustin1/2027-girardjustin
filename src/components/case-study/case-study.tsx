@@ -13,6 +13,8 @@ export type CsFigure = {
   /** Background behind the figure (CSS color/gradient). */
   background?: string;
   aspect?: string;
+  /** Show the image inset on its background with a soft shadow (screenshots on a colour). */
+  inset?: boolean;
 };
 
 export type CsBlock =
@@ -20,10 +22,14 @@ export type CsBlock =
   | { type: 'subheading'; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'figure'; figure: CsFigure }
-  | { type: 'figureRow'; figures: CsFigure[] }
+  | { type: 'figureRow'; figures: CsFigure[]; columns?: 2 | 3 }
   | { type: 'options'; items: { title: string; text: string; figure: CsFigure }[] }
   | { type: 'decision'; title: string; text: string; figure?: CsFigure }
-  | { type: 'reflections'; items: { title: string; text: string }[] };
+  | { type: 'reflections'; items: { title: string; text: string }[] }
+  /** Big numbers row (carlthomasiv.com "Outcomes"). */
+  | { type: 'stats'; items: { value: string; label: string }[] }
+  /** Numbered cards, e.g. principles or a flow: 01 Title / text. */
+  | { type: 'steps'; items: { title: string; text?: string }[] };
 
 export type CsSection = {
   id: string;
@@ -34,6 +40,14 @@ export type CsSection = {
 
 export type CaseStudy = {
   title: string;
+  /** One line under the title. */
+  subtitle?: string;
+  /** Small tags above the title, e.g. company and disciplines. */
+  tags?: string[];
+  /** Role and status line, e.g. "Design Systems Designer (Contract) · 2026". */
+  role?: string;
+  /** Lead image under the header. */
+  hero?: CsFigure;
   /** Breadcrumb project name, e.g. "Nimbus". */
   project: string;
   meta: { label: string; values: string[] }[];
@@ -55,7 +69,15 @@ function Figure({ figure, className }: { figure: CsFigure; className?: string })
         }}
       >
         {figure.src ? (
-          <img src={figure.src} alt={figure.caption ?? ''} className="size-full object-cover" />
+          figure.inset ? (
+            <img
+              src={figure.src}
+              alt={figure.caption ?? ''}
+              className="max-h-[86%] max-w-[88%] rounded-[4px] object-contain shadow-[0_2px_6px_rgba(0,0,0,0.08),0_16px_40px_rgba(0,0,0,0.12)]"
+            />
+          ) : (
+            <img src={figure.src} alt={figure.caption ?? ''} className="size-full object-cover" />
+          )
         ) : (
           <span className="px-6 text-center font-mono text-xs tracking-wide text-foreground/50">
             {figure.caption ?? 'Figure'}
@@ -83,7 +105,7 @@ function Block({ block }: { block: CsBlock }) {
       return <Figure figure={block.figure} />;
     case 'figureRow':
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className={cn('grid grid-cols-1 gap-4', block.columns === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3')}>
           {block.figures.map((f, i) => (
             <Figure key={i} figure={f} />
           ))}
@@ -111,9 +133,32 @@ function Block({ block }: { block: CsBlock }) {
           {block.figure && <Figure figure={block.figure} />}
         </div>
       );
+    case 'stats':
+      return (
+        <dl className="grid grid-cols-1 gap-px overflow-hidden border border-border bg-border sm:grid-cols-3">
+          {block.items.map((st) => (
+            <div key={st.label} className="flex flex-col gap-1 bg-background p-5">
+              <dt className="order-2 text-sm text-muted-foreground">{st.label}</dt>
+              <dd className="order-1 font-heading text-4xl tracking-tight text-foreground">{st.value}</dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case 'steps':
+      return (
+        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {block.items.map((st, i) => (
+            <li key={st.title} className="flex flex-col gap-2 border border-border p-5">
+              <span className="font-mono text-xs text-brand">{String(i + 1).padStart(2, '0')}</span>
+              <p className="text-sm font-medium text-foreground">{st.title}</p>
+              {st.text && <p className="text-sm leading-relaxed text-muted-foreground">{st.text}</p>}
+            </li>
+          ))}
+        </ol>
+      );
     case 'reflections':
       return (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className={cn('grid grid-cols-1 gap-4', block.items.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
           {block.items.map((r) => (
             <div key={r.title} className="flex flex-col gap-2 border border-border p-5">
               <p className="text-sm font-medium text-foreground">{r.title}</p>
@@ -205,9 +250,27 @@ export function CaseStudyPage({ study, workHref = '#' }: { study: CaseStudy; wor
 
         <article className="flex min-w-0 flex-col gap-16">
           <header className="flex flex-col gap-8">
-            <h1 className="font-heading text-3xl leading-tight font-normal tracking-tight sm:text-[40px]">
-              {study.title}
-            </h1>
+            <div className="flex flex-col gap-4">
+              {study.tags && (
+                <p className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
+                  {study.tags.map((t, i) =>
+                    i === 0 ? (
+                      <span key={t}>{t} ·</span>
+                    ) : (
+                      <span key={t} className="rounded-sm border border-border px-1.5 py-0.5">
+                        {t}
+                      </span>
+                    ),
+                  )}
+                </p>
+              )}
+              <h1 className="font-heading text-3xl leading-tight font-normal tracking-tight sm:text-[40px]">
+                {study.title}
+              </h1>
+              {study.subtitle && <p className="text-lg leading-relaxed text-muted-foreground">{study.subtitle}</p>}
+              {study.role && <p className="font-mono text-xs text-muted-foreground">{study.role}</p>}
+            </div>
+            {study.hero && <Figure figure={study.hero} />}
             <dl className="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3">
               {study.meta.map((m) => (
                 <div key={m.label}>

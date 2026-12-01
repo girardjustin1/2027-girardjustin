@@ -2,6 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
 
 import { CaseStudyPage } from './case-study';
@@ -23,3 +24,6 @@ export const Default = meta.story({
     await expect(canvas.getByRole('navigation', { name: 'On this page' })).toBeInTheDocument();
   },
 });
+
+/** Nimbus: design system + DAS and Performance Insights (draft; new numbers pending Justin's OK). */
+export const Nimbus = meta.story({ args: { study: NIMBUS_CASE_STUDY } });

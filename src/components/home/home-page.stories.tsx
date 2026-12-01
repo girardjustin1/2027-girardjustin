@@ -7,7 +7,7 @@ import { FEATURED_PROJECTS } from '@/content/projects';
 
 import { HomePage } from './home-page';
 
-const CASE_STUDY_STORY = '/?path=/story/components-case-study--default';
+const CASE_STUDY_STORY = '/?path=/story/components-case-study--nimbus';
 
 const meta = preview.meta({
   component: HomePage,

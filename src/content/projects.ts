@@ -1,5 +1,6 @@
 import eventpipeCover from '@/assets/projects/eventpipe.jpg';
 import merakiCover from '@/assets/projects/meraki.jpg';
+import nimbusCover from '@/assets/projects/nimbus.jpg';
 import rollinAsiaCover from '@/assets/projects/rollin-asia.jpg';
 import tenforeCover from '@/assets/projects/tenfore-golf.jpg';
 
@@ -124,6 +125,7 @@ export const FEATURED_PROJECTS: Project[] = [
     logo: 'nimbus',
     cover: '#dde9f6',
     aspect: '4 / 3',
+    image: nimbusCover,
     tags: ['Design system', 'Ad tech', 'Prototypes'],
     summary: 'Design system and clickable product prototypes for adsbynimbus.com.',
   },
