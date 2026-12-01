@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { SunMoon } from 'lucide-react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
+import CipherReveal from '@/components/react-bits/cipher-reveal';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/content/projects';
 import { LOGOS } from '@/content/logos';
@@ -116,7 +117,9 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
 export type HomePageProps = {
   name: string;
   /** Big statement line. */
-  statement: ReactNode;
+  statement: string;
+  /** Decode the statement from scrambled characters (React Bits Cipher Reveal). */
+  cipher?: boolean;
   currently: ReactNode;
   previously: ReactNode;
   projects: Project[];
@@ -129,6 +132,7 @@ export type HomePageProps = {
 export function HomePage({
   name,
   statement,
+  cipher = true,
   currently,
   previously,
   projects,
@@ -158,7 +162,22 @@ export function HomePage({
 
       <main className="mx-auto w-full max-w-[1040px] px-6 pt-16 pb-24 lg:pt-28">
         <h1 className="max-w-[18ch] font-heading text-4xl leading-[1.12] font-normal tracking-tight text-foreground/90 sm:text-6xl">
-          {statement}
+          {cipher ? (
+            <CipherReveal
+              key={statement}
+              text={statement}
+              align="left"
+              fontSize="inherit"
+              fontWeight={400}
+              letterSpacing="-0.025em"
+              lineHeight={1.12}
+              trigger="mount"
+              hover="trail"
+              duration={1.6}
+            />
+          ) : (
+            statement
+          )}
         </h1>
 
         <dl className="mt-10 grid max-w-2xl grid-cols-1 gap-6 text-sm sm:grid-cols-[1fr_1.6fr]">

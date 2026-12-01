@@ -2,6 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { DEFAULT_INTRO, INTRO_STATEMENTS } from '@/content/intro-statements';
 import { PROJECTS } from '@/content/projects';
 
 import { HomePage } from './home-page';
@@ -13,21 +14,17 @@ const meta = preview.meta({
   parameters: { layout: 'fullscreen' },
   args: {
     name: 'Justin Girard',
-    // DRAFT statement (built from master-profile positioning); final copy pending Justin + Walter.
-    statement: 'Justin Girard is a product designer who builds design systems in code.',
+    // Options from the GJ Copywriter Agent (src/content/intro-statements.ts); pick one in Controls.
+    statement: DEFAULT_INTRO,
+    cipher: true,
     currently: (
       <>
-        Design systems @ TenFore Golf, EventPipe and Nimbus
+        Freelance
         <br />
         in Greater Boston
       </>
     ),
-    previously: (
-      <>
-        Principal designer @ Pawlicy Advisor, art director @ Barstool Sports, product designer @
-        DraftKings, and more.
-      </>
-    ),
+    previously: <>Designed @ EventPipe, Scholastic and Pawlicy Advisor, and more.</>,
     // First card opens the case study template so the flow can be clicked through.
     projects: PROJECTS.map((p, i) => (i === 0 ? { ...p, href: CASE_STUDY_STORY } : p)),
     nav: [
@@ -41,7 +38,12 @@ const meta = preview.meta({
     ],
     onToggleTheme: () => document.documentElement.classList.toggle('dark'),
   },
+  argTypes: {
+    statement: { control: 'select', options: [...INTRO_STATEMENTS] },
+  },
 });
+
+export const NoCipher = meta.story({ args: { cipher: false } });
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
@@ -49,3 +51,9 @@ export const Default = meta.story({
     await expect(canvas.getByRole('link', { name: /Nimbus/ })).toHaveAttribute('href', CASE_STUDY_STORY);
   },
 });
+
+export const Intro1DesignSystems = meta.story({ args: { statement: INTRO_STATEMENTS[0] } });
+export const Intro2LovesMakingThings = meta.story({ args: { statement: INTRO_STATEMENTS[1] } });
+export const Intro3Founders = meta.story({ args: { statement: INTRO_STATEMENTS[2] } });
+export const Intro4FirstPerson = meta.story({ args: { statement: INTRO_STATEMENTS[3] } });
+export const Intro5WhateverApp = meta.story({ args: { statement: INTRO_STATEMENTS[4] } });
