@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { SunMoon } from 'lucide-react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
 import CipherReveal from '@/components/react-bits/cipher-reveal';
+import ContourTide from '@/components/react-bits/contour-tide';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/content/projects';
 import { LOGOS } from '@/content/logos';
@@ -173,6 +174,50 @@ export function ProjectList({ projects }: { projects: Project[] }) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Backdrop                                                            */
+/* ------------------------------------------------------------------ */
+
+function useIsDark() {
+  const [dark, setDark] = useState(
+    () => typeof document !== 'undefined' && document.documentElement.classList.contains('dark'),
+  );
+  useEffect(() => {
+    const root = document.documentElement;
+    const obs = new MutationObserver(() => setDark(root.classList.contains('dark')));
+    obs.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => obs.disconnect();
+  }, []);
+  return dark;
+}
+
+/** Subtle particle ocean behind the hero (React Bits Contour Tide), fading into the page. */
+export function TideBackdrop({ className }: { className?: string }) {
+  const dark = useIsDark();
+  return (
+    <div aria-hidden className={cn('pointer-events-none absolute inset-x-0 top-0 h-[820px]', className)}>
+      <ContourTide
+        className="pointer-events-auto h-full w-full"
+        backgroundColor={dark ? '#0a0a0a' : '#ffffff'}
+        colors={dark ? ['#3a3a44', '#8a8a98'] : ['#e4e6ec', '#aab0bc']}
+        density={0.7}
+        particleSize={0.9}
+        waveHeight={0.8}
+        choppiness={0.6}
+        wavelength={1.3}
+        horizon={0.42}
+        glow={0.2}
+        foam={0.6}
+        speed={0.45}
+        parallax={0.4}
+        swell={0.6}
+      />
+      {/* fade into the page */}
+      <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /* Home page                                                           */
 /* ------------------------------------------------------------------ */
 
@@ -188,6 +233,8 @@ export type HomePageProps = {
   /** Work section layout: staggered grid (rachelchen.tech) or numbered list (carlthomasiv.com). */
   workLayout?: 'grid' | 'list';
   workLabel?: string;
+  /** Background behind the hero. */
+  backdrop?: 'none' | 'contour-tide';
   nav: SideNavItem[];
   socials?: SocialLink[];
   onToggleTheme?: () => void;
@@ -203,13 +250,15 @@ export function HomePage({
   projects,
   workLayout = 'grid',
   workLabel = 'Selected work',
+  backdrop = 'none',
   nav,
   socials = [],
   onToggleTheme,
 }: HomePageProps) {
   return (
-    <div className="relative min-h-svh bg-background text-foreground">
-      <header className="flex items-center justify-between px-6 py-5 text-sm">
+    <div className="relative isolate min-h-svh overflow-x-clip bg-background text-foreground">
+      {backdrop === 'contour-tide' && <TideBackdrop className="-z-10" />}
+      <header className="relative flex items-center justify-between px-6 py-5 text-sm">
         <a href="#" className="text-muted-foreground hover:text-foreground">
           {name}
         </a>

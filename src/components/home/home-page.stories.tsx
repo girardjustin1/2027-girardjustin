@@ -45,6 +45,12 @@ const meta = preview.meta({
 
 export const NoCipher = meta.story({ args: { cipher: false } });
 
+/** Subtle white React Bits Contour Tide ocean behind the hero. */
+export const WithContourTide = meta.story({ args: { backdrop: 'contour-tide' } });
+
+/** Contour Tide + the numbered list. */
+export const WithContourTideList = meta.story({ args: { backdrop: 'contour-tide', workLayout: 'list' } });
+
 /** Case studies as a numbered list with mockup thumbnails (carlthomasiv.com). */
 export const WorkAsList = meta.story({ args: { workLayout: 'list' } });
 
