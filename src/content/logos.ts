@@ -39,7 +39,7 @@ export const LOGOS: LogoEntry[] = [
   { id: 'dentsu', name: 'Dentsu', status: 'confirmed', note: 'Mondo client (Dentsu Aegis Network)' },
   { id: 'nuts-com', name: 'Nuts.com', status: 'confirmed', note: 'Mondo client' },
   { id: 'sea-cup-2026', name: 'SEA Cup 2026', status: 'confirmed', note: 'Personal project', hideInRoll: true },
-  { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project' },
+  { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project', hideInRoll: true },
 
   { id: 'netflix', name: 'Netflix', status: 'confirm', note: 'Local nf-ds-v1 project; not in master profile' },
   { id: 'google', name: 'Google', status: 'confirm', note: 'Old site strip only' },
