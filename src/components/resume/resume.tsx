@@ -17,14 +17,24 @@ export type ResumeRole = {
   bullets: string[];
 };
 
+export type ResumeEducation = {
+  school: string;
+  credential: string;
+  location?: string;
+  date?: string;
+};
+
 export type ResumeData = {
   name: string;
   headline: string;
   /** Short items joined with " · " under the headline (email, city, etc.). */
   contact: string[];
   pdfHref?: string;
+  /** Optional summary paragraph (used by the printable resume). */
+  summary?: string;
   experience: ResumeRole[];
   skills?: string[];
+  education?: ResumeEducation[];
 };
 
 /* ------------------------------------------------------------------ */

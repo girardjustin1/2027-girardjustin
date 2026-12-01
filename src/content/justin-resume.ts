@@ -162,5 +162,14 @@ export const JUSTIN_RESUME: ResumeData = {
     "Design tokens",
     "Accessibility (WCAG AA)",
     "AI-assisted development with Claude Code and OpenAI Codex"
+  ],
+  // From justin-master-profile.md section 9 [RESUME]. GPA left off (not public on LinkedIn).
+  "education": [
+    {
+      "school": "The New England Institute of Art",
+      "credential": "Associate degree, Radio and Television Broadcasting Technology",
+      "location": "Brookline, MA",
+      "date": "Dec 2007"
+    }
   ]
 };

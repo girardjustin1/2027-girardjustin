@@ -20,16 +20,35 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    typeface: {
+      description: 'Typeface preset (sets data-typeface on <html>, see src/index.css)',
+      toolbar: {
+        title: 'Typeface',
+        icon: 'paragraph',
+        items: [
+          { value: 'default', title: 'Current: Inter / Plus Jakarta / DM Mono' },
+          { value: 'fragment-labels', title: 'Fragment Mono labels' },
+          { value: 'inter-fragment', title: 'Inter + Fragment Mono (hansoljang.com)' },
+          { value: 'all-mono', title: 'All mono: Fragment Mono' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
   initialGlobals: {
     theme: 'light',
+    typeface: 'default',
   },
   decorators: [
     (Story, context) => {
       const root = document.documentElement;
       root.classList.toggle('dark', context.globals.theme === 'dark');
+      const typeface = context.globals.typeface ?? 'default';
+      if (typeface === 'default') delete root.dataset.typeface;
+      else root.dataset.typeface = typeface;
       return (
-        <div className="bg-background text-foreground">
+        // key remounts the story so layout that measures text (ResumeDocument) re-measures.
+        <div key={typeface} className="bg-background text-foreground">
           <Story />
         </div>
       );
