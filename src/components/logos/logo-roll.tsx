@@ -79,7 +79,7 @@ function Slot({
               state === 'next' && '-translate-x-[35%] opacity-0 blur-[6px]',
             )}
           >
-            <LogoMark id={logo.id} name={logo.name} style={{ height: logoHeight }} />
+            <LogoMark id={logo.id} name={logo.name} style={{ height: logoHeight * (logo.scale ?? 1) }} />
           </div>
         );
       })}

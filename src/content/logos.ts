@@ -21,12 +21,14 @@ export type LogoEntry = {
   note: string;
   /** Keep in the library but leave out of the footer logo roll. */
   hideInRoll?: boolean;
+  /** Optical size tweak in the roll (1 = default height). */
+  scale?: number;
 };
 
 export const LOGOS: LogoEntry[] = [
   { id: 'tenfore-golf', name: 'TenFore Golf', status: 'confirmed', note: 'Design Systems Designer (Contract)' },
   { id: 'eventpipe', name: 'EventPipe', status: 'confirmed', note: 'Lead Product Designer (Contract)' },
-  { id: 'nimbus', name: 'Nimbus', status: 'confirmed', note: 'Design Systems Designer (Contract)' },
+  { id: 'nimbus', name: 'Nimbus', status: 'confirmed', note: 'Design Systems Designer (Contract)', scale: 0.8 },
   { id: 'fusion-worldwide', name: 'Fusion Worldwide', status: 'confirmed', note: 'Freelance Product Designer' },
   { id: 'pawlicy-advisor', name: 'Pawlicy Advisor', status: 'confirmed', note: 'Principal Designer' },
   { id: 'toweriq', name: 'TowerIQ', status: 'confirmed', note: 'Principal Designer (Freelance)', hideInRoll: true },
