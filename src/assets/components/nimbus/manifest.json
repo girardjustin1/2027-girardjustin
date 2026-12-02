@@ -1,0 +1,102 @@
+[
+  {
+    "file": "combo-chart.png",
+    "label": "Combo chart, revenue bars with eCPM line",
+    "cssWidth": 772,
+    "cssHeight": 460,
+    "kind": "hero",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-chart-library-combo-chart--revenue-and-ecpm",
+    "hasOwnSurface": true,
+    "notes": "White rounded card on transparent, 6px transparent padding. 2x. Teal bars, pink line. Sample data."
+  },
+  {
+    "file": "metric-cards.png",
+    "label": "Metric cards with trend sparklines, 2 by 2",
+    "cssWidth": 780,
+    "cssHeight": 308,
+    "kind": "hero",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-chart-library-metric-card--with-trend",
+    "hasOwnSurface": true,
+    "notes": "Four white rounded cards with transparent gaps between them, 6px padding. 2x. Sample data."
+  },
+  {
+    "file": "activity-gauge.png",
+    "label": "Activity gauge, three concentric goal rings",
+    "cssWidth": 400,
+    "cssHeight": 456,
+    "kind": "medium",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-chart-library-activity-gauge--monthly-goals",
+    "hasOwnSurface": true,
+    "notes": "White rounded card on transparent, 6px padding. 2x. Pink, teal and indigo rings."
+  },
+  {
+    "file": "auction-funnel.png",
+    "label": "Funnel chart, five auction stages",
+    "cssWidth": 620,
+    "cssHeight": 468,
+    "kind": "medium",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-chart-library-funnel--auction-funnel",
+    "hasOwnSurface": true,
+    "notes": "White rounded card on transparent, 6px padding. 2x. Sample data."
+  },
+  {
+    "file": "report-table.png",
+    "label": "Report table, charcoal header with totals row",
+    "cssWidth": 720,
+    "cssHeight": 244,
+    "kind": "medium",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-nimbus-tokens-tables--report",
+    "hasOwnSurface": true,
+    "notes": "Opaque white, square corners, full bleed (no padding). 2x. Story caption cropped out. Creative names are fictional (FallLaunch_...)."
+  },
+  {
+    "file": "ad-format-interstitial.png",
+    "label": "Ad format illustration, interstitial on a phone outline",
+    "cssWidth": 280,
+    "cssHeight": 580,
+    "kind": "medium",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-imagery-assets-ad-formats--interstitial",
+    "hasOwnSurface": true,
+    "notes": "Animated SVG from the system's imagery set, captured about 4s in; caption, Pause/Replay controls and the drop shadow removed. Transparent outside the phone outline. 2x. Note: it is a phone-shaped illustration, in case that reads as a device mockup."
+  },
+  {
+    "file": "chart-type-bar.png",
+    "label": "Chart type selector, six options with Line selected",
+    "cssWidth": 627,
+    "cssHeight": 56,
+    "kind": "small",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-nimbus-tokens-chart-type-bar--in-a-band",
+    "hasOwnSurface": false,
+    "notes": "Loose buttons on transparent (story background removed); the selected Line button keeps its pale teal fill. 2x."
+  },
+  {
+    "file": "buttons.png",
+    "label": "Pill buttons: primary, inactive and outline states",
+    "cssWidth": 748,
+    "cssHeight": 52,
+    "kind": "small",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-nimbus-tokens-buttons--state-actions",
+    "hasOwnSurface": false,
+    "notes": "Loose buttons on transparent, 6px padding. 2x. Brand pink #DA6EA3."
+  },
+  {
+    "file": "checkbox-radio.png",
+    "label": "Teal checkboxes and radio group",
+    "cssWidth": 352,
+    "cssHeight": 112,
+    "kind": "small",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-nimbus-tokens-teal-controls--teal",
+    "hasOwnSurface": false,
+    "notes": "Loose controls on transparent, 4px padding. 2x. Dark label text, needs a light backdrop."
+  },
+  {
+    "file": "progress-circles.png",
+    "label": "Progress circles in three sizes",
+    "cssWidth": 464,
+    "cssHeight": 212,
+    "kind": "small",
+    "source": "Nimbus (girardjustin1.github.io/nimbus-v1) · design-system-chart-library-progress-circle--sizes",
+    "hasOwnSurface": false,
+    "notes": "Loose elements on transparent, 4px padding. 2x. Dark label text, needs a light backdrop."
+  }
+]

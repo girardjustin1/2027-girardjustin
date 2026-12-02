@@ -5,7 +5,8 @@ import preview from '../../.storybook/preview';
 import arena from '@/assets/backdrops/eventpipe-arena.jpg';
 import navy from '@/assets/backdrops/eventpipe-navy.jpg';
 import interior from '@/assets/backdrops/interior-bokeh.jpg';
-import phone from '@/assets/mockups/ep-phone.png';
+import roomCard from '@/assets/components/eventpipe/room-card-group.png';
+import metricCard from '@/assets/components/eventpipe/metric-card.png';
 import { TideBackdrop } from '@/components/home/home-page';
 import { SiteNav } from '@/components/site/site-shell';
 
@@ -109,17 +110,20 @@ export const Containers = meta.story({
   ),
 });
 
-/** Frosted glass over an image: a framed device, dark chips and a bottom bar. */
+/** Frosted glass over an image: framed EventPipe components, dark chips and a bottom bar. */
 export const GlassOnImage = meta.story({
   render: () => (
     <div className="bg-background p-10">
       <div className="relative mx-auto aspect-[16/10] max-w-4xl overflow-hidden rounded-xl">
         <img src={navy} alt="" className="absolute inset-0 size-full object-cover" />
-        <div className="absolute top-[12%] left-1/2 w-[26%] -translate-x-1/2 rounded-[28px] p-3 glass-tile">
-          <img src={phone} alt="Presto hotel details on a phone" className="w-full" />
+        <div className="absolute top-[10%] left-[18%] w-[27%] rounded-[20px] p-3 glass-tile">
+          <img src={roomCard} alt="Presto room card with per-night quantity steppers" className="w-full rounded-xl" />
+        </div>
+        <div className="absolute top-[26%] left-[52%] w-[32%] rounded-[20px] p-3 glass-tile">
+          <img src={metricCard} alt="EventPipe admin metric card with sparkline" className="w-full rounded-xl" />
         </div>
         <span className="absolute top-5 left-5 rounded-full px-3 py-1.5 font-mono text-[11px] tracking-wide uppercase glass-chip">
-          Presto · Mobile
+          EventPipe components
         </span>
         <span className="absolute top-5 right-5 rounded-full px-3 py-1.5 font-mono text-[11px] tracking-wide uppercase glass-chip">
           Sample data

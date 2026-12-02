@@ -9,25 +9,12 @@ import rollinMascot from '@/assets/components/rollin-asia/mascot.png';
 import rollinMenuBoard from '@/assets/components/rollin-asia/menu-board.jpg';
 import rollinPepper from '@/assets/components/rollin-asia/pepper-crew.png';
 import rollinReview from '@/assets/components/rollin-asia/review-card.png';
-import arena from '@/assets/backdrops/eventpipe-arena.jpg';
-import navy from '@/assets/backdrops/eventpipe-navy.jpg';
-import interior from '@/assets/backdrops/interior-bokeh.jpg';
-import pinkTeal from '@/assets/backdrops/nimbus-pink-teal.jpg';
-import riso from '@/assets/backdrops/riso-red-blue.jpg';
-import epIpadHand from '@/assets/mockups/ep-ipad-hand.png';
-import epIpadKeyboard from '@/assets/mockups/ep-ipad-keyboard.jpg';
-import epMacbook from '@/assets/mockups/ep-macbook.png';
-import epPhone from '@/assets/mockups/ep-phone.png';
-import epPhonesDuo from '@/assets/mockups/ep-phones-duo.png';
-import nimbusMacbook from '@/assets/mockups/nimbus-macbook.png';
-import nimbusStudioDisplay from '@/assets/mockups/nimbus-studio-display.jpg';
-import eventpipeCover from '@/assets/projects/eventpipe.jpg';
-import nimbusCover from '@/assets/projects/nimbus.jpg';
 import tenforeCheckIn from '@/assets/scenes/tenfore/check-in.jpg';
 import tenforeCounter from '@/assets/scenes/tenfore/counter-payment.jpg';
 import tenforeHandheld from '@/assets/scenes/tenfore/handheld-tip.jpg';
 import tenforeStarter from '@/assets/scenes/tenfore/starter-tee-sheet.jpg';
 import type { Collage } from '@/components/case-study/component-collage';
+import { EVENTPIPE_ADMIN_COLLAGE, EVENTPIPE_COLLAGE, EVENTPIPE_GUEST_COLLAGE, NIMBUS_COLLAGE } from './collages';
 import type { CsComposite } from '@/components/case-study/composite-figure';
 
 /**
@@ -86,20 +73,7 @@ export const THUMBNAIL_SETS: ThumbnailSet[] = [
   {
     project: 'nimbus',
     name: 'Nimbus',
-    options: [
-      {
-        id: 'nimbus-laptop-gradient',
-        label: 'Laptop on a soft gradient',
-        pick: true,
-        composite: {
-          backdrop: pinkTeal,
-          aspect: A,
-          layers: [{ src: nimbusMacbook, alt: 'Nimbus Deal Activation setup on a laptop', width: 0.7, x: 0.5, y: 0.13 }],
-        },
-      },
-      { id: 'nimbus-studio-display', label: 'Studio Display, low angle', composite: scene(nimbusStudioDisplay) },
-      { id: 'nimbus-current', label: 'Current cover', composite: scene(nimbusCover) },
-    ],
+    options: [{ id: 'nimbus-components', label: 'Charts, metric cards and controls', pick: true, collage: NIMBUS_COLLAGE }],
   },
   {
     project: 'tenfore-golf',
@@ -117,49 +91,9 @@ export const THUMBNAIL_SETS: ThumbnailSet[] = [
     project: 'eventpipe',
     name: 'EventPipe',
     options: [
-      {
-        id: 'eventpipe-laptop-phone',
-        label: 'Laptop and phone on navy',
-        pick: true,
-        composite: {
-          backdrop: navy,
-          aspect: A,
-          layers: [
-            { src: epMacbook, alt: 'Design Requests overview on a laptop', width: 0.7, x: 0.42, y: 0.16 },
-            { src: epPhone, alt: 'Presto hotel details on a phone', width: 0.19, x: 0.84, y: 0.22, rotate: 5 },
-          ],
-        },
-      },
-      {
-        id: 'eventpipe-phones-arena',
-        label: 'Phone pair in an arena',
-        composite: {
-          backdrop: arena,
-          aspect: A,
-          scrim: 0.15,
-          layers: [{ src: epPhonesDuo, alt: 'Presto mobile landing and hotel details on two phones', width: 0.46, x: 0.5, y: 0.08 }],
-        },
-      },
-      {
-        id: 'eventpipe-tablet-interior',
-        label: 'Tablet in hand, blurred interior',
-        composite: {
-          backdrop: interior,
-          aspect: A,
-          layers: [{ src: epIpadHand, alt: 'Presto Labs overview on a tablet in hand', width: 0.64, x: 0.52, y: 0.08 }],
-        },
-      },
-      {
-        id: 'eventpipe-tablet-texture',
-        label: 'Cropped tablet on grain',
-        composite: {
-          backdrop: riso,
-          aspect: A,
-          layers: [{ src: epIpadHand, alt: 'Presto Labs overview on a tablet in hand', width: 0.86, x: 0.5, y: 0.06 }],
-        },
-      },
-      { id: 'eventpipe-tablet-keyboard', label: 'Tablet with keyboard on white', composite: scene(epIpadKeyboard) },
-      { id: 'eventpipe-current', label: 'Current cover', composite: scene(eventpipeCover) },
+      { id: 'eventpipe-components', label: 'Admin charts beside guest booking components', pick: true, collage: EVENTPIPE_COLLAGE },
+      { id: 'eventpipe-admin', label: 'Admin side only', collage: EVENTPIPE_ADMIN_COLLAGE },
+      { id: 'eventpipe-guest', label: 'Guest side only', collage: EVENTPIPE_GUEST_COLLAGE },
     ],
   },
   {

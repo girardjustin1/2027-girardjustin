@@ -1,0 +1,132 @@
+[
+  {
+    "file": "line-chart.png",
+    "label": "Line chart card, booking revenue vs previous year",
+    "cssWidth": 744,
+    "cssHeight": 479,
+    "kind": "hero",
+    "source": "EventPipe Prototype DS, admin (epprestodesign.github.io/eventpipe-prototype-ds) \u00b7 components-charts-line--revenue-over-time",
+    "hasOwnSurface": true,
+    "notes": "White card with shadow on transparent, 8px padding. 2x. Chart is labelled 'Synthetic data'. Admin blue #2561FA."
+  },
+  {
+    "file": "hotel-card.png",
+    "label": "Hotel listing card with photo, rating, price and CTA",
+    "cssWidth": 744,
+    "cssHeight": 414,
+    "kind": "hero",
+    "source": "Presto 2026, guest side (epprestodesign.github.io/presto-2026) \u00b7 browse-hotels-components-results-hotel-listing-card-horizontal-book-reservations--fully-available",
+    "hasOwnSurface": true,
+    "notes": "White rounded card with shadow on transparent, 8px padding. 1.4x (1042px wide) to stay under 350 KB. Storybook args overridden in the URL: name 'Sample Hotel', city 'Downtown', distance '3 miles from the venue', seed 2. The default story shows a hotel name and town that may be real, and its default photo shows a real hotel's signage."
+  },
+  {
+    "file": "booking-widget.png",
+    "label": "Booking search widget: booking type, dates, travelers, search",
+    "cssWidth": 864,
+    "cssHeight": 120,
+    "kind": "medium",
+    "source": "Presto 2026, guest side (epprestodesign.github.io/presto-2026) \u00b7 landing-page-components-core-booking-widget--default",
+    "hasOwnSurface": true,
+    "notes": "White bar with border on transparent, 8px padding. 2x. Guest navy #01113E."
+  },
+  {
+    "file": "room-card-group.png",
+    "label": "Room card with per-night quantity steppers",
+    "cssWidth": 416,
+    "cssHeight": 576,
+    "kind": "medium",
+    "source": "Presto 2026, guest side (epprestodesign.github.io/presto-2026) \u00b7 hotel-details-components-group-block-room-card--in-cart",
+    "hasOwnSurface": true,
+    "notes": "White rounded card with shadow on transparent, 8px padding. 2x. Sample room type and prices."
+  },
+  {
+    "file": "donut-chart.png",
+    "label": "Donut chart card with legend and values",
+    "cssWidth": 656,
+    "cssHeight": 316,
+    "kind": "medium",
+    "source": "EventPipe Prototype DS, admin (epprestodesign.github.io/eventpipe-prototype-ds) \u00b7 components-charts-donut--channel-breakdown",
+    "hasOwnSurface": true,
+    "notes": "White card with shadow on transparent, 8px padding. 2x. Chart is labelled 'synthetic'."
+  },
+  {
+    "file": "metric-card.png",
+    "label": "Metric card with sparkline and period comparison",
+    "cssWidth": 376,
+    "cssHeight": 226,
+    "kind": "medium",
+    "source": "EventPipe Prototype DS, admin (epprestodesign.github.io/eventpipe-prototype-ds) \u00b7 components-charts-metric-card--with-sparkline",
+    "hasOwnSurface": true,
+    "notes": "White card with shadow on transparent, 8px padding. 2x. Sample figures."
+  },
+  {
+    "file": "hold-timer-pill.png",
+    "label": "Hold timer pill, time left to book",
+    "cssWidth": 340,
+    "cssHeight": 91,
+    "kind": "small",
+    "source": "Presto 2026, guest side (epprestodesign.github.io/presto-2026) \u00b7 checkout-experience-group-block-hold-timer-pill--default",
+    "hasOwnSurface": true,
+    "notes": "Pale blue pill with drop shadow on transparent, 16px padding for the shadow. 2x. Countdown is live, captured at 7:55."
+  },
+  {
+    "file": "star-rating-chips.png",
+    "label": "Star rating choice chips, 4 and 5 selected",
+    "cssWidth": 428,
+    "cssHeight": 56,
+    "kind": "small",
+    "source": "Presto 2026, guest side (epprestodesign.github.io/presto-2026) \u00b7 components-forms-choice-chips--star-rating",
+    "hasOwnSurface": false,
+    "notes": "Loose chips on transparent, 4px padding. 2x."
+  },
+  {
+    "file": "status-pills.png",
+    "label": "Status pills: active, pending, inactive, cancelled",
+    "cssWidth": 322,
+    "cssHeight": 36,
+    "kind": "small",
+    "source": "EventPipe Prototype DS, admin (epprestodesign.github.io/eventpipe-prototype-ds) \u00b7 components-feedback-status-status--pills",
+    "hasOwnSurface": false,
+    "notes": "Loose pills on transparent, 4px padding. 2x."
+  },
+  {
+    "file": "segmented-toggle.png",
+    "label": "Segmented view toggle: list, board, calendar",
+    "cssWidth": 331,
+    "cssHeight": 52,
+    "kind": "small",
+    "source": "EventPipe Prototype DS, admin (epprestodesign.github.io/eventpipe-prototype-ds) \u00b7 components-actions-button-group--segmented-toggle",
+    "hasOwnSurface": true,
+    "notes": "Single button group with its own grey and blue fills on transparent, 6px padding. 2x."
+  },
+  {
+    "file": "room-card.png",
+    "label": "Room card with nights and total",
+    "cssWidth": 416,
+    "cssHeight": 506,
+    "kind": "medium",
+    "source": "presto-2026 (guest side); spare capture from the same session",
+    "hasOwnSurface": true,
+    "notes": "Added from the capture agent's spares after a text check at large size."
+  },
+  {
+    "file": "amenity-chips.png",
+    "label": "Amenity chips",
+    "cssWidth": 612,
+    "cssHeight": 90,
+    "kind": "small",
+    "source": "presto-2026 (guest side); spare capture from the same session",
+    "hasOwnSurface": false,
+    "notes": "Added from the capture agent's spares after a text check at large size."
+  },
+  {
+    "file": "date-range-calendar.png",
+    "label": "Date range calendar, two months",
+    "cssWidth": 616,
+    "cssHeight": 381,
+    "kind": "medium",
+    "source": "presto-2026 (guest side); spare capture from the same session",
+    "hasOwnSurface": false,
+    "notes": "Added from the capture agent's spares after a text check at large size."
+  }
+]

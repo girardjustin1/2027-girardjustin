@@ -1,14 +1,15 @@
-import eventpipe from '@/assets/projects/v2/eventpipe-laptop-phone.jpg';
+import eventpipe from '@/assets/projects/v2/eventpipe-components.jpg';
 import meraki from '@/assets/projects/v2/meraki-components.jpg';
-import nimbus from '@/assets/projects/v2/nimbus-laptop-gradient.jpg';
+import nimbus from '@/assets/projects/v2/nimbus-components.jpg';
 import rollin from '@/assets/projects/v2/rollin-components.jpg';
 import tenfore from '@/assets/scenes/tenfore/counter-payment.jpg';
 
 import type { Project } from './projects';
 
 /**
- * Suggested new covers (Dec 1 2026), baked from the "Suggested" options in
- * Case Studies / Thumbnail Ideation. Not final: Justin picks, then projects.ts takes the winners.
+ * Suggested covers (Dec 1 2026), baked from the "Suggested" options in Case Studies / Thumbnail
+ * Ideation: four are built from real components of each design system, TenFore is a clubhouse
+ * scene with a real Birdie v2 screen. Not final: Justin picks, then projects.ts takes the winners.
  */
 export const SUGGESTED_COVERS: Record<string, string> = {
   nimbus,

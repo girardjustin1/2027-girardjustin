@@ -1,18 +1,11 @@
-import navy from '@/assets/backdrops/eventpipe-navy.jpg';
-import interior from '@/assets/backdrops/interior-bokeh.jpg';
-import riso from '@/assets/backdrops/riso-red-blue.jpg';
-import sky from '@/assets/backdrops/sky-blue.jpg';
 import optionA from '@/assets/case-studies/eventpipe/option-a.png';
 import optionB from '@/assets/case-studies/eventpipe/option-b.png';
 import optionC from '@/assets/case-studies/eventpipe/option-c.png';
 import optionD from '@/assets/case-studies/eventpipe/option-d.png';
-import ipadHand from '@/assets/mockups/ep-ipad-hand.png';
-import macbook from '@/assets/mockups/ep-macbook.png';
-import phone from '@/assets/mockups/ep-phone.png';
 import type { CaseStudy, CsBlock } from '@/components/case-study/case-study';
-import type { CsComposite } from '@/components/case-study/composite-figure';
 import type { LiveTab } from '@/components/case-study/live-frame';
 import type { PhoneScreen } from '@/components/case-study/phone-browser';
+import { EVENTPIPE_ADMIN_COLLAGE, EVENTPIPE_COLLAGE, EVENTPIPE_GUEST_COLLAGE } from '@/content/collages';
 
 /**
  * EventPipe case study, three variations (DRAFT, Dec 1 2026).
@@ -24,9 +17,10 @@ import type { PhoneScreen } from '@/components/case-study/phone-browser';
  * Rules kept: prototype and design system work, not production; no customer, partner or personal
  * names; no ticket IDs; no prices; product decisions belong to product and leadership.
  *
- * Imagery: devices are ls.graphics renders of the real Storybook screens; backdrops are
- * Higgsfield-generated and hold no UI. Live slides are limited to pages that show sample data only.
- * Left out on purpose: admin Design Requests and Labs pages, Requirements Coverage pages, Bulk
+ * Imagery: the hero and the component figures are built from real components captured from the two
+ * Storybooks (src/content/collages.ts); mobile screens are live inside a phone browser frame. No
+ * device mockups and no generated backdrops. Live slides are limited to pages that show sample data
+ * only. Left out on purpose: admin Design Requests and Labs pages, Requirements Coverage pages, Bulk
  * Reservation Edit, EP Pay, Landing Concepts and Partner Widgets (names, ticket IDs or third-party
  * brands on screen). The four A to D options are static crops, taken without the ticket badge.
  *
@@ -108,54 +102,6 @@ export const EP_MOBILE_SCREENS: PhoneScreen[] = [
   { title: '04 · Checkout', domain: 'epprestodesign.github.io', src: pStory('checkout-experience-mobile--checkout') },
 ];
 
-/* ------------------------------------------------------------------ */
-/* Composites (generated backdrop + real screens in devices)           */
-/* ------------------------------------------------------------------ */
-
-const HERO_SPEED: CsComposite = {
-  backdrop: navy,
-  aspect: '16 / 10',
-  layers: [
-    { src: macbook, alt: 'Design Requests overview in the Presto Storybook, on a laptop', width: 0.66, x: 0.42, y: 0.16 },
-    { src: phone, alt: 'Presto hotel details on a phone', width: 0.17, x: 0.83, y: 0.2, rotate: 5 },
-  ],
-};
-
-const HERO_SYSTEM: CsComposite = {
-  backdrop: sky,
-  aspect: '16 / 10',
-  layers: [
-    { src: macbook, alt: 'Design Requests overview in the Presto Storybook, on a laptop', width: 0.62, x: 0.36, y: 0.2 },
-    { src: ipadHand, alt: 'Presto Labs overview on a tablet held in one hand', width: 0.44, x: 0.78, y: 0.14 },
-  ],
-};
-
-const HERO_PROCESS: CsComposite = {
-  backdrop: riso,
-  aspect: '16 / 10',
-  layers: [{ src: ipadHand, alt: 'Presto Labs overview on a tablet held in one hand', width: 0.74, x: 0.5, y: 0.08 }],
-};
-
-const LABS_IN_HAND: CsComposite = {
-  backdrop: interior,
-  aspect: '16 / 10',
-  layers: [{ src: ipadHand, alt: 'Presto Labs overview on a tablet held in one hand', width: 0.58, x: 0.52, y: 0.1 }],
-  caption: 'The Labs overview in the Presto Storybook.',
-};
-
-const REQUESTS_LAPTOP: CsComposite = {
-  backdrop: navy,
-  aspect: '16 / 10',
-  layers: [{ src: macbook, alt: 'Design Requests overview in the Presto Storybook, on a laptop', width: 0.74, x: 0.5, y: 0.14 }],
-  caption: 'The Design Requests overview in the Presto Storybook.',
-};
-
-const REQUESTS_LAPTOP_SKY: CsComposite = {
-  ...REQUESTS_LAPTOP,
-  backdrop: sky,
-  layers: [{ src: macbook, alt: 'Design Requests overview in the Presto Storybook, on a laptop', width: 0.66, x: 0.5, y: 0.1 }],
-};
-
 /** The four placement options from the 43-minute request, as static crops of the live stories. */
 const FOUR_OPTIONS: CsBlock = {
   type: 'choices',
@@ -186,7 +132,7 @@ export const EVENTPIPE_SPEED: CaseStudy = {
   title: 'From design review to four options in 43 minutes',
   subtitle:
     "Two Storybook design systems that let me answer EventPipe's product requests with clickable prototypes in minutes and hours.",
-  heroComposite: HERO_SPEED,
+  heroCollage: EVENTPIPE_COLLAGE,
   meta: META,
   sections: [
     {
@@ -256,7 +202,7 @@ export const EVENTPIPE_SPEED: CaseStudy = {
           type: 'paragraph',
           text: 'A leadership request became the Bulk Reservation Edit concept and a deployed standalone prototype in 3 hours 52 minutes. That was about three working days ahead of the target.',
         },
-        { type: 'composite', composite: LABS_IN_HAND },
+        { type: 'collage', collage: { ...EVENTPIPE_ADMIN_COLLAGE, caption: 'Components from the admin Storybook, where the concept was built. Sample data.' } },
       ],
     },
     {
@@ -323,7 +269,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
   tags: TAGS,
   title: 'Two Storybooks, one source of truth for EventPipe',
   subtitle: 'The guest booking side and the admin side, designed, reviewed and agreed in one place before anything is built.',
-  heroComposite: HERO_SYSTEM,
+  heroCollage: EVENTPIPE_COLLAGE,
   meta: META,
   sections: [
     {
@@ -406,7 +352,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
           type: 'paragraph',
           text: 'Work tied to a design ticket sits in Design Requests: 3 on Presto and 8 on the admin side. Ideas nobody has asked for yet sit in Labs, 3 and 4 concepts, under one rule: a concept until it becomes a request.',
         },
-        { type: 'tiles', columns: 2, items: [{ composite: { ...REQUESTS_LAPTOP, aspect: '4 / 3' } }, { composite: { ...LABS_IN_HAND, aspect: '4 / 3' } }] },
+        { type: 'browser', tabs: EP_LABS_SLIDES, caption: 'Labs and the two front pages, live from the Storybooks.' },
       ],
     },
     {
@@ -456,7 +402,7 @@ export const EVENTPIPE_PROCESS: CaseStudy = {
   title: 'Try it here, someone asks, move it',
   subtitle:
     'How an idea becomes an approved design at EventPipe, and what product, engineering and partner-facing teams each get from it.',
-  heroComposite: HERO_PROCESS,
+  heroCollage: EVENTPIPE_COLLAGE,
   meta: META,
   sections: [
     {
@@ -503,7 +449,7 @@ export const EVENTPIPE_PROCESS: CaseStudy = {
           type: 'paragraph',
           text: 'When someone asks, the work moves to Design Requests and its Storybook link goes into the design ticket. Asks from sales, marketing or partners that have no ticket go to a separate area called Other Requests.',
         },
-        { type: 'composite', composite: REQUESTS_LAPTOP_SKY },
+        { type: 'collage', collage: { ...EVENTPIPE_GUEST_COLLAGE, caption: 'Guest-side components from the Presto Storybook. Sample data.' } },
       ],
     },
     {

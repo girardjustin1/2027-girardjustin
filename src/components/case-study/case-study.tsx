@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { ComponentCollage, type Collage } from './component-collage';
 import { CompositeFigure, type CsComposite } from './composite-figure';
 import { LiveCarousel } from './live-carousel';
 import { type LiveTab } from './live-frame';
@@ -37,6 +38,8 @@ export type CsBlock =
   | { type: 'steps'; items: { title: string; text?: string }[] }
   /** Live screens in a large carousel of browser frames (no tabs), with an Expand view. */
   | { type: 'browser'; tabs: LiveTab[]; caption?: string; aspect?: number; designWidth?: number }
+  /** Real components from the design system, arranged on the container surface. */
+  | { type: 'collage'; collage: Collage }
   /** Backdrop + device cut-outs layered in code. */
   | { type: 'composite'; composite: CsComposite }
   /** Row of composites, optionally with a title and a line under each. */
@@ -69,6 +72,8 @@ export type CaseStudy = {
   hero?: CsFigure;
   /** Lead composite (backdrop + devices); used instead of `hero` when set. */
   heroComposite?: CsComposite;
+  /** Lead image built from real components; used first when set. */
+  heroCollage?: Collage;
   /** Breadcrumb project name, e.g. "Nimbus". */
   project: string;
   meta: { label: string; values: string[] }[];
@@ -223,6 +228,8 @@ function Block({ block }: { block: CsBlock }) {
       return (
         <LiveCarousel slides={block.tabs} aspect={block.aspect} designWidth={block.designWidth} caption={block.caption} />
       );
+    case 'collage':
+      return <ComponentCollage collage={block.collage} />;
     case 'composite':
       return <CompositeFigure composite={block.composite} />;
     case 'tiles':
@@ -404,7 +411,9 @@ export function CaseStudyPage({
               {study.subtitle && <p className="text-lg leading-relaxed text-muted-foreground">{study.subtitle}</p>}
               {study.role && <p className="font-mono text-xs text-muted-foreground">{study.role}</p>}
             </div>
-            {study.heroComposite ? (
+            {study.heroCollage ? (
+              <ComponentCollage collage={study.heroCollage} />
+            ) : study.heroComposite ? (
               <CompositeFigure composite={study.heroComposite} />
             ) : (
               study.hero && <Figure figure={study.hero} />
