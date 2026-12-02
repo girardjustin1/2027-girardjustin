@@ -5,9 +5,15 @@ import preview from '../../../.storybook/preview';
 import { HomePage } from '@/components/home/home-page';
 import { HOME_PROPS } from '@/content/home-props';
 import { withSuggestedCovers } from '@/content/project-covers';
-import { THUMBNAIL_PICKS, THUMBNAIL_SETS, type ThumbnailSet } from '@/content/thumbnails';
+import { THUMBNAIL_PICKS, THUMBNAIL_SETS, type ThumbnailOption, type ThumbnailSet } from '@/content/thumbnails';
 
+import { ComponentCollage } from './component-collage';
 import { CompositeFigure } from './composite-figure';
+
+function Cover({ option }: { option: ThumbnailOption }) {
+  if (option.collage) return <ComponentCollage collage={option.collage} />;
+  return option.composite ? <CompositeFigure composite={option.composite} /> : null;
+}
 
 /** One project's options in a row, each labelled. */
 function ThumbnailBoard({ sets }: { sets: ThumbnailSet[] }) {
@@ -20,7 +26,7 @@ function ThumbnailBoard({ sets }: { sets: ThumbnailSet[] }) {
             <ul className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {set.options.map((o, i) => (
                 <li key={o.id} className="flex flex-col gap-2">
-                  <CompositeFigure composite={o.composite} />
+                  <Cover option={o} />
                   <p className="flex items-center gap-2 text-sm">
                     <span className="font-mono text-xs text-muted-foreground">{String.fromCharCode(65 + i)}</span>
                     <span>{o.label}</span>
@@ -72,7 +78,7 @@ export const SuggestedSet = meta.story({
       <div className="mx-auto flex w-[800px] max-w-full flex-col gap-10">
         {THUMBNAIL_PICKS.map((o) => (
           <div key={o.id} data-thumb={o.id}>
-            <CompositeFigure composite={o.composite} />
+            <Cover option={o} />
           </div>
         ))}
       </div>

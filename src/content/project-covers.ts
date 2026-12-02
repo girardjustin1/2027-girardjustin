@@ -1,7 +1,7 @@
 import eventpipe from '@/assets/projects/v2/eventpipe-laptop-phone.jpg';
-import meraki from '@/assets/projects/v2/meraki-laptop-water.jpg';
+import meraki from '@/assets/projects/v2/meraki-components.jpg';
 import nimbus from '@/assets/projects/v2/nimbus-laptop-gradient.jpg';
-import rollin from '@/assets/projects/v2/rollin-duo.jpg';
+import rollin from '@/assets/projects/v2/rollin-components.jpg';
 import tenfore from '@/assets/scenes/tenfore/counter-payment.jpg';
 
 import type { Project } from './projects';
