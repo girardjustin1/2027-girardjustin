@@ -8,7 +8,6 @@ import {
   type CSSProperties,
   type ReactNode,
   type TouchEvent,
-  type WheelEvent,
 } from 'react';
 import { ChevronDown } from 'lucide-react';
 
@@ -17,9 +16,10 @@ import { cn } from '@/lib/utils';
 import {
   NARROW,
   coverRects,
-  filmstripRects,
+  filmstripLayout,
   mosaicArea,
   mosaicRects,
+  nearestShot,
   restOnCover,
   type Rect,
 } from './showcase-layout';
@@ -91,6 +91,11 @@ export type ShowcaseProps = {
 };
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+/** Spring rates (1/s): a slow one for settling and stepping, a quick one for following the hand. */
+const SOFT = 6.5;
+const FOLLOW = 16;
+/** How far past the ends the strip may be pulled before it springs back. */
+const OVERPULL = 90;
 
 function usePrefersReducedMotion() {
   const [reduced, setReduced] = useState(
@@ -283,8 +288,9 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with the project's outcomes underneath. A picture opens into a filmstrip. Scroll or
- * arrow keys move between projects (or between pictures in the filmstrip); Escape steps back out.
+ * justified mosaic, with the project's outcomes underneath. A picture opens into a filmstrip that
+ * follows the scroll and settles on a picture. In the mosaic, one scroll gesture or an arrow key moves
+ * one project; Escape steps back out.
  */
 export function Showcase({
   brand,
@@ -306,8 +312,34 @@ export function Showcase({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstSectionRef = useRef<HTMLDivElement>(null);
   const coverRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const wheelLock = useRef(0);
-  const touchStart = useRef<{ x: number; y: number } | null>(null);
+  /** One layer per project. In the filmstrip the whole layer slides; its pictures stay put inside it. */
+  const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
+  /**
+   * The filmstrip's motion. `s` is the strip position under the middle of the screen, `target` where it
+   * is heading, `v` its speed. A critically damped spring carries `s` to `target`, so every move starts
+   * and ends gently, whether it comes from the wheel, a finger, a key or a click.
+   */
+  const motion = useRef({
+    s: 0,
+    v: 0,
+    target: 0,
+    omega: SOFT,
+    raf: 0,
+    last: 0,
+    /** The picture the strip last came to rest on. */
+    anchor: 0,
+    /** True while the wheel or a finger is leading: the selection then follows the strip. */
+    following: false,
+    idle: 0 as ReturnType<typeof setTimeout> | 0,
+    /**
+     * The picture this code last selected by itself, and when. React may deliver such selections late
+     * and out of step with the strip, so for a moment they are not treated as a request to go there.
+     */
+    want: null as number | null,
+    wantAt: 0,
+  });
+  const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0 });
+  const touch = useRef<{ x: number; y: number; target: number; dragging: boolean } | null>(null);
   const reduced = usePrefersReducedMotion();
 
   const hasResume = Boolean(resume?.length);
@@ -375,11 +407,7 @@ export function Showcase({
     const area = mosaicArea(W, H, reserve);
     return aspects.map((a) => mosaicRects(a, area));
   }, [aspects, W, H, reserve]);
-  const strip = useMemo(
-    () => (project != null && shot != null ? filmstripRects(aspects[project], shot, W, H, reserve) : null),
-    [aspects, project, shot, W, H, reserve],
-  );
-  const restStrips = useMemo(() => aspects.map((a) => filmstripRects(a, 0, W, H, reserve)), [aspects, W, H, reserve]);
+  const strips = useMemo(() => aspects.map((a) => filmstripLayout(a, W, H, reserve)), [aspects, W, H, reserve]);
 
   const open = useCallback(
     (index: number) => {
@@ -423,6 +451,7 @@ export function Showcase({
     (dir: 1 | -1) => {
       if (project == null) return;
       const total = projects[project].shots.length;
+      motion.current.want = null;
       setShot((s) => (s == null ? s : Math.min(total - 1, Math.max(0, s + dir))));
     },
     [project, projects],
@@ -438,6 +467,12 @@ export function Showcase({
 
   /** Set when a change did not come from the visitor, so it must not add a history entry. */
   const quiet = useRef(false);
+  /**
+   * Places reported to the outside that have not come back as `location` yet. When one does come
+   * back it is only an echo: the visitor may already be two pictures further on, and following it
+   * would pull them back.
+   */
+  const echoes = useRef<string[]>([]);
 
   // Follow the location when it changes from outside (browser back and forward, an edited URL).
   const locProject = location?.project ?? null;
@@ -451,9 +486,16 @@ export function Showcase({
       return;
     }
     if (!hasLocation) return;
+    const echo = echoes.current.lastIndexOf(`${locProject}/${locShot}/${locOverlay}`);
+    if (echo >= 0) {
+      echoes.current.splice(0, echo + 1);
+      return;
+    }
+    echoes.current = [];
     const next = resolve({ project: locProject, shot: locShot, overlay: locOverlay });
     if (next.project === project && next.shot === shot && next.overlay === overlay) return;
     quiet.current = true;
+    motion.current.want = null;
     setDetails(false);
     setOverlay(next.overlay);
     setProject(next.project);
@@ -483,10 +525,11 @@ export function Showcase({
       (prev.project !== project || (prev.shot != null && shot != null));
     const mode = quiet.current || sideways ? 'replace' : 'push';
     quiet.current = false;
-    onLocationChange?.(
-      { project: project == null ? null : projects[project].id, shot: shot == null ? null : shot + 1, overlay },
-      mode,
-    );
+    if (!onLocationChange) return;
+    const next = { project: project == null ? null : projects[project].id, shot: shot == null ? null : shot + 1, overlay };
+    echoes.current.push(`${next.project}/${next.shot}/${next.overlay}`);
+    if (echoes.current.length > 24) echoes.current.shift();
+    onLocationChange(next, mode);
   }, [project, shot, overlay, projects, onLocationChange]);
 
   useEffect(() => {
@@ -538,33 +581,243 @@ export function Showcase({
     return () => ro.disconnect();
   }, [shown]);
 
-  const onWheel = (e: WheelEvent) => {
-    if (project == null || overlayOpen || details) return;
-    const now = performance.now();
-    if (now < wheelLock.current) return;
-    const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(d) < 24) return;
-    wheelLock.current = now + (shot == null ? 750 : 380);
-    if (shot == null) stepProject(d > 0 ? 1 : -1);
-    else stepShot(d > 0 ? 1 : -1);
-  };
-
-  const onTouchStart = (e: TouchEvent) => {
-    const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY };
-  };
-  const onTouchEnd = (e: TouchEvent) => {
-    const start = touchStart.current;
-    touchStart.current = null;
-    if (!start || project == null || shot == null || details || overlayOpen) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - start.x;
-    const dy = t.clientY - start.y;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepShot(dx < 0 ? 1 : -1);
-  };
-
   const dur = reduced || !ready ? 0 : 900;
   const fade = reduced || !ready ? 0 : 450;
+
+  /** What the handlers below need to know, without being rebuilt on every change. */
+  const live = useRef({ project, shot, details, overlayOpen, W, H, strips, reduced });
+  useEffect(() => {
+    live.current = { project, shot, details, overlayOpen, W, H, strips, reduced };
+  });
+
+  /** Runs the spring until the strip has reached its target. */
+  const run = useCallback(() => {
+    const m = motion.current;
+    if (m.raf) return;
+    const first = live.current;
+    const layer = first.project == null ? null : layerRefs.current[first.project];
+    if (!layer) return;
+    // Pick up from wherever the layer is on screen, in case it is still flying in.
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(layer).transform);
+    m.s = first.W / 2 - matrix.m41;
+    layer.style.transition = 'none';
+    m.last = performance.now();
+    const frame = (now: number) => {
+      const state = live.current;
+      const el = state.project == null ? null : layerRefs.current[state.project];
+      if (!el || state.shot == null) {
+        m.raf = 0;
+        return;
+      }
+      const dt = Math.min(0.05, (now - m.last) / 1000);
+      m.last = now;
+      // Exact step of a critically damped spring.
+      const x = m.s - m.target;
+      const k = (m.v + m.omega * x) * dt;
+      const decay = Math.exp(-m.omega * dt);
+      m.s = m.target + (x + k) * decay;
+      m.v = (m.v - k * m.omega) * decay;
+      const done = !m.following && Math.abs(m.s - m.target) < 0.4 && Math.abs(m.v) < 4;
+      if (done) {
+        m.s = m.target;
+        m.v = 0;
+      }
+      el.style.transform = `translate3d(${state.W / 2 - m.s}px, 0, 0)`;
+      if (m.following) {
+        const near = nearestShot(state.strips[state.project!].centres, m.s);
+        if (near !== state.shot) {
+          m.want = near;
+          m.wantAt = now;
+          state.shot = near;
+          setShot(near);
+        }
+      }
+      m.raf = done ? 0 : requestAnimationFrame(frame);
+    };
+    m.raf = requestAnimationFrame(frame);
+  }, []);
+
+  /** The hand has let go: come to rest on a picture. A small push is enough to reach the next one. */
+  const settle = useCallback(() => {
+    const m = motion.current;
+    const state = live.current;
+    if (state.project == null || state.shot == null) return;
+    const { centres } = state.strips[state.project];
+    const travelled = m.target - centres[m.anchor];
+    let to = nearestShot(centres, m.target);
+    if (to === m.anchor && Math.abs(travelled) > 48) to = Math.min(centres.length - 1, Math.max(0, m.anchor + Math.sign(travelled)));
+    m.following = false;
+    m.target = centres[to];
+    m.anchor = to;
+    m.omega = SOFT;
+    if (to !== state.shot) {
+      m.want = to;
+      m.wantAt = performance.now();
+      state.shot = to;
+      setShot(to);
+    }
+    run();
+  }, [run]);
+
+  /** Moves the strip by hand: the wheel, or a finger. */
+  const pull = useCallback(
+    (to: number) => {
+      const m = motion.current;
+      const state = live.current;
+      if (state.project == null) return;
+      const { centres } = state.strips[state.project];
+      m.target = Math.min(centres[centres.length - 1] + OVERPULL, Math.max(centres[0] - OVERPULL, to));
+      m.omega = FOLLOW;
+      m.following = true;
+      run();
+    },
+    [run],
+  );
+
+  // Put each project's layer where it belongs when the filmstrip opens, closes or is resized.
+  const placed = useRef<{ project: number | null; inStrip: boolean }>({ project: null, inStrip: false });
+  const inStrip = project != null && shot != null;
+  useLayoutEffect(() => {
+    const m = motion.current;
+    const before = placed.current;
+    const glide = `transform ${dur}ms ${EASE}`;
+    layerRefs.current.forEach((el, pi) => {
+      if (!el) return;
+      const active = inStrip && project === pi;
+      const was = before.inStrip && before.project === pi;
+      if (active) {
+        if (m.raf && was) return; // the spring is already moving it
+        cancelAnimationFrame(m.raf);
+        clearTimeout(m.idle);
+        m.raf = 0;
+        m.following = false;
+        m.v = 0;
+        m.anchor = shot ?? 0;
+        m.s = m.target = strips[pi].centres[m.anchor] ?? 0;
+        el.style.transition = glide;
+        el.style.transform = `translate3d(${W / 2 - m.s}px, 0, 0)`;
+      } else if (was || !el.style.transform) {
+        if (was) {
+          cancelAnimationFrame(m.raf);
+          clearTimeout(m.idle);
+          m.raf = 0;
+          m.following = false;
+        }
+        el.style.transition = glide;
+        el.style.transform = 'translate3d(0px, 0, 0)';
+      }
+    });
+    placed.current = { project, inStrip };
+    // `shot` is read for the starting picture only; moving along the strip is the spring's job.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [project, inStrip, W, strips, dur]);
+
+  // A picture chosen with a key, a click or a link: glide to it.
+  useEffect(() => {
+    const m = motion.current;
+    if (project == null || shot == null) {
+      m.want = null;
+      return;
+    }
+    if (m.want != null && performance.now() - m.wantAt < 400) {
+      // The strip chose this picture itself (or an earlier one that is only now arriving): it is already on its way.
+      if (m.want === shot) m.want = null;
+      return;
+    }
+    m.want = null;
+    const centre = strips[project].centres[shot];
+    if (centre == null || (centre === m.target && !m.following)) return;
+    clearTimeout(m.idle);
+    m.following = false;
+    m.target = centre;
+    m.anchor = shot;
+    m.omega = SOFT;
+    if (reduced) {
+      cancelAnimationFrame(m.raf);
+      m.raf = 0;
+      m.s = centre;
+      m.v = 0;
+      const el = layerRefs.current[project];
+      if (el) {
+        el.style.transition = 'none';
+        el.style.transform = `translate3d(${W / 2 - centre}px, 0, 0)`;
+      }
+    } else run();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [shot, project]);
+
+  useEffect(() => {
+    const m = motion.current;
+    return () => {
+      cancelAnimationFrame(m.raf);
+      clearTimeout(m.idle);
+    };
+  }, []);
+
+  // The wheel. Registered by hand so it can stop the browser's own sideways "back" swipe.
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const onWheel = (e: globalThis.WheelEvent) => {
+      const state = live.current;
+      // On the covers, in the open panel and in an overlay the wheel scrolls the page as usual.
+      if (state.project == null || state.overlayOpen || state.details) return;
+      e.preventDefault();
+      const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? state.H : 1;
+      const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+      const now = performance.now();
+      const w = wheel.current;
+      // A pause in the wheel events marks a new gesture.
+      if (now - w.last > 180) {
+        w.sum = 0;
+        w.used = false;
+      }
+      w.last = now;
+      if (state.shot != null && !state.reduced) {
+        const m = motion.current;
+        pull(m.target + d);
+        clearTimeout(m.idle);
+        m.idle = setTimeout(settle, 130);
+        return;
+      }
+      // Mosaic (or reduced motion): one step per gesture, however long the gesture runs on.
+      w.sum += d;
+      if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
+      w.used = true;
+      w.lock = now + 500;
+      if (state.shot == null) stepProject(w.sum > 0 ? 1 : -1);
+      else stepShot(w.sum > 0 ? 1 : -1);
+    };
+    root.addEventListener('wheel', onWheel, { passive: false });
+    return () => root.removeEventListener('wheel', onWheel);
+  }, [pull, settle, stepProject, stepShot]);
+
+  // A finger drags the strip and lets go.
+  const onTouchStart = (e: TouchEvent) => {
+    const t = e.touches[0];
+    touch.current = { x: t.clientX, y: t.clientY, target: motion.current.target, dragging: false };
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    const start = touch.current;
+    if (!start || project == null || shot == null || details || overlayOpen) return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (!start.dragging && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy))) return;
+    start.dragging = true;
+    if (reduced) return;
+    clearTimeout(motion.current.idle);
+    pull(start.target - dx);
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start?.dragging || project == null || shot == null) return;
+    if (reduced) {
+      const dx = e.changedTouches[0].clientX - start.x;
+      if (Math.abs(dx) > 40) stepShot(dx < 0 ? 1 : -1);
+    } else settle();
+  };
 
   function shotStyle(pi: number, si: number): CSSProperties {
     const base = mosaics[pi][si];
@@ -572,7 +825,8 @@ export function Showcase({
     let opacity = 1;
     let delay = 0;
     if (project === pi) {
-      if (strip) rect = strip[si];
+      // In the filmstrip a picture sits at its place in the row; the layer does the sliding.
+      if (shot != null) rect = strips[pi].rects[si];
       else {
         rect = base;
         delay = si * 16;
@@ -580,8 +834,9 @@ export function Showcase({
     } else if (project == null) {
       opacity = 0;
       if (narrow) {
-        const r = restStrips[pi][si];
-        rect = { ...r, y: r.y + 24 };
+        // Where the row would put it with the first picture in the middle, a little lower.
+        const r = strips[pi].rects[si];
+        rect = { ...r, x: r.x + W / 2 - (strips[pi].centres[0] ?? 0), y: r.y + 24 };
       } else rect = restOnCover(aspects[pi][si], covers.rects[pi]);
     } else {
       opacity = 0;
@@ -591,6 +846,9 @@ export function Showcase({
     return {
       width: base.w,
       height: base.h,
+      // The focus outline is drawn before the picture is scaled up, so thin it by the same factor.
+      outlineWidth: 2 / Math.max(scale, 0.01),
+      outlineOffset: 2 / Math.max(scale, 0.01),
       opacity,
       zIndex: project === pi && shot === si ? 200 : 100 - si,
       transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(${scale})`,
@@ -608,11 +866,12 @@ export function Showcase({
   return (
     <div
       ref={rootRef}
-      onWheel={onWheel}
       onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
       className={cn(
-        'overflow-hidden bg-background font-sans text-foreground select-none',
+        'touch-pan-y overflow-hidden overscroll-none bg-background font-sans text-foreground select-none',
         fill === 'viewport' ? 'relative h-svh w-full' : 'absolute inset-0',
         className,
       )}
@@ -734,8 +993,15 @@ export function Showcase({
         }}
       >
         {W > 0
-          ? projects.map((p, pi) =>
-              p.shots.map((s, si) => {
+          ? projects.map((p, pi) => (
+              <div
+                key={p.id}
+                ref={(el) => {
+                  layerRefs.current[pi] = el;
+                }}
+                className="absolute inset-0 will-change-transform"
+              >
+                {p.shots.map((s, si) => {
                 const active = project === pi && !details;
                 const selected = active && shot === si;
                 const near = project === pi && shot != null && Math.abs(shot - si) <= 1;
@@ -747,9 +1013,12 @@ export function Showcase({
                     aria-hidden={!active}
                     aria-label={`${p.name}, picture ${si + 1} of ${p.shots.length}: ${s.alt}`}
                     aria-current={selected ? 'true' : undefined}
-                    onClick={() => (selected && !narrow ? setShot(null) : setShot(si))}
+                    onClick={() => {
+                      motion.current.want = null;
+                      setShot(selected && !narrow ? null : si);
+                    }}
                     className={cn(
-                      'absolute top-0 left-0 origin-top-left overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                      'absolute top-0 left-0 origin-top-left overflow-hidden bg-muted outline-ring outline-none focus-visible:outline-solid',
                       active ? 'pointer-events-auto' : 'pointer-events-none',
                       selected ? 'cursor-zoom-out' : 'cursor-zoom-in',
                     )}
@@ -773,8 +1042,9 @@ export function Showcase({
                     ) : null}
                   </button>
                 );
-              }),
-            )
+                })}
+              </div>
+            ))
           : null}
       </div>
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { expect, fn, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -50,13 +50,42 @@ export const ProjectDetails = meta.story({
   },
 });
 
-/** A picture opens into a filmstrip. Arrow keys or scroll move along it. */
+/** A picture opens into a filmstrip. Arrow keys glide to the next picture. */
 export const Filmstrip = meta.story({
   args: { initial: { project: 0, shot: 4 } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /picture 5 of 12/ })).toHaveAttribute('aria-current', 'true');
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
+  },
+});
+
+/**
+ * The filmstrip follows the wheel and comes to rest on a picture. A light touch falls back to the
+ * picture it started on; a push carries on to the next one.
+ */
+export const FilmstripFollowsTheWheel = meta.story({
+  args: { initial: { project: 0, shot: 4 } },
+  play: async ({ canvas }) => {
+    const fifth = canvas.getByRole('button', { name: /picture 5 of 12/ });
+    await expect(fifth).toHaveAttribute('aria-current', 'true');
+    await fireEvent.wheel(fifth, { deltaY: 20 });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(fifth).toHaveAttribute('aria-current', 'true');
+    for (let i = 0; i < 6; i++) await fireEvent.wheel(fifth, { deltaY: 40 });
+    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
+  },
+});
+
+/** In the mosaic one scroll gesture moves one project, however long the gesture runs on. */
+export const OneProjectPerScroll = meta.story({
+  args: { initial: { project: 1 } },
+  play: async ({ canvas }) => {
+    const panel = canvas.getByRole('region', { name: 'Pawlicy Advisor details' });
+    for (let i = 0; i < 12; i++) await fireEvent.wheel(panel, { deltaY: 60 });
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible());
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible();
   },
 });
 

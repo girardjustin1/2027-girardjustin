@@ -83,35 +83,47 @@ export function mosaicRects(aspects: number[], area: Rect): Rect[] {
   return out;
 }
 
-/** Filmstrip: the selected picture large and centred, its neighbours peeking in from both sides. */
-export function filmstripRects(aspects: number[], selected: number, W: number, H: number, reserve = 200): Rect[] {
+export type Filmstrip = {
+  /** Every picture laid out left to right, starting at x = 0. `y` is already a screen position. */
+  rects: Rect[];
+  /** The x of each picture's middle, in the same strip coordinates. */
+  centres: number[];
+};
+
+/**
+ * Filmstrip: the pictures in one row, as large as the space between the top bar and the project
+ * panel allows, with the neighbours peeking in from both sides. The row does not depend on which
+ * picture is selected: the strip as a whole slides, so `centres[i]` under the middle of the screen
+ * shows picture i.
+ */
+export function filmstripLayout(aspects: number[], W: number, H: number, reserve = 200): Filmstrip {
   const narrow = W < NARROW;
-  const gap = narrow ? 8 : Math.max(40, W * 0.055);
-  const top = 104;
-  const bottom = Math.max(top + 120, H - reserve - 44);
-  const maxW = narrow ? W - 64 : W * 0.625;
-  const maxH = Math.min(narrow ? H * 0.46 : H * 0.56, bottom - top);
-  const size = (a: number) => {
-    const h = Math.min(maxH, maxW / a);
-    return { w: h * a, h };
-  };
+  const gap = narrow ? 8 : Math.max(32, W * 0.04);
+  const top = 88;
+  const bottom = Math.max(top + 120, H - reserve - 28);
+  const maxW = narrow ? W - 40 : W * 0.8;
+  const maxH = bottom - top;
   const cy = (top + bottom) / 2;
-  const out: Rect[] = new Array(aspects.length);
-  const sel = size(aspects[selected]);
-  out[selected] = { x: (W - sel.w) / 2, y: cy - sel.h / 2, w: sel.w, h: sel.h };
-  let x = out[selected].x + sel.w + gap;
-  for (let i = selected + 1; i < aspects.length; i++) {
-    const s = size(aspects[i]);
-    out[i] = { x, y: cy - s.h / 2, w: s.w, h: s.h };
-    x += s.w + gap;
+  const rects: Rect[] = [];
+  const centres: number[] = [];
+  let x = 0;
+  for (const a of aspects) {
+    const h = Math.max(1, Math.min(maxH, maxW / a));
+    const w = h * a;
+    rects.push({ x, y: cy - h / 2, w, h });
+    centres.push(x + w / 2);
+    x += w + gap;
   }
-  x = out[selected].x - gap;
-  for (let i = selected - 1; i >= 0; i--) {
-    const s = size(aspects[i]);
-    out[i] = { x: x - s.w, y: cy - s.h / 2, w: s.w, h: s.h };
-    x -= s.w + gap;
+  return { rects, centres };
+}
+
+/** The picture whose middle is closest to a strip position. */
+export function nearestShot(centres: number[], position: number): number {
+  let best = 0;
+  for (let i = 1; i < centres.length; i++) {
+    if (Math.abs(centres[i] - position) < Math.abs(centres[best] - position)) best = i;
   }
-  return out;
+  return best;
 }
 
 /** A 16:9 picture resting on a 4:5 cover: same width as the cover, centred on it. */

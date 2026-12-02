@@ -138,8 +138,13 @@ function Resume() {
 function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
   const hash = `#${showcasePath(location)}`;
   if (hash === window.location.hash) return;
-  if (mode === 'replace') window.history.replaceState(null, '', hash);
-  else window.history.pushState(null, '', hash);
+  try {
+    if (mode === 'replace') window.history.replaceState(null, '', hash);
+    else window.history.pushState(null, '', hash);
+  } catch {
+    // Safari refuses more than 100 history changes in 30 seconds; the address catches up on the next move.
+    return;
+  }
   // pushState and replaceState are silent, so tell the router itself.
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
