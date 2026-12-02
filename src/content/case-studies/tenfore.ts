@@ -78,7 +78,7 @@ export const TENFORE_CASE_STUDY: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: 'A golfer walks up to the clubhouse counter with a tee time. Staff find the booking on the tee sheet, check the group in, ring up the sale and take payment. Birdie v2 is the design system and set of prototypes I built for that job at TenFore Golf, where I do contract design systems work.',
+          text: 'A golfer walks up to the clubhouse counter with a tee time. Staff find the booking on the tee sheet, check the group in, ring up the pro shop sale and take payment. Birdie v2 is the design system and set of prototypes I built for that job at TenFore Golf, where I do contract design systems work.',
         },
         {
           type: 'paragraph',
@@ -112,10 +112,10 @@ export const TENFORE_CASE_STUDY: CaseStudy = {
       id: 'register',
       label: 'Register',
       blocks: [
-        { type: 'heading', text: 'Ring up the sale at the counter' },
+        { type: 'heading', text: 'Ring up the pro shop at the counter' },
         {
           type: 'paragraph',
-          text: 'The register is sized for the Clover Mini, a 1280×800 tablet. The prototype carries 340 demo customers, so the register can be tried with a full customer list.',
+          text: 'The pro shop register is sized for the Clover Mini, a 1280×800 tablet. The prototype carries 340 demo customers, so the register can be tried with a full customer list.',
         },
         {
           type: 'composite',
