@@ -101,10 +101,10 @@ export function LegacyProjectSheet({ project }: { project: LegacyProject }) {
         </section>
         <div className="flex flex-col gap-6">
           <Flags items={project.flags} />
-          <section aria-label="Approved facts" className="rounded-lg bg-muted p-4">
-            <p className={eyebrow}>Approved lines used in the new base</p>
+          <section aria-label="Panel copy" className="rounded-lg bg-muted p-4">
+            <p className={eyebrow}>Copywriter's panel copy in the new base</p>
             <p className="mt-2 text-sm">
-              {project.role}
+              {project.role || 'Role not confirmed'}
               {project.years ? ` · ${project.years}` : ' · dates not confirmed'}
             </p>
             <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm leading-relaxed">

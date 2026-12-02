@@ -7,11 +7,11 @@ import { LEGACY_SHOTS, type LegacyShotData } from './legacy-shots';
  * - Imagery: src/assets/legacy/<project>/ (web copies). Full-size originals are outside the repo in the
  *   workspace folder Assets/old-portfolio-site-2025/.
  * - Old copy: LEGACY_COPY, verbatim, archive only.
- * - Panel copy (outcomes, services, engagement) is NOT the old copy. It is taken from
- *   Resume-Master/master-experience.md (approved wording) so the numbers match the master profile.
- *   Bullets are used whole or cut at a clause; nothing is added. The GJ Copywriter Agent owns the final
- *   wording. Cheers Cash is not in master-experience.md, so its lines come from the [PORTFOLIO] facts in
- *   justin-master-profile.md and its title and dates are still unconfirmed.
+ * - Panel copy (category, outcomes, services, engagement, role, years) is NOT the old copy. It is the
+ *   GJ Copywriter Agent's final text of Dec 2 2026, copied by script from
+ *   Profile and Team/showcase-panel-copy-2026-12-02.md (Walter detect 15/100, likely human; locked-terms
+ *   check passed there). Do not reword it here: change the source file and re-run. Cheers Cash is on
+ *   hold until Justin decides; its title and dates are unconfirmed, so both stay blank.
  */
 
 const files = import.meta.glob('../assets/legacy/**/*.{webp,svg,mp4}', {
@@ -85,38 +85,38 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
   project({
     slug: 'fusion-worldwide',
     name: 'Fusion Worldwide',
-    category: 'Electronic Components',
-    years: '2023-2024',
+    category: 'B2B Electronics',
+    years: '2023–2024',
     role: 'Freelance Product Designer',
     cover: 0,
     outcomes: [
-      'Cut design-system ticket processing time 95%, from 2–6 weeks to 1–2 days',
-      'Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity',
-      'Built a scalable Figma design foundation by converting 1,000+ assets from Sketch',
+      'Cut ticket processing time 95%',
+      'Unified 3 websites under one brand identity',
+      'Converted 1,000+ assets from Sketch to Figma',
     ],
-    services: ['Design System', 'Product Design', 'E-commerce Design', 'Rebrand', 'Prototyping'],
+    services: ['Design System', 'Style Guide', 'E-commerce Design', 'Rebrand'],
     engagement:
-      'Freelance product design for Fusion Worldwide and its sister brands Rocketchips and Prosemi. Delivered the Fusion Worldwide rebrand in partnership with the creative lead at the agency Big Human.',
+      'I worked freelance for Fusion Worldwide and its sister brands, Rocketchips and Prosemi. I moved the design files from Sketch to Figma, wrote a style guide and set up one design system across all three sites. On the Fusion Worldwide rebrand I partnered with the creative lead at the agency Big Human.',
     flags: [
       'Old copy says "As the internal UX/UI designer". The master profile settles this as freelance (Freelance Product Designer).',
-      '"cut ticket processing times by 95%" matches the master profile (2–6 weeks to 1–2 days).',
+      '"cut ticket processing times by 95%" is in the master profile. The "2–6 weeks to 1–2 days" range is from raw LinkedIn only and needs Justin\'s OK before it is used.',
     ],
   }),
   project({
     slug: 'pawlicy-advisor',
     name: 'Pawlicy Advisor',
     category: 'Pet Insurance',
-    years: '2019-2020',
+    years: '2019–2020',
     role: 'Principal Designer',
     cover: 7,
     outcomes: [
-      'Raised conversion from 9% to 22% on the pet insurance comparison flow',
-      'Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads',
+      'Raised conversion from 9% to 22%',
+      'Cut ad acquisition cost 52.27% (Facebook), 31.81% (Google)',
       'Contributed to a $6.5M Series A',
     ],
-    services: ['Product Design', 'User Experience', 'Ad Creative', 'Marketing Materials'],
+    services: ['Product Design', 'User Experience', 'Ad Creative', 'A/B Testing', 'Marketing Materials'],
     engagement:
-      'Employee number three at a consumer pet insurance marketplace, working directly with the CEO and CTO. Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools.',
+      'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow, and designed and A/B tested the ad creative. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
     flags: [
       'Old copy says "a 66% reduction in customer acquisition costs". The master profile says do NOT use this; the confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
       'Old copy says the work "helped Pawlicy Advisor secure $6.5M in Series A funding" and "Fetching $6.5M in Series A funding". Approved wording is "Contributed to a $6.5M Series A".',
@@ -129,18 +129,18 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     name: 'Cheers Cash',
     category: 'Sports Cashback',
     years: '',
-    role: 'Title to confirm',
+    role: '',
     cover: 0,
     outcomes: [
-      'Led branding, user experience and product development for several minimum viable products',
-      'Covered a desktop web app, a Chrome extension and an iPhone app',
-      'Resulted in a Shopify app piloted by 25 brands',
+      'Shopify app piloted by 25 brands',
+      'MVPs for web, Chrome and iPhone',
+      'Led branding, UX and product development',
     ],
-    services: ['Branding', 'User Experience', 'Product Development', 'Prototyping'],
+    services: ['Branding', 'User Experience', 'Product Development'],
     engagement:
-      'Led branding, user experience and product development for several minimum viable products: a desktop web app, a Chrome extension and an iPhone app.',
+      'I led branding, user experience and product development for Cheers Cash, a sports cashback company. The work covered several minimum viable products: a desktop web app, a Chrome extension and an iPhone app. We ran pilots with brands, and the work resulted in a Shopify app piloted by 25 brands.',
     flags: [
-      'Title, dates and whether this was freelance are still [CONFIRM] in the master profile, so no years are shown.',
+      'Title, dates and whether this was freelance are still [CONFIRM] in the master profile, so no role or years are shown.',
       'Standing decision: Cheers Cash is left off the resume. Justin decides whether it belongs on the new site.',
       'Old copy names two pilot brands. Imagery shows third-party brands: a baseball team, a furniture retailer, a TV news still and retailer logos.',
     ],
@@ -149,17 +149,17 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     slug: 'toweriq',
     name: 'TowerIQ',
     category: 'Commercial Insurance',
-    years: '2017-2018',
+    years: '2017–2018',
     role: 'Principal Designer (Freelance)',
     cover: 0,
     outcomes: [
-      'Helped TowerIQ secure $2M in seed funding',
-      'Overhauled the first version of its commercial insurance brokerage app',
-      'Created a new brand identity, marketing website and sales pitch decks',
+      'Helped secure $2M in seed funding',
+      'Overhauled version one of the brokerage app',
+      'New brand identity, marketing website and pitch decks',
     ],
     services: ['Product Design', 'Brand Identity', 'Marketing Website', 'Pitch Decks'],
     engagement:
-      'Freelance side engagement alongside Barstool Sports for a commercial insurance brokerage startup, acquired by ReSource Pro in 2022.',
+      'TowerIQ was a commercial insurance brokerage startup. I was its interim design partner, a freelance engagement alongside my role at Barstool Sports. I overhauled the first version of the brokerage app and made the brand identity, marketing website and sales pitch decks used with partners and venture capital firms. ReSource Pro acquired TowerIQ in 2022.',
     flags: [
       'Old copy presents this as a Principal Designer role. The master profile keeps "(Freelance)": a side engagement during Barstool Sports.',
       'Old copy names two investors. Imagery shows carrier logos, a broker brand and team headshots.',
@@ -170,39 +170,39 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     slug: 'one-bite',
     name: 'One Bite',
     category: 'Barstool Sports',
-    years: '2018',
+    years: '2017–2019',
     role: 'Interdisciplinary Art Director',
     cover: 5,
     outcomes: [
-      'Launched the One Bite iOS app in six weeks',
-      'Reached 175,000 downloads in the first few months',
-      'Reached 10,000+ pizza orders in the first few months',
+      'Launched the iOS app in six weeks',
+      '175,000 downloads in the first few months',
+      '10,000+ pizza orders in the same period',
     ],
-    services: ['Product Design', 'Product Management'],
+    services: ['Product Design', 'Product Management', 'iOS App Design'],
     engagement:
-      'Launched the One Bite iOS app in six weeks by acting as both lead product designer and product manager, working with the Barstool Sports leadership team and the CTO.',
+      'One Bite is the pizza review app from Barstool Sports, where I was Interdisciplinary Art Director. On this project I was both lead product designer and product manager, working with company leadership, including the CTO. We planned, designed, built and launched the iOS app in six weeks.',
     flags: [
       'Old copy names two people and two sponsors. Portfolio rule so far: no personal names in copy.',
       'Imagery shows a public figure in the app screens, an app icon with his face, and a press article screenshot.',
       'Never imply Justin wrote the One Bite app code (copywriter note, Dec 1 2026).',
-      '"working with the Barstool Sports leadership team" replaces the two names in the approved bullet. Copywriter to confirm the wording.',
+      'Old copy says "In 2018". The launch year is not in the master profile, so the panel shows the Barstool Sports role dates, 2017–2019.',
     ],
   }),
   project({
     slug: 'tablelist',
     name: 'Tablelist',
     category: 'Events and Venues',
-    years: '2014-2017',
+    years: '2014–2017',
     role: 'Principal Designer',
     cover: 0,
     outcomes: [
       'Grew organic search traffic 2,100%',
-      'Delivered a 400% return on investment in six months',
-      'Redesigned the iOS and Android promoter apps, bottle service, ticketing and reservations',
+      '400% return on investment in six months',
+      'Redesigned the iOS and Android promoter apps',
     ],
-    services: ['Product Design', 'Brand Identity', 'Platform Redesign', 'Promoter Apps'],
+    services: ['Product Design', 'Platform Redesign', 'iOS and Android Apps'],
     engagement:
-      'Full-time principal designer for an event and venue discovery platform in Greater Boston. Laid the groundwork for integration with NightPro venue management software.',
+      'I was principal designer at Tablelist, an event and venue discovery platform, and led a full redesign of it. The redesign covered the iOS and Android promoter apps, bottle service, ticketing and reservations. I also laid the groundwork for integration with NightPro venue management software.',
     flags: [
       'Standing decision: Tablelist goes on the resume only when relevant to the job. Justin decides for the site.',
       'Imagery shows performers, event artwork and nightlife photography of people.',

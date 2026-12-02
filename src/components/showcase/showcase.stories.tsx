@@ -28,7 +28,7 @@ export const ProjectOpens = meta.story({
     const cover = canvas.getByRole('img', { name: /Pawlicy Advisor comparison|Printed mailer box/ });
     await userEvent.click(cover);
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible());
-    await expect(canvas.getByText('Raised conversion from 9% to 22% on the pet insurance comparison flow')).toBeVisible();
+    await expect(canvas.getByText('Raised conversion from 9% to 22%')).toBeVisible();
     await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
   },
 });

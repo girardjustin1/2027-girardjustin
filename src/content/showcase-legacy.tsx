@@ -7,7 +7,7 @@ import { ROLL_LOGOS } from './logos';
 
 /**
  * The Showcase filled with the work from the old girardjustin.com.
- * Pictures: old-site slides. Panel copy: approved lines from master-experience.md (see legacy-site.ts).
+ * Pictures: old-site slides. Panel copy: the GJ Copywriter Agent's final text (see legacy-site.ts).
  * About copy: Option A from the GJ Copywriter Agent (Dec 1 2026), already checked.
  */
 export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((p) => ({
@@ -25,7 +25,7 @@ export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((
     { label: 'Outcomes', kind: 'list', items: p.outcomes },
     { label: 'Services', kind: 'pills', items: p.services },
     { label: 'Engagement', kind: 'text', items: [p.engagement] },
-    { label: 'Role', kind: 'text', items: [p.role] },
+    ...(p.role ? [{ label: 'Role', kind: 'text' as const, items: [p.role] }] : []),
   ],
 }));
 

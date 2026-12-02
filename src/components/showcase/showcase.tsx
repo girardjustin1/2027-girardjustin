@@ -109,7 +109,7 @@ function SectionBody({ section }: { section: ShowcaseSection }) {
         {section.items.map((item, i) => (
           <li key={item} className="flex gap-1.5">
             <span aria-hidden="true" className="tabular-nums">{i + 1}.</span>
-            <span>{item}</span>
+            <span className="text-balance">{item}</span>
           </li>
         ))}
       </ol>
