@@ -4,6 +4,7 @@ import handheldScene from '@/assets/scenes/tenfore/handheld-tip.jpg';
 import starterScene from '@/assets/scenes/tenfore/starter-tee-sheet.jpg';
 import type { CaseStudy } from '@/components/case-study/case-study';
 import type { LiveTab } from '@/components/case-study/live-frame';
+import { BIRDIE_COLLAGE, TENFORE_PLATFORM_COLLAGE } from '@/content/collages';
 
 /**
  * TenFore Golf case study: Birdie v2 (DRAFT, Dec 1 2026).
@@ -161,6 +162,10 @@ export const TENFORE_CASE_STUDY: CaseStudy = {
           type: 'paragraph',
           text: 'Every one of the 1,149 stories is mounted as a browser test, with 772 unit tests in 59 files beside them. Product reviewed the work in 3 rounds, and 20 open decisions are tracked in Storybook.',
         },
+        {
+          type: 'collage',
+          collage: { ...BIRDIE_COLLAGE, caption: 'Components from the Birdie v2 Storybook. Demo customers.' },
+        },
       ],
     },
     {
@@ -171,6 +176,13 @@ export const TENFORE_CASE_STUDY: CaseStudy = {
         {
           type: 'paragraph',
           text: 'Birdie v2 is one of nine public repositories I built for TenFore, covering golfer web, a design system for the golfer iPhone app, kiosk, kitchen display, back office and email.',
+        },
+        {
+          type: 'collage',
+          collage: {
+            ...TENFORE_PLATFORM_COLLAGE,
+            caption: 'Components from two of the other systems: Buck, the back office, and Crane, the design system for the golfer iPhone app. Sample data.',
+          },
         },
       ],
     },

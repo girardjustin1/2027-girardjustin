@@ -16,6 +16,18 @@ import nimbusButtons from '@/assets/components/nimbus/buttons.png';
 import nimbusChartBar from '@/assets/components/nimbus/chart-type-bar.png';
 import nimbusCombo from '@/assets/components/nimbus/combo-chart.png';
 import nimbusMetrics from '@/assets/components/nimbus/metric-cards.png';
+import birdieTiles from '@/assets/components/tenfore/birdie-category-tiles.png';
+import birdieBadges from '@/assets/components/tenfore/birdie-pay-badges.png';
+import birdieKeypad from '@/assets/components/tenfore/birdie-payment-keypad.png';
+import birdieTeeSheet from '@/assets/components/tenfore/birdie-tee-sheet.png';
+import buckButtons from '@/assets/components/tenfore/buck-button-set.png';
+import buckCalendar from '@/assets/components/tenfore/buck-calendar.png';
+import buckChart from '@/assets/components/tenfore/buck-rounds-chart.png';
+import buckToggles from '@/assets/components/tenfore/buck-toggles.png';
+import craneGlass from '@/assets/components/tenfore/crane-glass-buttons.png';
+import cranePunch from '@/assets/components/tenfore/crane-punch-card.png';
+import craneRate from '@/assets/components/tenfore/crane-rate-choice.png';
+import craneSegmented from '@/assets/components/tenfore/crane-segmented-control.png';
 import type { Collage } from '@/components/case-study/component-collage';
 
 /**
@@ -80,5 +92,33 @@ export const EVENTPIPE_GUEST_COLLAGE: Collage = {
     { src: epAmenity, alt: 'Presto amenity chips', width: 0.4, x: 0.775, y: 0.78, radius: 0, flat: true },
     { src: epTimer, alt: 'Presto hold timer pill', width: 0.27, x: 0.175, y: 0.8, radius: 0, flat: true },
     { src: epStars, alt: 'Presto star rating chips', width: 0.23, x: 0.435, y: 0.84, radius: 0, flat: true },
+  ],
+};
+
+/** TenFore · Birdie v2: tee sheet, register category tiles, cash keypad and payment badges. */
+export const BIRDIE_COLLAGE: Collage = {
+  aspect: '16 / 10',
+  tint: '#17A34A',
+  items: [
+    { src: birdieTeeSheet, alt: 'Birdie v2 tee sheet with booked tee times', width: 0.44, x: 0.27, y: 0.08, radius: 1 },
+    { src: birdieTiles, alt: 'Birdie v2 register category tiles', width: 0.44, x: 0.745, y: 0.08, radius: 1 },
+    { src: birdieKeypad, alt: 'Birdie v2 cash keypad', width: 0.2, x: 0.745, y: 0.31, card: true },
+    { src: birdieBadges, alt: 'Birdie v2 payment status badges', width: 0.4, x: 0.27, y: 0.8, card: true },
+  ],
+};
+
+/** TenFore, two of the other systems: Buck (back office) and Crane (golfer iPhone app). */
+export const TENFORE_PLATFORM_COLLAGE: Collage = {
+  aspect: '16 / 10',
+  tint: '#328355',
+  items: [
+    { src: buckChart, alt: 'Buck rounds played chart', width: 0.4, x: 0.25, y: 0.08 },
+    { src: buckCalendar, alt: 'Buck calendar with highlighted dates', width: 0.2, x: 0.58, y: 0.08 },
+    { src: cranePunch, alt: 'Crane punch card', width: 0.24, x: 0.84, y: 0.08 },
+    { src: buckToggles, alt: 'Buck tee sheet filter toggles', width: 0.17, x: 0.14, y: 0.55, card: true },
+    { src: craneSegmented, alt: 'Crane segmented controls', width: 0.2, x: 0.365, y: 0.55 },
+    { src: craneRate, alt: 'Crane rate radio cards', width: 0.24, x: 0.6, y: 0.53 },
+    { src: craneGlass, alt: 'Crane Liquid Glass buttons', width: 0.22, x: 0.845, y: 0.46 },
+    { src: buckButtons, alt: 'Buck button variants', width: 0.4, x: 0.255, y: 0.84, card: true },
   ],
 };

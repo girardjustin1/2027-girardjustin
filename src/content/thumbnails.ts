@@ -14,7 +14,7 @@ import tenforeCounter from '@/assets/scenes/tenfore/counter-payment.jpg';
 import tenforeHandheld from '@/assets/scenes/tenfore/handheld-tip.jpg';
 import tenforeStarter from '@/assets/scenes/tenfore/starter-tee-sheet.jpg';
 import type { Collage } from '@/components/case-study/component-collage';
-import { EVENTPIPE_ADMIN_COLLAGE, EVENTPIPE_COLLAGE, EVENTPIPE_GUEST_COLLAGE, NIMBUS_COLLAGE } from './collages';
+import { BIRDIE_COLLAGE, EVENTPIPE_ADMIN_COLLAGE, EVENTPIPE_COLLAGE, EVENTPIPE_GUEST_COLLAGE, NIMBUS_COLLAGE } from './collages';
 import type { CsComposite } from '@/components/case-study/composite-figure';
 
 /**
@@ -85,6 +85,7 @@ export const THUMBNAIL_SETS: ThumbnailSet[] = [
       { id: 'tenfore-check-in', label: 'Two golfers checking in', composite: scene(tenforeCheckIn) },
       { id: 'tenfore-handheld-tip', label: 'Tip screen on the handheld', composite: scene(tenforeHandheld) },
       { id: 'tenfore-starter-tee-sheet', label: 'Starter with the tee sheet', composite: scene(tenforeStarter) },
+      { id: 'tenfore-birdie-components', label: 'Birdie v2 components only', collage: BIRDIE_COLLAGE },
     ],
   },
   {

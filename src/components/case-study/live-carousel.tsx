@@ -118,7 +118,9 @@ export function LiveCarousel({
       {/* Bleeds to the right viewport edge at >=1100px (page container is 1100px wide). */}
       <div
         ref={wrapRef}
-        className="overflow-hidden py-6 min-[1100px]:w-[calc(100%+(100vw-1100px)/2+88px)]"
+        // clip, not hidden: a hidden box can still be scrolled sideways when a page inside a
+        // neighbouring slide takes focus, which pushed the active slide out of view.
+        className="overflow-clip py-6 min-[1100px]:w-[calc(100%+(100vw-1100px)/2+88px)]"
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') go(index + 1);
           if (e.key === 'ArrowLeft') go(index - 1);
