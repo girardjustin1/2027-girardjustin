@@ -212,6 +212,13 @@ export function CaseStudyToc({ sections, active }: { sections: CsSection[]; acti
           <li key={s.id}>
             <a
               href={`#${s.id}`}
+              onClick={(e) => {
+                // Scroll instead of changing the hash, so it also works inside a hash-routed app.
+                const el = document.getElementById(s.id);
+                if (!el) return;
+                e.preventDefault();
+                el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              }}
               aria-current={s.id === active ? 'location' : undefined}
               className={cn(
                 'relative text-sm transition-colors',

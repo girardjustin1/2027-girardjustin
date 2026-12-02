@@ -1,13 +1,122 @@
-import { Button } from '@/components/ui/button'
+import { useEffect, useState } from 'react';
 
-function App() {
-  return (
-    <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-8">
-      <h1 className="font-heading text-4xl font-semibold tracking-tight">Justin Girard</h1>
-      <p className="text-muted-foreground">2027 portfolio — under construction. Components live in Storybook.</p>
-      <Button>Coming soon</Button>
-    </main>
-  )
+import { AboutSection } from '@/components/about/about-section';
+import { Toolkit } from '@/components/app-dock/toolkit';
+import { CaseStudyPage } from '@/components/case-study/case-study';
+import { HomePage } from '@/components/home/home-page';
+import { LogoRoll } from '@/components/logos/logo-roll';
+import { ResumePage } from '@/components/resume/resume-page';
+import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
+import { aboutWithOption } from '@/content/about-options';
+import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
+import { DEFAULT_INTRO } from '@/content/intro-statements';
+import { JUSTIN_RESUME } from '@/content/justin-resume';
+import { ROLL_LOGOS } from '@/content/logos';
+import { FEATURED_PROJECTS } from '@/content/projects';
+import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
+
+/**
+ * Composed site prototype: every section from Storybook assembled into clickable pages.
+ * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume
+ */
+function useRoute() {
+  const read = () => window.location.hash.replace(/^#/, '') || '/';
+  const [route, setRoute] = useState(read);
+  useEffect(() => {
+    const on = () => {
+      setRoute(read());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
 }
 
-export default App
+const toggleTheme = () => document.documentElement.classList.toggle('dark');
+
+const socials = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
+  { label: 'GitHub', href: 'https://github.com/girardjustin1' },
+];
+
+function topNav(active: 'work' | 'about' | 'resume') {
+  return [
+    { label: 'Work', href: '#/', active: active === 'work' },
+    { label: 'About', href: '#/about', active: active === 'about' },
+    { label: 'Resume', href: '#/resume', active: active === 'resume' },
+  ];
+}
+
+function Home() {
+  return (
+    <HomePage
+      name="Justin Girard"
+      statement={DEFAULT_INTRO}
+      cipher
+      backdrop="contour-tide"
+      currently={
+        <>
+          Freelance
+          <br />
+          in Greater Boston
+        </>
+      }
+      previously={<>Designed @ EventPipe, Scholastic and Pawlicy Advisor, and more.</>}
+      projects={FEATURED_PROJECTS.map((p) => ({ ...p, href: `#/work/${p.id}` }))}
+      nav={topNav('work')}
+      socials={socials}
+      onToggleTheme={toggleTheme}
+      beforeFooter={
+        <div className="relative overflow-hidden bg-black px-6 pt-20 text-white">
+          <div className="mx-auto max-w-5xl">
+            <LogoRoll logos={ROLL_LOGOS} caption="Companies and projects I have designed for:" />
+          </div>
+        </div>
+      }
+    />
+  );
+}
+
+function Work({ id }: { id: string }) {
+  if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" />;
+  const project = FEATURED_PROJECTS.find((p) => p.id === id);
+  return (
+    <CaseStudyPage
+      study={{ ...SAMPLE_CASE_STUDY, project: project?.name ?? 'Project', title: `${project?.name ?? 'Project'}: case study coming soon` }}
+      workHref="#/"
+    />
+  );
+}
+
+function About() {
+  return (
+    <div className="flex min-h-svh flex-col bg-background text-foreground">
+      <SiteNav brand="JG" links={topNav('about')} onToggleTheme={toggleTheme} />
+      <main className={`${pageContainer} flex-1 pt-16 pb-24 sm:pt-20`}>
+        <AboutSection content={aboutWithOption('B')} />
+      </main>
+      <SiteFooter note={`© ${new Date().getFullYear()} Justin Girard`} links={socials} />
+    </div>
+  );
+}
+
+function Resume() {
+  return (
+    <ResumePage
+      data={JUSTIN_RESUME}
+      tools={<Toolkit />}
+      nav={topNav('resume')}
+      footerLinks={socials}
+      onToggleTheme={toggleTheme}
+    />
+  );
+}
+
+export default function App() {
+  const route = useRoute();
+  if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
+  if (route === '/about') return <About />;
+  if (route === '/resume') return <Resume />;
+  return <Home />;
+}

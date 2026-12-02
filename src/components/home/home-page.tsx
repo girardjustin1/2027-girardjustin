@@ -318,6 +318,8 @@ export type HomePageProps = {
   backdrop?: 'none' | 'contour-tide';
   /** Contour Tide: random waves per load and slowly varying height. */
   randomWaves?: boolean;
+  /** Extra content between the work section and the footer (e.g. the logo roll). */
+  beforeFooter?: ReactNode;
   nav: SideNavItem[];
   socials?: SocialLink[];
   onToggleTheme?: () => void;
@@ -335,6 +337,7 @@ export function HomePage({
   workLabel = 'Selected work',
   backdrop = 'none',
   randomWaves = true,
+  beforeFooter,
   nav,
   socials = [],
   onToggleTheme,
@@ -398,6 +401,8 @@ export function HomePage({
           {workLayout === 'list' ? <ProjectList projects={projects} /> : <ProjectGrid projects={projects} />}
         </section>
       </main>
+
+      {beforeFooter}
 
       <footer className="flex items-center justify-between px-6 py-5 text-sm text-muted-foreground">
         <span className="flex items-center gap-2">
