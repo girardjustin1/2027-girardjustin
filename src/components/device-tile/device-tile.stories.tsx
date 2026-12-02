@@ -8,6 +8,7 @@ import nimbusStudioDisplay from '@/assets/mockups/nimbus-studio-display.jpg';
 import { DeviceTile } from './device-tile';
 
 const meta = preview.meta({
+  title: 'Media/Device Tile',
   component: DeviceTile,
   parameters: { layout: 'fullscreen' },
   args: { variant: 'scene', src: craneDuoDark, alt: 'Crane iPhone app, booking and tee times' },

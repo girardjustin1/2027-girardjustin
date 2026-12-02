@@ -5,7 +5,7 @@ import preview from '../../../.storybook/preview';
 import { SiteFooter, SiteNav } from './site-shell';
 
 const meta = preview.meta({
-  title: 'Site/Shell',
+  title: 'Sections/Site Shell',
   component: SiteNav,
   parameters: { layout: 'fullscreen' },
 });

@@ -34,32 +34,32 @@ const story = (id: string) => `${NIMBUS}/iframe.html?id=${id}&viewMode=story`;
 
 /** Live DAS rounds, one tab per ideation cycle. */
 export const DAS_ROUND_TABS: LiveTab[] = [
-            { title: 'R1', url: 'nimbus-v1/das/v1 · Empty form', src: das(1, 'setup-empty') },
-            { title: 'R1 · alt', url: 'nimbus-v1/das/v1 · Audience sentence', src: das(1, 'targeting-sentence') },
-            { title: 'R2', url: 'nimbus-v1/das/v2 · Rail with errors', src: das(2, 'rail-validation-errors') },
-            { title: 'R3', url: 'nimbus-v1/das/v3 · Keywords modal', src: das(3, 'setup-keywords-modal') },
-            { title: 'R4', url: 'nimbus-v1/das/v4 · Full performance pivot', src: das(4, 'view-d-pivot') },
-            { title: 'R5', url: 'nimbus-v1/das/v5 · Campaigns table', src: das(5, 'campaigns') },
-            { title: 'R6', url: 'nimbus-v1/das/v6 · Sorted by pacing', src: das(6, 'campaigns-pacing-sorted') },
+            { title: 'Round 1 · One-page setup', url: 'nimbus-v1/das/v1 · Empty form', src: das(1, 'setup-empty') },
+            { title: 'Round 1 · Audience as a sentence', url: 'nimbus-v1/das/v1 · Audience sentence', src: das(1, 'targeting-sentence') },
+            { title: 'Round 2 · One rail, with errors', url: 'nimbus-v1/das/v2 · Rail with errors', src: das(2, 'rail-validation-errors') },
+            { title: 'Round 3 · Search-first keywords', url: 'nimbus-v1/das/v3 · Keywords modal', src: das(3, 'setup-keywords-modal') },
+            { title: 'Round 4 · Full performance pivot', url: 'nimbus-v1/das/v4 · Full performance pivot', src: das(4, 'view-d-pivot') },
+            { title: 'Round 5 · Campaigns in Nimbus tokens', url: 'nimbus-v1/das/v5 · Campaigns table', src: das(5, 'campaigns') },
+            { title: 'Round 6 · Sorted by pacing', url: 'nimbus-v1/das/v6 · Sorted by pacing', src: das(6, 'campaigns-pacing-sorted') },
           ];
 
 /** Live animated SVG ad formats, goal illustrations and DAS Studio previews. */
 export const DAS_MOTION_TABS: LiveTab[] = [
             {
-              title: 'Ad formats',
+              title: 'Animated ad formats',
               url: 'nimbus-v1 · Imagery / Ad Formats',
               src: story('design-system-imagery-assets-ad-formats--all-formats'),
     designWidth: 960,
             },
             {
-              title: 'Goals',
+              title: 'Goal illustrations',
               url: 'nimbus-v1 · Imagery / Goal Illustrations',
               src: story('design-system-imagery-assets-goal-illustrations--all-goals'),
     designWidth: 960,
             },
-            { title: 'Rewarded', url: 'nimbus-v1/das-studio · Rewarded video', src: studio('creative-rewarded') },
-            { title: 'Native', url: 'nimbus-v1/das-studio · Native', src: studio('creative-native') },
-            { title: 'Banner', url: 'nimbus-v1/das-studio · Banner moments', src: studio('preview-banner') },
+            { title: 'DAS Studio · Rewarded video', url: 'nimbus-v1/das-studio · Rewarded video', src: studio('creative-rewarded') },
+            { title: 'DAS Studio · Native', url: 'nimbus-v1/das-studio · Native', src: studio('creative-native') },
+            { title: 'DAS Studio · Banner moments', url: 'nimbus-v1/das-studio · Banner moments', src: studio('preview-banner') },
           ];
 
 const blue = '#dde9f6';
@@ -192,7 +192,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
         },
         {
           type: 'browser',
-          caption: 'Live rounds from the Nimbus Storybook. Click a tab to open that round; every round is still running.',
+          caption: 'Live rounds from the Nimbus Storybook. Every round is still running; use the arrows, or Expand for full size.',
           tabs: DAS_ROUND_TABS,
         },
       ],

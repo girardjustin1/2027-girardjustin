@@ -57,6 +57,11 @@ export default definePreview({
   ],
   parameters: {
     layout: 'centered',
+    options: {
+      storySort: {
+        order: ['Start Here', 'Pages', 'Case Studies', 'Sections', 'Media', 'Lab', 'UI'],
+      },
+    },
     controls: {
       matchers: {
        color: /(background|color)$/i,

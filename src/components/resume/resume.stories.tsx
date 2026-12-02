@@ -10,7 +10,7 @@ import {
 import { SAMPLE_RESUME } from './sample-resume';
 
 const meta = preview.meta({
-  title: 'Resume/Parts',
+  title: 'Sections/Resume Parts',
   component: ResumeHeader,
   parameters: { layout: 'padded' },
   decorators: [

@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
-import { LiveBrowser, type LiveTab } from './live-frame';
+import { CompositeFigure, type CsComposite } from './composite-figure';
+import { LiveCarousel } from './live-carousel';
+import { type LiveTab } from './live-frame';
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -32,8 +34,18 @@ export type CsBlock =
   | { type: 'stats'; items: { value: string; label: string }[] }
   /** Numbered cards, e.g. principles or a flow: 01 Title / text. */
   | { type: 'steps'; items: { title: string; text?: string }[] }
-  /** Live screens in a React Bits Browser Window with tabs. */
-  | { type: 'browser'; tabs: LiveTab[]; caption?: string; aspect?: number; designWidth?: number };
+  /** Live screens in a large carousel of browser frames (no tabs), with an Expand view. */
+  | { type: 'browser'; tabs: LiveTab[]; caption?: string; aspect?: number; designWidth?: number }
+  /** Backdrop + device cut-outs layered in code. */
+  | { type: 'composite'; composite: CsComposite }
+  /** Row of composites, optionally with a title and a line under each. */
+  | { type: 'tiles'; items: { composite: CsComposite; title?: string; text?: string }[]; columns?: 2 | 3 }
+  /** Turnaround bars on one shared linear scale (minutes). */
+  | { type: 'timeline'; items: { value: string; label: string; minutes: number }[]; scaleLabel?: string; caption?: string }
+  /** Lettered alternatives stacked at full width, e.g. options A to D from one review. */
+  | { type: 'choices'; items: { key: string; title: string; src: string }[]; background?: string; caption?: string }
+  /** Quiet bordered note, e.g. the limits of the work. */
+  | { type: 'note'; title?: string; text: string };
 
 export type CsSection = {
   id: string;
@@ -52,6 +64,8 @@ export type CaseStudy = {
   role?: string;
   /** Lead image under the header. */
   hero?: CsFigure;
+  /** Lead composite (backdrop + devices); used instead of `hero` when set. */
+  heroComposite?: CsComposite;
   /** Breadcrumb project name, e.g. "Nimbus". */
   project: string;
   meta: { label: string; values: string[] }[];
@@ -89,6 +103,48 @@ function Figure({ figure, className }: { figure: CsFigure; className?: string })
         )}
       </div>
       {figure.caption && <figcaption className="text-sm text-muted-foreground">{figure.caption}</figcaption>}
+    </figure>
+  );
+}
+
+/** Bars on one linear scale, so a 43-minute turnaround reads as a sliver beside a full day. */
+function Timeline({
+  items,
+  scaleLabel,
+  caption,
+}: {
+  items: { value: string; label: string; minutes: number }[];
+  scaleLabel?: string;
+  caption?: string;
+}) {
+  const max = Math.max(...items.map((i) => i.minutes));
+  return (
+    <figure className="flex flex-col gap-4">
+      <ol className="flex flex-col border-t border-border">
+        {items.map((item) => (
+          <li
+            key={item.label}
+            className="grid grid-cols-[84px_minmax(0,1fr)] items-center gap-x-5 gap-y-2 border-b border-border py-4 sm:grid-cols-[104px_minmax(0,1fr)]"
+          >
+            <span className="font-heading text-xl tracking-tight text-foreground sm:text-2xl">{item.value}</span>
+            <div className="flex min-w-0 flex-col gap-2">
+              <span className="text-sm text-foreground/85">{item.label}</span>
+              <span className="relative block h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden>
+                <span
+                  className="absolute inset-y-0 left-0 rounded-full bg-brand"
+                  style={{ width: `${Math.max((item.minutes / max) * 100, 1.5)}%` }}
+                />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {(scaleLabel || caption) && (
+        <figcaption className="flex flex-wrap justify-between gap-2 text-sm text-muted-foreground">
+          {caption && <span>{caption}</span>}
+          {scaleLabel && <span className="font-mono text-xs">{scaleLabel}</span>}
+        </figcaption>
+      )}
     </figure>
   );
 }
@@ -150,7 +206,7 @@ function Block({ block }: { block: CsBlock }) {
       );
     case 'steps':
       return (
-        <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <ol className={cn('grid grid-cols-1 gap-4', block.items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
           {block.items.map((st, i) => (
             <li key={st.title} className="flex flex-col gap-2 border border-border p-5">
               <span className="font-mono text-xs text-brand">{String(i + 1).padStart(2, '0')}</span>
@@ -162,10 +218,55 @@ function Block({ block }: { block: CsBlock }) {
       );
     case 'browser':
       return (
+        <LiveCarousel slides={block.tabs} aspect={block.aspect} designWidth={block.designWidth} caption={block.caption} />
+      );
+    case 'composite':
+      return <CompositeFigure composite={block.composite} />;
+    case 'tiles':
+      return (
+        <div className={cn('grid grid-cols-1 gap-4', block.columns === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
+          {block.items.map((item, i) => (
+            <div key={i} className="flex flex-col gap-2.5">
+              <CompositeFigure composite={item.composite} />
+              {item.title && <p className="text-sm font-medium text-foreground">{item.title}</p>}
+              {item.text && <p className="text-sm leading-relaxed text-muted-foreground">{item.text}</p>}
+            </div>
+          ))}
+        </div>
+      );
+    case 'timeline':
+      return <Timeline items={block.items} scaleLabel={block.scaleLabel} caption={block.caption} />;
+    case 'choices':
+      return (
         <figure className="flex flex-col gap-2.5">
-          <LiveBrowser tabs={block.tabs} aspect={block.aspect} designWidth={block.designWidth} />
+          <ol className="flex flex-col gap-3">
+            {block.items.map((c) => (
+              <li
+                key={c.key}
+                className="grid grid-cols-1 items-start gap-3 p-4 sm:grid-cols-[132px_minmax(0,1fr)] sm:gap-5 sm:p-5"
+                style={{ background: block.background ?? 'var(--color-muted)' }}
+              >
+                <p className="flex items-baseline gap-2.5 sm:flex-col sm:gap-1">
+                  <span className="font-heading text-2xl tracking-tight text-neutral-900">{c.key}</span>
+                  <span className="text-sm text-neutral-600">{c.title}</span>
+                </p>
+                <img
+                  src={c.src}
+                  alt={`Option ${c.key}: ${c.title}`}
+                  className="w-full rounded-[4px] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_10px_28px_rgba(0,0,0,0.08)]"
+                />
+              </li>
+            ))}
+          </ol>
           {block.caption && <figcaption className="text-sm text-muted-foreground">{block.caption}</figcaption>}
         </figure>
+      );
+    case 'note':
+      return (
+        <div className="flex flex-col gap-2 border-l-2 border-border py-1 pl-5">
+          {block.title && <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{block.title}</p>}
+          <p className="text-sm leading-relaxed text-muted-foreground">{block.text}</p>
+        </div>
       );
     case 'reflections':
       return (
@@ -250,7 +351,7 @@ export function CaseStudyPage({ study, workHref = '#' }: { study: CaseStudy; wor
   const active = useActiveSection(ids);
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div className="min-h-svh overflow-x-clip bg-background text-foreground">
       <header className="px-6 py-5 text-sm">
         <a href={workHref} target="_top" className="text-muted-foreground hover:text-foreground">
           Work
@@ -288,7 +389,11 @@ export function CaseStudyPage({ study, workHref = '#' }: { study: CaseStudy; wor
               {study.subtitle && <p className="text-lg leading-relaxed text-muted-foreground">{study.subtitle}</p>}
               {study.role && <p className="font-mono text-xs text-muted-foreground">{study.role}</p>}
             </div>
-            {study.hero && <Figure figure={study.hero} />}
+            {study.heroComposite ? (
+              <CompositeFigure composite={study.heroComposite} />
+            ) : (
+              study.hero && <Figure figure={study.hero} />
+            )}
             <dl className="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3">
               {study.meta.map((m) => (
                 <div key={m.label}>

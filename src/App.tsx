@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
 import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
@@ -8,10 +9,12 @@ import { LogoRoll } from '@/components/logos/logo-roll';
 import { ResumePage } from '@/components/resume/resume-page';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
+import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
-import { DEFAULT_INTRO } from '@/content/intro-statements';
+import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { ROLL_LOGOS } from '@/content/logos';
+import { withSuggestedCovers } from '@/content/project-covers';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
 
@@ -34,6 +37,7 @@ function useRoute() {
 }
 
 const toggleTheme = () => document.documentElement.classList.toggle('dark');
+const YEAR = new Date().getFullYear();
 
 const socials = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
@@ -51,19 +55,10 @@ function topNav(active: 'work' | 'about' | 'resume') {
 function Home() {
   return (
     <HomePage
-      name="Justin Girard"
-      statement={DEFAULT_INTRO}
-      cipher
-      backdrop="contour-tide"
-      currently={
-        <>
-          Freelance
-          <br />
-          in Greater Boston
-        </>
-      }
-      previously={<>Designed @ EventPipe, Scholastic and Pawlicy Advisor, and more.</>}
-      projects={FEATURED_PROJECTS.map((p) => ({ ...p, href: `#/work/${p.id}` }))}
+      {...HOME_PROPS}
+      {...HOME_MOTION}
+      // Suggested covers from Case Studies / Thumbnail Ideation (not final until Justin picks).
+      projects={withSuggestedCovers(FEATURED_PROJECTS).map((p) => ({ ...p, href: `#/work/${p.id}` }))}
       nav={topNav('work')}
       socials={socials}
       onToggleTheme={toggleTheme}
@@ -80,6 +75,7 @@ function Home() {
 
 function Work({ id }: { id: string }) {
   if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" />;
+  if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" />;
   const project = FEATURED_PROJECTS.find((p) => p.id === id);
   return (
     <CaseStudyPage
@@ -93,10 +89,12 @@ function About() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
       <SiteNav brand="JG" links={topNav('about')} onToggleTheme={toggleTheme} />
-      <main className={`${pageContainer} flex-1 pt-16 pb-24 sm:pt-20`}>
-        <AboutSection content={aboutWithOption('B')} />
-      </main>
-      <SiteFooter note={`© ${new Date().getFullYear()} Justin Girard`} links={socials} />
+      <AboutPageBackdrop>
+        <main className={`${pageContainer} flex-1 pt-16 sm:pt-20 ${ABOUT_BACKDROP_CLEARANCE}`}>
+          <AboutSection content={aboutWithOption('B')} />
+        </main>
+      </AboutPageBackdrop>
+      <SiteFooter note={`© ${YEAR} Justin Girard`} links={socials} />
     </div>
   );
 }

@@ -11,5 +11,5 @@ export const INTRO_STATEMENTS = [
   "I'm a product designer, and I build whatever app comes to mind.",
 ] as const;
 
-/** Copywriter's pick: closest to the rachelchen.tech feel and the personal About direction. */
-export const DEFAULT_INTRO = INTRO_STATEMENTS[1];
+/** Justin's pick (Dec 1 2026): intro 4, first person. (Copywriter's pick was line 2.) */
+export const DEFAULT_INTRO = INTRO_STATEMENTS[3];
