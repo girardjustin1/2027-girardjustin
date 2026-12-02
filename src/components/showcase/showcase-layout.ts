@@ -44,36 +44,94 @@ export function mosaicArea(W: number, H: number, reserve = 200): Rect {
   return { x: W * 0.0625, y: top, w: W * 0.875, h: Math.max(160, bottom - top) };
 }
 
+/** How tall the rows can be for a given arrangement, limited by the area's height and its widest row. */
+function rowHeight(rows: number[][], aspects: number[], area: Rect): number {
+  let rowH = (area.h - GAP * (rows.length - 1)) / rows.length;
+  for (const row of rows) {
+    const sum = row.reduce((acc, idx) => acc + aspects[idx], 0);
+    rowH = Math.min(rowH, (area.w - GAP * (row.length - 1)) / sum);
+  }
+  return rowH;
+}
+
+/** Splits a list into `parts` runs of near-equal length, the longer ones first. */
+function split(list: number[], parts: number): number[][] {
+  const out: number[][] = [];
+  let start = 0;
+  for (let i = 0; i < parts; i++) {
+    const size = Math.ceil((list.length - start) / (parts - i));
+    out.push(list.slice(start, start + size));
+    start += size;
+  }
+  return out;
+}
+
+/**
+ * Row arrangements that put one picture (`focus`) in the exact middle: an odd number of rows, and in
+ * the middle row as many pictures to its left as to its right. The other pictures keep their order
+ * around it. Returns the arrangement with the tallest rows; ties go to the more even one.
+ */
+function rowsAround(aspects: number[], area: Rect, focus: number): number[][] | null {
+  const n = aspects.length;
+  const others = aspects.map((_, i) => i).filter((i) => i !== focus);
+  let best: { rows: number[][]; rowH: number; spread: number; middle: number } | null = null;
+  for (const r of [1, 3, 5]) {
+    const side = (r - 1) / 2;
+    for (let m = 1; m <= n; m += 2) {
+      const rest = n - m;
+      if (side === 0 ? rest !== 0 : rest < side * 2) continue;
+      const above = Math.floor(rest / 2);
+      const half = (m - 1) / 2;
+      const rows = [
+        ...(side ? split(others.slice(0, above), side) : []),
+        [...others.slice(above, above + half), focus, ...others.slice(above + half, above + m - 1)],
+        ...(side ? split(others.slice(above + m - 1), side) : []),
+      ];
+      const rowH = rowHeight(rows, aspects, area);
+      const counts = rows.map((row) => row.length);
+      const spread = Math.max(...counts) - Math.min(...counts);
+      const better =
+        !best ||
+        rowH > best.rowH + 0.5 ||
+        (Math.abs(rowH - best.rowH) <= 0.5 && (spread < best.spread || (spread === best.spread && m > best.middle)));
+      if (better) best = { rows, rowH, spread, middle: m };
+    }
+  }
+  return best ? best.rows : null;
+}
+
 /**
  * Justified rows: every row has the same height, rows are centred, and the row count is whichever
- * gives the tallest pictures that still fit the area.
+ * gives the tallest pictures that still fit the area. With `focus` (a project's video), that picture
+ * sits in the exact middle of the mosaic and the others are arranged around it.
  */
-export function mosaicRects(aspects: number[], area: Rect): Rect[] {
+export function mosaicRects(aspects: number[], area: Rect, focus?: number): Rect[] {
   const n = aspects.length;
   if (n === 0) return [];
-  let best: { rows: number[][]; rowH: number } | null = null;
-  for (let r = 1; r <= Math.min(4, n); r++) {
-    const rows: number[][] = [];
-    let start = 0;
-    for (let i = 0; i < r; i++) {
-      const size = Math.ceil((n - start) / (r - i));
-      rows.push(Array.from({ length: size }, (_, k) => start + k));
-      start += size;
+  let rows: number[][] | null = focus != null && focus >= 0 && focus < n ? rowsAround(aspects, area, focus) : null;
+  if (!rows) {
+    let best: { rows: number[][]; rowH: number } | null = null;
+    const all = aspects.map((_, i) => i);
+    for (let r = 1; r <= Math.min(4, n); r++) {
+      const candidate = split(all, r);
+      const h = rowHeight(candidate, aspects, area);
+      if (!best || h > best.rowH + 0.5) best = { rows: candidate, rowH: h };
     }
-    let rowH = (area.h - GAP * (r - 1)) / r;
-    for (const row of rows) {
-      const sum = row.reduce((acc, idx) => acc + aspects[idx], 0);
-      rowH = Math.min(rowH, (area.w - GAP * (row.length - 1)) / sum);
-    }
-    if (!best || rowH > best.rowH + 0.5) best = { rows, rowH };
+    rows = best!.rows;
+    focus = undefined;
   }
-  const { rows, rowH } = best!;
+  const rowH = rowHeight(rows, aspects, area);
   const totalH = rows.length * rowH + GAP * (rows.length - 1);
   const y0 = area.y + (area.h - totalH) / 2;
   const out: Rect[] = new Array(n);
   rows.forEach((row, ri) => {
     const rowW = row.reduce((acc, idx) => acc + aspects[idx] * rowH, 0) + GAP * (row.length - 1);
     let x = area.x + (area.w - rowW) / 2;
+    if (focus != null && row.includes(focus)) {
+      // Pictures of slightly different shapes would leave the focus a little off: line it up exactly.
+      const before = row.slice(0, row.indexOf(focus)).reduce((acc, idx) => acc + aspects[idx] * rowH + GAP, 0);
+      x = area.x + area.w / 2 - before - (aspects[focus] * rowH) / 2;
+    }
     for (const idx of row) {
       const w = aspects[idx] * rowH;
       out[idx] = { x, y: y0 + ri * (rowH + GAP), w, h: rowH };

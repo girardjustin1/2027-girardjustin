@@ -97,8 +97,16 @@ export type ShowcaseProps = {
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 /** Spring rates (1/s): a slow one for settling and stepping, a quick one for following the hand. */
-const SOFT = 6.5;
-const FOLLOW = 16;
+const SOFT = 6;
+const FOLLOW = 9;
+/**
+ * How far the filmstrip travels for each pixel the wheel reports, and the most one wheel event may
+ * move it. Well under 1 so a swipe carries the row about one picture, not across the whole project.
+ */
+const WHEEL_GAIN = 0.4;
+const WHEEL_MAX = 180;
+/** Travel (px) that is enough to carry on to the next picture when the hand lets go. */
+const PUSH = 36;
 /** How far past the ends the strip may be pulled before it springs back. */
 const OVERPULL = 90;
 
@@ -413,8 +421,12 @@ export function Showcase({
   const reserve = Math.max(152, closedH + 40);
   const mosaics = useMemo(() => {
     const area = mosaicArea(W, H, reserve);
-    return aspects.map((a) => mosaicRects(a, area));
-  }, [aspects, W, H, reserve]);
+    // A project's video is the one thing that moves, so it takes the middle of the mosaic.
+    return aspects.map((a, pi) => {
+      const video = projects[pi].shots.findIndex((s) => s.kind === 'video');
+      return mosaicRects(a, area, video >= 0 ? video : undefined);
+    });
+  }, [aspects, projects, W, H, reserve]);
   const strips = useMemo(() => aspects.map((a) => filmstripLayout(a, W, H, reserve)), [aspects, W, H, reserve]);
   /** Which picture each cover shows, and every picture folded away under its cover. */
   const coverShots = useMemo(
@@ -676,7 +688,7 @@ export function Showcase({
     const { centres } = state.strips[state.project];
     const travelled = m.target - centres[m.anchor];
     let to = nearestShot(centres, m.target);
-    if (to === m.anchor && Math.abs(travelled) > 48) to = Math.min(centres.length - 1, Math.max(0, m.anchor + Math.sign(travelled)));
+    if (to === m.anchor && Math.abs(travelled) > PUSH) to = Math.min(centres.length - 1, Math.max(0, m.anchor + Math.sign(travelled)));
     m.following = false;
     m.target = centres[to];
     m.anchor = to;
@@ -808,7 +820,7 @@ export function Showcase({
       w.last = now;
       if (state.shot != null && !state.reduced) {
         const m = motion.current;
-        pull(m.target + d);
+        pull(m.target + Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, d * WHEEL_GAIN)));
         clearTimeout(m.idle);
         m.idle = setTimeout(settle, 130);
         return;

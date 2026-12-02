@@ -55,6 +55,31 @@ export const ClosesBackUnderTheCover = meta.story({
   },
 });
 
+/**
+ * A project's video sits in the exact middle of its mosaic, with the still pictures around it.
+ * It keeps its place in the order: in the filmstrip it is still the last picture.
+ */
+export const VideoInTheMiddle = meta.story({
+  args: { initial: { project: 5 } },
+  play: async ({ canvas }) => {
+    const video = canvas.getByRole('button', { name: /^Tablelist, picture 12 of 12/ });
+    const all = canvas.getAllByRole('button', { name: /^Tablelist, picture/ });
+    await waitFor(
+      () => {
+        const boxes = all.map((el) => el.getBoundingClientRect());
+        const left = Math.min(...boxes.map((b) => b.left));
+        const right = Math.max(...boxes.map((b) => b.right));
+        const top = Math.min(...boxes.map((b) => b.top));
+        const bottom = Math.max(...boxes.map((b) => b.bottom));
+        const box = video.getBoundingClientRect();
+        expect(Math.abs((box.left + box.right) / 2 - (left + right) / 2)).toBeLessThan(2);
+        expect(Math.abs((box.top + box.bottom) / 2 - (top + bottom) / 2)).toBeLessThan(2);
+      },
+      { timeout: 3000 },
+    );
+  },
+});
+
 /** A project already open. */
 export const Project = meta.story({ args: { initial: { project: 3 } } });
 
