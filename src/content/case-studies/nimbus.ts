@@ -1,4 +1,5 @@
 import type { CaseStudy } from '@/components/case-study/case-study';
+import type { LiveTab } from '@/components/case-study/live-frame';
 import concepta from '@/assets/case-studies/nimbus/04-concept-a.jpg';
 import dasStudio from '@/assets/case-studies/nimbus/das-studio.jpg';
 import dasV1 from '@/assets/case-studies/nimbus/das-v1.jpg';
@@ -26,6 +27,41 @@ import sgReportTable from '@/assets/case-studies/nimbus/sg-report-table.jpg';
  * about 150 assets / a thousand apps, used seven times, 101 of 140 commits. Start date: the profile
  * says July 2026, but design files and an NDA are dated March 2026.
  */
+const NIMBUS = 'https://girardjustin1.github.io/nimbus-v1';
+const das = (round: number, screen: string) => `${NIMBUS}/das/v${round}/#/${screen}`;
+const studio = (screen: string) => `${NIMBUS}/das-studio/v1/#/${screen}`;
+const story = (id: string) => `${NIMBUS}/iframe.html?id=${id}&viewMode=story`;
+
+/** Live DAS rounds, one tab per ideation cycle. */
+export const DAS_ROUND_TABS: LiveTab[] = [
+            { title: 'R1', url: 'nimbus-v1/das/v1 · Empty form', src: das(1, 'setup-empty') },
+            { title: 'R1 · alt', url: 'nimbus-v1/das/v1 · Audience sentence', src: das(1, 'targeting-sentence') },
+            { title: 'R2', url: 'nimbus-v1/das/v2 · Rail with errors', src: das(2, 'rail-validation-errors') },
+            { title: 'R3', url: 'nimbus-v1/das/v3 · Keywords modal', src: das(3, 'setup-keywords-modal') },
+            { title: 'R4', url: 'nimbus-v1/das/v4 · Full performance pivot', src: das(4, 'view-d-pivot') },
+            { title: 'R5', url: 'nimbus-v1/das/v5 · Campaigns table', src: das(5, 'campaigns') },
+            { title: 'R6', url: 'nimbus-v1/das/v6 · Sorted by pacing', src: das(6, 'campaigns-pacing-sorted') },
+          ];
+
+/** Live animated SVG ad formats, goal illustrations and DAS Studio previews. */
+export const DAS_MOTION_TABS: LiveTab[] = [
+            {
+              title: 'Ad formats',
+              url: 'nimbus-v1 · Imagery / Ad Formats',
+              src: story('design-system-imagery-assets-ad-formats--all-formats'),
+    designWidth: 960,
+            },
+            {
+              title: 'Goals',
+              url: 'nimbus-v1 · Imagery / Goal Illustrations',
+              src: story('design-system-imagery-assets-goal-illustrations--all-goals'),
+    designWidth: 960,
+            },
+            { title: 'Rewarded', url: 'nimbus-v1/das-studio · Rewarded video', src: studio('creative-rewarded') },
+            { title: 'Native', url: 'nimbus-v1/das-studio · Native', src: studio('creative-native') },
+            { title: 'Banner', url: 'nimbus-v1/das-studio · Banner moments', src: studio('preview-banner') },
+          ];
+
 const blue = '#dde9f6';
 const pink = '#f7e3ec';
 const teal = '#dcefee';
@@ -153,6 +189,27 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
             { src: dasV3, background: blue, aspect: '4 / 3', inset: true, caption: 'Round 3 · Oct 3' },
             { src: dasV6Setup, background: blue, aspect: '4 / 3', inset: true, caption: 'Round 6 · Oct 29' },
           ],
+        },
+        {
+          type: 'browser',
+          caption: 'Live rounds from the Nimbus Storybook. Click a tab to open that round; every round is still running.',
+          tabs: DAS_ROUND_TABS,
+        },
+      ],
+    },
+    {
+      id: 'motion',
+      label: 'Motion',
+      blocks: [
+        { type: 'heading', text: 'Ad formats that move' },
+        {
+          type: 'paragraph',
+          text: 'DAS Studio needed creative previews that moved. I built the ad formats as self-contained animated SVGs: banner, interstitial, rewarded video, native and a medium rectangle, each looping on CSS alone, plus four goal illustrations. They hold still when someone asks for reduced motion.',
+        },
+        {
+          type: 'browser',
+          caption: 'Live from the Nimbus Storybook and the DAS Studio concept.',
+          tabs: DAS_MOTION_TABS,
         },
       ],
     },

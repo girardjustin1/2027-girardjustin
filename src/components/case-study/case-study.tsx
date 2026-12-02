@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { LiveBrowser, type LiveTab } from './live-frame';
+
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
 /* ------------------------------------------------------------------ */
@@ -29,7 +31,9 @@ export type CsBlock =
   /** Big numbers row (carlthomasiv.com "Outcomes"). */
   | { type: 'stats'; items: { value: string; label: string }[] }
   /** Numbered cards, e.g. principles or a flow: 01 Title / text. */
-  | { type: 'steps'; items: { title: string; text?: string }[] };
+  | { type: 'steps'; items: { title: string; text?: string }[] }
+  /** Live screens in a React Bits Browser Window with tabs. */
+  | { type: 'browser'; tabs: LiveTab[]; caption?: string; aspect?: number; designWidth?: number };
 
 export type CsSection = {
   id: string;
@@ -155,6 +159,13 @@ function Block({ block }: { block: CsBlock }) {
             </li>
           ))}
         </ol>
+      );
+    case 'browser':
+      return (
+        <figure className="flex flex-col gap-2.5">
+          <LiveBrowser tabs={block.tabs} aspect={block.aspect} designWidth={block.designWidth} />
+          {block.caption && <figcaption className="text-sm text-muted-foreground">{block.caption}</figcaption>}
+        </figure>
       );
     case 'reflections':
       return (

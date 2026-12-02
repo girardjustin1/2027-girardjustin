@@ -206,25 +206,50 @@ function rollTide(): TideRandom {
   return {
     seed: Math.round(r() * 1000),
     wavelength: 1.0 + r() * 0.9, // 1.0–1.9: shorter chop to long rolling swells
-    choppiness: 0.4 + r() * 0.4, // 0.4–0.8
+    choppiness: 0.55 + r() * 0.4, // 0.55–0.95: sharper crests, more foam lines
     windAngle: -30 + r() * 60, // -30°–30°
-    baseHeight: 0.6 + r() * 0.45, // 0.6–1.05
+    baseHeight: 0.95 + r() * 0.5, // 0.95–1.45: bigger swells than the default
     phaseA: r() * Math.PI * 2,
     phaseB: r() * Math.PI * 2,
   };
 }
 
-/** Wave height that slowly rises and falls on two overlapping cycles, so swells never repeat. */
+/** Smooth 0→1→0 bump over a swell set: rises for `rise` seconds, settles for `fall` seconds. */
+function swellEnvelope(t: number, rise: number, fall: number) {
+  if (t <= 0 || t >= rise + fall) return 0;
+  const ease = (x: number) => x * x * (3 - 2 * x); // smoothstep
+  return t < rise ? ease(t / rise) : ease(1 - (t - rise) / fall);
+}
+
+/**
+ * Wave height that breathes on two overlapping slow cycles, plus occasional "sets":
+ * every 10–20 s a bigger swell builds over ~3 s and settles over ~5 s.
+ */
 function useBreathingHeight(t: TideRandom, enabled: boolean) {
   const [height, setHeight] = useState(t.baseHeight);
   useEffect(() => {
     if (!enabled || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const start = performance.now();
+    let nextSet = 4 + Math.random() * 6; // first set soon after load
+    let setStart = -1;
+    let setAmp = 0;
     const id = window.setInterval(() => {
       const s = (performance.now() - start) / 1000;
-      const k = 1 + 0.35 * Math.sin(s * 0.11 + t.phaseA) + 0.15 * Math.sin(s * 0.29 + t.phaseB);
-      setHeight(Math.max(0.2, t.baseHeight * k));
-    }, 60);
+      if (setStart < 0 && s >= nextSet) {
+        setStart = s;
+        setAmp = 0.6 + Math.random() * 0.6; // set swells 1.6x–2.2x
+      }
+      let set = 0;
+      if (setStart >= 0) {
+        set = swellEnvelope(s - setStart, 3, 5);
+        if (s - setStart >= 8) {
+          setStart = -1;
+          nextSet = s + 10 + Math.random() * 10;
+        }
+      }
+      const breathe = 1 + 0.3 * Math.sin(s * 0.11 + t.phaseA) + 0.15 * Math.sin(s * 0.29 + t.phaseB);
+      setHeight(Math.min(2.8, Math.max(0.3, t.baseHeight * breathe * (1 + setAmp * set))));
+    }, 50);
     return () => window.clearInterval(id);
   }, [t, enabled]);
   return height;
@@ -243,7 +268,7 @@ export function TideBackdrop({
   const [tide] = useState<TideRandom>(() =>
     randomize
       ? rollTide()
-      : { seed: 0, wavelength: 1.3, choppiness: 0.6, windAngle: 0, baseHeight: 0.8, phaseA: 0, phaseB: 0 },
+      : { seed: 0, wavelength: 1.3, choppiness: 0.7, windAngle: 0, baseHeight: 1.1, phaseA: 0, phaseB: 0 },
   );
   const waveHeight = useBreathingHeight(tide, randomize);
 
@@ -252,7 +277,7 @@ export function TideBackdrop({
       <ContourTide
         className="pointer-events-auto h-full w-full"
         backgroundColor={dark ? '#0a0a0a' : '#ffffff'}
-        colors={dark ? ['#3a3a44', '#8a8a98'] : ['#e4e6ec', '#aab0bc']}
+        colors={dark ? ['#3a3a44', '#9a9aa8'] : ['#dfe2e9', '#959cab']}
         density={0.7}
         particleSize={0.9}
         seed={tide.seed}
@@ -260,9 +285,9 @@ export function TideBackdrop({
         choppiness={tide.choppiness}
         wavelength={tide.wavelength}
         windAngle={tide.windAngle}
-        horizon={0.42}
-        glow={0.2}
-        foam={0.6}
+        horizon={0.36}
+        glow={0.22}
+        foam={0.9}
         speed={0.45}
         parallax={0.4}
         swell={0.6}
