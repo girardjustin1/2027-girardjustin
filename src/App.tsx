@@ -18,10 +18,12 @@ import { ROLL_LOGOS } from '@/content/logos';
 import { withSuggestedCovers } from '@/content/project-covers';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
+import { Showcase } from '@/components/showcase/showcase';
+import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume
+ * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume  #/showcase
  */
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
@@ -132,6 +134,8 @@ export default function App() {
   const route = useRoute();
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
   if (route === '/about') return <About />;
+  // New base under review: the one-screen showcase, filled with the old-site work.
+  if (route === '/showcase') return <Showcase {...LEGACY_SHOWCASE} />;
   if (route === '/resume') return <Resume />;
   return <Home />;
 }

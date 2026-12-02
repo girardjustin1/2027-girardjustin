@@ -1,0 +1,78 @@
+import { LogoMark } from '@/components/logos/logo-mark';
+import type { ShowcaseAboutBlock, ShowcaseProject, ShowcaseProps } from '@/components/showcase/showcase';
+
+import { ABOUT_OPTIONS } from './about-options';
+import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
+import { ROLL_LOGOS } from './logos';
+
+/**
+ * The Showcase filled with the work from the old girardjustin.com.
+ * Pictures: old-site slides. Panel copy: approved lines from master-experience.md (see legacy-site.ts).
+ * About copy: Option A from the GJ Copywriter Agent (Dec 1 2026), already checked.
+ */
+export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((p) => ({
+  id: p.slug,
+  name: p.name,
+  category: p.category,
+  years: p.years || undefined,
+  cover: {
+    src: p.shots[p.cover].src,
+    alt: p.shots[p.cover].alt,
+    position: p.coverPosition,
+  },
+  shots: p.shots.map((s) => ({ id: s.id, kind: s.kind, src: s.src, thumb: s.thumb, w: s.w, h: s.h, alt: s.alt })),
+  sections: [
+    { label: 'Outcomes', kind: 'list', items: p.outcomes },
+    { label: 'Services', kind: 'pills', items: p.services },
+    { label: 'Engagement', kind: 'text', items: [p.engagement] },
+    { label: 'Role', kind: 'text', items: [p.role] },
+  ],
+}));
+
+/** The six principle titles from the old About page, verbatim. */
+const APPROACH = LEGACY_COPY.about.blocks
+  .map((b) => b.text)
+  .filter((t) =>
+    ['One Team', 'Proactive by Nature', 'Progress Over Perfection', 'Hands-On Prototyping', 'Scaling to Fit', 'Long-Term Value'].includes(t),
+  );
+
+export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
+  { kind: 'text', paragraphs: [...ABOUT_OPTIONS.A.paragraphs] },
+  {
+    kind: 'node',
+    label: 'Worked with',
+    node: (
+      <ul className="grid grid-cols-4 gap-x-5 gap-y-4 text-foreground/45">
+        {ROLL_LOGOS.map((logo) => (
+          <li key={logo.id}>
+            <LogoMark id={logo.id} name={logo.name} className="h-5" />
+          </li>
+        ))}
+      </ul>
+    ),
+  },
+  {
+    kind: 'columns',
+    columns: [
+      { label: 'Approach', items: APPROACH },
+      { label: 'Mostly sports', items: ['Fantasy sports', 'Sports media', 'Golf'] },
+    ],
+  },
+  { kind: 'pills', label: 'Services', items: ['Product design', 'Design systems', 'Advertising', 'Motion graphics', 'Visual branding'] },
+  {
+    kind: 'links',
+    label: 'Contact',
+    lines: [
+      { text: 'Based in Greater Boston' },
+      { text: 'Find me on', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' }] },
+    ],
+  },
+];
+
+export const LEGACY_SHOWCASE: ShowcaseProps = {
+  brand: LEGACY_COPY.home.hero[0].text,
+  tagline: LEGACY_COPY.home.hero[1].text,
+  leftLink: { label: 'Resume', href: '#/resume' },
+  projects: LEGACY_SHOWCASE_PROJECTS,
+  about: LEGACY_SHOWCASE_ABOUT,
+};

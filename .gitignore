@@ -32,3 +32,6 @@ dist-ssr
 storybook-static
 
 *storybook.log
+
+# Old-site About collage: personal and family photos. Stays local until Justin OKs it for the public repo.
+src/assets/legacy/site/about-image.webp

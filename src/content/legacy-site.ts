@@ -1,0 +1,246 @@
+import { LEGACY_COPY } from './legacy-copy';
+import { LEGACY_SHOTS, type LegacyShotData } from './legacy-shots';
+
+/**
+ * Everything captured from the old girardjustin.com (Framer, two pages) on Dec 2 2026.
+ *
+ * - Imagery: src/assets/legacy/<project>/ (web copies). Full-size originals are outside the repo in the
+ *   workspace folder Assets/old-portfolio-site-2025/.
+ * - Old copy: LEGACY_COPY, verbatim, archive only.
+ * - Panel copy (outcomes, services, engagement) is NOT the old copy. It is taken from
+ *   Resume-Master/master-experience.md (approved wording) so the numbers match the master profile.
+ *   Bullets are used whole or cut at a clause; nothing is added. The GJ Copywriter Agent owns the final
+ *   wording. Cheers Cash is not in master-experience.md, so its lines come from the [PORTFOLIO] facts in
+ *   justin-master-profile.md and its title and dates are still unconfirmed.
+ */
+
+const files = import.meta.glob('../assets/legacy/**/*.{webp,svg,mp4}', {
+  eager: true,
+  query: '?url',
+  import: 'default',
+}) as Record<string, string>;
+
+/** True when the file is in this checkout (one file is deliberately kept out of the public repo). */
+export function hasLegacyAsset(path: string): boolean {
+  return `../assets/legacy/${path}` in files;
+}
+
+/** URL of a captured file, e.g. legacyAsset('toweriq/01.webp'). */
+export function legacyAsset(path: string): string {
+  const url = files[`../assets/legacy/${path}`];
+  if (!url) throw new Error(`Missing legacy asset: ${path}`);
+  return url;
+}
+
+export type LegacyShot = LegacyShotData & {
+  id: string;
+  /** Full-size web copy (1920px wide) or the video file. */
+  src: string;
+  /** 800px copy for grids, or the video poster. */
+  thumb: string;
+};
+
+export type LegacyProject = {
+  slug: keyof typeof LEGACY_COPY.home.projects;
+  name: string;
+  /** Short line under the cover. */
+  category: string;
+  /** Empty when the dates are not confirmed. */
+  years: string;
+  role: string;
+  logo: string;
+  /** Index into shots used as the cover, plus where to anchor the 4:5 crop. */
+  cover: number;
+  coverPosition?: string;
+  shots: LegacyShot[];
+  outcomes: string[];
+  services: string[];
+  engagement: string;
+  oldCopy: { headline: string; paragraphs: readonly string[] };
+  /** Where the old copy or imagery disagrees with the master profile, or needs Justin's call. */
+  flags: string[];
+};
+
+function shots(slug: string): LegacyShot[] {
+  return LEGACY_SHOTS[slug].map((s) => ({
+    ...s,
+    id: `${slug}-${s.n}`,
+    src: legacyAsset(s.kind === 'video' ? `${slug}/${s.n}.mp4` : `${slug}/${s.n}.webp`),
+    thumb: legacyAsset(s.kind === 'video' ? `${slug}/${s.n}-poster.webp` : `${slug}/${s.n}-sm.webp`),
+  }));
+}
+
+type ProjectInput = Omit<LegacyProject, 'logo' | 'shots' | 'oldCopy'>;
+
+function project(input: ProjectInput): LegacyProject {
+  return {
+    ...input,
+    logo: legacyAsset(`${input.slug}/logo.svg`),
+    shots: shots(input.slug),
+    oldCopy: LEGACY_COPY.home.projects[input.slug],
+  };
+}
+
+export const LEGACY_PROJECTS: LegacyProject[] = [
+  project({
+    slug: 'fusion-worldwide',
+    name: 'Fusion Worldwide',
+    category: 'Electronic Components',
+    years: '2023-2024',
+    role: 'Freelance Product Designer',
+    cover: 0,
+    outcomes: [
+      'Cut design-system ticket processing time 95%, from 2–6 weeks to 1–2 days',
+      'Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity',
+      'Built a scalable Figma design foundation by converting 1,000+ assets from Sketch',
+    ],
+    services: ['Design System', 'Product Design', 'E-commerce Design', 'Rebrand', 'Prototyping'],
+    engagement:
+      'Freelance product design for Fusion Worldwide and its sister brands Rocketchips and Prosemi. Delivered the Fusion Worldwide rebrand in partnership with the creative lead at the agency Big Human.',
+    flags: [
+      'Old copy says "As the internal UX/UI designer". The master profile settles this as freelance (Freelance Product Designer).',
+      '"cut ticket processing times by 95%" matches the master profile (2–6 weeks to 1–2 days).',
+    ],
+  }),
+  project({
+    slug: 'pawlicy-advisor',
+    name: 'Pawlicy Advisor',
+    category: 'Pet Insurance',
+    years: '2019-2020',
+    role: 'Principal Designer',
+    cover: 7,
+    outcomes: [
+      'Raised conversion from 9% to 22% on the pet insurance comparison flow',
+      'Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads',
+      'Contributed to a $6.5M Series A',
+    ],
+    services: ['Product Design', 'User Experience', 'Ad Creative', 'Marketing Materials'],
+    engagement:
+      'Employee number three at a consumer pet insurance marketplace, working directly with the CEO and CTO. Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools.',
+    flags: [
+      'Old copy says "a 66% reduction in customer acquisition costs". The master profile says do NOT use this; the confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
+      'Old copy says the work "helped Pawlicy Advisor secure $6.5M in Series A funding" and "Fetching $6.5M in Series A funding". Approved wording is "Contributed to a $6.5M Series A".',
+      'Old copy says "a 9-22% boost in conversion rates". The confirmed fact is conversion went from 9% to 22%.',
+      'Image 12 shows people at a trade show booth.',
+    ],
+  }),
+  project({
+    slug: 'cheers-cash',
+    name: 'Cheers Cash',
+    category: 'Sports Cashback',
+    years: '',
+    role: 'Title to confirm',
+    cover: 0,
+    outcomes: [
+      'Led branding, user experience and product development for several minimum viable products',
+      'Covered a desktop web app, a Chrome extension and an iPhone app',
+      'Resulted in a Shopify app piloted by 25 brands',
+    ],
+    services: ['Branding', 'User Experience', 'Product Development', 'Prototyping'],
+    engagement:
+      'Led branding, user experience and product development for several minimum viable products: a desktop web app, a Chrome extension and an iPhone app.',
+    flags: [
+      'Title, dates and whether this was freelance are still [CONFIRM] in the master profile, so no years are shown.',
+      'Standing decision: Cheers Cash is left off the resume. Justin decides whether it belongs on the new site.',
+      'Old copy names two pilot brands. Imagery shows third-party brands: a baseball team, a furniture retailer, a TV news still and retailer logos.',
+    ],
+  }),
+  project({
+    slug: 'toweriq',
+    name: 'TowerIQ',
+    category: 'Commercial Insurance',
+    years: '2017-2018',
+    role: 'Principal Designer (Freelance)',
+    cover: 0,
+    outcomes: [
+      'Helped TowerIQ secure $2M in seed funding',
+      'Overhauled the first version of its commercial insurance brokerage app',
+      'Created a new brand identity, marketing website and sales pitch decks',
+    ],
+    services: ['Product Design', 'Brand Identity', 'Marketing Website', 'Pitch Decks'],
+    engagement:
+      'Freelance side engagement alongside Barstool Sports for a commercial insurance brokerage startup, acquired by ReSource Pro in 2022.',
+    flags: [
+      'Old copy presents this as a Principal Designer role. The master profile keeps "(Freelance)": a side engagement during Barstool Sports.',
+      'Old copy names two investors. Imagery shows carrier logos, a broker brand and team headshots.',
+      'Old copy says the redesign led to the acquisition ("ultimately leading to its acquisition"). The master profile only states TowerIQ was acquired by ReSource Pro in 2022.',
+    ],
+  }),
+  project({
+    slug: 'one-bite',
+    name: 'One Bite',
+    category: 'Barstool Sports',
+    years: '2018',
+    role: 'Interdisciplinary Art Director',
+    cover: 5,
+    outcomes: [
+      'Launched the One Bite iOS app in six weeks',
+      'Reached 175,000 downloads in the first few months',
+      'Reached 10,000+ pizza orders in the first few months',
+    ],
+    services: ['Product Design', 'Product Management'],
+    engagement:
+      'Launched the One Bite iOS app in six weeks by acting as both lead product designer and product manager, working with the Barstool Sports leadership team and the CTO.',
+    flags: [
+      'Old copy names two people and two sponsors. Portfolio rule so far: no personal names in copy.',
+      'Imagery shows a public figure in the app screens, an app icon with his face, and a press article screenshot.',
+      'Never imply Justin wrote the One Bite app code (copywriter note, Dec 1 2026).',
+      '"working with the Barstool Sports leadership team" replaces the two names in the approved bullet. Copywriter to confirm the wording.',
+    ],
+  }),
+  project({
+    slug: 'tablelist',
+    name: 'Tablelist',
+    category: 'Events and Venues',
+    years: '2014-2017',
+    role: 'Principal Designer',
+    cover: 0,
+    outcomes: [
+      'Grew organic search traffic 2,100%',
+      'Delivered a 400% return on investment in six months',
+      'Redesigned the iOS and Android promoter apps, bottle service, ticketing and reservations',
+    ],
+    services: ['Product Design', 'Brand Identity', 'Platform Redesign', 'Promoter Apps'],
+    engagement:
+      'Full-time principal designer for an event and venue discovery platform in Greater Boston. Laid the groundwork for integration with NightPro venue management software.',
+    flags: [
+      'Standing decision: Tablelist goes on the resume only when relevant to the job. Justin decides for the site.',
+      'Imagery shows performers, event artwork and nightlife photography of people.',
+    ],
+  }),
+];
+
+/** Site-wide files from the old site that do not belong to one project. */
+export const LEGACY_SITE_FILES: { file: string; label: string; note?: string }[] = [
+  {
+    file: 'site/about-image.webp',
+    label: 'About page image',
+    note: 'A collage of personal and family photos. Kept out of the public repo (.gitignore) until Justin says otherwise.',
+  },
+  {
+    file: 'site/about-logo-ticker.svg',
+    label: 'About page logo strip',
+    note: 'Includes logos that are not in the master profile. See status "confirm" in src/content/logos.ts.',
+  },
+  { file: 'site/icon-one-team.svg', label: 'Icon: One Team' },
+  { file: 'site/icon-proactive.svg', label: 'Icon: Proactive by Nature' },
+  { file: 'site/icon-progress.svg', label: 'Icon: Progress Over Perfection' },
+  { file: 'site/icon-prototyping.svg', label: 'Icon: Hands-On Prototyping' },
+  { file: 'site/icon-scaling.svg', label: 'Icon: Scaling to Fit' },
+  { file: 'site/icon-long-term.svg', label: 'Icon: Long-Term Value' },
+  { file: 'site/arrow-back.svg', label: 'Carousel arrow: back' },
+  { file: 'site/arrow-next.svg', label: 'Carousel arrow: next' },
+  { file: 'site/og-image.webp', label: 'Social share image' },
+  { file: 'site/favicon.webp', label: 'Favicon (32px)' },
+];
+
+/** Flags on the old copy that are not tied to one project. */
+export const LEGACY_FLAGS: string[] = [
+  'Hero and About say the design systems "secure funding" and that the work "helped them raise $2M in seed funding and $6.5M in Series A". Approved wording for Pawlicy Advisor is "Contributed to a $6.5M Series A".',
+  'About says "Over the last 10+ years". The approved About copy (Dec 1 2026) says 20 years in technology.',
+  'Old copy says "husband and father of two". The copywriter\'s locked term is "dad of two".',
+  'The pages show an email address. It is left out of this repo because the repo is public.',
+  'Filler the writing rules cut: seamlessly, impactful, streamlined, "drive growth".',
+];
+
+export { LEGACY_COPY };
