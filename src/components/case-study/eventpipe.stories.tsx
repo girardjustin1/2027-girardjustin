@@ -9,6 +9,8 @@ import {
   EVENTPIPE_SYSTEM,
 } from '@/content/case-studies/eventpipe';
 
+import { CASE_STUDY_BAR, StoryNav } from '@/components/site/story-nav';
+
 import { CaseStudyPage } from './case-study';
 import { LiveCarousel } from './live-carousel';
 
@@ -20,7 +22,7 @@ const meta = preview.meta({
   title: 'Case Studies/EventPipe',
   component: CaseStudyPage,
   parameters: { layout: 'fullscreen' },
-  args: { study: EVENTPIPE_SPEED, workHref: '/?path=/story/pages-home--default' },
+  args: { study: EVENTPIPE_SPEED, workHref: '/?path=/story/pages-home--default', topBar: <StoryNav active="work" className={CASE_STUDY_BAR} /> },
 });
 
 /** A · Speed-led: five timed requests, 43 minutes to about 24 hours. The copywriter's pick. */

@@ -1,17 +1,12 @@
 import preview from '../../../.storybook/preview';
 
-import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
+import { pageContainer, SiteFooter } from '@/components/site/site-shell';
+import { StoryNav } from '@/components/site/story-nav';
 import { aboutWithOption } from '@/content/about-options';
 import { JUSTIN_ABOUT, JUSTIN_ABOUT_PHOTO_BW } from '@/content/justin-about';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from './about-page-backdrop';
 import { AboutSection } from './about-section';
-
-const nav = [
-  { label: 'Work', href: '#work' },
-  { label: 'About', href: '#about', active: true },
-  { label: 'Resume', href: '#resume' },
-];
 
 const meta = preview.meta({
   title: 'Pages/About',
@@ -57,9 +52,7 @@ export const WithoutHighlights = meta.story({
   decorators: [contained],
 });
 
-const pageNav = (
-  <SiteNav brand="JG" links={nav} onToggleTheme={() => document.documentElement.classList.toggle('dark')} />
-);
+const pageNav = <StoryNav active="about" />;
 const pageFooter = (
   <SiteFooter
     note="© 2026 Justin Girard"

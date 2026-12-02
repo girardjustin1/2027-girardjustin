@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { SunMoon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -11,26 +11,145 @@ export const pageContainer = 'mx-auto w-full max-w-5xl px-6 sm:px-10';
 
 const navText = 'font-mono text-[11px] uppercase tracking-[0.08em] sm:text-xs sm:tracking-[0.12em]';
 
+/* ------------------------------------------------------------------ */
+/* Brand: initials that decode into the full name                      */
+/* ------------------------------------------------------------------ */
+
+const REDUCED_QUERY = '(prefers-reduced-motion: reduce)';
+const subscribeReduced = (notify: () => void) => {
+  const media = window.matchMedia(REDUCED_QUERY);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
+
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+const noise = (target: string, from: number, to: number) => {
+  let out = '';
+  for (let i = from; i < to; i++) out += target[i] === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+  return out;
+};
+
+/**
+ * Shows `short` ("JG"); on hover or keyboard focus it decodes into `full` ("Justin Girard"), the
+ * same scramble-then-resolve motion as the home headline, and folds back on leave. The link's
+ * accessible name is always the full name. With reduced motion the text swaps without scrambling.
+ */
+export function BrandReveal({
+  short,
+  full,
+  href = '/',
+  target,
+  className,
+}: {
+  short: string;
+  full: string;
+  href?: string;
+  target?: string;
+  className?: string;
+}) {
+  const reduced = useSyncExternalStore(
+    subscribeReduced,
+    () => window.matchMedia(REDUCED_QUERY).matches,
+    () => false,
+  );
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState({ solved: short, scrambled: '' });
+  const shown = useRef(short.length);
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const goal = open ? full : short;
+    const fromLen = shown.current;
+    const duration = reduced ? 0 : open ? 620 : 360;
+    const start = performance.now();
+    let raf = 0;
+    let lastDraw = 0;
+    const tick = (now: number) => {
+      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
+      if (t >= 1) {
+        shown.current = goal.length;
+        setView({ solved: goal, scrambled: '' });
+        return;
+      }
+      // Redraw the scramble about 25 times a second, like the headline.
+      if (now - lastDraw > 40) {
+        lastDraw = now;
+        const eased = 1 - (1 - t) * (1 - t);
+        const len = Math.round(fromLen + (goal.length - fromLen) * eased);
+        const solvedCount = Math.min(len, Math.floor(goal.length * t));
+        shown.current = len;
+        setView({ solved: goal.slice(0, solvedCount), scrambled: noise(goal, solvedCount, len) });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [open, full, short, reduced]);
+
+  return (
+    <a
+      href={href}
+      target={target}
+      aria-label={full}
+      onMouseEnter={() => setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+      onFocus={() => setOpen(true)}
+      onBlur={() => setOpen(false)}
+      className={cn('font-mono text-sm tracking-wide whitespace-pre text-foreground', className)}
+    >
+      <span aria-hidden>
+        {view.solved}
+        <span className="text-muted-foreground/70">{view.scrambled}</span>
+      </span>
+    </a>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Global nav                                                          */
+/* ------------------------------------------------------------------ */
+
+/** The global top bar: brand on the left, page links and the theme switch on the right. */
 export function SiteNav({
   brand,
+  brandName,
+  homeHref = '/',
   links,
+  linkTarget,
   onToggleTheme,
+  className,
 }: {
   brand: ReactNode;
+  /** Full name the brand decodes into on hover or focus (needs a text `brand`, e.g. "JG"). */
+  brandName?: string;
+  homeHref?: string;
   links: NavLink[];
+  /** Link target for brand and links, e.g. "_top" when the nav sits inside a Storybook iframe. */
+  linkTarget?: string;
   onToggleTheme?: () => void;
+  /** Overrides the container width and padding so the bar lines up with the page below it. */
+  className?: string;
 }) {
   return (
-    <nav className={cn(pageContainer, 'flex h-16 items-center justify-between gap-4')}>
-      <a href="/" className="font-mono text-sm tracking-wide text-foreground">
-        {brand}
-      </a>
+    <nav aria-label="Primary" className={cn(pageContainer, 'relative flex h-16 items-center justify-between gap-4', className)}>
+      {brandName && typeof brand === 'string' ? (
+        <BrandReveal short={brand} full={brandName} href={homeHref} target={linkTarget} />
+      ) : (
+        <a href={homeHref} target={linkTarget} className="font-mono text-sm tracking-wide text-foreground">
+          {brand}
+        </a>
+      )}
       <div className="flex min-w-0 items-center gap-4 sm:gap-8">
         <ul className="flex items-center gap-4 sm:gap-7">
           {links.map((link) => (
             <li key={link.href}>
               <a
                 href={link.href}
+                target={linkTarget}
                 aria-current={link.active ? 'page' : undefined}
                 className={cn(
                   navText,

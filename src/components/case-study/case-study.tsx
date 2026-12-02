@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -346,13 +346,23 @@ export function CaseStudyToc({ sections, active }: { sections: CsSection[]; acti
 /* ------------------------------------------------------------------ */
 
 /** Case study page modelled on rachelchen.tech: breadcrumb, sticky TOC, title + meta, sectioned story. */
-export function CaseStudyPage({ study, workHref = '#' }: { study: CaseStudy; workHref?: string }) {
+export function CaseStudyPage({
+  study,
+  workHref = '#',
+  topBar,
+}: {
+  study: CaseStudy;
+  workHref?: string;
+  /** The global nav (SiteNav), rendered above the breadcrumb. */
+  topBar?: ReactNode;
+}) {
   const ids = study.sections.map((s) => s.id);
   const active = useActiveSection(ids);
 
   return (
     <div className="min-h-svh overflow-x-clip bg-background text-foreground">
-      <header className="px-6 py-5 text-sm">
+      {topBar}
+      <header className={cn('text-sm', topBar ? 'mx-auto w-full max-w-[1100px] px-6 pt-6' : 'px-6 py-5')}>
         <a href={workHref} target="_top" className="text-muted-foreground hover:text-foreground">
           Work
         </a>

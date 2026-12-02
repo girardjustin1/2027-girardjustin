@@ -16,6 +16,10 @@ export type ResumePageProps = {
   /** Optional Tools block shown between Experience and Skills (e.g. the App Dock). */
   tools?: ReactNode;
   brand?: ReactNode;
+  /** Where the brand links to. */
+  homeHref?: string;
+  /** Link target for the nav, e.g. "_top" inside a Storybook iframe. */
+  linkTarget?: string;
   nav?: NavLink[];
   footerNote?: ReactNode;
   footerLinks?: FooterLink[];
@@ -27,6 +31,8 @@ export function ResumePage({
   data,
   tools,
   brand = 'JG',
+  homeHref,
+  linkTarget,
   nav = [],
   footerNote,
   footerLinks,
@@ -34,7 +40,14 @@ export function ResumePage({
 }: ResumePageProps) {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <SiteNav brand={brand} links={nav} onToggleTheme={onToggleTheme} />
+      <SiteNav
+        brand={brand}
+        brandName={data.name}
+        homeHref={homeHref}
+        linkTarget={linkTarget}
+        links={nav}
+        onToggleTheme={onToggleTheme}
+      />
       <main className={cn(pageContainer, 'flex-1 pt-16 pb-24 sm:pt-20')}>
         <ResumeBody data={data} tools={tools} />
       </main>

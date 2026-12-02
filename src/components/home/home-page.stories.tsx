@@ -2,6 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { STORY_LINKS, storyNavLinks } from '@/components/site/story-nav';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { INTRO_STATEMENTS } from '@/content/intro-statements';
 
@@ -18,11 +19,10 @@ const meta = preview.meta({
     ...HOME_PROPS,
     // First card opens the case study template so the flow can be clicked through.
     projects: HOME_PROPS.projects.map((p, i) => (i === 0 ? { ...p, href: CASE_STUDY_STORY } : p)),
-    nav: [
-      { label: 'Work', href: '#', active: true },
-      { label: 'About', href: '#about' },
-      { label: 'Resume', href: '#resume' },
-    ],
+    // Global top bar; links open the matching stories.
+    nav: storyNavLinks('work'),
+    homeHref: STORY_LINKS.work,
+    linkTarget: '_top',
     onToggleTheme: () => document.documentElement.classList.toggle('dark'),
   },
   argTypes: {
@@ -44,6 +44,7 @@ const meta = preview.meta({
       description: "Caption / list title intro. 'auto' follows the statement effect.",
     },
     workLayout: { control: 'inline-radio', options: ['grid', 'list'] },
+    navStyle: { control: 'inline-radio', options: ['top', 'side'] },
     backdrop: { control: 'inline-radio', options: ['none', 'contour-tide'] },
   },
 });
@@ -142,3 +143,6 @@ export const CardsBlurScale = meta.story({ args: { ...cards, cardReveal: 'blur-s
 
 /** Thumbnails resolve from large pixels to full detail (2D canvas, one-shot). Pairs with the cipher text. */
 export const CardsPixelate = meta.story({ args: { ...cards, cardReveal: 'pixelate' } });
+
+/** The earlier layout: name at the top left and the links down the left edge. */
+export const SideNavLayout = meta.story({ args: { navStyle: 'side', backdrop: 'contour-tide' } });

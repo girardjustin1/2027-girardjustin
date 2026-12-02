@@ -60,6 +60,7 @@ function Home() {
       // Suggested covers from Case Studies / Thumbnail Ideation (not final until Justin picks).
       projects={withSuggestedCovers(FEATURED_PROJECTS).map((p) => ({ ...p, href: `#/work/${p.id}` }))}
       nav={topNav('work')}
+      homeHref="#/"
       socials={socials}
       onToggleTheme={toggleTheme}
       beforeFooter={
@@ -73,14 +74,27 @@ function Home() {
   );
 }
 
+/** The global bar, sized to the case study container. */
+const workBar = (
+  <SiteNav
+    brand="JG"
+    brandName="Justin Girard"
+    homeHref="#/"
+    links={topNav('work')}
+    onToggleTheme={toggleTheme}
+    className="max-w-[1100px] px-6 sm:px-6"
+  />
+);
+
 function Work({ id }: { id: string }) {
-  if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" />;
-  if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" />;
+  if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" topBar={workBar} />;
+  if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" topBar={workBar} />;
   const project = FEATURED_PROJECTS.find((p) => p.id === id);
   return (
     <CaseStudyPage
       study={{ ...SAMPLE_CASE_STUDY, project: project?.name ?? 'Project', title: `${project?.name ?? 'Project'}: case study coming soon` }}
       workHref="#/"
+      topBar={workBar}
     />
   );
 }
@@ -88,7 +102,7 @@ function Work({ id }: { id: string }) {
 function About() {
   return (
     <div className="flex min-h-svh flex-col bg-background text-foreground">
-      <SiteNav brand="JG" links={topNav('about')} onToggleTheme={toggleTheme} />
+      <SiteNav brand="JG" brandName="Justin Girard" homeHref="#/" links={topNav('about')} onToggleTheme={toggleTheme} />
       <AboutPageBackdrop>
         <main className={`${pageContainer} flex-1 pt-16 sm:pt-20 ${ABOUT_BACKDROP_CLEARANCE}`}>
           <AboutSection content={aboutWithOption('B')} />
@@ -105,6 +119,7 @@ function Resume() {
       data={JUSTIN_RESUME}
       tools={<Toolkit />}
       nav={topNav('resume')}
+      homeHref="#/"
       footerLinks={socials}
       onToggleTheme={toggleTheme}
     />

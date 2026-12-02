@@ -1,7 +1,8 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from 'react';
 import { SunMoon } from 'lucide-react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
+import { SiteNav } from '@/components/site/site-shell';
 import ContourTide from '@/components/react-bits/contour-tide';
 import { cn } from '@/lib/utils';
 import type { Project } from '@/content/projects';
@@ -441,6 +442,21 @@ export function TideBackdrop({
 /* Home page                                                           */
 /* ------------------------------------------------------------------ */
 
+const NARROW_QUERY = '(max-width: 639px)';
+const subscribeNarrow = (notify: () => void) => {
+  const media = window.matchMedia(NARROW_QUERY);
+  media.addEventListener('change', notify);
+  return () => media.removeEventListener('change', notify);
+};
+/** True below Tailwind's `sm` breakpoint. */
+function useIsNarrow() {
+  return useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW_QUERY).matches,
+    () => false,
+  );
+}
+
 export type HomePageProps = {
   name: string;
   /** Big statement line. */
@@ -474,6 +490,17 @@ export type HomePageProps = {
   /** Extra content between the work section and the footer (e.g. the logo roll). */
   beforeFooter?: ReactNode;
   nav: SideNavItem[];
+  /**
+   * 'top' (default): the global bar, initials left and links right. 'side': the earlier layout,
+   * name at the top and links down the left edge.
+   */
+  navStyle?: 'top' | 'side';
+  /** Brand shown in the top bar; it decodes into `name` on hover. Default: the initials of `name`. */
+  brand?: string;
+  /** Where the brand links to. */
+  homeHref?: string;
+  /** Link target for the top bar, e.g. "_top" inside a Storybook iframe. */
+  linkTarget?: string;
   socials?: SocialLink[];
   onToggleTheme?: () => void;
 };
@@ -496,9 +523,19 @@ export function HomePage({
   randomWaves = true,
   beforeFooter,
   nav,
+  navStyle = 'top',
+  brand,
+  homeHref = '#',
+  linkTarget,
   socials = [],
   onToggleTheme,
 }: HomePageProps) {
+  const narrow = useIsNarrow();
+  const initials = name
+    .split(/\s+/)
+    .map((w) => w[0])
+    .join('')
+    .toUpperCase();
   const effect: StatementEffect = statementEffect ?? (cipher ? 'cipher' : 'none');
   const caption: TextReveal = captionEffect === 'auto' ? CAPTION_FOR_STATEMENT[effect] : captionEffect;
   // Let the headline lead: cards already on screen at load wait a beat.
@@ -511,27 +548,50 @@ export function HomePage({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-b from-transparent to-background" />
         </div>
       ) : (
-        backdrop === 'contour-tide' && <TideBackdrop className="-z-10" randomize={randomWaves} />
+        backdrop === 'contour-tide' && (
+          // On phones the small "Currently / Previously" text sits on the waves, so they go paler.
+          <TideBackdrop
+            key={narrow ? 'narrow' : 'wide'}
+            className="-z-10"
+            randomize={randomWaves}
+            tone={narrow ? 'soft' : 'default'}
+            density={narrow ? 0.6 : 1}
+          />
+        )
       )}
-      <header className="relative flex items-center justify-between px-6 py-5 text-sm">
-        <a href="#" className="text-muted-foreground hover:text-foreground">
-          {name}
-        </a>
-        {onToggleTheme && (
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            aria-label="Toggle theme"
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <SunMoon className="size-4" />
-          </button>
-        )}
-      </header>
+      {navStyle === 'top' ? (
+        <SiteNav
+          brand={brand ?? initials}
+          brandName={name}
+          homeHref={homeHref}
+          links={nav}
+          linkTarget={linkTarget}
+          onToggleTheme={onToggleTheme}
+          className="max-w-[1040px] px-6 sm:px-6"
+        />
+      ) : (
+        <>
+          <header className="relative flex items-center justify-between px-6 py-5 text-sm">
+            <a href={homeHref} className="text-muted-foreground hover:text-foreground">
+              {name}
+            </a>
+            {onToggleTheme && (
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label="Toggle theme"
+                className="text-muted-foreground hover:text-foreground"
+              >
+                <SunMoon className="size-4" />
+              </button>
+            )}
+          </header>
 
-      <SideNav items={nav} className="px-6 lg:fixed lg:top-40 lg:left-6 lg:px-0" />
+          <SideNav items={nav} className="px-6 lg:fixed lg:top-40 lg:left-6 lg:px-0" />
+        </>
+      )}
 
-      <main className="mx-auto w-full max-w-[1040px] px-6 pt-16 pb-24 lg:pt-28">
+      <main className={cn('mx-auto w-full max-w-[1040px] px-6 pb-24', navStyle === 'top' ? 'pt-14 lg:pt-24' : 'pt-16 lg:pt-28')}>
         <h1 className="max-w-[18ch] font-heading text-4xl leading-[1.12] font-normal tracking-tight text-foreground/90 sm:text-6xl">
           <StatementText key={`${effect}-${statement}`} text={statement} effect={effect} />
         </h1>
