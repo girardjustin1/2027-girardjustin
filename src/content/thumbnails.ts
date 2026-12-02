@@ -4,10 +4,6 @@ import interior from '@/assets/backdrops/interior-bokeh.jpg';
 import water from '@/assets/backdrops/meraki-water.jpg';
 import pinkTeal from '@/assets/backdrops/nimbus-pink-teal.jpg';
 import riso from '@/assets/backdrops/riso-red-blue.jpg';
-import green from '@/assets/backdrops/tenfore-green.jpg';
-import craneDuoDark from '@/assets/mockups/crane-duo-dark.jpg';
-import craneInHand from '@/assets/mockups/crane-in-hand.jpg';
-import cranePhone from '@/assets/mockups/crane-phone-cutout.png';
 import epIpadHand from '@/assets/mockups/ep-ipad-hand.png';
 import epIpadKeyboard from '@/assets/mockups/ep-ipad-keyboard.jpg';
 import epMacbook from '@/assets/mockups/ep-macbook.png';
@@ -19,12 +15,14 @@ import nimbusStudioDisplay from '@/assets/mockups/nimbus-studio-display.jpg';
 import rollinDuo from '@/assets/mockups/rollin-duo.jpg';
 import rollinFlat from '@/assets/mockups/rollin-flat.jpg';
 import rollinRed from '@/assets/mockups/rollin-red.jpg';
-import tenforeIpadHands from '@/assets/mockups/tenfore-ipad-hands.png';
 import eventpipeCover from '@/assets/projects/eventpipe.jpg';
 import merakiCover from '@/assets/projects/meraki.jpg';
 import nimbusCover from '@/assets/projects/nimbus.jpg';
 import rollinCover from '@/assets/projects/rollin-asia.jpg';
-import tenforeCover from '@/assets/projects/tenfore-golf.jpg';
+import tenforeCheckIn from '@/assets/scenes/tenfore/check-in.jpg';
+import tenforeCounter from '@/assets/scenes/tenfore/counter-payment.jpg';
+import tenforeHandheld from '@/assets/scenes/tenfore/handheld-tip.jpg';
+import tenforeStarter from '@/assets/scenes/tenfore/starter-tee-sheet.jpg';
 import type { CsComposite } from '@/components/case-study/composite-figure';
 
 /**
@@ -67,29 +65,13 @@ export const THUMBNAIL_SETS: ThumbnailSet[] = [
   {
     project: 'tenfore-golf',
     name: 'TenFore Golf',
+    // Clubhouse scenes: the people and rooms are generated (Higgsfield); every screen is a real
+    // Birdie v2 capture composited onto the blank display.
     options: [
-      {
-        id: 'tenfore-tablet-hands',
-        label: 'Point of sale held in two hands',
-        pick: true,
-        composite: {
-          backdrop: green,
-          aspect: A,
-          layers: [{ src: tenforeIpadHands, alt: 'Birdie point of sale on a tablet held in two hands', width: 0.86, x: 0.5, y: 0.2 }],
-        },
-      },
-      {
-        id: 'tenfore-phone-bleed',
-        label: 'Phone running off the edge',
-        composite: {
-          backdrop: green,
-          aspect: A,
-          layers: [{ src: cranePhone, alt: 'Crane booking screen on a phone', width: 0.4, x: 0.5, y: 0.12 }],
-        },
-      },
-      { id: 'tenfore-dark-duo', label: 'Dark phone pair', composite: scene(craneDuoDark) },
-      { id: 'tenfore-in-hand', label: 'Phone in hand', composite: scene(craneInHand) },
-      { id: 'tenfore-current', label: 'Current cover', composite: scene(tenforeCover) },
+      { id: 'tenfore-counter-payment', label: 'Card payment at the pro shop counter', pick: true, composite: scene(tenforeCounter) },
+      { id: 'tenfore-check-in', label: 'Two golfers checking in', composite: scene(tenforeCheckIn) },
+      { id: 'tenfore-handheld-tip', label: 'Tip screen on the handheld', composite: scene(tenforeHandheld) },
+      { id: 'tenfore-starter-tee-sheet', label: 'Starter with the tee sheet', composite: scene(tenforeStarter) },
     ],
   },
   {

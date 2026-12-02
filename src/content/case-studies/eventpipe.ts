@@ -1,4 +1,3 @@
-import arena from '@/assets/backdrops/eventpipe-arena.jpg';
 import navy from '@/assets/backdrops/eventpipe-navy.jpg';
 import interior from '@/assets/backdrops/interior-bokeh.jpg';
 import riso from '@/assets/backdrops/riso-red-blue.jpg';
@@ -8,13 +7,12 @@ import optionB from '@/assets/case-studies/eventpipe/option-b.png';
 import optionC from '@/assets/case-studies/eventpipe/option-c.png';
 import optionD from '@/assets/case-studies/eventpipe/option-d.png';
 import ipadHand from '@/assets/mockups/ep-ipad-hand.png';
-import ipadKeyboard from '@/assets/mockups/ep-ipad-keyboard.jpg';
 import macbook from '@/assets/mockups/ep-macbook.png';
 import phone from '@/assets/mockups/ep-phone.png';
-import phonesDuo from '@/assets/mockups/ep-phones-duo.png';
 import type { CaseStudy, CsBlock } from '@/components/case-study/case-study';
 import type { CsComposite } from '@/components/case-study/composite-figure';
 import type { LiveTab } from '@/components/case-study/live-frame';
+import type { PhoneScreen } from '@/components/case-study/phone-browser';
 
 /**
  * EventPipe case study, three variations (DRAFT, Dec 1 2026).
@@ -103,6 +101,13 @@ export const EP_REVIEW_SLIDES: LiveTab[] = [
   },
 ];
 
+/** Presto on a phone: live mobile stories, each inside a mobile browser frame. */
+export const EP_MOBILE_SCREENS: PhoneScreen[] = [
+  { title: '01 · Landing', domain: 'epprestodesign.github.io', src: pStory('landing-page-mobile--landing-page') },
+  { title: '03 · Hotel details', domain: 'epprestodesign.github.io', src: pStory('hotel-details-mobile--hotel-detail-page') },
+  { title: '04 · Checkout', domain: 'epprestodesign.github.io', src: pStory('checkout-experience-mobile--checkout') },
+];
+
 /* ------------------------------------------------------------------ */
 /* Composites (generated backdrop + real screens in devices)           */
 /* ------------------------------------------------------------------ */
@@ -138,14 +143,6 @@ const LABS_IN_HAND: CsComposite = {
   caption: 'The Labs overview in the Presto Storybook.',
 };
 
-const PHONES_ARENA: CsComposite = {
-  backdrop: arena,
-  aspect: '16 / 10',
-  scrim: 0.15,
-  layers: [{ src: phonesDuo, alt: 'Presto mobile landing and hotel details screens on two phones', width: 0.42, x: 0.5, y: 0.08 }],
-  caption: 'Mobile landing and hotel details from the Presto journey.',
-};
-
 const REQUESTS_LAPTOP: CsComposite = {
   backdrop: navy,
   aspect: '16 / 10',
@@ -157,19 +154,6 @@ const REQUESTS_LAPTOP_SKY: CsComposite = {
   ...REQUESTS_LAPTOP,
   backdrop: sky,
   layers: [{ src: macbook, alt: 'Design Requests overview in the Presto Storybook, on a laptop', width: 0.66, x: 0.5, y: 0.1 }],
-};
-
-const HOTEL_TABLET: CsComposite = {
-  backdrop: ipadKeyboard,
-  aspect: '4 / 3',
-  caption: 'Hotel details, the third step.',
-};
-
-const PHONES_SKY: CsComposite = {
-  backdrop: sky,
-  aspect: '4 / 3',
-  layers: [{ src: phonesDuo, alt: 'Presto mobile landing and hotel details screens on two phones', width: 0.5, x: 0.5, y: 0.1 }],
-  caption: 'The same journey on mobile.',
 };
 
 /** The four placement options from the 43-minute request, as static crops of the live stories. */
@@ -284,7 +268,7 @@ export const EVENTPIPE_SPEED: CaseStudy = {
           type: 'paragraph',
           text: 'A weekly check-in asked for three to five landing templates. I delivered five concepts and the 15 shared components behind them in 4 hours 36 minutes.',
         },
-        { type: 'composite', composite: PHONES_ARENA },
+        { type: 'phones', screens: EP_MOBILE_SCREENS, caption: 'The Presto journey on a phone, live from the Storybook. Sample data.' },
       ],
     },
     {
@@ -398,7 +382,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
           text: "The guest journey runs from Landing to Manage Booking in six steps, each designed in three booking modes and on mobile. A Build Spec lists each stage's inputs, required fields, edge cases, emitted event and exact copy.",
         },
         { type: 'browser', tabs: EP_JOURNEY_SLIDES, caption: 'The guest journey, live from the Presto Storybook. Events, hotels and prices are sample data.' },
-        { type: 'tiles', columns: 2, items: [{ composite: HOTEL_TABLET }, { composite: PHONES_SKY }] },
+        { type: 'phones', screens: EP_MOBILE_SCREENS, caption: 'The same journey on a phone, live from the Storybook. Sample data.' },
       ],
     },
     {

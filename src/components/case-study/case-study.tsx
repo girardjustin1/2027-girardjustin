@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { CompositeFigure, type CsComposite } from './composite-figure';
 import { LiveCarousel } from './live-carousel';
 import { type LiveTab } from './live-frame';
+import { PhoneRow, type PhoneScreen } from './phone-browser';
 
 /* ------------------------------------------------------------------ */
 /* Data                                                                */
@@ -44,6 +45,8 @@ export type CsBlock =
   | { type: 'timeline'; items: { value: string; label: string; minutes: number }[]; scaleLabel?: string; caption?: string }
   /** Lettered alternatives stacked at full width, e.g. options A to D from one review. */
   | { type: 'choices'; items: { key: string; title: string; src: string }[]; background?: string; caption?: string }
+  /** Mobile web screens, live, each in a phone with a browser around it. */
+  | { type: 'phones'; screens: PhoneScreen[]; caption?: string }
   /** Quiet bordered note, e.g. the limits of the work. */
   | { type: 'note'; title?: string; text: string };
 
@@ -261,6 +264,8 @@ function Block({ block }: { block: CsBlock }) {
           {block.caption && <figcaption className="text-sm text-muted-foreground">{block.caption}</figcaption>}
         </figure>
       );
+    case 'phones':
+      return <PhoneRow screens={block.screens} caption={block.caption} />;
     case 'note':
       return (
         <div className="flex flex-col gap-2 border-l-2 border-line-strong bg-muted px-5 py-4">

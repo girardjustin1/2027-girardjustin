@@ -11,6 +11,7 @@ import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell
 import { aboutWithOption } from '@/content/about-options';
 import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
+import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { ROLL_LOGOS } from '@/content/logos';
@@ -89,6 +90,7 @@ const workBar = (
 function Work({ id }: { id: string }) {
   if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" topBar={workBar} />;
   if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" topBar={workBar} />;
+  if (id === 'tenfore-golf') return <CaseStudyPage study={TENFORE_CASE_STUDY} workHref="#/" topBar={workBar} />;
   const project = FEATURED_PROJECTS.find((p) => p.id === id);
   return (
     <CaseStudyPage
