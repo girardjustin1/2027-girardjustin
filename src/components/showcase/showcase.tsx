@@ -16,11 +16,12 @@ import { cn } from '@/lib/utils';
 import {
   NARROW,
   coverRects,
+  fitOnCover,
   filmstripLayout,
   mosaicArea,
   mosaicRects,
   nearestShot,
-  restOnCover,
+  parsePosition,
   type Rect,
 } from './showcase-layout';
 import type { ShowcaseLocation, ShowcaseOverlay } from './showcase-location';
@@ -44,7 +45,11 @@ export type ShowcaseProject = {
   name: string;
   category: string;
   years?: string;
-  cover: { src: string; alt: string; position?: string };
+  /**
+   * The cover. `shot` is the index of the picture it is taken from: closing the project stacks every
+   * picture back under that one. Without it the picture with the same `src` is used, else the first.
+   */
+  cover: { src: string; alt: string; position?: string; shot?: number };
   shots: ShowcaseShot[];
   /** The first section stays visible under the mosaic; the rest appear when the panel is opened. */
   sections: ShowcaseSection[];
@@ -288,7 +293,8 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with the project's outcomes underneath. A picture opens into a filmstrip that
+ * justified mosaic, with the project's outcomes underneath; closing it stacks them back under the cover,
+ * the cover's own picture on top. A picture opens into a filmstrip that
  * follows the scroll and settles on a picture. In the mosaic, one scroll gesture or an arrow key moves
  * one project; Escape steps back out.
  */
@@ -312,6 +318,8 @@ export function Showcase({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const firstSectionRef = useRef<HTMLDivElement>(null);
   const coverRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  /** The covers' own scroller (phones only), so pictures can be stacked on a cover that has been scrolled. */
+  const coversRef = useRef<HTMLDivElement>(null);
   /** One layer per project. In the filmstrip the whole layer slides; its pictures stay put inside it. */
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
   /**
@@ -408,6 +416,29 @@ export function Showcase({
     return aspects.map((a) => mosaicRects(a, area));
   }, [aspects, W, H, reserve]);
   const strips = useMemo(() => aspects.map((a) => filmstripLayout(a, W, H, reserve)), [aspects, W, H, reserve]);
+  /** Which picture each cover shows, and every picture folded away under its cover. */
+  const coverShots = useMemo(
+    () =>
+      projects.map((p) => {
+        if (p.cover.shot != null && p.shots[p.cover.shot]) return p.cover.shot;
+        const same = p.shots.findIndex((s) => s.src === p.cover.src || s.thumb === p.cover.src);
+        return Math.max(0, same);
+      }),
+    [projects],
+  );
+  const folded = useMemo(
+    () =>
+      projects.map((p, pi) => {
+        const [px, py] = parsePosition(p.cover.position);
+        return aspects[pi].map((a) => fitOnCover(a, covers.rects[pi], px, py));
+      }),
+    [projects, aspects, covers],
+  );
+
+  /** The project that was open before this one (null: the covers), to tell opening from stepping across. */
+  const [trail, setTrail] = useState<{ now: number | null; before: number | null }>({ now: start.project, before: null });
+  if (trail.now !== project) setTrail({ now: project, before: trail.now });
+  const cameFrom = trail.now !== project ? trail.now : trail.before;
 
   const open = useCallback(
     (index: number) => {
@@ -696,15 +727,17 @@ export function Showcase({
         m.s = m.target = strips[pi].centres[m.anchor] ?? 0;
         el.style.transition = glide;
         el.style.transform = `translate3d(${W / 2 - m.s}px, 0, 0)`;
-      } else if (was || !el.style.transform) {
+      } else {
         if (was) {
           cancelAnimationFrame(m.raf);
           clearTimeout(m.idle);
           m.raf = 0;
           m.following = false;
         }
+        // On the covers the layer rides along with their scroller, so a folded picture stays on its cover.
+        const scrolled = project == null ? (coversRef.current?.scrollTop ?? 0) : 0;
         el.style.transition = glide;
-        el.style.transform = 'translate3d(0px, 0, 0)';
+        el.style.transform = `translate3d(0px, ${-scrolled}px, 0)`;
       }
     });
     placed.current = { project, inStrip };
@@ -819,40 +852,64 @@ export function Showcase({
     } else settle();
   };
 
+  /** Keeps the folded pictures on their covers while the covers are scrolled (phones). */
+  const onCoversScroll = () => {
+    if (project != null) return;
+    const top = coversRef.current?.scrollTop ?? 0;
+    for (const el of layerRefs.current) {
+      if (!el) continue;
+      el.style.transition = 'none';
+      el.style.transform = `translate3d(0px, ${-top}px, 0)`;
+    }
+  };
+
   function shotStyle(pi: number, si: number): CSSProperties {
     const base = mosaics[pi][si];
+    const top = coverShots[pi];
+    // The cover's picture leads; the others trail behind it, nearest first.
+    const lag = reduced ? 0 : Math.min(220, Math.abs(si - top) * 14);
     let rect: Rect;
+    let inset = { top: 0, right: 0, bottom: 0, left: 0 };
     let opacity = 1;
     let delay = 0;
+    let showHide = '0ms'; // how opacity changes
     if (project === pi) {
       // In the filmstrip a picture sits at its place in the row; the layer does the sliding.
       if (shot != null) rect = strips[pi].rects[si];
       else {
         rect = base;
-        delay = si * 16;
+        delay = lag;
       }
+      // Out of the cover: there from the first frame. Across from another project: faded in.
+      if (cameFrom != null) showHide = `${fade}ms ease ${delay}ms`;
     } else if (project == null) {
+      // Folded under the cover, solid all the way. Once the stack has landed the cover itself takes over.
+      const fit = folded[pi][si];
+      rect = fit.rect;
+      inset = fit.inset;
+      delay = lag;
       opacity = 0;
-      if (narrow) {
-        // Where the row would put it with the first picture in the middle, a little lower.
-        const r = strips[pi].rects[si];
-        rect = { ...r, x: r.x + W / 2 - (strips[pi].centres[0] ?? 0), y: r.y + 24 };
-      } else rect = restOnCover(aspects[pi][si], covers.rects[pi]);
+      showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
     } else {
       opacity = 0;
       rect = { ...base, y: base.y + (pi < project ? -1 : 1) * H * 0.22 };
+      showHide = `${fade}ms ease`;
     }
     const scale = base.w > 0 ? rect.w / base.w : 1;
+    const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
+    const line = 2 / Math.max(scale, 0.01);
     return {
       width: base.w,
       height: base.h,
       // The focus outline is drawn before the picture is scaled up, so thin it by the same factor.
-      outlineWidth: 2 / Math.max(scale, 0.01),
-      outlineOffset: 2 / Math.max(scale, 0.01),
+      // It sits inside the picture, where the crop below cannot cut it off.
+      outlineWidth: line,
+      outlineOffset: -line,
       opacity,
-      zIndex: project === pi && shot === si ? 200 : 100 - si,
+      zIndex: project === pi && shot === si ? 200 : si === top ? 150 : 100 - si,
+      clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)})`,
       transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(${scale})`,
-      transition: `transform ${dur}ms ${EASE} ${reduced ? 0 : delay}ms, opacity ${fade}ms ease ${opacity ? delay : 0}ms`,
+      transition: `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
     };
   }
 
@@ -862,6 +919,9 @@ export function Showcase({
   const panelTop = details ? panelTopOpen : panelTopClosed;
   const inProject = project != null;
   const leftIsClose = narrow && inProject;
+  const tileFade = reduced || !ready ? 0 : 360;
+  /** On the way back the other covers wait until the pictures have mostly gathered. */
+  const coverWait = tileFade ? 260 : 0;
 
   return (
     <div
@@ -932,6 +992,8 @@ export function Showcase({
 
       {/* Covers */}
       <div
+        ref={coversRef}
+        onScroll={onCoversScroll}
         aria-hidden={inProject || overlayOpen}
         className={cn('absolute inset-0', narrow ? 'overflow-y-auto' : 'overflow-hidden', (inProject || overlayOpen) && 'pointer-events-none')}
         style={{
@@ -953,13 +1015,22 @@ export function Showcase({
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
                   className="group block w-full cursor-zoom-in text-center outline-none"
-                  style={{
-                    opacity: inProject ? 0 : 1,
-                    transform: inProject ? 'scale(0.96)' : 'none',
-                    transition: `opacity ${reduced || !ready ? 0 : 320}ms ease, transform ${dur}ms ${EASE}`,
-                  }}
                 >
-                  <span className="block overflow-hidden bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring" style={{ height: r.h }}>
+                  {/*
+                    The opened project's cover is swapped for its own pictures: gone the moment they leave,
+                    back the moment they have stacked up again. The other covers fade.
+                  */}
+                  <span
+                    className="block overflow-hidden bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring"
+                    style={{
+                      height: r.h,
+                      opacity: inProject ? 0 : 1,
+                      transition:
+                        i === shown
+                          ? `opacity 0ms linear ${inProject ? 0 : Math.round(dur * 0.94)}ms`
+                          : `opacity ${tileFade}ms ease ${inProject ? 0 : coverWait}ms`,
+                    }}
+                  >
                     <img
                       src={p.cover.src}
                       alt={p.cover.alt}
@@ -968,8 +1039,13 @@ export function Showcase({
                       style={{ objectPosition: p.cover.position ?? '50% 50%' }}
                     />
                   </span>
-                  <span className="mt-2.5 block text-[15px] leading-[21px] text-foreground/65">{p.name}</span>
-                  <span className="block text-[15px] leading-[21px] text-foreground/40">{p.category}</span>
+                  <span
+                    className="block"
+                    style={{ opacity: inProject ? 0 : 1, transition: `opacity ${tileFade}ms ease ${inProject ? 0 : coverWait}ms` }}
+                  >
+                    <span className="mt-2.5 block text-[15px] leading-[21px] text-foreground/65">{p.name}</span>
+                    <span className="block text-[15px] leading-[21px] text-foreground/40">{p.category}</span>
+                  </span>
                 </button>
               </li>
             );

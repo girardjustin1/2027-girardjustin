@@ -126,9 +126,34 @@ export function nearestShot(centres: number[], position: number): number {
   return best;
 }
 
-/** A 16:9 picture resting on a 4:5 cover: same width as the cover, centred on it. */
-export function restOnCover(aspect: number, cover: Rect): Rect {
-  const w = cover.w;
-  const h = w / aspect;
-  return { x: cover.x, y: cover.y + (cover.h - h) / 2, w, h };
+export type CoverFit = {
+  /** Where the whole picture sits so that it fills the cover, like `object-fit: cover`. */
+  rect: Rect;
+  /** How much of the picture to hide on each side so only the cover's shape shows, as fractions of the picture. */
+  inset: { top: number; right: number; bottom: number; left: number };
+};
+
+/**
+ * A picture folded away under its project's cover: scaled to fill the cover and cropped to its shape.
+ * `px` and `py` (0 to 1) choose which part shows, the same way `object-position` does.
+ */
+export function fitOnCover(aspect: number, cover: Rect, px = 0.5, py = 0.5): CoverFit {
+  if (cover.w <= 0 || cover.h <= 0) return { rect: cover, inset: { top: 0, right: 0, bottom: 0, left: 0 } };
+  const wide = aspect >= cover.w / cover.h;
+  const w = wide ? cover.h * aspect : cover.w;
+  const h = wide ? cover.h : cover.w / aspect;
+  const spareX = w - cover.w;
+  const spareY = h - cover.h;
+  return {
+    rect: { x: cover.x - spareX * px, y: cover.y - spareY * py, w, h },
+    inset: { top: (spareY * py) / h, right: (spareX * (1 - px)) / w, bottom: (spareY * (1 - py)) / h, left: (spareX * px) / w },
+  };
+}
+
+/** Reads an `object-position` such as "30% 50%" into two fractions. Anything else means the middle. */
+export function parsePosition(position?: string): [number, number] {
+  const parts = (position ?? '').trim().split(/\s+/).map((part) => (/^-?[\d.]+%$/.test(part) ? parseFloat(part) / 100 : NaN));
+  const x = Number.isFinite(parts[0]) ? parts[0] : 0.5;
+  const y = Number.isFinite(parts[1]) ? parts[1] : 0.5;
+  return [x, y];
 }

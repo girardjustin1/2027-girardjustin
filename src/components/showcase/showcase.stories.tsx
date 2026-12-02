@@ -35,6 +35,26 @@ export const ProjectOpens = meta.story({
   },
 });
 
+/**
+ * Closing a project stacks its pictures back under the cover they came from. They stay solid the whole
+ * way (no fade), the cover's own picture travels on top, and the cover is back when they have landed.
+ */
+export const ClosesBackUnderTheCover = meta.story({
+  args: { initial: { project: 1 } },
+  play: async ({ canvas }) => {
+    // Pawlicy Advisor's cover is its eighth picture.
+    const coverPicture = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 8 of 13/ });
+    const another = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 2 of 13/ });
+    await userEvent.keyboard('{Escape}');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(getComputedStyle(coverPicture).opacity).toBe('1');
+    await expect(getComputedStyle(another).opacity).toBe('1');
+    await expect(Number(getComputedStyle(coverPicture).zIndex)).toBeGreaterThan(Number(getComputedStyle(another).zIndex));
+    await waitFor(() => expect(canvas.getByRole('img', { name: /Printed mailer box/ })).toBeVisible(), { timeout: 3000 });
+    await waitFor(() => expect(getComputedStyle(coverPicture).opacity).toBe('0'), { timeout: 3000 });
+  },
+});
+
 /** A project already open. */
 export const Project = meta.story({ args: { initial: { project: 3 } } });
 

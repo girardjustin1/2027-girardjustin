@@ -20,6 +20,7 @@ export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((
     src: p.shots[p.cover].src,
     alt: p.shots[p.cover].alt,
     position: p.coverPosition,
+    shot: p.cover,
   },
   shots: p.shots.map((s) => ({ id: s.id, kind: s.kind, src: s.src, thumb: s.thumb, w: s.w, h: s.h, alt: s.alt })),
   sections: [
