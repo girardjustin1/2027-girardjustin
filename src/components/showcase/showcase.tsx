@@ -75,6 +75,11 @@ export type ShowcaseProps = {
   resume?: ShowcaseAboutBlock[];
   resumeLabel?: string;
   aboutLabel?: string;
+  /**
+   * How About and Resume arrive. 'blur' (default): the text fades in over the blurred covers.
+   * 'wipe' (draft): a sheet rises over the covers, then a large heading and the text come up in turn.
+   */
+  overlayMotion?: 'blur' | 'wipe';
   projects: ShowcaseProject[];
   about: ShowcaseAboutBlock[];
   /** Start in a given state (stories). */
@@ -254,7 +259,14 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
   );
 }
 
-/** A column of text over the blurred covers. Clicking beside it closes it. */
+/** The sheet's own easing: slow to leave, quick through the middle, slow to arrive. */
+const SHEET = 'cubic-bezier(0.76, 0, 0.24, 1)';
+
+/**
+ * A column of text over the covers. Clicking beside it closes it.
+ * With `wipe`, a sheet has already covered the screen: the name comes up as a large heading out of a
+ * mask, then each block rises in turn.
+ */
 function Overlay({
   open,
   name,
@@ -262,6 +274,7 @@ function Overlay({
   onClose,
   fade,
   dur,
+  wipe = false,
 }: {
   open: boolean;
   name: string;
@@ -269,7 +282,21 @@ function Overlay({
   onClose: () => void;
   fade: number;
   dur: number;
+  wipe?: boolean;
 }) {
+  const still = dur === 0;
+  const rise = (index: number): CSSProperties =>
+    wipe
+      ? {
+          opacity: open ? 1 : 0,
+          transform: open ? 'none' : 'translateY(22px)',
+          transition: still
+            ? 'none'
+            : open
+              ? `opacity 700ms ease ${620 + index * 70}ms, transform 900ms ${EASE} ${620 + index * 70}ms`
+              : 'opacity 160ms ease, transform 0ms linear 200ms',
+        }
+      : {};
   return (
     <div
       aria-hidden={!open}
@@ -277,22 +304,41 @@ function Overlay({
         if (e.target === e.currentTarget) onClose();
       }}
       className={cn('absolute inset-0 z-30 overflow-y-auto', open ? 'cursor-zoom-out' : 'pointer-events-none')}
-      style={{
-        opacity: open ? 1 : 0,
-        visibility: open ? 'visible' : 'hidden',
-        transition: `opacity ${fade}ms ease, visibility 0s linear ${open ? 0 : fade}ms`,
-      }}
+      style={
+        wipe
+          ? { visibility: open ? 'visible' : 'hidden', transition: `visibility 0s linear ${open || still ? 0 : 220}ms` }
+          : {
+              opacity: open ? 1 : 0,
+              visibility: open ? 'visible' : 'hidden',
+              transition: `opacity ${fade}ms ease, visibility 0s linear ${open ? 0 : fade}ms`,
+            }
+      }
     >
       <section
         aria-label={name}
-        className="mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 pt-[100px] pb-16 select-text"
-        style={{
-          transform: open ? 'none' : 'translateY(16px)',
-          transition: `transform ${dur}ms ${EASE}`,
-        }}
+        className={cn(
+          'mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 pb-16 select-text',
+          wipe ? 'pt-[clamp(96px,14vh,150px)]' : 'pt-[100px]',
+        )}
+        style={wipe ? undefined : { transform: open ? 'none' : 'translateY(16px)', transition: `transform ${dur}ms ${EASE}` }}
       >
+        {wipe ? (
+          <h2 className="-mx-[40vw] mb-[clamp(20px,5vh,56px)] overflow-hidden pb-[0.12em] text-center font-heading text-[clamp(44px,5.625vw,81px)] leading-none font-medium tracking-[-0.01em] text-foreground">
+            <span
+              className="block"
+              style={{
+                transform: open ? 'none' : 'translateY(112%)',
+                transition: still ? 'none' : open ? `transform 1000ms ${EASE} 460ms` : 'transform 0ms linear 220ms',
+              }}
+            >
+              {name}
+            </span>
+          </h2>
+        ) : null}
         {blocks.map((block, i) => (
-          <AboutBlock key={i} block={block} />
+          <div key={i} style={rise(i)}>
+            <AboutBlock block={block} />
+          </div>
         ))}
       </section>
     </div>
@@ -313,6 +359,7 @@ export function Showcase({
   resume,
   resumeLabel = 'Resume',
   aboutLabel = 'About',
+  overlayMotion = 'blur',
   projects,
   about,
   initial,
@@ -932,6 +979,7 @@ export function Showcase({
   const inProject = project != null;
   const leftIsClose = narrow && inProject;
   const tileFade = reduced || !ready ? 0 : 360;
+  const sheetMs = reduced || !ready ? 0 : 700;
   /** On the way back the other covers wait until the pictures have mostly gathered. */
   const coverWait = tileFade ? 260 : 0;
 
@@ -1009,9 +1057,18 @@ export function Showcase({
         aria-hidden={inProject || overlayOpen}
         className={cn('absolute inset-0', narrow ? 'overflow-y-auto' : 'overflow-hidden', (inProject || overlayOpen) && 'pointer-events-none')}
         style={{
-          filter: overlayOpen ? 'blur(18px)' : 'none',
-          opacity: overlayOpen ? 0.3 : 1,
-          transition: `filter ${fade}ms ease, opacity ${fade}ms ease`,
+          ...(overlayMotion === 'wipe'
+            ? {
+                // The covers dim and drift up while the sheet rises over them.
+                opacity: overlayOpen ? 0.55 : 1,
+                transform: overlayOpen ? 'translate3d(0, -32px, 0)' : 'none',
+                transition: `opacity ${sheetMs}ms ease, transform ${sheetMs}ms ${SHEET}`,
+              }
+            : {
+                filter: overlayOpen ? 'blur(18px)' : 'none',
+                opacity: overlayOpen ? 0.3 : 1,
+                transition: `filter ${fade}ms ease, opacity ${fade}ms ease`,
+              }),
         }}
       >
         <ul className="relative m-0 list-none p-0" style={{ height: covers.contentH }}>
@@ -1217,10 +1274,38 @@ export function Showcase({
         ))}
       </div>
 
+      {/* The sheet that rises over the covers (wipe only) */}
+      {overlayMotion === 'wipe' ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[25] bg-background"
+          style={{
+            transform: overlayOpen ? 'none' : 'translate3d(0, 101%, 0)',
+            transition: `transform ${sheetMs}ms ${SHEET} ${overlayOpen || !sheetMs ? 0 : 120}ms`,
+          }}
+        />
+      ) : null}
+
       {/* About and Resume share the same overlay */}
-      <Overlay open={overlay === 'about'} name={aboutLabel} blocks={about} onClose={() => setOverlay(null)} fade={fade} dur={dur} />
+      <Overlay
+        open={overlay === 'about'}
+        name={aboutLabel}
+        blocks={about}
+        onClose={() => setOverlay(null)}
+        fade={fade}
+        dur={dur}
+        wipe={overlayMotion === 'wipe'}
+      />
       {resume?.length ? (
-        <Overlay open={overlay === 'resume'} name={resumeLabel} blocks={resume} onClose={() => setOverlay(null)} fade={fade} dur={dur} />
+        <Overlay
+          open={overlay === 'resume'}
+          name={resumeLabel}
+          blocks={resume}
+          onClose={() => setOverlay(null)}
+          fade={fade}
+          dur={dur}
+          wipe={overlayMotion === 'wipe'}
+        />
       ) : null}
     </div>
   );
