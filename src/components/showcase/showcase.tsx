@@ -23,6 +23,7 @@ import {
   restOnCover,
   type Rect,
 } from './showcase-layout';
+import type { ShowcaseLocation, ShowcaseOverlay } from './showcase-location';
 
 export type ShowcaseShot = {
   id: string;
@@ -54,18 +55,36 @@ export type ShowcaseAboutBlock =
   | { kind: 'columns'; columns: { label: string; items: string[] }[] }
   | { kind: 'pills'; label: string; items: string[] }
   | { kind: 'links'; label: string; lines: { text?: string; links?: { label: string; href: string }[] }[] }
-  | { kind: 'node'; label: string; node: ReactNode };
+  | { kind: 'node'; label: string; node: ReactNode }
+  | { kind: 'roles'; label: string; roles: ShowcaseRole[] };
+
+/** One entry of a work or education history. */
+export type ShowcaseRole = { org: string; title: string; dates?: string; location?: string; points?: string[] };
 
 export type ShowcaseProps = {
   brand: string;
   tagline: string;
-  /** Left side of the top bar. */
+  /** Left side of the top bar, when there is no `resume` to open. */
   leftLink?: { label: string; href: string };
+  /** The resume, shown in the same overlay as About. Its button takes the left side of the top bar. */
+  resume?: ShowcaseAboutBlock[];
+  resumeLabel?: string;
   aboutLabel?: string;
   projects: ShowcaseProject[];
   about: ShowcaseAboutBlock[];
-  /** Start in a given state (stories, deep links). */
-  initial?: { project?: number; shot?: number; details?: boolean; about?: boolean };
+  /** Start in a given state (stories). */
+  initial?: { project?: number; shot?: number; details?: boolean; about?: boolean; resume?: boolean };
+  /**
+   * Deep link: the place to show. The Showcase starts here and follows whenever it changes
+   * (browser back and forward). Wins over `initial`.
+   */
+  location?: ShowcaseLocation;
+  /**
+   * Called when the visitor moves. 'push' is a step in or out (open a project, open a picture,
+   * close); 'replace' is a step sideways (next picture, next project), so Back does not have to
+   * walk through every picture.
+   */
+  onLocationChange?: (location: ShowcaseLocation, mode: 'push' | 'replace') => void;
   /** 'viewport' fills the screen; 'container' fills the nearest positioned parent. */
   fill?: 'viewport' | 'container';
   className?: string;
@@ -184,10 +203,80 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
       </div>
     );
   }
+  if (block.kind === 'roles') {
+    return (
+      <div>
+        <h3 className={cn(label, 'mb-2')}>{block.label}</h3>
+        <ol className="flex list-none flex-col gap-6">
+          {block.roles.map((role) => (
+            <li key={`${role.org} ${role.title} ${role.dates ?? ''}`}>
+              <p className="text-[15px] leading-[21px] font-extrabold text-foreground/70">{role.org}</p>
+              <p className={body}>{role.title}</p>
+              {role.dates || role.location ? (
+                <p className={cn(label, 'mt-0.5')}>{[role.dates, role.location].filter(Boolean).join(' · ')}</p>
+              ) : null}
+              {role.points?.length ? (
+                <ul className={cn(body, 'mt-2 flex list-disc flex-col gap-1.5 pl-4 marker:text-foreground/25')}>
+                  {role.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  }
   return (
     <div>
       <h3 className={cn(label, 'mb-1.5')}>{block.label}</h3>
       {block.node}
+    </div>
+  );
+}
+
+/** A column of text over the blurred covers. Clicking beside it closes it. */
+function Overlay({
+  open,
+  name,
+  blocks,
+  onClose,
+  fade,
+  dur,
+}: {
+  open: boolean;
+  name: string;
+  blocks: ShowcaseAboutBlock[];
+  onClose: () => void;
+  fade: number;
+  dur: number;
+}) {
+  return (
+    <div
+      aria-hidden={!open}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className={cn('absolute inset-0 z-30 overflow-y-auto', open ? 'cursor-zoom-out' : 'pointer-events-none')}
+      style={{
+        opacity: open ? 1 : 0,
+        visibility: open ? 'visible' : 'hidden',
+        transition: `opacity ${fade}ms ease, visibility 0s linear ${open ? 0 : fade}ms`,
+      }}
+    >
+      <section
+        aria-label={name}
+        className="mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 pt-[100px] pb-16 select-text"
+        style={{
+          transform: open ? 'none' : 'translateY(16px)',
+          transition: `transform ${dur}ms ${EASE}`,
+        }}
+      >
+        {blocks.map((block, i) => (
+          <AboutBlock key={i} block={block} />
+        ))}
+      </section>
     </div>
   );
 }
@@ -201,10 +290,14 @@ export function Showcase({
   brand,
   tagline,
   leftLink,
+  resume,
+  resumeLabel = 'Resume',
   aboutLabel = 'About',
   projects,
   about,
   initial,
+  location,
+  onLocationChange,
   fill = 'viewport',
   className,
 }: ShowcaseProps) {
@@ -217,13 +310,38 @@ export function Showcase({
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const reduced = usePrefersReducedMotion();
 
+  const hasResume = Boolean(resume?.length);
+  /** A location in the component's own terms: indexes, with unknown ids and out-of-range numbers made safe. */
+  const resolve = useCallback(
+    (loc: ShowcaseLocation) => {
+      const none = { project: null as number | null, shot: null as number | null, overlay: null as ShowcaseOverlay | null };
+      if (loc.overlay === 'about' || (loc.overlay === 'resume' && hasResume)) return { ...none, overlay: loc.overlay };
+      const pi = loc.project == null ? -1 : projects.findIndex((p) => p.id === loc.project);
+      if (pi < 0) return none;
+      const total = projects[pi].shots.length;
+      const si = loc.shot == null || total === 0 ? null : Math.min(total, Math.max(1, Math.round(loc.shot))) - 1;
+      return { ...none, project: pi, shot: si };
+    },
+    [projects, hasResume],
+  );
+  const [start] = useState(() =>
+    location
+      ? resolve(location)
+      : {
+          project: initial?.project ?? null,
+          shot: initial?.project != null ? (initial?.shot ?? null) : null,
+          overlay: (initial?.about ? 'about' : initial?.resume && hasResume ? 'resume' : null) as ShowcaseOverlay | null,
+        },
+  );
+
   const [{ W, H }, setSize] = useState({ W: 0, H: 0 });
-  const [project, setProject] = useState<number | null>(initial?.project ?? null);
-  const [shot, setShot] = useState<number | null>(initial?.project != null ? (initial?.shot ?? null) : null);
-  const [details, setDetails] = useState(Boolean(initial?.details && initial?.project != null));
-  const [aboutOpen, setAboutOpen] = useState(Boolean(initial?.about));
+  const [project, setProject] = useState<number | null>(start.project);
+  const [shot, setShot] = useState<number | null>(start.shot);
+  const [details, setDetails] = useState(Boolean(initial?.details && start.project != null));
+  const [overlay, setOverlay] = useState<ShowcaseOverlay | null>(start.overlay);
+  const overlayOpen = overlay != null;
   /** Last opened project, so the panel keeps its content while it fades out. */
-  const [shown, setShown] = useState(initial?.project ?? 0);
+  const [shown, setShown] = useState(start.project ?? 0);
   const [panelH, setPanelH] = useState(0);
   /** Height of the part of the panel that shows before it is opened: name plus the first section. */
   const [closedH, setClosedH] = useState(112);
@@ -265,7 +383,7 @@ export function Showcase({
 
   const open = useCallback(
     (index: number) => {
-      setAboutOpen(false);
+      setOverlay(null);
       setDetails(false);
       setShown(index);
       setProject(index);
@@ -278,7 +396,15 @@ export function Showcase({
     setProject(null);
     setShot(null);
     setDetails(false);
-    setAboutOpen(false);
+    setOverlay(null);
+  }, []);
+
+  /** About and Resume share one place: opening one closes the other and any open project. */
+  const toggleOverlay = useCallback((name: ShowcaseOverlay) => {
+    setOverlay((current) => (current === name ? null : name));
+    setProject(null);
+    setShot(null);
+    setDetails(false);
   }, []);
 
   const stepProject = useCallback(
@@ -302,13 +428,66 @@ export function Showcase({
     [project, projects],
   );
 
-  /** One step back: about, then details, then filmstrip, then the project. */
+  /** One step back: an overlay, then details, then filmstrip, then the project. */
   const back = useCallback(() => {
-    if (aboutOpen) setAboutOpen(false);
+    if (overlayOpen) setOverlay(null);
     else if (details) setDetails(false);
     else if (shot != null && !narrow) setShot(null);
     else goHome();
-  }, [aboutOpen, details, shot, narrow, goHome]);
+  }, [overlayOpen, details, shot, narrow, goHome]);
+
+  /** Set when a change did not come from the visitor, so it must not add a history entry. */
+  const quiet = useRef(false);
+
+  // Follow the location when it changes from outside (browser back and forward, an edited URL).
+  const locProject = location?.project ?? null;
+  const locShot = location?.shot ?? null;
+  const locOverlay = location?.overlay ?? null;
+  const hasLocation = location != null;
+  const firstLocation = useRef(true);
+  useEffect(() => {
+    if (firstLocation.current) {
+      firstLocation.current = false;
+      return;
+    }
+    if (!hasLocation) return;
+    const next = resolve({ project: locProject, shot: locShot, overlay: locOverlay });
+    if (next.project === project && next.shot === shot && next.overlay === overlay) return;
+    quiet.current = true;
+    setDetails(false);
+    setOverlay(next.overlay);
+    setProject(next.project);
+    setShot(next.shot);
+    if (next.project != null) setShown(next.project);
+    // Only a change of location should run this; the current state is read, not watched.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasLocation, locProject, locShot, locOverlay, resolve]);
+
+  // On a phone a project has no mosaic: it is always on a picture.
+  useEffect(() => {
+    if (W === 0 || !narrow || project == null || shot != null) return;
+    quiet.current = true;
+    setShot(0);
+  }, [W, narrow, project, shot]);
+
+  // Tell the outside where the visitor is now.
+  const reported = useRef({ project, shot, overlay });
+  useEffect(() => {
+    const prev = reported.current;
+    if (prev.project === project && prev.shot === shot && prev.overlay === overlay) return;
+    reported.current = { project, shot, overlay };
+    const sideways =
+      prev.overlay === overlay &&
+      prev.project != null &&
+      project != null &&
+      (prev.project !== project || (prev.shot != null && shot != null));
+    const mode = quiet.current || sideways ? 'replace' : 'push';
+    quiet.current = false;
+    onLocationChange?.(
+      { project: project == null ? null : projects[project].id, shot: shot == null ? null : shot + 1, overlay },
+      mode,
+    );
+  }, [project, shot, overlay, projects, onLocationChange]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -317,13 +496,13 @@ export function Showcase({
       const active = document.activeElement;
       if (active && active !== document.body && !root.contains(active)) return;
       if (e.key === 'Escape') {
-        if (project != null || aboutOpen) {
+        if (project != null || overlayOpen) {
           e.preventDefault();
           back();
         }
         return;
       }
-      if (project == null || aboutOpen || details) return;
+      if (project == null || overlayOpen || details) return;
       if (shot != null) {
         if (e.key === 'ArrowRight') stepShot(1);
         if (e.key === 'ArrowLeft') stepShot(-1);
@@ -334,10 +513,10 @@ export function Showcase({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [project, shot, details, aboutOpen, back, stepShot, stepProject]);
+  }, [project, shot, details, overlayOpen, back, stepShot, stepProject]);
 
   // Keyboard users land on the panel when a project opens and back on its cover when it closes.
-  const lastProject = useRef<number | null>(initial?.project ?? null);
+  const lastProject = useRef<number | null>(start.project);
   useEffect(() => {
     if (!ready) return;
     if (project != null && lastProject.current == null) toggleRef.current?.focus({ preventScroll: true });
@@ -360,7 +539,7 @@ export function Showcase({
   }, [shown]);
 
   const onWheel = (e: WheelEvent) => {
-    if (project == null || aboutOpen || details) return;
+    if (project == null || overlayOpen || details) return;
     const now = performance.now();
     if (now < wheelLock.current) return;
     const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
@@ -377,7 +556,7 @@ export function Showcase({
   const onTouchEnd = (e: TouchEvent) => {
     const start = touchStart.current;
     touchStart.current = null;
-    if (!start || project == null || shot == null || details || aboutOpen) return;
+    if (!start || project == null || shot == null || details || overlayOpen) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
@@ -452,6 +631,18 @@ export function Showcase({
             <button type="button" onClick={goHome} className="pointer-events-auto cursor-zoom-out text-foreground/50 hover:text-foreground">
               Close
             </button>
+          ) : hasResume ? (
+            <button
+              type="button"
+              aria-pressed={overlay === 'resume'}
+              onClick={() => toggleOverlay('resume')}
+              className={cn(
+                'pointer-events-auto hover:text-foreground',
+                overlay === 'resume' ? 'cursor-zoom-out text-foreground/80' : 'cursor-zoom-in text-foreground/50',
+              )}
+            >
+              {resumeLabel}
+            </button>
           ) : leftLink ? (
             <a href={leftLink.href} className="pointer-events-auto text-foreground/50 hover:text-foreground">
               {leftLink.label}
@@ -462,26 +653,18 @@ export function Showcase({
           type="button"
           onClick={goHome}
           aria-label={`${brand}, ${tagline}. Back to all work`}
-          className={cn('pointer-events-auto text-center', inProject || aboutOpen ? 'cursor-zoom-out' : 'cursor-default')}
+          className={cn('pointer-events-auto text-center', inProject || overlayOpen ? 'cursor-zoom-out' : 'cursor-default')}
         >
           <b className="block font-extrabold text-foreground/70">{brand}</b>
           <span className="block text-foreground/45">{tagline}</span>
         </button>
         <button
           type="button"
-          aria-pressed={aboutOpen}
-          onClick={() => {
-            if (aboutOpen) setAboutOpen(false);
-            else {
-              setProject(null);
-              setShot(null);
-              setDetails(false);
-              setAboutOpen(true);
-            }
-          }}
+          aria-pressed={overlay === 'about'}
+          onClick={() => toggleOverlay('about')}
           className={cn(
             'pointer-events-auto justify-self-end hover:text-foreground',
-            aboutOpen ? 'cursor-zoom-out text-foreground/80' : 'cursor-zoom-in text-foreground/50',
+            overlay === 'about' ? 'cursor-zoom-out text-foreground/80' : 'cursor-zoom-in text-foreground/50',
           )}
         >
           {aboutLabel}
@@ -490,11 +673,11 @@ export function Showcase({
 
       {/* Covers */}
       <div
-        aria-hidden={inProject || aboutOpen}
-        className={cn('absolute inset-0', narrow ? 'overflow-y-auto' : 'overflow-hidden', (inProject || aboutOpen) && 'pointer-events-none')}
+        aria-hidden={inProject || overlayOpen}
+        className={cn('absolute inset-0', narrow ? 'overflow-y-auto' : 'overflow-hidden', (inProject || overlayOpen) && 'pointer-events-none')}
         style={{
-          filter: aboutOpen ? 'blur(18px)' : 'none',
-          opacity: aboutOpen ? 0.3 : 1,
+          filter: overlayOpen ? 'blur(18px)' : 'none',
+          opacity: overlayOpen ? 0.3 : 1,
           transition: `filter ${fade}ms ease, opacity ${fade}ms ease`,
         }}
       >
@@ -508,7 +691,7 @@ export function Showcase({
                     coverRefs.current[i] = el;
                   }}
                   type="button"
-                  tabIndex={inProject || aboutOpen ? -1 : 0}
+                  tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
                   className="group block w-full cursor-zoom-in text-center outline-none"
                   style={{
@@ -676,32 +859,11 @@ export function Showcase({
         ))}
       </div>
 
-      {/* About */}
-      <div
-        aria-hidden={!aboutOpen}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) setAboutOpen(false);
-        }}
-        className={cn('absolute inset-0 z-30 overflow-y-auto', aboutOpen ? 'cursor-zoom-out' : 'pointer-events-none')}
-        style={{
-          opacity: aboutOpen ? 1 : 0,
-          visibility: aboutOpen ? 'visible' : 'hidden',
-          transition: `opacity ${fade}ms ease, visibility 0s linear ${aboutOpen ? 0 : fade}ms`,
-        }}
-      >
-        <section
-          aria-label={aboutLabel}
-          className="mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 pt-[100px] pb-16 select-text"
-          style={{
-            transform: aboutOpen ? 'none' : 'translateY(16px)',
-            transition: `transform ${dur}ms ${EASE}`,
-          }}
-        >
-          {about.map((block, i) => (
-            <AboutBlock key={i} block={block} />
-          ))}
-        </section>
-      </div>
+      {/* About and Resume share the same overlay */}
+      <Overlay open={overlay === 'about'} name={aboutLabel} blocks={about} onClose={() => setOverlay(null)} fade={fade} dur={dur} />
+      {resume?.length ? (
+        <Overlay open={overlay === 'resume'} name={resumeLabel} blocks={resume} onClose={() => setOverlay(null)} fade={fade} dur={dur} />
+      ) : null}
     </div>
   );
 }

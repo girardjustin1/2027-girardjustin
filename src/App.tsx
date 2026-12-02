@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
@@ -19,19 +19,23 @@ import { withSuggestedCovers } from '@/content/project-covers';
 import { FEATURED_PROJECTS } from '@/content/projects';
 import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
 import { Showcase } from '@/components/showcase/showcase';
+import { SHOWCASE_HOME, parseShowcasePath, showcasePath, type ShowcaseLocation } from '@/components/showcase/showcase-location';
 import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume  #/showcase
+ * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume
+ * and the showcase with its deep links: #/showcase  #/showcase/<project>  #/showcase/<project>/<picture>  #/showcase/about
  */
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
   const [route, setRoute] = useState(read);
   useEffect(() => {
     const on = () => {
-      setRoute(read());
-      window.scrollTo(0, 0);
+      const next = read();
+      setRoute(next);
+      // The showcase is one fixed screen; moving inside it must not jump the page.
+      if (!parseShowcasePath(next)) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -130,12 +134,27 @@ function Resume() {
   );
 }
 
+/** Puts the visitor's place in the showcase into the address bar. */
+function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
+  const hash = `#${showcasePath(location)}`;
+  if (hash === window.location.hash) return;
+  if (mode === 'replace') window.history.replaceState(null, '', hash);
+  else window.history.pushState(null, '', hash);
+  // pushState and replaceState are silent, so tell the router itself.
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
+function ShowcaseRoute({ route }: { route: string }) {
+  const location = useMemo(() => parseShowcasePath(route) ?? SHOWCASE_HOME, [route]);
+  return <Showcase {...LEGACY_SHOWCASE} location={location} onLocationChange={goShowcase} />;
+}
+
 export default function App() {
   const route = useRoute();
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
   if (route === '/about') return <About />;
   // New base under review: the one-screen showcase, filled with the old-site work.
-  if (route === '/showcase') return <Showcase {...LEGACY_SHOWCASE} />;
+  if (parseShowcasePath(route)) return <ShowcaseRoute route={route} />;
   if (route === '/resume') return <Resume />;
   return <Home />;
 }

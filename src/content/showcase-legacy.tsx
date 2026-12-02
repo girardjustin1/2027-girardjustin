@@ -2,6 +2,7 @@ import { LogoMark } from '@/components/logos/logo-mark';
 import type { ShowcaseAboutBlock, ShowcaseProject, ShowcaseProps } from '@/components/showcase/showcase';
 
 import { ABOUT_OPTIONS } from './about-options';
+import { JUSTIN_RESUME } from './justin-resume';
 import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
 import { ROLL_LOGOS } from './logos';
 
@@ -69,10 +70,39 @@ export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
   },
 ];
 
+/**
+ * The resume for the Resume overlay. Every word comes from justin-resume.ts (master-experience.md),
+ * unchanged; only the section labels are added here.
+ */
+export const SHOWCASE_RESUME: ShowcaseAboutBlock[] = [
+  {
+    kind: 'roles',
+    label: 'Experience',
+    roles: JUSTIN_RESUME.experience.map((r) => ({
+      org: r.company,
+      title: r.title,
+      dates: `${r.start} – ${r.end}`,
+      location: r.location,
+      points: r.bullets,
+    })),
+  },
+  ...(JUSTIN_RESUME.skills?.length ? [{ kind: 'pills' as const, label: 'Skills', items: JUSTIN_RESUME.skills }] : []),
+  ...(JUSTIN_RESUME.education?.length
+    ? [
+        {
+          kind: 'roles' as const,
+          label: 'Education',
+          roles: JUSTIN_RESUME.education.map((e) => ({ org: e.school, title: e.credential, dates: e.date, location: e.location })),
+        },
+      ]
+    : []),
+  { kind: 'links', label: 'Print', lines: [{ links: [{ label: 'Open the full-page resume', href: '#/resume' }] }] },
+];
+
 export const LEGACY_SHOWCASE: ShowcaseProps = {
   brand: LEGACY_COPY.home.hero[0].text,
   tagline: LEGACY_COPY.home.hero[1].text,
-  leftLink: { label: 'Resume', href: '#/resume' },
+  resume: SHOWCASE_RESUME,
   projects: LEGACY_SHOWCASE_PROJECTS,
   about: LEGACY_SHOWCASE_ABOUT,
 };
