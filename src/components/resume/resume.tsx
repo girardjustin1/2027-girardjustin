@@ -187,7 +187,7 @@ export function SkillTags({ skills }: { skills: string[] }) {
 /* Body (everything between nav and footer)                            */
 /* ------------------------------------------------------------------ */
 
-export function ResumeBody({ data }: { data: ResumeData }) {
+export function ResumeBody({ data, tools }: { data: ResumeData; /** Optional Tools block (e.g. the App Dock). */ tools?: ReactNode }) {
   return (
     <div className="flex flex-col gap-16">
       <ResumeHeader
@@ -202,6 +202,12 @@ export function ResumeBody({ data }: { data: ResumeData }) {
         <ExperienceTimeline roles={data.experience} />
       </section>
 
+      {tools && (
+        <section className="flex flex-col gap-6">
+          <SectionLabel>Tools</SectionLabel>
+          {tools}
+        </section>
+      )}
 
       {data.skills && data.skills.length > 0 && (
         <section className="flex flex-col gap-6">

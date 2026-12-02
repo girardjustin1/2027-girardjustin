@@ -51,3 +51,4 @@ export const AutoHide = meta.story({
     docs: { description: { story: 'Hidden until the pointer nears the bottom edge, like macOS.' } },
   },
 });
+
