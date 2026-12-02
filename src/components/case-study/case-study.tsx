@@ -208,7 +208,7 @@ function Block({ block }: { block: CsBlock }) {
       return (
         <ol className={cn('grid grid-cols-1 gap-4', block.items.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
           {block.items.map((st, i) => (
-            <li key={st.title} className="flex flex-col gap-2 border border-border p-5">
+            <li key={st.title} className="flex flex-col gap-2 bg-muted p-5">
               <span className="font-mono text-xs text-brand">{String(i + 1).padStart(2, '0')}</span>
               <p className="text-sm font-medium text-foreground">{st.title}</p>
               {st.text && <p className="text-sm leading-relaxed text-muted-foreground">{st.text}</p>}
@@ -247,8 +247,8 @@ function Block({ block }: { block: CsBlock }) {
                 style={{ background: block.background ?? 'var(--color-muted)' }}
               >
                 <p className="flex items-baseline gap-2.5 sm:flex-col sm:gap-1">
-                  <span className="font-heading text-2xl tracking-tight text-neutral-900">{c.key}</span>
-                  <span className="text-sm text-neutral-600">{c.title}</span>
+                  <span className="font-heading text-2xl tracking-tight text-foreground">{c.key}</span>
+                  <span className="text-sm text-muted-foreground">{c.title}</span>
                 </p>
                 <img
                   src={c.src}
@@ -263,7 +263,7 @@ function Block({ block }: { block: CsBlock }) {
       );
     case 'note':
       return (
-        <div className="flex flex-col gap-2 border-l-2 border-border py-1 pl-5">
+        <div className="flex flex-col gap-2 border-l-2 border-line-strong bg-muted px-5 py-4">
           {block.title && <p className="font-mono text-[11px] tracking-wide text-muted-foreground uppercase">{block.title}</p>}
           <p className="text-sm leading-relaxed text-muted-foreground">{block.text}</p>
         </div>
@@ -272,7 +272,7 @@ function Block({ block }: { block: CsBlock }) {
       return (
         <div className={cn('grid grid-cols-1 gap-4', block.items.length >= 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
           {block.items.map((r) => (
-            <div key={r.title} className="flex flex-col gap-2 border border-border p-5">
+            <div key={r.title} className="flex flex-col gap-2 bg-muted p-5">
               <p className="text-sm font-medium text-foreground">{r.title}</p>
               <p className="text-sm leading-relaxed text-muted-foreground">{r.text}</p>
             </div>

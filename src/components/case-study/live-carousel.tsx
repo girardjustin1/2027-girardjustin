@@ -20,17 +20,17 @@ export function BrowserFrame({
   return (
     <div
       className={cn(
-        'rounded-2xl border border-black/10 bg-neutral-100 p-1.5 shadow-[0_2px_6px_rgba(0,0,0,0.06),0_24px_60px_rgba(0,0,0,0.12)] dark:border-white/10 dark:bg-neutral-800',
+        'rounded-2xl border border-line-strong/70 bg-muted p-1.5 shadow-[0_2px_6px_rgba(12,10,8,0.05),0_24px_60px_rgba(12,10,8,0.11)]',
         className,
       )}
     >
       <div className="flex h-9 items-center gap-3 px-2.5">
         <span className="flex gap-1.5">
-          <i className="size-2.5 rounded-full bg-black/15 dark:bg-white/20" />
-          <i className="size-2.5 rounded-full bg-black/15 dark:bg-white/20" />
-          <i className="size-2.5 rounded-full bg-black/15 dark:bg-white/20" />
+          <i className="size-2.5 rounded-full bg-line-strong" />
+          <i className="size-2.5 rounded-full bg-line-strong" />
+          <i className="size-2.5 rounded-full bg-line-strong" />
         </span>
-        <span className="flex h-6 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-black/5 px-3 text-xs text-neutral-600 dark:bg-white/10 dark:text-neutral-300">
+        <span className="flex h-6 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md bg-surface-strong px-3 text-xs text-muted-foreground">
           <Lock aria-hidden className="size-3 shrink-0 opacity-60" />
           <span className="truncate">{url}</span>
         </span>

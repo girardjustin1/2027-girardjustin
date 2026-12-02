@@ -20,6 +20,18 @@ export default definePreview({
         dynamicTitle: true,
       },
     },
+    surface: {
+      description: 'Container colours (sets data-surface on <html>, see src/index.css)',
+      toolbar: {
+        title: 'Surfaces',
+        icon: 'paintbrush',
+        items: [
+          { value: 'warm', title: 'Warm greys (ramp.com)' },
+          { value: 'neutral', title: 'Neutral greys' },
+        ],
+        dynamicTitle: true,
+      },
+    },
     typeface: {
       description: 'Typeface preset (sets data-typeface on <html>, see src/index.css)',
       toolbar: {
@@ -39,11 +51,14 @@ export default definePreview({
   initialGlobals: {
     theme: 'light',
     typeface: 'default',
+    surface: 'warm',
   },
   decorators: [
     (Story, context) => {
       const root = document.documentElement;
       root.classList.toggle('dark', context.globals.theme === 'dark');
+      if ((context.globals.surface ?? 'warm') === 'warm') root.dataset.surface = 'warm';
+      else delete root.dataset.surface;
       const typeface = context.globals.typeface ?? 'default';
       if (typeface === 'default') delete root.dataset.typeface;
       else root.dataset.typeface = typeface;

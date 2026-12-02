@@ -113,7 +113,23 @@ export function BrandReveal({
 /* Global nav                                                          */
 /* ------------------------------------------------------------------ */
 
-/** The global top bar: brand on the left, page links and the theme switch on the right. */
+const subscribeScroll = (notify: () => void) => {
+  window.addEventListener('scroll', notify, { passive: true });
+  return () => window.removeEventListener('scroll', notify);
+};
+/** True once the page has scrolled a few pixels. */
+function useScrolled() {
+  return useSyncExternalStore(
+    subscribeScroll,
+    () => window.scrollY > 8,
+    () => false,
+  );
+}
+
+/**
+ * The global top bar: brand on the left, page links and the theme switch on the right.
+ * It stays at the top; once the page scrolls it turns to frosted glass so content shows through.
+ */
 export function SiteNav({
   brand,
   brandName,
@@ -121,6 +137,7 @@ export function SiteNav({
   links,
   linkTarget,
   onToggleTheme,
+  sticky = true,
   className,
 }: {
   brand: ReactNode;
@@ -131,10 +148,20 @@ export function SiteNav({
   /** Link target for brand and links, e.g. "_top" when the nav sits inside a Storybook iframe. */
   linkTarget?: string;
   onToggleTheme?: () => void;
+  /** Stay at the top of the page and frost over on scroll. */
+  sticky?: boolean;
   /** Overrides the container width and padding so the bar lines up with the page below it. */
   className?: string;
 }) {
+  const scrolled = useScrolled();
   return (
+    <header
+      className={cn(
+        'relative z-40 transition-[background-color,backdrop-filter,box-shadow] duration-300 print:hidden',
+        sticky && 'sticky top-0',
+        sticky && scrolled && 'glass-bar',
+      )}
+    >
     <nav aria-label="Primary" className={cn(pageContainer, 'relative flex h-16 items-center justify-between gap-4', className)}>
       {brandName && typeof brand === 'string' ? (
         <BrandReveal short={brand} full={brandName} href={homeHref} target={linkTarget} />
@@ -174,6 +201,7 @@ export function SiteNav({
         )}
       </div>
     </nav>
+    </header>
   );
 }
 

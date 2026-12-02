@@ -175,7 +175,6 @@ const PHONES_SKY: CsComposite = {
 /** The four placement options from the 43-minute request, as static crops of the live stories. */
 const FOUR_OPTIONS: CsBlock = {
   type: 'choices',
-  background: '#eef1f6',
   caption: 'The four options as they sit in the admin Storybook. Team and event names are sample data.',
   items: [
     { key: 'A', title: 'Header button', src: optionA },
