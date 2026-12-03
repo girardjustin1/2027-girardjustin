@@ -111,5 +111,6 @@ export const ABOUT_PAGE: AboutPageProps = {
     caption: "The Girard family",
     photos: justinPhotos('kiss', 'shore', 'studio', 'sofa'),
   },
-  booking: { ...LANDING.booking, title: "Have a role or a project in mind?" },
+  // The title and the line under it are this page's own (deck, section G): they speak to a project as well as a role.
+  booking: { ...LANDING.booking, title: "Have a role or a project in mind?", text: "Pick a time on my calendar and we can talk through what you're building and where I'd fit." },
 };
