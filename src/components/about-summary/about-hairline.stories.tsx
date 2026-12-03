@@ -1,7 +1,10 @@
+import { Fragment, useState, type ReactNode } from 'react';
+import { RotateCcw } from 'lucide-react';
 import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { Button } from '@/components/ui/button';
 import { ABOUT_ART_NAMES, ABOUT_SUMMARY, HAIRLINE_OPTIONS, aboutArt, aboutSummary, type AboutArtName } from '@/content/about-summary';
 
 import { AboutSummary } from './about-summary';
@@ -35,6 +38,49 @@ export const EveryPicture = meta.story({
   args: aboutSummary({ hero: 'hairline', design: 'hairline', process: 'hairline' }),
   play: async ({ canvasElement }) => {
     await waitFor(() => expect(canvasElement.querySelectorAll('[data-hairline] svg')).toHaveLength(10));
+  },
+});
+
+/** Mounts the page again on demand, so the first moments after load can be watched more than once. */
+function ReplayOnLoad({ children }: { children: ReactNode }) {
+  const [run, setRun] = useState(0);
+  return (
+    <>
+      <Fragment key={run}>{children}</Fragment>
+      <Button
+        variant="outline"
+        size="sm"
+        className="fixed right-4 bottom-4 z-50 bg-background shadow-sm"
+        onClick={() => setRun((n) => n + 1)}
+      >
+        <RotateCcw data-icon="inline-start" />
+        Replay load
+      </Button>
+    </>
+  );
+}
+
+/**
+ * The first screen as a visitor gets it. Nothing draws in: the hero figure is on the page at rest
+ * from the first frame, and about two seconds later it starts walking through its loop on its own.
+ * The figures further down do the same once they scroll into view. "Replay load" mounts the page
+ * again; under reduced motion the figures stay at rest.
+ */
+export const OnLoad = meta.story({
+  args: aboutSummary({ hero: 'hairline', design: 'hairline', process: 'hairline' }),
+  decorators: [
+    (Story) => (
+      <ReplayOnLoad>
+        <Story />
+      </ReplayOnLoad>
+    ),
+  ],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-hairline] svg')).toHaveLength(10));
+    const first = canvasElement.querySelector('[data-hairline] svg');
+    await userEvent.click(canvas.getByRole('button', { name: 'Replay load' }));
+    await waitFor(() => expect(canvasElement.querySelector('[data-hairline] svg')).not.toBe(first));
+    await expect(canvasElement.querySelectorAll('[data-hairline] svg')).toHaveLength(10);
   },
 });
 
