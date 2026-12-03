@@ -3,6 +3,7 @@ import type { AboutPageProps } from '@/components/landing/about-page';
 import { drawnIcon } from '@/components/landing/why-icons';
 
 import maTicketMark from '@/assets/logos/color/ma-ticket-winners.svg';
+import schoolLogo from '@/assets/logos/color/new-england-institute-of-art.png';
 import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
 
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
@@ -85,11 +86,19 @@ const ON_THE_PAGE = [
 ];
 
 /**
- * Places to see a role's work, by company. Storybooks only, and only public ones (Justin: "no code
- * links, and please always include the storybook links"). Nimbus: the blog design kit he built for
+ * Places to see a role's work, by company: a live site or a hosted Storybook, public ones only, and
+ * never code (Justin: "no code links, and please always include the storybook links"). Nimbus: the blog design kit he built for
  * their Webflow site (github.com/girardjustin1/nimbus-webflow), whose Storybook is hosted in public.
  */
 const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
+  // Justin gave these three on Dec 3 2026: EventPipe's two design systems as hosted Storybooks, and the
+  // live sites of Fusion Worldwide and Pawlicy Advisor.
+  EventPipe: [
+    { label: 'View Presto 2026 Storybook', href: 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs' },
+    { label: 'View EventPipe Storybook', href: 'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs' },
+  ],
+  'Fusion Worldwide': [{ label: 'Visit site', href: 'https://www.fusionww.com/' }],
+  'Pawlicy Advisor': [{ label: 'Visit site', href: 'https://www.pawlicy.com/' }],
   Nimbus: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }],
 };
 
@@ -136,8 +145,8 @@ export const ABOUT_PAGE: AboutPageProps = {
     ],
   },
   readers: [
-    { title: "If you're building a team", text: "You get an individual contributor who is happy working alone and better with a team. I do the flows, screens, design system and prototypes myself, and I run reviews, workshops and sprints with product, project managers and engineering. I'm open to a full-time, remote role." },
-    { title: "If you need a design partner", text: "You get a designer who covers product strategy, brand, product design, design systems and prototypes in working code. Tell me the goal, I'll propose the plan, and you approve it before I build. I take contract and fractional work, remotely." },
+    { icon: drawnIcon('team'), title: "If you're building a team", text: "You get an individual contributor who is happy working alone and better with a team. I do the flows, screens, design system and prototypes myself, and I run reviews, workshops and sprints with product, project managers and engineering. I'm open to a full-time, remote role." },
+    { icon: drawnIcon('partner'), title: "If you need a design partner", text: "You get a designer who covers product strategy, brand, product design, design systems and prototypes in working code. Tell me the goal, I'll propose the plan, and you approve it before I build. I take contract and fractional work, remotely." },
   ],
   experience: {
     title: "Experience",
@@ -149,7 +158,12 @@ export const ABOUT_PAGE: AboutPageProps = {
     // master profile lists (section 8); only the three group names are new. The resume's own flat list
     // (JUSTIN_RESUME.skills) is unchanged: that is the Resume Agent's.
     skills: { label: 'Skills and tools', groups: SKILL_GROUPS },
-    education: JUSTIN_RESUME.education && { label: 'Education', items: JUSTIN_RESUME.education },
+    // With the school's own logo (Justin, Dec 3 2026: "can you find a logo for my old school"): the red
+    // "Ai" mark from its logo, as the transcript service Parchment shows it for the school (it closed in 2017).
+    education: JUSTIN_RESUME.education && {
+      label: 'Education',
+      items: JUSTIN_RESUME.education.map((item) => (item.school === 'The New England Institute of Art' ? { ...item, logo: { src: schoolLogo, alt: 'The New England Institute of Art logo: a red Ai' } } : item)),
+    },
     // The resume as a file comes later (Justin: "we can have resume just link the pdf as a download when we finalize that").
     download: undefined,
   },

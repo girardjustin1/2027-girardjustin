@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type RefObject, type SVGProps } from 'react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
 
@@ -23,6 +23,29 @@ const CHIP = 'rounded-full border border-foreground/15 px-4 py-2 text-[clamp(14p
 
 // The confetti is fetched only when there is something to celebrate.
 const ConfettiBurst = lazy(() => import('./confetti-burst').then((module) => ({ default: module.ConfettiBurst })));
+
+/** True from the first time some of the element is in view (and at once where that cannot be watched). */
+function useArrived(target: RefObject<HTMLElement | null>) {
+  const [arrived, setArrived] = useState(false);
+  useEffect(() => {
+    const el = target.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setArrived(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setArrived(true);
+      },
+      { threshold: 0.15 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [target]);
+  return arrived;
+}
 
 /** Whether the headline's word has been cheered since the page was loaded: the celebration plays once. */
 const cheered = { done: false };
@@ -54,8 +77,8 @@ export type AboutPageProps = {
   intro: { label: string; paragraphs: string[] };
   /** What he holds to in the work, on a dark sheet: a short list, each with a drawing, a name and a sentence or two. */
   values: { title: string; items: { name: string; text: string; icon?: Icon }[] };
-  /** Two blocks side by side, each written to one kind of reader. */
-  readers?: { title: string; text: string; link?: { label: string; href: string } }[];
+  /** Two blocks side by side, each written to one kind of reader, with a drawing at the top that draws itself in when the blocks come into view. */
+  readers?: { title: string; text: string; icon?: Icon; link?: { label: string; href: string } }[];
   /** The work history, from the resume, as a timeline. `download` is the resume as a file, when there is one. */
   experience: {
     title: string;
@@ -63,7 +86,8 @@ export type AboutPageProps = {
     roles: ExperienceRole[];
     /** Skills as one list (`items`) or as named groups, each a list. */
     skills?: { label: string; items?: string[]; groups?: { label: string; items: string[] }[] };
-    education?: { label: string; items: { school: string; credential: string; date?: string }[] };
+    /** `logo` is the school's own logo, shown as it is beside its name. */
+    education?: { label: string; items: { school: string; credential: string; date?: string; logo?: { src: string; alt: string } }[] };
     download?: { label: string; href: string };
   };
   /** Things made on his own time: a card each, with what it is, what it is built with and where to see it. */
@@ -98,26 +122,11 @@ export type AboutPageProps = {
 export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCaption, objects = [], intro, values, readers = [], experience, projects, outside, booking, onSection, className }: AboutPageProps) {
   const root = useRef<HTMLDivElement>(null);
   useAboutSection(root, onSection);
-  // The values' icons draw themselves in when their sheet comes into view.
+  // The values' icons draw themselves in when their sheet comes into view, and the readers' when their blocks do.
   const sheet = useRef<HTMLElement>(null);
-  const [arrived, setArrived] = useState(false);
-  useEffect(() => {
-    const el = sheet.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setArrived(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        setArrived(true);
-      },
-      { threshold: 0.15 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const arrived = useArrived(sheet);
+  const blocks = useRef<HTMLElement>(null);
+  const blocksArrived = useArrived(blocks);
 
   // The headline's word and the crew above it celebrate together.
   const crewRow = useRef<HTMLDivElement>(null);
@@ -219,14 +228,17 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
         </section>
 
         {readers.length > 0 && (
-          <section aria-labelledby="about-readers" className={cn(CONTAINER, SECTION)}>
+          <section ref={blocks} aria-labelledby="about-readers" data-in={blocksArrived ? '' : undefined} className={cn('group', CONTAINER, SECTION)}>
             <h2 id="about-readers" className="sr-only">
               Who this is for
             </h2>
             <ul className="m-0 grid list-none gap-[clamp(10px,1.3vw,18px)] p-0 md:grid-cols-2">
-              {readers.map((reader) => (
-                <li key={reader.title} className={cn(ROUND, 'flex flex-col justify-between gap-[clamp(32px,5vw,80px)] border border-foreground/15 p-[clamp(24px,3.4vw,56px)]')}>
-                  <h3 className={cn(H3, 'm-0 max-w-[16ch] text-balance')}>{reader.title}</h3>
+              {readers.map((reader, i) => (
+                <li key={reader.title} className={cn(ROUND, 'flex flex-col justify-between gap-[clamp(32px,5vw,80px)] border border-foreground/15 p-[clamp(24px,3.4vw,56px)]')} style={{ '--d': `${i * 350}ms` } as CSSProperties}>
+                  <div>
+                    {reader.icon ? <reader.icon aria-hidden="true" data-reader-icon="" className="mb-[clamp(20px,2.6vw,40px)] -ml-[0.5%] block size-[clamp(72px,8vw,128px)]" /> : null}
+                    <h3 className={cn(H3, 'm-0 max-w-[16ch] text-balance')}>{reader.title}</h3>
+                  </div>
                   <div>
                     <p className={cn(BODY_LARGE, 'm-0 max-w-[36ch] text-muted-foreground')}>{reader.text}</p>
                     {reader.link && (
@@ -281,11 +293,18 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
                     <h3 className={cn(LABEL, 'm-0 text-foreground')}>{experience.education.label}</h3>
                     <ul className={cn(BODY, 'm-0 mt-4 grid list-none gap-3 p-0')}>
                       {experience.education.items.map((item) => (
-                        <li key={item.school}>
-                          <span className="block font-medium">{item.school}</span>
-                          <span className="block text-muted-foreground">
-                            {item.credential}
-                            {item.date ? `, ${item.date}` : ''}
+                        <li key={item.school} className={cn(item.logo && 'flex items-start gap-4')}>
+                          {item.logo ? (
+                            <span data-school-logo="" className="grid size-14 shrink-0 place-items-center rounded-2xl border border-foreground/15 bg-white p-2.5">
+                              <img src={item.logo.src} alt={item.logo.alt} loading="lazy" decoding="async" className="max-h-full max-w-full object-contain" />
+                            </span>
+                          ) : null}
+                          <span className="block min-w-0">
+                            <span className="block font-medium">{item.school}</span>
+                            <span className="block text-muted-foreground">
+                              {item.credential}
+                              {item.date ? `, ${item.date}` : ''}
+                            </span>
                           </span>
                         </li>
                       ))}

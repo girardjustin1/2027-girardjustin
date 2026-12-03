@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useSyncExternalStore, type CSSPropert
 
 import { cn } from '@/lib/utils';
 
-export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype' | 'show' | 'decide' | 'plain' | 'lean' | 'learn';
+export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype' | 'show' | 'decide' | 'plain' | 'lean' | 'learn' | 'team' | 'partner';
 
 /**
  * How one shape of an icon keeps moving once the icon is drawn, over and over: turning about a
@@ -29,6 +29,10 @@ type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | strin
  * each with a blank tag (`plain`), a golf bag with three clubs (`lean`), and a bench with a stack
  * of blocks, a wrench and a spark (`learn`). Some of their shapes are dashed: those are not traced
  * like the rest but fade in at their turn, so the dashes stay.
+ * Two more were made the same way for the About page's two blocks for readers: a round table seen
+ * from above with five seats, one of them ticked (`team`: for whoever is building a team), and a
+ * pencil at the start of a dashed path that leads past two milestones to a flag (`partner`: tell me
+ * the goal, I propose the plan).
  */
 const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[] }> = {
   years: {
@@ -169,6 +173,36 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['path', { d: 'M 512 398 L 512 224 L 576 176 L 592 224 L 528 256' }],
       ['path', { d: 'M 592 400 L 624 288' }],
       ['path', { d: 'M 592 288 L 688 288 L 688 256 L 592 256 Z' }],
+    ],
+  },
+  team: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['circle', { cx: 512, cy: 512, r: 220 }],
+      // The seats lean in to the table one after another, the ticked one first.
+      ['circle', { cx: 512, cy: 182, r: 70 }, { shift: '0 0; 0 16; 0 0; 0 0', dur: 6 }],
+      ['circle', { cx: 825.85, cy: 410.02, r: 60 }, { shift: '0 0; -15 5; 0 0; 0 0', dur: 6, begin: 0.5 }],
+      ['circle', { cx: 705.97, cy: 778.98, r: 60 }, { shift: '0 0; -9 -13; 0 0; 0 0', dur: 6, begin: 1 }],
+      ['circle', { cx: 318.03, cy: 778.98, r: 60 }, { shift: '0 0; 9 -13; 0 0; 0 0', dur: 6, begin: 1.5 }],
+      ['circle', { cx: 198.15, cy: 410.02, r: 60 }, { shift: '0 0; 15 5; 0 0; 0 0', dur: 6, begin: 2 }],
+      ['path', { d: 'M622 170 L644 192 L688 144' }, { shift: '0 0; 0 16; 0 0; 0 0', dur: 6 }],
+    ],
+  },
+  partner: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      // The pencil, which sets off along the path and comes back.
+      ['path', { d: 'M144 864 L164 784 L304 644 Q316 632 328 644 L364 680 Q376 692 364 704 L224 844 Z' }, { shift: '0 0; 14 -14; 0 0; 0 0', dur: 4 }],
+      ['line', { x1: 164, y1: 784, x2: 224, y2: 844 }, { shift: '0 0; 14 -14; 0 0; 0 0', dur: 4 }],
+      ['line', { x1: 280, y1: 668, x2: 340, y2: 728 }, { shift: '0 0; 14 -14; 0 0; 0 0', dur: 4 }],
+      ['path', { d: 'M344 840 C600 840 664 694 556 574 S532 336 776 336', 'stroke-dasharray': '44 44' }],
+      // The milestones swell in turn, and then the flag lifts.
+      ['circle', { cx: 688, cy: 672, r: 28 }, { attr: 'r', values: '28; 28; 38; 28; 28', dur: 4, begin: 0.4 }],
+      ['circle', { cx: 432, cy: 456, r: 28 }, { attr: 'r', values: '28; 28; 38; 28; 28', dur: 4, begin: 0.9 }],
+      ['line', { x1: 776, y1: 336, x2: 776, y2: 144 }],
+      ['path', { d: 'M776 144 H912 L872 200 L912 256 H776' }, { attr: 'd', values: 'M776 144 H912 L872 200 L912 256 H776; M776 144 H912 L872 200 L912 256 H776; M776 144 H924 L880 200 L924 256 H776; M776 144 H912 L872 200 L912 256 H776; M776 144 H912 L872 200 L912 256 H776', dur: 4, begin: 1.4 }],
     ],
   },
   learn: {

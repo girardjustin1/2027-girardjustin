@@ -59,6 +59,26 @@ export const Default = meta.story({
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
     // Nimbus links the Storybook of the blog design kit built for their Webflow site.
     await expect(within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!).getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    // The two blocks for readers each open with a drawing, which draws itself in when they come into view.
+    const blocks = canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-readers"]')!;
+    await expect(blocks.querySelectorAll('li svg[data-reader-icon]')).toHaveLength(2);
+    for (const drawing of blocks.querySelectorAll('svg[data-reader-icon]')) await expect(drawing).toHaveAttribute('aria-hidden', 'true');
+    blocks.scrollIntoView({ block: 'center' });
+    await waitFor(() => expect(blocks).toHaveAttribute('data-in'), { timeout: 3000 });
+    // Roles link to where the work can be seen: live sites and hosted Storybooks, opening in a new tab, never code.
+    const role = (slug: string) => within(canvasElement.querySelector<HTMLElement>(`#role-${slug}`)!);
+    await expect(role('eventpipe').getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs',
+      'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs',
+    ]);
+    await expect(role('fusion-worldwide').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.fusionww.com/');
+    await expect(role('pawlicy-advisor').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.pawlicy.com/');
+    for (const link of canvasElement.querySelectorAll('[data-experience-timeline] a')) {
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link.getAttribute('href')).not.toMatch(/github\.com/);
+    }
+    // Education carries the school's logo beside its name.
+    await expect(within(canvasElement.querySelector<HTMLElement>('[data-school-logo]')!).getByRole('img', { name: /New England Institute of Art logo/ })).toBeInTheDocument();
     // Skills and tools come in three groups, strategy first.
     const history = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!);
     await expect(history.getAllByRole('heading', { level: 4 }).map((name) => name.textContent)).toEqual(['Strategy and research', 'Design', 'Build and AI']);
