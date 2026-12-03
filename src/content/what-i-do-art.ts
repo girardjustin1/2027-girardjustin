@@ -5,7 +5,7 @@ import { FunnelConversionStages } from '@/components/what-i-do-art/funnel-conver
 import { GoalProgressLadder } from '@/components/what-i-do-art/goal-progress-ladder';
 import { LandingPageWireframe } from '@/components/what-i-do-art/landing-page-wireframe';
 import { MobileAppBuilderLayers } from '@/components/what-i-do-art/mobile-app-builder-layers';
-import { PhoneApp } from '@/components/what-i-do-art/phone-app';
+import { ResponsiveBreakpoints } from '@/components/what-i-do-art/responsive-breakpoints';
 // The float loop for every picture (and its pause and reduced-motion rules).
 import '@/components/what-i-do-art/what-i-do-art.css';
 
@@ -22,7 +22,8 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  *                            roadmap-milestone-path)
  *   1 Design systems         design-system-components  (Creative Studio Tools)
  *   2 Prototypes and apps    mobile-app-builder-layers (No-code & Automation; Justin's pick over ai-terminal-agent)
- *   3 Web and mobile         phone-app                 (Basics; Justin's pick of five options)
+ *   3 Web and mobile         responsive-breakpoints    (Mobile & UX Components; Justin's final pick, after
+ *                            trying phone-app)
  *   4 Marketing              funnel-conversion-stages  (Analytics & Charts, free; Justin asked for a funnel with
  *                            dots going into it: the dots are drawn and animated here, not Liniqo's)
  *   5 Brand and websites     landing-page-wireframe    (Marketing & SEO)
@@ -38,7 +39,7 @@ export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
   GoalProgressLadder,
   DesignSystemComponents,
   MobileAppBuilderLayers,
-  PhoneApp,
+  ResponsiveBreakpoints,
   FunnelConversionStages,
   LandingPageWireframe,
 ];
