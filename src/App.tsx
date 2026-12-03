@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
@@ -16,6 +16,7 @@ import { LandingPage } from '@/components/landing/landing-page';
 import { isLandingSection, landingSectionElement, type LandingSection } from '@/components/landing/landing-sections';
 import { LogoRoll } from '@/components/logos/logo-roll';
 import { ResumePage } from '@/components/resume/resume-page';
+import { ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
 import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
@@ -25,6 +26,7 @@ import { ABOUT_PAGE } from '@/content/about-page';
 import { LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
+import { JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 import { ROLL_LOGOS } from '@/content/logos';
 import { withSuggestedCovers } from '@/content/project-covers';
 import { FEATURED_PROJECTS } from '@/content/projects';
@@ -44,6 +46,9 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
  * (closing any of them returns to the landing page)
  */
 /** The landing page's own addresses: its top, and its "Selected work" section. */
+/** Justin's resume tool, fetched only on his machine: the built site has no trace of it. */
+const ResumeToolPage = import.meta.env.DEV ? lazy(() => import('@/content/justin-resume-tool')) : null;
+
 const HOME_ROUTE = '/';
 const WORK_ROUTE = '/work';
 /** Where a showcase address leads: a project, a picture or an overlay. The bare covers are the landing page now. */
@@ -53,7 +58,7 @@ const inShowcase = (route: string) => {
 };
 /** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
 const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
-const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/resume', '/first-build', '/first-build/about'].includes(route);
+const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -450,6 +455,16 @@ function Pages() {
   if (onAbout(route)) return <AboutLanding route={route} nav={nav} />;
   if (route === '/first-build/about') return <About />;
   if (route === '/resume') return <Resume />;
+  // Justin's own resume tool: only while the site runs on his machine.
+  if (ResumeToolPage && route === '/resume/tool') {
+    return (
+      <Suspense fallback={null}>
+        <ResumeToolPage />
+      </Suspense>
+    );
+  }
+  // The resume's two pages alone, as they print: what the downloadable PDF is made from (scripts/resume-pdf.mjs).
+  if (route === '/resume/print') return <ResumeSheets data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0" />;
   // The first build's scrolling home, kept for comparison.
   if (route === '/first-build') return <Home />;
   // The landing page (Justin, Dec 3 2026), with the showcase over it when a project, About or Resume

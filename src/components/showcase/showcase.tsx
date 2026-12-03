@@ -65,7 +65,8 @@ export type ShowcaseAboutBlock =
   | { kind: 'columns'; columns: { label: string; items: string[] }[] }
   | { kind: 'pills'; label: string; items: string[] }
   | { kind: 'links'; label: string; lines: { text?: string; links?: { label: string; href: string }[] }[] }
-  | { kind: 'node'; label: string; node: ReactNode }
+  /** Anything of your own. `wide` lets it out of the text column, to 90% of the window's width (the resume's pages). */
+  | { kind: 'node'; label?: string; node: ReactNode; wide?: boolean }
   | { kind: 'roles'; label: string; roles: ShowcaseRole[] };
 
 /** One entry of a work or education history. */
@@ -276,8 +277,8 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
     );
   }
   return (
-    <div>
-      <h3 className={cn(label, 'mb-1.5')}>{block.label}</h3>
+    <div data-wide={block.wide ? '' : undefined} className={cn(block.wide && 'relative left-1/2 w-[90vw] -translate-x-1/2')}>
+      {block.label ? <h3 className={cn(label, 'mb-1.5')}>{block.label}</h3> : null}
       {block.node}
     </div>
   );

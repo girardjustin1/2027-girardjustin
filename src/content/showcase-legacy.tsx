@@ -1,8 +1,9 @@
 import { LogoMark } from '@/components/logos/logo-mark';
+import { ResumePreview } from '@/components/resume-document/resume-preview';
 import type { ShowcaseAboutBlock, ShowcaseProject, ShowcaseProps } from '@/components/showcase/showcase';
 
 import { ABOUT_OPTIONS } from './about-options';
-import { JUSTIN_RESUME } from './justin-resume';
+import { JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
 import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
 import { ROLL_LOGOS } from './logos';
 
@@ -72,32 +73,18 @@ export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
 ];
 
 /**
- * The resume for the Resume overlay. Every word comes from justin-resume.ts (master-experience.md),
- * unchanged; only the section labels are added here.
+ * The Resume overlay: the resume as two Letter pages, 90% of the window wide, and a link that
+ * downloads the file (Justin, Dec 3 2026: "break out pages ... two pages max ... a download link on this
+ * page", then "just the two resume pages to show full width 90% of the viewport for end user"). The
+ * switches that light up what each bullet is made of are his own tool (#/resume/tool). Pages, words
+ * and file: see justin-resume-sheets.ts.
  */
 export const SHOWCASE_RESUME: ShowcaseAboutBlock[] = [
   {
-    kind: 'roles',
-    label: 'Experience',
-    roles: JUSTIN_RESUME.experience.map((r) => ({
-      org: r.company,
-      title: r.title,
-      dates: `${r.start} – ${r.end}`,
-      location: r.location,
-      points: r.bullets,
-    })),
+    kind: 'node',
+    wide: true,
+    node: <ResumePreview data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }} />,
   },
-  ...(JUSTIN_RESUME.skills?.length ? [{ kind: 'pills' as const, label: 'Skills', items: JUSTIN_RESUME.skills }] : []),
-  ...(JUSTIN_RESUME.education?.length
-    ? [
-        {
-          kind: 'roles' as const,
-          label: 'Education',
-          roles: JUSTIN_RESUME.education.map((e) => ({ org: e.school, title: e.credential, dates: e.date, location: e.location })),
-        },
-      ]
-    : []),
-  { kind: 'links', label: 'Print', lines: [{ links: [{ label: 'Open the full-page resume', href: '#/resume' }] }] },
 ];
 
 /**

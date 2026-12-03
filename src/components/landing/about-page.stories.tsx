@@ -37,6 +37,13 @@ export const Default = meta.story({
     await expect(sheet.getByRole('heading', { level: 2, name: 'Convictions' })).toBeInTheDocument();
     await expect(sheet.getAllByRole('heading', { level: 3 })).toHaveLength(5);
     await expect(canvasElement.querySelectorAll('section[aria-labelledby="about-values"] li svg')).toHaveLength(5);
+    // Each conviction's name and its line fade in word by word as its row comes into view, the name first.
+    const rows = [...canvasElement.querySelectorAll<HTMLElement>('section[aria-labelledby="about-values"] li')];
+    for (const row of rows) await expect(row.querySelectorAll('[data-cascade]')).toHaveLength(2);
+    rows[0].scrollIntoView({ block: 'center' });
+    await waitFor(() => expect(rows[0].querySelectorAll('[data-cascade][data-in]')).toHaveLength(2), { timeout: 4000 });
+    const [name, line] = [...rows[0].querySelectorAll<HTMLElement>('[data-cascade]')];
+    await expect(parseFloat(getComputedStyle(line.querySelector('span')!).transitionDelay)).toBeGreaterThan(parseFloat(getComputedStyle(name.querySelector('span')!).transitionDelay));
     // Above the headline: his avatar with four friends, as one picture for a screen reader.
     await expect(canvas.getByRole('img', { name: /avatar with four friends/ })).toBeInTheDocument();
     // At the top: six prints on a table, each movable and each described, with small things scattered

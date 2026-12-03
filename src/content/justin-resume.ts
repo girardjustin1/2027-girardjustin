@@ -38,9 +38,9 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Present",
       "bullets": [
         "Supported 13+ golf course brands from one system by designing the Crane iPhone design system that ships in TenFore's white-label app.",
-        "Shipped 48 email templates and 42 shared components across the TenFore platform, two partner venues (Sagamore Spring Golf Club and FloGolf Lounge) and operator and admin emails by building a React and Storybook email design system.",
-        "Backed the Birdie POS (register, tee sheet, check-in and payments) with 911 tests and a working prototype by mapping 18 as-is screens, then building a v2 design system in React 19 and MUI v9.",
-        "Mapped five kiosk flows in 89 Storybook flow stories by building the JackRabbit kiosk design system.",
+        "Covered the TenFore platform, two partner venues (Sagamore Spring Golf Club and FloGolf Lounge) and operator and admin emails with 48 email templates and 58 shared components by building a React and Storybook email design system.",
+        "Backed the Birdie POS (register, tee sheet, check-in and payments) with 1,149 stories, 772 unit tests and a working prototype by mapping 18 as-is screens, then building a v2 design system in React 19 and MUI v9.",
+        "Mapped five kiosk flows in 118 Storybook flow stories by building the JackRabbit kiosk design system.",
         "Organized 18 back-office screen groups into the Buck design system.",
         "Covered tee-time booking, indoor golf simulator, pro shop and restaurant reservations in one system by building the Fox design system in Untitled UI React and Tailwind v4.",
         "Let the TenFore Grill kitchen display and its live-service prototype run from one component source by building the Goose KDS design system in React and MUI.",

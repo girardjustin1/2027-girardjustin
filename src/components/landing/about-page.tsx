@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 import { useAboutSection, type AboutSection } from './about-sections';
 import { AvatarCrew, type AvatarCrewProps, type CrewMember } from './avatar-crew';
 import { BookingFooter, type BookingFooterProps } from './booking-footer';
+import { CascadeText } from './cascade-text';
 import { CheerWord } from './cheer-word';
 import type { ConfettiShot } from './confetti-burst';
 import { ExperienceTimeline, type ExperienceRole } from './experience-timeline';
@@ -219,8 +220,13 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
                 // A drawing, the name and what it means, side by side; stacked on a phone.
                 <li key={item.name} className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-4 border-t border-foreground/15 py-[clamp(28px,3.6vw,56px)] md:grid-cols-12">
                   <div className="md:col-span-3">{item.icon ? <item.icon aria-hidden="true" className="size-[clamp(72px,9vw,136px)]" /> : null}</div>
-                  <h3 className={cn(H3, 'm-0 md:col-span-4')}>{item.name}</h3>
-                  <p className={cn(BODY_LARGE, 'm-0 max-w-[40ch] text-foreground/70 md:col-span-5')}>{item.text}</p>
+                  {/* The words fade in one after another as each row comes into view: the name, then what it means. */}
+                  <h3 className={cn(H3, 'm-0 md:col-span-4')}>
+                    <CascadeText text={item.name} step={70} />
+                  </h3>
+                  <p className={cn(BODY_LARGE, 'm-0 max-w-[40ch] text-foreground/70 md:col-span-5')}>
+                    <CascadeText text={item.text} step={26} delay={180} />
+                  </p>
                 </li>
               ))}
             </ul>

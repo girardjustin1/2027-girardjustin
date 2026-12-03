@@ -109,8 +109,13 @@ export const Resume = meta.story({
     await userEvent.click(button);
     await expect(button).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Resume' })).toBeVisible());
-    await expect(canvas.getByRole('heading', { name: 'Experience' })).toBeVisible();
-    await expect(canvas.getByText('Sr. Product Designer')).toBeVisible();
+    // The resume is two Letter pages across most of the window, with a link that downloads the file.
+    const sheet = within(canvas.getByRole('region', { name: 'Resume' }));
+    await waitFor(() => expect(sheet.getAllByRole('region', { name: /Resume page \d of 2/ })).toHaveLength(2), { timeout: 5000 });
+    await expect(sheet.getByRole('heading', { name: 'Work Experience' })).toBeVisible();
+    await expect(sheet.getByText('Sr. Product Designer')).toBeInTheDocument();
+    await expect(sheet.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('download');
+    await expect(sheet.queryAllByRole('button')).toHaveLength(0);
     // About takes its place; the two never show together.
     await userEvent.click(canvas.getByRole('button', { name: 'About' }));
     await waitFor(() => expect(canvas.getByRole('region', { name: 'About' })).toBeVisible());

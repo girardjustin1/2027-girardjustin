@@ -13,7 +13,7 @@ export default defineMain({
       order: [
         'Start Here',
       'Landing Page',
-      ['Page', 'About Page', 'Experience Timeline', 'Avatar Crew','Cheer Word','Confetti Burst', 'Photo Table', 'Nav', 'Header', 'Photo Fan', 'Logo Grid', 'What I Do', 'Why Grid', 'Quote Pile', 'FAQ', 'Booking Footer', 'Pill Button', 'Step Cards'],
+      ['Page', 'About Page', 'Experience Timeline', 'Avatar Crew','Cheer Word','Confetti Burst','Cascade Text', 'Photo Table', 'Nav', 'Header', 'Photo Fan', 'Logo Grid', 'What I Do', 'Why Grid', 'Quote Pile', 'FAQ', 'Booking Footer', 'Pill Button', 'Step Cards'],
         'Showcase (new base)',
         ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['Home Page (Klarna layout)', 'Font Candidates', 'About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Offering List', 'Type and Wipe Transition']],
         'Scrolling Site (first build)',
@@ -27,7 +27,8 @@ export default defineMain({
           ['Template', 'Nimbus', 'EventPipe', 'TenFore'],
         ],
         'Shared Parts',
-        ['Site Shell', 'Cursor Follower', 'Cover Row', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
+        ['Site Shell', 'Cursor Follower', 'Cover Row', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Resume Sheets (two pages)', 'Resume Preview', 'Media', 'UI'],
+        'Tools',
         'Effects Lab',
         'Archive',
       ],

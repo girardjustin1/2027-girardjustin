@@ -1,0 +1,109 @@
+import { expect, fn, waitFor } from 'storybook/test';
+
+import preview from '../../../.storybook/preview';
+
+import { SAMPLE_RESUME } from '@/components/resume/sample-resume';
+import { JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
+
+import { MARK_KINDS } from './resume-marks';
+import { ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
+
+/**
+ * The resume as US Letter pages in the classic one-column form (name centred, one contact line,
+ * ruled sections, company and place on one line and title and dates on the next, bullets), set in
+ * the site's type. The words are the GJ Resume Agent's two-page cut. `marks` lights up what each
+ * bullet is made of; with none it is the resume as it prints (the address #/resume/print, which the
+ * downloadable PDF is printed from).
+ */
+const meta = preview.meta({
+  title: 'Shared Parts/Resume Sheets (two pages)',
+  component: ResumeSheets,
+  parameters: { layout: 'fullscreen' },
+  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, onPages: fn() },
+  decorators: [
+    (Story) => (
+      <div className="min-h-svh bg-neutral-200 p-8 print:bg-white print:p-0">
+        <Story />
+      </div>
+    ),
+  ],
+});
+
+const pagesOf = (root: HTMLElement) => waitFor(() => expect(root.querySelectorAll('.resume-page').length).toBeGreaterThan(0), { timeout: 5000 }).then(() => [...root.querySelectorAll<HTMLElement>('.resume-page')]);
+
+/** Justin's resume: two Letter pages and no more, nothing lit. */
+export const Default = meta.story({
+  play: async ({ canvas, canvasElement, args }) => {
+    const pages = await pagesOf(canvasElement);
+    await expect(pages).toHaveLength(2);
+    await expect(args.onPages).toHaveBeenLastCalledWith(2);
+    for (const page of pages) {
+      await expect(page.getBoundingClientRect().width).toBe(SHEET_W);
+      await expect(page.getBoundingClientRect().height).toBe(SHEET_H);
+      // Nothing runs off the foot of a page.
+      await expect(page.lastElementChild!.getBoundingClientRect().bottom).toBeLessThanOrEqual(page.getBoundingClientRect().bottom - 40);
+    }
+    await expect(canvas.getByRole('heading', { level: 1, name: 'Justin Girard' })).toBeVisible();
+    await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
+    // As it prints: no marks, and no mark's markup left in the words.
+    await expect(canvasElement.querySelectorAll('mark')).toHaveLength(0);
+    await expect(canvasElement.textContent).not.toContain('[[');
+    // No phone number on the public pages.
+    await expect(canvasElement.textContent).not.toMatch(/\(\d{3}\)\s?\d{3}/);
+  },
+});
+
+/** Every kind lit: each has a tint and its own style of underline, so they can be told apart without colour. */
+export const EveryKindLit = meta.story({
+  args: { marks: MARK_KINDS },
+  play: async ({ canvasElement }) => {
+    await pagesOf(canvasElement);
+    const lines = new Set<string>();
+    for (const kind of MARK_KINDS) {
+      const mark = canvasElement.querySelector<HTMLElement>(`mark[data-mark="${kind}"]`)!;
+      await expect(mark).not.toBeNull();
+      lines.add(getComputedStyle(mark).textDecorationStyle);
+    }
+    await expect(lines.size).toBe(5);
+    // The marks do not move a line: still two pages.
+    await expect(canvasElement.querySelectorAll('.resume-page')).toHaveLength(2);
+  },
+});
+
+/** Only the numbers. */
+export const NumbersOnly = meta.story({
+  args: { marks: ['metric'] },
+  play: async ({ canvasElement }) => {
+    await pagesOf(canvasElement);
+    const marks = [...canvasElement.querySelectorAll<HTMLElement>('mark')];
+    await expect(marks.length).toBeGreaterThan(10);
+    await expect(marks.every((mark) => mark.dataset.mark === 'metric')).toBe(true);
+    // Most are figures; a few are counts written as words ("three booking flows").
+    await expect(marks.filter((mark) => /\d/.test(mark.textContent ?? '')).length).toBeGreaterThan(marks.length / 2);
+  },
+});
+
+/**
+ * Bullets with no marks of their own (placeholder words) are marked by rule: the first word is the
+ * action, counts and shares are numbers, the given terms are skills, and what stands before " by "
+ * is the result.
+ */
+export const MarkedByRule = meta.story({
+  args: {
+    data: { ...SAMPLE_RESUME, experience: [{ company: 'Company Name', title: 'Job Title', start: 'Jan 2020', end: 'Present', location: 'City, ST', bullets: ['Cut onboarding time 30% by redesigning the training plan with project managers in Figma and React 19.'] }] },
+    contacts: [{ label: 'City, ST' }, { label: 'example.com' }],
+    skillLines: [],
+    titles: undefined,
+    marks: MARK_KINDS,
+    terms: { tools: ['Figma', 'React 19', 'React'], soft: ['with project managers'] },
+  },
+  play: async ({ canvasElement }) => {
+    await pagesOf(canvasElement);
+    const of = (kind: string) => [...canvasElement.querySelectorAll(`mark[data-mark="${kind}"]`)].map((mark) => mark.textContent);
+    await expect(of('action')).toEqual(['Cut']);
+    await expect(of('metric')).toEqual(['30%']);
+    await expect(of('tool')).toEqual(['Figma', 'React 19']);
+    await expect(of('soft')).toEqual(['with project managers']);
+    await expect(of('win').join('')).toBe(' onboarding time ');
+  },
+});

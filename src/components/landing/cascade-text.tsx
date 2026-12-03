@@ -6,6 +6,8 @@ export type CascadeTextProps = {
   text: string;
   /** Ms between one word beginning to appear and the next. Default 45. */
   step?: number;
+  /** Ms before the first word begins, once the text is in view. Default 0. */
+  delay?: number;
   className?: string;
 };
 
@@ -16,7 +18,7 @@ export type CascadeTextProps = {
  * text, in order, for screen readers and for selecting. With reduced motion it is simply there.
  * Takes the typeface, size and alignment of where it is put.
  */
-export function CascadeText({ text, step = 45, className }: CascadeTextProps) {
+export function CascadeText({ text, step = 45, delay = 0, className }: CascadeTextProps) {
   const box = useRef<HTMLSpanElement>(null);
   const [arrived, setArrived] = useState(false);
   useEffect(() => {
@@ -44,7 +46,7 @@ export function CascadeText({ text, step = 45, className }: CascadeTextProps) {
         <Fragment key={i}>
           <span
             className="inline-block translate-y-[0.3em] opacity-0 transition-[opacity,translate] duration-700 ease-out [transition-delay:var(--d)] group-data-[in]/cascade:translate-y-0 group-data-[in]/cascade:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none"
-            style={{ '--d': `${i * step}ms` } as CSSProperties}
+            style={{ '--d': `${delay + i * step}ms` } as CSSProperties}
           >
             {word}
           </span>
