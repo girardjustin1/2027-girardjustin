@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <circle class="la-ink" data-anim="draw" style="--la-delay:0ms" cx="272" cy="160" r="84" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:90ms" x="428" y="76" width="168" height="168" rx="32" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:180ms" x="660" y="112" width="184" height="96" rx="48" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="la-accent" data-anim="pop" style="--la-delay:1350ms" d="M188 396 A84 84 0 0 1 356 396 Z" fill="#21BD78" />
+  <path class="la-ink" data-anim="draw" style="--la-delay:270ms" d="M438 278 A148 148 0 0 1 586 426 H438 Z" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-ink" data-anim="draw" style="--la-delay:360ms" cx="752" cy="352" r="84" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-ink" data-anim="draw" style="--la-delay:450ms" cx="752" cy="352" r="57" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="la-ink" data-anim="draw" style="--la-delay:540ms" d="M272 468 L356 612 H188 Z" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <line class="la-ink" data-anim="draw" style="--la-delay:630ms" x1="428" y1="540" x2="596" y2="540" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <line class="la-ink" data-anim="draw" style="--la-delay:720ms" x1="512" y1="456" x2="512" y2="624" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <path class="la-ink" data-anim="draw" style="--la-delay:810ms" d="M680 612 V540 A72 72 0 0 1 824 540 V612" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

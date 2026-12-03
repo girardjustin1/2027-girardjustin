@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <rect class="la-ink" data-anim="draw" style="--la-delay:0ms;--la-dur:900ms" x="260" y="247" width="504" height="194" rx="97" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-accent" data-anim="knob" style="--la-delay:550ms;--la-dx:-302px" cx="659" cy="344" r="78" fill="#21BD78" />
+</svg>

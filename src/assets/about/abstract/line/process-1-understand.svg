@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <path class="la-accent" data-anim="pop" style="--la-delay:750ms" d="M512 187.475242 A210 210 0 0 1 512 500.524758 A210 210 0 0 1 512 187.475242 Z" fill="#21BD78" />
+  <circle class="la-ink" data-anim="slide" style="--la-delay:0ms;--la-dx:-80px" cx="372" cy="344" r="210" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-ink" data-anim="slide" style="--la-delay:0ms;--la-dx:80px" cx="652" cy="344" r="210" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

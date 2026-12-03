@@ -13,7 +13,7 @@ export default defineMain({
       order: [
         'Start Here',
         'Showcase (new base)',
-        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts'],
+        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['About Page', 'Type and Wipe Transition']],
         'Scrolling Site (first build)',
         [
           'Home',

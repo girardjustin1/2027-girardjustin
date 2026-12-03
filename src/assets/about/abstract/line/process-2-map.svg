@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <path class="la-ink" data-anim="draw" style="--la-delay:0ms;--la-dur:1300ms" d="M184 240H354Q374 240 374 260V324Q374 344 394 344H546Q566 344 566 364V428Q566 448 586 448H840" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-paper la-ink" data-anim="pop" style="--la-delay:100ms" cx="184" cy="240" r="16" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-paper la-ink" data-anim="pop" style="--la-delay:480ms" cx="374" cy="344" r="16" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-paper la-ink" data-anim="pop" style="--la-delay:860ms" cx="566" cy="448" r="16" fill="#FFFFFF" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="la-accent" data-anim="pop" style="--la-delay:1250ms" cx="840" cy="448" r="16" fill="#21BD78" />
+</svg>

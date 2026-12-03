@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <circle class="la-accent" data-anim="pop" style="--la-delay:0ms" cx="170" cy="344" r="70" fill="#21BD78" />
+  <circle class="la-ink" data-anim="fade" style="--la-delay:250ms" cx="341" cy="344" r="70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 13" />
+  <circle class="la-ink" data-anim="fade" style="--la-delay:390ms" cx="512" cy="344" r="70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 13" />
+  <circle class="la-ink" data-anim="fade" style="--la-delay:530ms" cx="683" cy="344" r="70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 13" />
+  <circle class="la-ink" data-anim="fade" style="--la-delay:670ms" cx="854" cy="344" r="70" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="9 13" />
+</svg>
