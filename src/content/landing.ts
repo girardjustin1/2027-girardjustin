@@ -225,9 +225,9 @@ export const LANDING: LandingPageProps = {
   // copy, pasted as written from section 4d of its file (Profile and Team/
   // portfolio-home-copy-2026-12-03.md), which replaced 4c, with card 5 from section 4h (Justin
   // asked for "something with Design Management" and chose this "Design operations" version over
-  // the Marketing ones in 4f and 4g on Dec 3 2026) and card 6 from section 4g (Justin: "Can we
-  // change it to be SEO and Conversion Focused"; the heading says Conversion only until the profile
-  // has SEO work to back the other word). The pill is Justin's own phrase. The
+  // the Marketing ones in 4f and 4g on Dec 3 2026) and card 6 from section 4i (Justin: "Can we
+  // change it to be SEO and Conversion Focused"; the SEO sentence is his own answer on what SEO work
+  // he has done, recorded in the master profile, section 8). The pill is Justin's own phrase. The
   // pictures are Liniqo illustrations where this checkout has them (`art`), else the site's own
   // line figures (`figure`).
   design: {
@@ -272,8 +272,8 @@ export const LANDING: LandingPageProps = {
         figure: 'format',
       },
       {
-        title: 'Conversion',
-        text: 'Marketing websites, and the comparison and purchase flows after the click, which I design, test and keep changing. My tools for it are Optimizely, Heap Analytics and Crazy Egg.',
+        title: 'SEO and conversion',
+        text: 'For search, I do keyword research, on-page changes and technical fixes. After the click, I design, test and keep changing the comparison and purchase flows, with Optimizely, Heap Analytics and Crazy Egg.',
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'hub',
       },
