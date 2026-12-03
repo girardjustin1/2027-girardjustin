@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
 import { OfferingList, type OfferingItem } from '@/components/about-summary/offering-list';
 import { CoverRow, type CoverRowItem } from '@/components/cover-row/cover-row';
@@ -7,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { BookingFooter, type BookingFooterProps } from './booking-footer';
 import { FaqList, type Faq } from './faq-list';
 import { LandingHeader, type LandingHeaderProps } from './landing-header';
+import { useLandingSection, type LandingSection } from './landing-sections';
 import { LogoGrid } from './logo-grid';
 import { QuotePile, type Quote } from './quote-pile';
 import { StepCards, type StepCard } from './step-cards';
@@ -34,6 +37,11 @@ export type LandingPageProps = {
   quotes?: { title: string; quotes: Quote[]; placeholder?: boolean };
   faq?: { title: string; items: Faq[] };
   booking: Omit<BookingFooterProps, 'titleId' | 'className'>;
+  /**
+   * Called as the page scrolls, each time another section comes into view (`null`: the header, above
+   * the first). For keeping an address in step with the page; see `LANDING_SECTIONS` for the names.
+   */
+  onSection?: ((section: LandingSection | null) => void) | null;
   className?: string;
 };
 
@@ -44,10 +52,14 @@ export type LandingPageProps = {
  * Layout references Justin picked on Dec 3 2026: klarna.com/us (project cards, design list),
  * cuberto.com (step cards, logos, reasons, quotes, FAQ, dark close) and a designer's portfolio
  * header. Nothing of theirs is used.
+ * Each section has a name for an address (`LANDING_SECTIONS`: work, process, clients, what-i-do, why,
+ * quotes, faq, contact): `landingSectionElement` finds one to scroll to, `onSection` reports the one in view.
  */
-export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, className }: LandingPageProps) {
+export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
+  const root = useRef<HTMLDivElement>(null);
+  useLandingSection(root, onSection);
   return (
-    <div className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
+    <div ref={root} className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
       <LandingHeader {...header} />
 
       <main>
