@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { onScrollFrames } from '@/lib/scroll-frames';
 
+import { CipherText } from './cipher-text';
 import { PluckLine } from './pluck-line';
 import { BODY_LARGE, CONTAINER } from './tokens';
 
@@ -72,6 +73,7 @@ function drawTo(art: Element, done: number) {
 
 /**
  * "What I do" as a dark sheet on the page: a very large centred title, a sentence under it, a pill,
+ * (these words, and each card's heading, decipher themselves as they come into view),
  * a vertical line that rings like a guitar string when the pointer plucks it, and a statement in
  * large type; then cards two across, each with a centred heading, a sentence or two and a picture
  * in its lower part. The right-hand cards hang a little lower than the left-hand ones. Each card
@@ -147,18 +149,27 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
       className={cn('dark mx-[clamp(6px,0.8vw,14px)] rounded-[clamp(32px,5vw,72px)] bg-background py-[clamp(72px,10vw,176px)] text-foreground', className)}
     >
       <div className={cn(CONTAINER, '@container')}>
+        {/* The words of the head decipher themselves as they come into view, like the page's headline. */}
         <h2 id={titleId} className="m-0 text-center font-heading text-[clamp(56px,11vw,184px)] leading-[0.95] font-medium tracking-[-0.04em]">
-          {title}
+          <CipherText text={title} />
         </h2>
-        {intro && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] max-w-[40ch] text-center text-balance text-foreground/60')}>{intro}</p>}
+        {intro && (
+          <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] max-w-[40ch] text-center text-foreground/60')}>
+            <CipherText text={intro} className="text-balance" />
+          </p>
+        )}
         {label && (
           <p className="m-0 mt-[clamp(20px,2.4vw,36px)] text-center">
-            <span className="inline-flex h-[clamp(40px,3.4vw,52px)] items-center rounded-full bg-white/[0.08] px-[clamp(18px,1.8vw,28px)] text-[clamp(14px,1.2vw,18px)] font-medium ring-1 ring-white/[0.08] ring-inset">{label}</span>
+            <span className="inline-flex h-[clamp(40px,3.4vw,52px)] items-center rounded-full bg-white/[0.08] px-[clamp(18px,1.8vw,28px)] text-[clamp(14px,1.2vw,18px)] font-medium ring-1 ring-white/[0.08] ring-inset">
+              <CipherText text={label} />
+            </span>
           </p>
         )}
         <PluckLine className="mt-[clamp(28px,4vw,64px)] h-[clamp(200px,26vw,420px)]" />
         {statement && (
-          <p className="mx-auto mt-[clamp(28px,4vw,64px)] mb-0 max-w-[26ch] text-center font-heading text-[clamp(24px,3.1vw,48px)] leading-[1.22] tracking-[-0.02em] text-balance text-foreground/75">{statement}</p>
+          <p className="mx-auto mt-[clamp(28px,4vw,64px)] mb-0 max-w-[26ch] text-center font-heading text-[clamp(24px,3.1vw,48px)] leading-[1.22] tracking-[-0.02em] text-foreground/75">
+            <CipherText text={statement} className="text-balance" />
+          </p>
         )}
 
         <ul ref={list} className="m-0 mt-[clamp(48px,7vw,120px)] grid list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]">
@@ -175,7 +186,9 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
               style={{ backgroundColor: CARD, ['--hairline-surface' as string]: CARD }}
             >
               <div className="px-[clamp(24px,4vw,72px)] pt-[clamp(40px,5.5vw,96px)]">
-                <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{item.title}</h3>
+                <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">
+                  <CipherText text={item.title} className="text-balance" />
+                </h3>
                 <p className="mx-auto mt-[clamp(14px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(16px,1.45vw,21px)] leading-[1.5] text-foreground/60">{item.text}</p>
                 {item.link && (
                   <a

@@ -111,8 +111,13 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, mark, e
                   aria-label={social.label}
                   // The button answers the pointer itself, so the cursor follower stays a dot and leaves the mark in view.
                   data-cursor="dot"
-                  className="flex size-[clamp(64px,7.6vw,116px)] items-center justify-center rounded-full bg-foreground/10 text-foreground outline-offset-4 transition-colors duration-300 hover:bg-foreground hover:text-background"
+                  className="group/round relative isolate flex size-[clamp(64px,7.6vw,116px)] items-center justify-center overflow-hidden rounded-full bg-foreground/10 text-foreground outline-offset-4 transition-colors duration-500 hover:text-background focus-visible:text-background"
                 >
+                  {/* The same fill as the site's buttons: it rises from the foot and its round top flattens out. */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 -z-10 translate-y-[102%] rounded-t-[50%] bg-foreground transition-[translate,border-radius] duration-500 ease-[cubic-bezier(0.4,0,0,1)] group-hover/round:translate-y-0 group-hover/round:rounded-none group-focus-visible/round:translate-y-0 group-focus-visible/round:rounded-none motion-reduce:transition-none"
+                  />
                   {social.icon ? <SocialMark name={social.icon} className="size-[36%]" /> : <span className="text-[clamp(20px,2.4vw,36px)] font-medium">{social.label.slice(0, 1)}</span>}
                 </a>
               </li>

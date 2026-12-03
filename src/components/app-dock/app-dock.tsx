@@ -26,6 +26,11 @@ export type AppDockProps = Omit<DockProps, 'items'> & {
   scrollWave?: boolean;
   /** Size of the names shown over the icons, in px. Default 12. */
   labelSize?: number;
+  /**
+   * Take no notice of the pointer: the dock neither swells nor opens anything under it, and moves
+   * only with `scrollWave`. Keyboard focus still works.
+   */
+  ignorePointer?: boolean;
 };
 
 /**
@@ -40,6 +45,7 @@ export function AppDock({
   containerClassName,
   scrollWave = false,
   labelSize,
+  ignorePointer = false,
   ...dockProps
 }: AppDockProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -136,7 +142,7 @@ export function AppDock({
   }));
 
   return (
-    <div ref={box} className={cn('relative size-full', containerClassName)} style={labelSize ? ({ '--dock-label-size': `${labelSize}px` } as CSSProperties) : undefined}>
+    <div ref={box} className={cn('relative size-full', ignorePointer && 'pointer-events-none [&_*]:pointer-events-none', containerClassName)} style={labelSize ? ({ '--dock-label-size': `${labelSize}px` } as CSSProperties) : undefined}>
       <Dock items={items} tiles={false} {...dockProps} />
     </div>
   );

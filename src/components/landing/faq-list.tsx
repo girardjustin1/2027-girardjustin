@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-import { BODY, BODY_LARGE, CONTAINER, H2, SECTION, pill } from './tokens';
+import { CipherText } from './cipher-text';
+import { PillButton } from './pill-button';
+import { BODY, BODY_LARGE, CONTAINER, H2, SECTION } from './tokens';
 
 export type Faq = { question: string; answer: string };
 
@@ -28,7 +30,8 @@ export type FaqListProps = {
  * Questions and answers as an accordion: a centred title, a line under it and one button that opens
  * every answer (or, once all are open, closes them all), over a ruled list of questions in a centred
  * column, each opening its own answer. More than one can be open. One answer can open by itself
- * when the section first comes into view (`openOnArrival`). Made for a dark ground, but it takes whatever palette surrounds it.
+ * when the section first comes into view (`openOnArrival`). The title, the line and the questions
+ * decipher themselves as they come into view; the answers are plain. Made for a dark ground, but it takes whatever palette surrounds it.
  * Layout reference: the FAQ on cuberto.com (seen Dec 3 2026).
  */
 export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand all', collapseLabel = 'Collapse all', openOnArrival, className }: FaqListProps) {
@@ -54,14 +57,17 @@ export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand al
   return (
     <section ref={section} aria-labelledby={titleId} onClickCapture={() => (touched.current = true)} className={cn(CONTAINER, SECTION, className)}>
       <div className="mx-auto max-w-[920px]">
+        {/* The title, the line under it and each question decipher themselves as they come into view. */}
         <h2 id={titleId} className={cn(H2, 'text-center')}>
-          {title}
+          <CipherText text={title} />
         </h2>
-        {intro && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[40ch] text-center text-balance text-foreground/70')}>{intro}</p>}
+        {intro && (
+          <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[40ch] text-center text-foreground/70')}>
+            <CipherText text={intro} className="text-balance" />
+          </p>
+        )}
         <p className="m-0 mt-[clamp(20px,2.4vw,36px)] text-center">
-          <button type="button" onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))} className={cn(pill(false), 'cursor-pointer')}>
-            {allOpen ? collapseLabel : expandLabel}
-          </button>
+          <PillButton onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))}>{allOpen ? collapseLabel : expandLabel}</PillButton>
         </p>
         <ul className="m-0 mt-[clamp(28px,3.6vw,56px)] list-none p-0">
           {items.map((item, i) => {
@@ -76,7 +82,9 @@ export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand al
                     onClick={() => setOpen((now) => (on ? now.filter((k) => k !== i) : [...now, i]))}
                     className="flex w-full cursor-pointer items-center justify-between gap-6 px-[clamp(14px,1.8vw,28px)] py-[clamp(18px,2vw,28px)] text-left text-[clamp(17px,1.5vw,22px)] font-medium outline-offset-4"
                   >
-                    {item.question}
+                    <span>
+                      <CipherText text={item.question} />
+                    </span>
                     <Plus aria-hidden="true" className={cn('size-[clamp(24px,2.1vw,32px)] shrink-0 transition-transform duration-300 motion-reduce:transition-none', on && 'rotate-45')} strokeWidth={1.5} />
                   </button>
                 </h3>

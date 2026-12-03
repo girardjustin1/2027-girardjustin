@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import CipherReveal from '@/components/react-bits/cipher-reveal';
 import { cn } from '@/lib/utils';
 
-import { BODY_LARGE, CONTAINER, LABEL, LEAD, pill } from './tokens';
+import { PillButton } from './pill-button';
+import { BODY_LARGE, CONTAINER, LABEL, LEAD } from './tokens';
 
 export type LandingHeaderProps = {
   name: string;
@@ -242,9 +243,9 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
                   <ul className="m-0 mt-[clamp(24px,3vw,40px)] flex list-none flex-wrap gap-3 p-0">
                     {actions.map((action, i) => (
                       <li key={action.href}>
-                        <a href={action.href} className={pill(i === 0)}>
+                        <PillButton href={action.href} variant={i === 0 ? 'fill' : 'outline'}>
                           {action.label}
-                        </a>
+                        </PillButton>
                       </li>
                     ))}
                   </ul>

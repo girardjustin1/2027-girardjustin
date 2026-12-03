@@ -11,10 +11,11 @@ import { FaqList, type Faq } from './faq-list';
 import { LandingHeader, type LandingHeaderProps } from './landing-header';
 import { useLandingSection, type LandingSection } from './landing-sections';
 import { LogoGrid } from './logo-grid';
+import { PillButton } from './pill-button';
 import { QuotePile, type Quote } from './quote-pile';
 import { ServiceCards, type ServiceCard } from './service-cards';
 import { StepCards, type StepCard } from './step-cards';
-import { BODY_LARGE, CONTAINER, H2, LABEL, SECTION, pill } from './tokens';
+import { BODY_LARGE, CONTAINER, H2, LABEL, SECTION } from './tokens';
 import { WhyGrid, type WhyCard } from './why-grid';
 
 export type LandingPageProps = {
@@ -68,8 +69,8 @@ export type LandingPageProps = {
 
 /**
  * The tools Justin works in, as the dock on his own Mac, closing the "What I do" sheet: as large as
- * the width allows, an icon swells to well over twice its size under the pointer and shows its
- * name, and a swell runs along the dock as the page scrolls past. It is a section of its own, so it
+ * the width allows. A swell runs along the dock as the page scrolls past, each icon growing to well
+ * over twice its size and showing its name; a pointer on the dock does nothing. It is a section of its own, so it
  * has an address (`tools`).
  */
 function ToolsDock({ title }: { title: string }) {
@@ -85,17 +86,19 @@ function ToolsDock({ title }: { title: string }) {
     return () => observer.disconnect();
   }, []);
   // Ten icons and the swell beside the largest have to fit: the icon's size comes from the width.
-  const base = Math.round(Math.min(112, Math.max(26, width / 13.4)));
-  const swollen = Math.round(base * 2.4);
+  // (At its widest, with one icon swollen, the dock is about fourteen icons wide.)
+  const base = Math.round(Math.min(112, Math.max(26, width / 14.6)));
+  const swollen = Math.round(base * 2.3);
   return (
     <section aria-labelledby="about-tools" className="mt-[clamp(64px,9vw,144px)] text-center">
-      <h3 id="about-tools" className={cn(LABEL, 'text-foreground/60')}>
+      <h3 id="about-tools" className="m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-none font-medium tracking-[-0.02em] text-foreground/80">
         {title}
       </h3>
       {/* The room above the dock is for an icon at its largest and its name. */}
       <div ref={box} role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2" style={{ height: swollen + Math.max(56, base * 0.9) }}>
         {width > 0 && (
-          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 4} running={false} linkOut scrollWave labelSize={Math.round(Math.max(12, base * 0.2))} />
+          // It moves with the scroll only: a pointer on it does nothing, so the two never fight over it.
+          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 4} running={false} linkOut={false} scrollWave ignorePointer labelSize={Math.round(Math.max(13, base * 0.22))} />
         )}
       </div>
     </section>
@@ -156,7 +159,7 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
 
         <section aria-labelledby="about-work" className={SECTION}>
           <div className={CONTAINER}>
-            <div className="border-t border-foreground pt-[clamp(24px,3vw,48px)] text-center">
+            <div className="text-center">
               <h2 id="about-work" className={H2}>
                 {work.title}
               </h2>
@@ -198,9 +201,7 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
                 <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
                   {work.more.links.map((link) => (
                     <li key={link.href}>
-                      <a href={link.href} className={pill(false)}>
-                        {link.label}
-                      </a>
+                      <PillButton href={link.href}>{link.label}</PillButton>
                     </li>
                   ))}
                 </ul>

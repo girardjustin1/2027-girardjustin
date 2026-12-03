@@ -55,7 +55,8 @@ export const Default = meta.story({
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(150);
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards).toHaveLength(6);
-    await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
+    // Each heading is read out once, as plain words (the deciphering copy is hidden from screen readers).
+    await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).querySelector('.sr-only')!.textContent)).toEqual([
       'Strategy and product',
       'Design systems',
       'Prototypes and apps',
@@ -193,6 +194,39 @@ export const BareHeadNoPictures = meta.story({
     await expect(cards[0].querySelector('svg')).toBeNull();
     await waitFor(() => expect(cards[0].getBoundingClientRect().height).toBeGreaterThan(300));
     await expect(canvas.queryByText('Full stack designer')).toBeNull();
+  },
+});
+
+/**
+ * The title, the sentence, the pill, the statement and each card's heading decipher themselves as
+ * they come into view, the way the page's headline does: unseen first, then a flicker of letters
+ * from left to right that settles into the words. Screen readers get the plain words.
+ */
+export const WordsDecipher = meta.story({
+  decorators: [
+    (Story) => (
+      <div>
+        <div className="h-[120vh]" />
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const title = canvas.getByRole('heading', { level: 2, name: 'What I do' });
+    const copy = title.querySelector<HTMLElement>('[data-cipher-text]')!;
+    await expect(copy).toHaveAttribute('aria-hidden', 'true');
+    const letters = () => [...copy.querySelectorAll<HTMLElement>('[data-face]')];
+    await waitFor(() => expect(letters()).toHaveLength(7));
+    await expect(letters().map((letter) => letter.textContent).join('')).toBe('WhatIdo');
+    // Below the window: none of it shows.
+    await expect(letters().every((letter) => getComputedStyle(letter).opacity === '0')).toBe(true);
+    title.scrollIntoView({ block: 'center' });
+    // In view: every letter settles into place.
+    await waitFor(() => expect(letters().every((letter) => getComputedStyle(letter).opacity === '1')).toBe(true), { timeout: 6000 });
+    // A card's heading does the same when its card arrives.
+    const heading = canvas.getByRole('heading', { level: 3, name: 'Design systems' });
+    heading.scrollIntoView({ block: 'center' });
+    await waitFor(() => expect([...heading.querySelectorAll<HTMLElement>('[data-face]')].every((letter) => getComputedStyle(letter).opacity === '1')).toBe(true), { timeout: 6000 });
   },
 });
 
