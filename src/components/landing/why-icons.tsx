@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useSyncExternalStore, type CSSPropert
 
 import { cn } from '@/lib/utils';
 
-export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype';
+export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype' | 'show' | 'decide' | 'plain' | 'lean' | 'learn';
 
 /**
  * How one shape of an icon keeps moving once the icon is drawn, over and over: turning about a
@@ -23,6 +23,12 @@ type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | strin
  * A sixth was made the same way later that day for the card on working with project managers: a
  * triangle with a circle on each corner (scope, cost and time) and a check mark inside (quality).
  * It took the place of the nested boxes on the page; those stay in the set.
+ * Five more were made that evening for the About page's convictions, from the pictures the GJ
+ * Copywriter Agent wrote for each: a window holding a half-finished drawing and a pointer (`show`),
+ * three cards with the middle one lifted and starred (`decide`), a dashed window and a solid one,
+ * each with a blank tag (`plain`), a golf bag with three clubs (`lean`), and a bench with a stack
+ * of blocks, a wrench and a spark (`learn`). Some of their shapes are dashed: those are not traced
+ * like the rest but fade in at their turn, so the dashes stay.
  */
 const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[] }> = {
   years: {
@@ -105,12 +111,87 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['path', { d: 'M869 77L891 139L939 160L891 181L869 245L848 181L789 160L848 139Z' }, { spin: [866, 160], dur: 7 }],
     ],
   },
+  // The five drawings for the About page's convictions (see the note above the set).
+  show: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['path', { d: 'M 770 816 H 160 Q 112 816 112 768 V 192 Q 112 144 160 144 H 832 Q 880 144 880 192 V 762' }],
+      ['line', { x1: 112, y1: 272, x2: 880, y2: 272 }],
+      ['circle', { cx: 176, cy: 208, r: 1 }],
+      ['circle', { cx: 240, cy: 208, r: 1 }],
+      ['circle', { cx: 304, cy: 208, r: 1 }],
+      ['circle', { cx: 304, cy: 432, r: 80 }],
+      ['rect', { x: 224, y: 592, width: 160, height: 160 }],
+      ['path', { d: 'M 656 352 L 560 512 H 752 Z', 'stroke-dasharray': '32 32' }],
+      ['rect', { x: 560, y: 592, width: 192, height: 112, 'stroke-dasharray': '32 32' }],
+      ['path', { d: 'M 752 688 L 784 912 L 832 848 L 896 928 L 944 896 L 880 816 L 944 800 Z' }, { shift: '0 0; 0 0; -20 -20; 0 0', dur: 2.4 }],
+      ['line', { x1: 688, y1: 688, x2: 656, y2: 672 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
+      ['line', { x1: 752, y1: 624, x2: 736, y2: 592 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
+    ],
+  },
+  decide: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['path', { d: 'M 336 240 L 164 296 Q 134 306 144 336 L 304 828 Q 314 858 344 848 L 590 768' }],
+      ['path', { d: 'M 688 240 L 860 296 Q 890 306 880 336 L 720 828 Q 710 858 680 848 L 434 768' }],
+      ['rect', { x: 336, y: 144, width: 352, height: 624, rx: 32 }],
+      ['path', { d: 'M 512 392 L 532 433 L 578 440 L 545 472 L 553 518 L 512 496 L 471 518 L 479 472 L 446 440 L 492 433 Z' }, { spin: [512, 458], dur: 9 }],
+    ],
+  },
+  plain: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['rect', { x: 64, y: 208, width: 400, height: 416, rx: 32, 'stroke-dasharray': '32 32' }],
+      ['line', { x1: 64, y1: 304, x2: 464, y2: 304, 'stroke-dasharray': '32 32' }],
+      ['rect', { x: 560, y: 208, width: 400, height: 416, rx: 32 }],
+      ['line', { x1: 560, y1: 304, x2: 960, y2: 304 }],
+      ['line', { x1: 264, y1: 624, x2: 264, y2: 720 }],
+      ['path', { d: 'M 248 704 L 280 704 Q 288 704 296 712 L 320 736 Q 328 744 328 752 L 328 800 Q 328 816 312 816 L 216 816 Q 200 816 200 800 L 200 752 Q 200 744 208 736 L 232 712 Q 240 704 248 704 Z' }],
+      ['circle', { cx: 264, cy: 736, r: 16 }],
+      ['line', { x1: 760, y1: 624, x2: 760, y2: 720 }],
+      ['path', { d: 'M 744 704 L 776 704 Q 784 704 792 712 L 816 736 Q 824 744 824 752 L 824 800 Q 824 816 808 816 L 712 816 Q 696 816 696 800 L 696 752 Q 696 744 704 736 L 728 712 Q 736 704 744 704 Z' }],
+      ['circle', { cx: 760, cy: 736, r: 16 }],
+    ],
+  },
+  lean: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['path', { d: 'M 352 416 C 352 384 640 384 640 416 L 608 896 C 605 944 317 944 320 896 Z' }],
+      ['path', { d: 'M 352 416 C 352 456 637 456 640 416' }],
+      ['path', { d: 'M 408 576 L 520 584 Q 552 586 550 618 L 536 810 Q 534 842 502 840 L 390 832 Q 358 830 360 798 L 374 606 Q 376 574 408 576 Z' }],
+      ['path', { d: 'M 638 480 C 802 488 788 744 620 784' }],
+      ['path', { d: 'M 416 398 L 392 192' }],
+      ['path', { d: 'M 392 192 C 363 214 312 204 304 166 C 295 124 332 88 374 96 C 414 102 430 149 392 192 Z' }],
+      ['path', { d: 'M 512 398 L 512 224 L 576 176 L 592 224 L 528 256' }],
+      ['path', { d: 'M 592 400 L 624 288' }],
+      ['path', { d: 'M 592 288 L 688 288 L 688 256 L 592 256 Z' }],
+    ],
+  },
+  learn: {
+    scale: 1.0,
+    stroke: 32.0,
+    shapes: [
+      ['line', { x1: 112, y1: 736, x2: 912, y2: 736 }],
+      ['line', { x1: 176, y1: 736, x2: 176, y2: 912 }],
+      ['line', { x1: 848, y1: 736, x2: 848, y2: 912 }],
+      ['path', { d: 'M 256 736 L 256 416 L 416 416 L 416 736 M 256 576 L 576 576 L 576 736' }],
+      ['rect', { x: 432, y: 272, width: 160, height: 160, 'stroke-dasharray': '32 32' }, { shift: '0 0; 0 -16; 0 0', dur: 2.6 }],
+      ['path', { d: 'M 512 112 L 528 160 L 576 176 L 528 192 L 512 240 L 496 192 L 448 176 L 496 160 Z' }, { spin: [512, 176], dur: 7 }],
+      ['path', { d: 'M 672 704 A 24 24 0 0 1 672 656 L 784 656 C 800 624 832 624 864 640 L 832 656 L 832 688 L 864 704 C 832 720 800 720 784 704 Z' }],
+    ],
+  },
 };
 
 export type DrawnIconProps = Omit<SVGProps<SVGSVGElement>, 'name'> & {
   name: WhyIconName;
   /** Keep moving once drawn: a clock's hands turning, a pointer pressing, and so on. Default true. */
   loop?: boolean;
+  /** How heavy the lines are, as a share of the icon's own weight. Drawn large, an icon wants lighter lines (0.5, say). Default 1. */
+  weight?: number;
 };
 
 const REDUCED = '(prefers-reduced-motion: reduce)';
@@ -142,7 +223,7 @@ const easeFor = (values: string) => Array(values.split(';').length - 1).fill('0.
  * and its spark turns. The moving rests while the icon is off screen. With reduced motion it is
  * simply there, and still. In the text colour. Decorative.
  */
-export function DrawnIcon({ name, loop = true, className, strokeWidth: _lineWeight, ...rest }: DrawnIconProps) {
+export function DrawnIcon({ name, loop = true, weight = 1, className, strokeWidth: _lineWeight, ...rest }: DrawnIconProps) {
   const icon = ICONS[name];
   const svg = useRef<SVGSVGElement>(null);
   const reduced = useSyncExternalStore(
@@ -165,34 +246,42 @@ export function DrawnIcon({ name, loop = true, className, strokeWidth: _lineWeig
     return () => observer.disconnect();
   }, [moving]);
   return (
-    <svg ref={svg} viewBox="0 0 1024 1024" fill="none" stroke="currentColor" strokeWidth={icon.stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-loop={moving ? '' : undefined} {...rest} className={cn(className)}>
+    <svg ref={svg} viewBox="0 0 1024 1024" fill="none" stroke="currentColor" strokeWidth={icon.stroke * weight} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-loop={moving ? '' : undefined} {...rest} className={cn(className)}>
       <g transform={icon.scale === 1 ? undefined : `scale(${icon.scale})`}>
-        {icon.shapes.map(([tag, attrs, move], i) =>
-          createElement(
+        {icon.shapes.map(([tag, attrs, move], i) => {
+          // A dashed shape keeps its dashes: it cannot be traced like the others, so it fades in at its turn.
+          const dashed = 'stroke-dasharray' in attrs;
+          const { 'stroke-dasharray': dashes, 'fill-opacity': fillOpacity, ...plain } = attrs;
+          return createElement(
             tag,
             {
               key: i,
-              ...attrs,
+              ...plain,
+              strokeDasharray: dashes,
+              fillOpacity,
               // Every line counts as one unit long, so one rule traces them all, whatever their size.
-              pathLength: 1,
-              className:
-                'opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] group-data-[in]:opacity-100 group-data-[in]:[stroke-dashoffset:0] motion-reduce:!opacity-100 motion-reduce:![stroke-dashoffset:0] motion-reduce:!transition-none',
+              pathLength: dashed ? undefined : 1,
+              className: dashed
+                ? 'opacity-0 group-data-[in]:opacity-100 motion-reduce:!opacity-100 motion-reduce:!transition-none'
+                : 'opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] group-data-[in]:opacity-100 group-data-[in]:[stroke-dashoffset:0] motion-reduce:!opacity-100 motion-reduce:![stroke-dashoffset:0] motion-reduce:!transition-none',
               style: {
                 // A line shows only once its turn comes (a round end would otherwise show as a dot), then is traced.
-                transition: `stroke-dashoffset 900ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0ms) + ${i * 110}ms), opacity 1ms linear calc(var(--d, 0ms) + ${i * 110}ms)`,
+                transition: dashed
+                  ? `opacity 600ms ease calc(var(--d, 0ms) + ${i * 110}ms)`
+                  : `stroke-dashoffset 900ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0ms) + ${i * 110}ms), opacity 1ms linear calc(var(--d, 0ms) + ${i * 110}ms)`,
               } as CSSProperties,
             },
             move && moving ? loopOf(move) : undefined,
-          ),
-        )}
+          );
+        })}
       </g>
     </svg>
   );
 }
 
 /** The icon for a card, as a component the Why Grid can be given. */
-export const drawnIcon = (name: WhyIconName) => {
-  const Icon = (props: SVGProps<SVGSVGElement>) => <DrawnIcon {...props} name={name} />;
+export const drawnIcon = (name: WhyIconName, weight = 1) => {
+  const Icon = (props: SVGProps<SVGSVGElement>) => <DrawnIcon {...props} name={name} weight={weight} />;
   Icon.displayName = `DrawnIcon(${name})`;
   return Icon;
 };

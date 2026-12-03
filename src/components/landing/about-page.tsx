@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
+
+import { LogoMark } from '@/components/logos/logo-mark';
 
 import { cn } from '@/lib/utils';
 
+import { useAboutSection, type AboutSection } from './about-sections';
 import { BookingFooter, type BookingFooterProps } from './booking-footer';
-import { ExperienceList, type ExperienceRole } from './experience-list';
+import { ExperienceTimeline, type ExperienceRole } from './experience-timeline';
 import { LandingNav, type LandingNavProps } from './landing-nav';
 import { PhotoFan, type FanPhoto } from './photo-fan';
 import { PillButton } from './pill-button';
@@ -18,15 +21,16 @@ export type AboutPageProps = {
   navOutside?: boolean;
   /** A headline set very large, and a sentence under it. */
   hero: { title: string; text?: string };
-  /** Up to three upright photos in a row under the headline, the middle one standing lower. */
+  /** Photos under the headline, as a large fan of prints that can be dragged into another order, with a caption. */
   photos?: FanPhoto[];
+  photosCaption?: string;
   /** A small label and a paragraph or two. */
   intro: { label: string; paragraphs: string[] };
-  /** What it is like to work with him, on a dark sheet: a short list, each value a name and a sentence or two. */
+  /** What he holds to in the work, on a dark sheet: a short list, each with a drawing, a name and a sentence or two. */
   values: { title: string; items: { name: string; text: string; icon?: Icon }[] };
   /** Two blocks side by side, each written to one kind of reader. */
   readers?: { title: string; text: string; link?: { label: string; href: string } }[];
-  /** The work history, from the resume: rows that open. `download` is the resume as a file, when there is one. */
+  /** The work history, from the resume, as a timeline. `download` is the resume as a file, when there is one. */
   experience: {
     title: string;
     text?: string;
@@ -35,23 +39,37 @@ export type AboutPageProps = {
     education?: { label: string; items: { school: string; credential: string; date?: string }[] };
     download?: { label: string; href: string };
   };
-  /** Life outside work, beside a fan of photos. */
-  outside?: { title: string; text: string; photos: FanPhoto[]; caption?: string };
+  /** Things made on his own time: a card each, with what it is, what it is built with and where to see it. */
+  projects?: {
+    title: string;
+    text?: string;
+    items: { name: string; text: string; stack?: string; logoId?: string; links: { label: string; href: string }[] }[];
+  };
+  /** Life outside work: a label and a short paragraph. With `photos`, a fan of them stands beside it. */
+  outside?: { title: string; text: string; photos?: FanPhoto[]; caption?: string };
   booking: BookingFooterProps;
+  /**
+   * Called with the section in view each time it changes as the page scrolls, and `null` above the
+   * first (see `ABOUT_SECTIONS`). The prototype puts it in the address bar. `null` turns it off.
+   */
+  onSection?: ((section: AboutSection | null) => void) | null;
   className?: string;
 };
 
 /**
  * The About page, in the landing page's type and frame: a very large headline with a sentence
- * under it; a row of photos; a labelled introduction; what he is like to work with, as a short
+ * under it; photos as a large fan of prints that can be dragged into another order; a labelled introduction; what he is like to work with, as a short
  * list on a dark sheet; a block for each kind of reader (someone building a team, a founder who
- * needs a design partner); his work history from the resume, as rows that open; life outside work
- * beside a fan of photos; and the same dark close as the landing page, with the booking calendar.
+ * needs a design partner); his work history from the resume, as a timeline; things made on his own time, a card each; life outside work; and the same dark close as the landing page, with the booking calendar.
+ * Each section has a name for an address (`ABOUT_SECTIONS`: me, convictions, fit, experience, projects,
+ * away, contact), and each role in the work history has an id an address can lead to; `onSection` reports
+ * the section in view.
  * Section order reference: the About page on cuberto.com (seen Dec 3 2026): a statement, photos,
  * a labelled paragraph, a dark list of what you get, a closing call. Nothing of theirs is used.
  */
-export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, values, readers = [], experience, outside, booking, className }: AboutPageProps) {
-  const trio = photos.slice(0, 3);
+export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCaption, intro, values, readers = [], experience, projects, outside, booking, onSection, className }: AboutPageProps) {
+  const root = useRef<HTMLDivElement>(null);
+  useAboutSection(root, onSection);
   // The values' icons draw themselves in when their sheet comes into view.
   const sheet = useRef<HTMLElement>(null);
   const [arrived, setArrived] = useState(false);
@@ -73,7 +91,7 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
     return () => observer.disconnect();
   }, []);
   return (
-    <div className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
+    <div ref={root} className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
       {nav && !navOutside ? <LandingNav {...nav} /> : null}
 
       <main>
@@ -82,21 +100,12 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
           {hero.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] mb-0 max-w-[44ch] text-balance text-muted-foreground')}>{hero.text}</p>}
         </header>
 
-        {trio.length > 0 && (
-          <ul data-about-photos="" className={cn(CONTAINER, 'm-0 grid list-none items-start gap-[clamp(10px,1.6vw,24px)]')} style={{ gridTemplateColumns: `repeat(${trio.length}, minmax(0, 1fr))` }}>
-            {trio.map((photo, i) => (
-              // The middle one stands a little lower, so the row is not a flat band.
-              <li key={photo.src} className={cn(trio.length === 3 && i === 1 && 'mt-[clamp(20px,5vw,80px)]')}>
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  decoding="async"
-                  className={cn(ROUND, 'block aspect-[4/5] w-full bg-muted object-cover')}
-                  style={{ objectPosition: photo.position ?? '50% 50%' }}
-                />
-              </li>
-            ))}
-          </ul>
+        {photos.length > 0 && (
+          <figure data-about-photos="" className={cn(CONTAINER, 'm-0')}>
+            {/* Large prints, a third of each lying over the one before; they can be dragged into another order. */}
+            <PhotoFan photos={photos} lap={0.3} sortable />
+            {photosCaption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] text-center tracking-[0.08em]')}>{photosCaption}</figcaption>}
+          </figure>
         )}
 
         <section aria-labelledby="about-intro" className={cn(CONTAINER, SECTION)}>
@@ -122,12 +131,11 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
             </h2>
             <ul className="m-0 mt-[clamp(40px,5.5vw,96px)] list-none p-0">
               {values.items.map((item) => (
-                <li key={item.name} className="grid items-start gap-x-[clamp(24px,4vw,64px)] gap-y-3 border-t border-foreground/15 py-[clamp(24px,3vw,44px)] md:grid-cols-12">
-                  <div className="flex items-center gap-4 md:col-span-5">
-                    {item.icon ? <item.icon aria-hidden="true" className="size-[clamp(32px,2.8vw,44px)] shrink-0" /> : null}
-                    <h3 className={cn(H3, 'm-0')}>{item.name}</h3>
-                  </div>
-                  <p className={cn(BODY_LARGE, 'm-0 max-w-[40ch] text-foreground/70 md:col-span-7')}>{item.text}</p>
+                // A drawing, the name and what it means, side by side; stacked on a phone.
+                <li key={item.name} className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-4 border-t border-foreground/15 py-[clamp(28px,3.6vw,56px)] md:grid-cols-12">
+                  <div className="md:col-span-3">{item.icon ? <item.icon aria-hidden="true" className="size-[clamp(72px,9vw,136px)]" /> : null}</div>
+                  <h3 className={cn(H3, 'm-0 md:col-span-4')}>{item.name}</h3>
+                  <p className={cn(BODY_LARGE, 'm-0 max-w-[40ch] text-foreground/70 md:col-span-5')}>{item.text}</p>
                 </li>
               ))}
             </ul>
@@ -135,11 +143,14 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
         </section>
 
         {readers.length > 0 && (
-          <section aria-label="Who this is for" className={cn(CONTAINER, SECTION)}>
+          <section aria-labelledby="about-readers" className={cn(CONTAINER, SECTION)}>
+            <h2 id="about-readers" className="sr-only">
+              Who this is for
+            </h2>
             <ul className="m-0 grid list-none gap-[clamp(10px,1.3vw,18px)] p-0 md:grid-cols-2">
               {readers.map((reader) => (
                 <li key={reader.title} className={cn(ROUND, 'flex flex-col justify-between gap-[clamp(32px,5vw,80px)] border border-foreground/15 p-[clamp(24px,3.4vw,56px)]')}>
-                  <h2 className={cn(H3, 'm-0 max-w-[16ch] text-balance')}>{reader.title}</h2>
+                  <h3 className={cn(H3, 'm-0 max-w-[16ch] text-balance')}>{reader.title}</h3>
                   <div>
                     <p className={cn(BODY_LARGE, 'm-0 max-w-[36ch] text-muted-foreground')}>{reader.text}</p>
                     {reader.link && (
@@ -160,7 +171,7 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
               {experience.title}
             </h2>
             {experience.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[44ch] text-center text-balance text-muted-foreground')}>{experience.text}</p>}
-            <ExperienceList roles={experience.roles} className="mt-[clamp(20px,2.4vw,36px)]" />
+            <ExperienceTimeline roles={experience.roles} className="mt-[clamp(40px,5vw,80px)]" />
             {(experience.skills || experience.education) && (
               <div className="mt-[clamp(40px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-2">
                 {experience.skills && (
@@ -203,20 +214,75 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], intro, v
           </div>
         </section>
 
+        {projects && projects.items.length > 0 && (
+          <section aria-labelledby="about-projects" className={cn(CONTAINER, SECTION, 'pt-0')}>
+            <h2 id="about-projects" className={cn(H2, 'm-0 text-center')}>
+              {projects.title}
+            </h2>
+            {projects.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[44ch] text-center text-balance text-muted-foreground')}>{projects.text}</p>}
+            <ul className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none gap-[clamp(10px,1.3vw,18px)] p-0 md:grid-cols-2 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ '--n': Math.min(3, projects.items.length) } as CSSProperties}>
+              {projects.items.map((item) => (
+                <li key={item.name} id={`project-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`} className={cn(ROUND, 'flex scroll-mt-28 flex-col gap-[clamp(24px,3vw,44px)] border border-foreground/15 p-[clamp(24px,3vw,48px)]')}>
+                  <div className="flex min-h-[clamp(28px,2.8vw,40px)] items-center">
+                    {item.logoId ? (
+                      <LogoMark
+                        id={item.logoId}
+                        name={item.name}
+                        className="h-[clamp(28px,2.8vw,40px)] w-[clamp(120px,11vw,170px)]"
+                        // Against the card's left edge, like the words under it.
+                        style={{ maskPosition: 'left center', WebkitMaskPosition: 'left center' }}
+                      />
+                    ) : null}
+                  </div>
+                  <div className="flex grow flex-col">
+                    <h3 className={cn(H3, 'm-0')}>{item.name}</h3>
+                    <p className={cn(BODY_LARGE, 'm-0 mt-3 text-muted-foreground')}>{item.text}</p>
+                    {item.stack && <p className={cn(LABEL, 'm-0 mt-[clamp(16px,2vw,24px)] leading-[1.4] tracking-[0.06em]')}>{item.stack}</p>}
+                  </div>
+                  {item.links.length > 0 && (
+                    <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
+                      {item.links.map((link, i) => (
+                        <li key={link.href}>
+                          <PillButton href={link.href} target="_blank" rel="noopener noreferrer" variant={i === 0 ? 'fill' : 'outline'}>
+                            {link.label}
+                          </PillButton>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
         {outside && (
           <section aria-labelledby="about-outside" className={cn(CONTAINER, SECTION, 'pt-0')}>
-            <div className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-10 lg:grid-cols-12">
-              <figure className="m-0 min-w-0 lg:col-span-7">
-                <PhotoFan photos={outside.photos} />
-                {outside.caption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] tracking-[0.08em]')}>{outside.caption}</figcaption>}
-              </figure>
-              <div className="lg:col-span-5">
-                <h2 id="about-outside" className={cn(H3, 'm-0')}>
-                  {outside.title}
-                </h2>
-                <p className={cn(BODY_LARGE, 'm-0 mt-4 max-w-[36ch] text-muted-foreground')}>{outside.text}</p>
+            {outside.photos && outside.photos.length > 0 ? (
+              <div className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-10 lg:grid-cols-12">
+                <figure className="m-0 min-w-0 lg:col-span-7">
+                  <PhotoFan photos={outside.photos} />
+                  {outside.caption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] tracking-[0.08em]')}>{outside.caption}</figcaption>}
+                </figure>
+                <div className="lg:col-span-5">
+                  <h2 id="about-outside" className={cn(H3, 'm-0')}>
+                    {outside.title}
+                  </h2>
+                  <p className={cn(BODY_LARGE, 'm-0 mt-4 max-w-[36ch] text-muted-foreground')}>{outside.text}</p>
+                </div>
               </div>
-            </div>
+            ) : (
+              // Without photos of its own: a label and a paragraph under a rule, as the introduction is set.
+              <>
+                <div className="h-px bg-foreground" aria-hidden="true" />
+                <div className="grid gap-x-[clamp(24px,4vw,64px)] gap-y-6 pt-[clamp(24px,3vw,48px)] md:grid-cols-12">
+                  <h2 id="about-outside" className={cn(LABEL, 'm-0 text-foreground md:col-span-3 md:pt-2')}>
+                    {outside.title}
+                  </h2>
+                  <p className="m-0 max-w-[36ch] font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.25] tracking-[-0.01em] md:col-span-8">{outside.text}</p>
+                </div>
+              </>
+            )}
           </section>
         )}
       </main>

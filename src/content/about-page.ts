@@ -45,8 +45,8 @@ export const ABOUT_ANGLES: AboutAngle[] = [
   },
 ];
 
-/** The icons made for the home page's "Why Justin" cards, reused beside the values. */
-const VALUE_ICONS = [drawnIcon('prototype'), drawnIcon('triangle'), drawnIcon('founders'), drawnIcon('layers'), drawnIcon('years')];
+/** The drawings made for the five convictions, in their order; drawn large, so with lighter lines. */
+const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).map((name) => drawnIcon(name, 0.55));
 
 /**
  * Resume bullets held back from this page, by a few words each contains. The Copywriter Agent
@@ -57,7 +57,6 @@ const VALUE_ICONS = [drawnIcon('prototype'), drawnIcon('triangle'), drawnIcon('f
  * the same reason.
  */
 const HELD_BACK: Record<string, string[]> = {
-  'TenFore Golf': ['ships in TenFore', 'Sagamore Spring', '911 tests', '89 Storybook flow stories'],
   'Fusion Worldwide': ['design-system ticket', 'Sped up stakeholder approvals'],
   'Mondo (Addison Group)': ['10 enterprise and agency clients'],
   TowerIQ: ['investors including'],
@@ -65,7 +64,17 @@ const HELD_BACK: Record<string, string[]> = {
   Tablelist: ['Membership Program', 'print ads'],
 };
 
-const ROLES = JUSTIN_RESUME.experience.map((role) => ({
+/**
+ * The roles on this page, in Justin's order (Dec 3 2026: "remove tenfore golf from this. make
+ * eventpipe the most recent job at the top"): EventPipe first, TenFore Golf left off, the rest as
+ * the resume has them.
+ */
+const ON_THE_PAGE = [
+  ...JUSTIN_RESUME.experience.filter((role) => role.company === 'EventPipe'),
+  ...JUSTIN_RESUME.experience.filter((role) => role.company !== 'EventPipe' && role.company !== 'TenFore Golf'),
+];
+
+const ROLES = ON_THE_PAGE.map((role) => ({
   ...role,
   location: role.company === 'Tablelist' ? undefined : role.location,
   bullets: role.bullets.filter((bullet) => !(HELD_BACK[role.company] ?? []).some((words) => bullet.includes(words))),
@@ -80,16 +89,22 @@ const ROLES = JUSTIN_RESUME.experience.map((role) => ({
 export const ABOUT_PAGE: AboutPageProps = {
   nav: LANDING.nav,
   hero: ABOUT_ANGLES[0].hero,
-  photos: justinPhotos('beach', 'canopy', 'sunset'),
+  // Six prints at the top, large, and draggable into another order (Justin, Dec 3 2026: "put this card
+  // style at top to be bigger and drag and sortable"). The caption is the deck's, from section F.
+  photos: justinPhotos('beach', 'canopy', 'sunset', 'kiss', 'studio', 'shore'),
+  photosCaption: "The Girard family",
   intro: ABOUT_ANGLES[0].intro,
+  // Convictions (Justin, Dec 3 2026: "can we change What you get working with me to convictions"):
+  // the deck's section C2, which replaced C. Each has a drawing made with Higgsfield from the picture the
+  // Copywriter Agent wrote for it.
   values: {
-    title: "What you get working with me",
+    title: "Convictions",
     items: [
-      { name: "Show it early", text: "You see the work while it can still change. I share a link you can click through, and the feedback goes straight back into it.", icon: VALUE_ICONS[0] },
-      { name: "Your call", text: "Goals, priorities and the final decision belong to the people who own the product. I bring options and a recommendation, and I say which one I'd pick.", icon: VALUE_ICONS[1] },
-      { name: "Straight answers", text: "I say what's a prototype and what's production, and where AI helped me build it. If something won't fit the scope, cost or time, you hear it from me first.", icon: VALUE_ICONS[2] },
-      { name: "In the room", text: "I run the design reviews, the stakeholder workshops and the design sprints. Project managers, developers and I work out the process together.", icon: VALUE_ICONS[3] },
-      { name: "Small and fast", text: "I'm used to very small teams, and I know what it's like to work alone on an early-stage product. I keep the design lean and plan for what's easiest for developers to build.", icon: VALUE_ICONS[4] },
+      { name: "Show it early", text: "Work gets better when the team sees it while it can still change. I share a link people can click through, and I run the reviews, workshops and design sprints where we change it.", icon: CONVICTION_ART[0] },
+      { name: "The decision is yours", text: "The people who own the product make the decisions. I bring options and a recommendation, and I say which one I'd pick.", icon: CONVICTION_ART[1] },
+      { name: "Say it plainly", text: "Nobody should have to guess what they're looking at. I say what's a prototype and what's production, where AI helped me build it, and when something won't fit the scope, cost or time.", icon: CONVICTION_ART[2] },
+      { name: "Keep it lean", text: "A very small team can get a lot done if the design stays lean. I've worked alone on early-stage products, so I plan for what's easiest for developers to build.", icon: CONVICTION_ART[3] },
+      { name: "Build to learn", text: "The way to learn a tool is to build something with it. I test new AI tools on my own projects first, then bring what works into the job.", icon: CONVICTION_ART[4] },
     ],
   },
   readers: [
@@ -98,18 +113,49 @@ export const ABOUT_PAGE: AboutPageProps = {
   ],
   experience: {
     title: "Experience",
-    text: "Where I've worked, most recent first. Open a role for the detail.",
+    // The deck's line for this section ("Where I've worked, most recent first. Open a role for the detail.")
+    // no longer fits: the roles are a timeline with nothing to open, and EventPipe is first by Justin's
+    // choice. Left out until the Copywriter Agent sends another.
+    text: undefined,
     roles: ROLES,
     skills: JUSTIN_RESUME.skills && { label: 'Skills and tools', items: JUSTIN_RESUME.skills },
     education: JUSTIN_RESUME.education && { label: 'Education', items: JUSTIN_RESUME.education },
     // The resume as a file comes later (Justin: "we can have resume just link the pdf as a download when we finalize that").
     download: undefined,
   },
+  // Side projects (Justin, Dec 3 2026: "can we do some side projects listings ... with descriptions related
+  // to those personal design and dev projects"). The Copywriter Agent's copy, pasted as written from
+  // section S of the deck. ROAR and SEA Cup 2026 have no "View code": those two repositories are private,
+  // so the links he gave lead nowhere for a visitor.
+  projects: {
+    title: "Side projects",
+    text: "Apps I designed and built on my own time, with AI assistance, to try an idea out.",
+    items: [
+      {
+        name: "SEA Cup 2026",
+        text: "I helped organize a golf tournament, so I built the platform for it. Players signed up, picked a team, got their pairings by email and kept score on their phones while the leaderboard updated live.",
+        stack: "Built with: Next.js, Clerk, Supabase, Resend, Storybook",
+        logoId: "sea-cup-2026",
+        links: [{ label: "Visit site", href: "https://seacup2026.com/" }],
+      },
+      {
+        name: "ROAR",
+        text: "A sports picks app I built to pull expert picks, live odds and community takes into one place, so you can tail or fade a call. It's a working app you can sign up for.",
+        stack: "Built with: React, MUI, Clerk, Supabase, Storybook",
+        logoId: "roar",
+        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }],
+      },
+      {
+        name: "MA Scratch Claims Explorer",
+        text: "I wanted to see how Massachusetts scratch-ticket claims line up with Census tract income, geography, game and date, so I built a dashboard. It describes and never predicts, and the public demo uses made-up data.",
+        stack: "Built with: React, TypeScript, Tailwind CSS, Python, Storybook",
+        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: "View code", href: "https://github.com/girardjustin1/ma-scratch-2026" }],
+      },
+    ],
+  },
   outside: {
     title: "Away from work",
     text: "I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out.",
-    caption: "The Girard family",
-    photos: justinPhotos('kiss', 'shore', 'studio', 'sofa'),
   },
   // The title and the line under it are this page's own (deck, section G): they speak to a project as well as a role.
   booking: { ...LANDING.booking, title: "Have a role or a project in mind?", text: "Pick a time on my calendar and we can talk through what you're building and where I'd fit." },

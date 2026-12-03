@@ -1,4 +1,4 @@
-import { expect, waitFor, within } from 'storybook/test';
+import { expect, fn, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -6,12 +6,14 @@ import { ABOUT_ANGLES, ABOUT_PAGE } from '@/content/about-page';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 
 import { AboutPage } from './about-page';
+import { ABOUT_SECTIONS, aboutSectionElement } from './about-sections';
+import { roleSlug } from './experience-timeline';
 
 /**
  * The About page, as it runs at the prototype's `#/about`, in the landing page's type and frame:
  * a very large headline; photos; an introduction; what he is like to work with, on a dark sheet;
- * a block for each kind of reader; his work history from the resume; life outside work; and the
- * booking calendar. The words are the GJ Copywriter Agent's; the opening comes in more than one
+ * a block for each kind of reader; his work history from the resume, as a timeline; side projects;
+ * life outside work; and the booking calendar. The words are the GJ Copywriter Agent's; the opening comes in more than one
  * angle (see the angle stories), so they can be compared.
  */
 const meta = preview.meta({
@@ -27,28 +29,56 @@ export const Default = meta.story({
     await expect(canvas.getByRole('heading', { level: 1, name: args.hero.title })).toBeVisible();
     // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
-    await expect(ids).toEqual(['about-intro', 'about-values', 'about-experience', 'about-outside', 'about-booking']);
+    await expect(ids).toEqual(['about-intro', 'about-values', 'about-readers', 'about-experience', 'about-projects', 'about-outside', 'about-booking']);
+    // The dark sheet is titled "Convictions": five, each with a drawing.
+    const sheet = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-values"]')!);
+    await expect(sheet.getByRole('heading', { level: 2, name: 'Convictions' })).toBeInTheDocument();
+    await expect(sheet.getAllByRole('heading', { level: 3 })).toHaveLength(5);
+    await expect(canvasElement.querySelectorAll('section[aria-labelledby="about-values"] li svg')).toHaveLength(5);
+    // At the top: the photos as a fan of prints that can be dragged into another order.
+    await expect(canvasElement.querySelector('[data-about-photos] [data-photo-fan]')).toHaveAttribute('data-sortable');
     // The bar stays at the top, with About among its links.
     const bar = canvasElement.querySelector<HTMLElement>('[data-landing-nav]')!;
     await expect(within(bar).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#/about');
-    // The work history is the resume's, role for role.
-    const experience = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!);
-    const rows = experience.getAllByRole('heading', { level: 3 }).map((row) => row.textContent ?? '');
-    for (const role of JUSTIN_RESUME.experience) await expect(rows.some((row) => row.includes(role.company) && row.includes(role.title))).toBe(true);
+    // The work history is a timeline with everything in view: the resume's roles, EventPipe first and
+    // TenFore Golf left off, as Justin asked.
+    const roles = [...canvasElement.querySelectorAll('[data-experience-timeline] > li h3')].map((row) => row.textContent ?? '');
+    await expect(roles[0]).toContain('EventPipe');
+    await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
+    await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
+    await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
     // Bullets held back until the resume master is fixed do not show: no personal, investor or venue names.
     const shown = args.experience.roles.flatMap((role) => role.bullets).join(' ');
     await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
+    // Side projects: a card each, with links that open in a new tab.
+    const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
+    await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Scratch Claims Explorer']);
+    // No link to a private repository: only the one public code link is offered.
+    await expect(projects.getAllByRole('link', { name: 'View code' })).toHaveLength(1);
+    for (const link of projects.getAllByRole('link')) await expect(link).toHaveAttribute('target', '_blank');
     // Every photo is described.
     for (const image of canvas.getAllByRole('img')) if (image.tagName === 'IMG') await expect(image.getAttribute('alt')!.length).toBeGreaterThan(10);
   },
 });
 
-/** A role opens to its bullets, word for word from the resume. */
-export const ExperienceOpens = meta.story({
-  play: async ({ canvas, userEvent, args }) => {
-    const role = args.experience.roles[3];
-    await userEvent.click(canvas.getByRole('button', { name: new RegExp(role.company) }));
-    await waitFor(() => expect(canvas.getByText(role.bullets[0])).toBeVisible());
+/**
+ * Each section has a name for an address (me, convictions, fit, experience, projects, away,
+ * contact). As the page scrolls, `onSection` reports the section in view, and `null` above the
+ * first: the prototype puts that in the address bar (`#/about/experience`), and scrolls to a
+ * section, or to a role in the work history (`#/about/experience/pawlicy-advisor`), it is given.
+ */
+export const ReportsTheSectionInView = meta.story({
+  args: { onSection: fn() },
+  play: async ({ args, canvasElement }) => {
+    for (const { slug } of ABOUT_SECTIONS) await expect(aboutSectionElement(slug, canvasElement)).not.toBeNull();
+    aboutSectionElement('experience', canvasElement)!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('experience'), { timeout: 4000 });
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('contact'), { timeout: 4000 });
+    window.scrollTo(0, 0);
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith(null), { timeout: 4000 });
+    // Every role in the timeline can be led to by its own address.
+    for (const role of args.experience.roles) await expect(canvasElement.querySelector(`#role-${roleSlug(role.company)}`)).not.toBeNull();
   },
 });
 
@@ -63,7 +93,7 @@ export const AngleThree = meta.story({
 
 /** Without the blocks for each reader and without the photos: the page still holds together. */
 export const Bare = meta.story({
-  args: { readers: [], photos: [], outside: undefined },
+  args: { readers: [], photos: [], outside: undefined, projects: undefined },
   play: async ({ canvasElement }) => {
     await expect(canvasElement.querySelector('[data-about-photos]')).toBeNull();
     await expect(canvasElement.querySelector('section[aria-labelledby="about-outside"]')).toBeNull();

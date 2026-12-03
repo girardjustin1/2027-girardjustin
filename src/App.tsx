@@ -10,6 +10,7 @@ import { CaseStudyPage } from '@/components/case-study/case-study';
 import { CursorFollower } from '@/components/cursor/cursor-follower';
 import { HomePage } from '@/components/home/home-page';
 import { AboutPage } from '@/components/landing/about-page';
+import { aboutSectionElement, isAboutSection, type AboutSection as AboutPageSection } from '@/components/landing/about-sections';
 import { LandingNav } from '@/components/landing/landing-nav';
 import { LandingPage } from '@/components/landing/landing-page';
 import { isLandingSection, landingSectionElement, type LandingSection } from '@/components/landing/landing-sections';
@@ -50,7 +51,9 @@ const inShowcase = (route: string) => {
   const location = parseShowcasePath(route);
   return location != null && (location.project != null || location.overlay != null);
 };
-const onLanding = (route: string) => !inShowcase(route) && !route.startsWith('/work/') && !['/about', '/resume', '/first-build', '/first-build/about'].includes(route);
+/** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
+const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
+const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/resume', '/first-build', '/first-build/about'].includes(route);
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -60,8 +63,8 @@ const landingAt = { route: HOME_ROUTE };
 const smooth = { current: null as ScrollSmoother | null };
 
 /** Scrolls the page to an element's top, or to the very top: through the smooth scroller when there is one. */
-function scrollPageTo(target: HTMLElement | null, glide: boolean) {
-  if (smooth.current) smooth.current.scrollTo(target ?? 0, glide, 'top top');
+function scrollPageTo(target: HTMLElement | null, glide: boolean, at = 'top top') {
+  if (smooth.current) smooth.current.scrollTo(target ?? 0, glide, at);
   else if (target) target.scrollIntoView({ block: 'start', behavior: glide ? 'smooth' : 'auto' });
   else window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'auto' });
 }
@@ -79,7 +82,8 @@ function useRoute() {
       const next = read();
       // The showcase lies over the landing page, so moving between the two, or inside either, must not
       // jump the page: the landing page scrolls itself where it needs to.
-      const stays = (onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next));
+      // Nor does moving about inside the About page: it scrolls itself to the section named.
+      const stays = ((onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next))) || (onAbout(last) && onAbout(next));
       last = next;
       setAt((was) => ({ route: next, nav: was.nav + 1 }));
       if (!stays) window.scrollTo(0, 0);
@@ -117,6 +121,12 @@ function sameAddress(event: MouseEvent<HTMLAnchorElement>) {
   const href = event.currentTarget.getAttribute('href') ?? '';
   if (href !== (window.location.hash || `#${HOME_ROUTE}`)) return;
   event.preventDefault();
+  const route = href.slice(1);
+  if (onAbout(route)) {
+    const to = aboutTarget(route);
+    scrollPageTo(to.element, true, to.role ? 'top 112px' : 'top top');
+    return;
+  }
   const slug = href.slice(2);
   scrollPageTo(isLandingSection(slug) ? landingSectionElement(slug) : null, true);
 }
@@ -344,14 +354,69 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   return <LandingPage {...LANDING} navOutside work={work} onSection={covered ? null : followSection} />;
 }
 
-/** The About page, with the same bar and the same smoothed scrolling as the landing page. */
-function AboutLanding() {
-  const { nav, ...page } = ABOUT_PAGE;
+/** Where the About page's address leads: a section, and in the work history a role. */
+function aboutTarget(route: string): { section: AboutPageSection | null; element: HTMLElement | null; role: boolean } {
+  const [, , section = '', role = ''] = route.split('/');
+  if (!isAboutSection(section)) return { section: null, element: null, role: false };
+  const entry = section === 'experience' && role ? document.getElementById(`role-${role}`) : null;
+  return { section, element: entry ?? aboutSectionElement(section), role: entry != null };
+}
+
+/**
+ * Puts the About page's section in view in the address bar as the page scrolls: no history entry,
+ * no event and nothing drawn again. An address that names a role is left alone while its section
+ * is still the one in view.
+ */
+function followAbout(section: AboutPageSection | null) {
+  const route = section ? `/about/${section}` : '/about';
+  const now = window.location.hash.replace(/^#/, '');
+  if (now === route || (section != null && now.startsWith(`${route}/`))) return;
+  try {
+    window.history.replaceState(null, '', `#${route}`);
+  } catch {
+    // Safari refuses more than 100 history changes in 30 seconds; the address catches up on the next section.
+  }
+}
+
+/**
+ * The About page, with the same bar and the same smoothed scrolling as the landing page. At a
+ * section's address (`#/about/experience`, `#/about/contact`, …) or a role's
+ * (`#/about/experience/pawlicy-advisor`) it shows that: at once on arrival, with a glide when
+ * already here. The address also follows the visitor's own scrolling.
+ */
+function AboutLanding({ route, nav }: { route: string; nav: number }) {
+  const { nav: bar, ...page } = ABOUT_PAGE;
+  const arrived = useRef(false);
+  useLayoutEffect(() => {
+    const first = !arrived.current;
+    arrived.current = true;
+    const go = (glide: boolean) => {
+      const to = aboutTarget(route);
+      if (to.element) scrollPageTo(to.element, glide, to.role ? 'top 112px' : 'top top');
+      else if (!first) scrollPageTo(null, glide);
+    };
+    go(!first);
+    if (!first || !aboutTarget(route).element) return;
+    // On arrival the fonts and photos are still settling, which moves what is under them. Go again
+    // when they have, unless the visitor has started scrolling.
+    let moved = false;
+    const stop = () => (moved = true);
+    window.addEventListener('wheel', stop, { passive: true, once: true });
+    window.addEventListener('touchmove', stop, { passive: true, once: true });
+    const again = () => !moved && go(false);
+    document.fonts?.ready.then(() => requestAnimationFrame(again)).catch(() => {});
+    const late = window.setTimeout(again, 600);
+    return () => {
+      window.clearTimeout(late);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchmove', stop);
+    };
+  }, [route, nav]);
   return (
     <>
-      {nav ? <LandingNav {...nav} onLink={sameAddress} /> : null}
+      {bar ? <LandingNav {...bar} onLink={sameAddress} /> : null}
       <SmoothPage held={false}>
-        <AboutPage {...page} nav={nav} navOutside />
+        <AboutPage {...page} nav={bar} navOutside onSection={followAbout} />
       </SmoothPage>
     </>
   );
@@ -382,7 +447,7 @@ function Pages() {
 
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
   // The About page in the landing page's type (Justin, Dec 3 2026). The first build's About keeps an address of its own.
-  if (route === '/about') return <AboutLanding />;
+  if (onAbout(route)) return <AboutLanding route={route} nav={nav} />;
   if (route === '/first-build/about') return <About />;
   if (route === '/resume') return <Resume />;
   // The first build's scrolling home, kept for comparison.

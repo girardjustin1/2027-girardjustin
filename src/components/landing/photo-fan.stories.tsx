@@ -56,6 +56,38 @@ export const PrintUnderThePointer = meta.story({
   },
 });
 
+/**
+ * With `sortable`, a print can be picked up and dragged along the row into another place; the
+ * others make room as it passes. With more overlap (`lap`) the prints are larger.
+ */
+export const DragToReorder = meta.story({
+  args: { sortable: true, lap: 0.3 },
+  play: async ({ canvas, canvasElement }) => {
+    const fan = canvasElement.querySelector<HTMLElement>('[data-photo-fan]')!;
+    await expect(fan).toHaveAttribute('data-sortable');
+    const order = () => canvas.getAllByRole('img').map((image) => image.getAttribute('alt'));
+    const before = order();
+    if (window.innerWidth < 768 || before.length < 3) return;
+    // Pick the first print up and carry it past the next two.
+    const prints = [...fan.querySelectorAll<HTMLElement>('li')];
+    const from = prints[0].getBoundingClientRect();
+    const to = prints[2].getBoundingClientRect();
+    const at = (x: number) => ({ clientX: x, clientY: from.top + from.height / 2, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: 1, bubbles: true });
+    const start = from.left + from.width / 2;
+    const end = to.left + to.width * 0.8;
+    prints[0].dispatchEvent(new PointerEvent('pointerdown', at(start)));
+    for (let i = 1; i <= 20; i++) {
+      window.dispatchEvent(new PointerEvent('pointermove', at(start + ((end - start) * i) / 20)));
+      await new Promise((done) => setTimeout(done, 30));
+    }
+    window.dispatchEvent(new PointerEvent('pointerup', { ...at(end), buttons: 0 }));
+    await waitFor(() => expect(order()).not.toEqual(before), { timeout: 3000 });
+    // The same photos, in another order.
+    await expect([...order()].sort()).toEqual([...before].sort());
+    await expect(order().indexOf(before[0])).toBeGreaterThan(0);
+  },
+});
+
 /** Fewer photos share the width in the same way. */
 export const ThreePhotos = meta.story({
   args: { photos: JUSTIN_FAMILY_PHOTOS.slice(0, 3) },
