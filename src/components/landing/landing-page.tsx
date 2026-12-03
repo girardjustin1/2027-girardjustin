@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type ComponentType } from 'react';
 
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
 import { AppDock } from '@/components/app-dock/app-dock';
@@ -28,6 +28,11 @@ export type LandingPageProps = {
     still?: boolean;
     /** A card to show grown the first time the row comes into view (see CoverRow). */
     grownOnArrival?: number;
+    /**
+     * Tabs above the cards that narrow them to one kind of work. Each names a tag carried by the
+     * items (`tags`); a tab with no tag shows every project. Leave out for no tabs.
+     */
+    filters?: { label: string; tag?: string }[];
     more?: { label: string; links: { label: string; href: string }[] };
   };
   /**
@@ -112,6 +117,20 @@ function ToolsDock({ title }: { title: string }) {
 export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
   const root = useRef<HTMLDivElement>(null);
   useLandingSection(root, onSection);
+
+  // The work tabs: the one picked, and the cards it leaves. The row fades out, changes, and fades in.
+  const [picked, setPicked] = useState(0);
+  const [shown, setShown] = useState(0);
+  const swapping = picked !== shown;
+  const swap = useRef(0);
+  const pick = (i: number) => {
+    if (i === picked) return;
+    setPicked(i);
+    window.clearTimeout(swap.current);
+    swap.current = window.setTimeout(() => setShown(i), 200);
+  };
+  const shownTag = work.filters?.[shown]?.tag;
+  const shownItems = useMemo(() => (shownTag ? work.items.filter((item) => item.tags?.includes(shownTag)) : work.items), [work.items, shownTag]);
   return (
     <div ref={root} className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
       <LandingHeader {...header} />
@@ -143,7 +162,36 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
               </h2>
               {work.text && <p className={cn(BODY_LARGE, 'mx-auto mt-5 max-w-[46ch] text-balance text-muted-foreground')}>{work.text}</p>}
             </div>
-            <CoverRow label={work.title} items={work.items} hiddenId={work.hiddenId} still={work.still} grownOnArrival={work.grownOnArrival} className="mt-[clamp(32px,5vw,72px)]" />
+            {work.filters && work.filters.length > 1 && (
+              <ul aria-label="Show projects" className="m-0 mt-[clamp(28px,3.6vw,56px)] flex list-none flex-wrap justify-center gap-x-[clamp(20px,3.4vw,56px)] gap-y-3 p-0">
+                {work.filters.map((filter, i) => (
+                  <li key={filter.label}>
+                    <button
+                      type="button"
+                      aria-pressed={i === picked}
+                      onClick={() => pick(i)}
+                      className={cn(
+                        'cursor-pointer border-b pb-1.5 text-[clamp(17px,1.55vw,24px)] outline-offset-4 transition-colors duration-300',
+                        i === picked ? 'border-foreground text-foreground' : 'border-transparent text-foreground/55 hover:text-foreground',
+                      )}
+                    >
+                      {filter.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {/* The cards step aside for a moment while the row changes to the kind picked. */}
+            <div className={cn('transition-opacity duration-200 ease-out motion-reduce:transition-none', swapping && 'opacity-0')}>
+              <CoverRow
+                label={work.title}
+                items={shownItems}
+                hiddenId={work.hiddenId}
+                still={work.still}
+                grownOnArrival={work.grownOnArrival}
+                className={work.filters && work.filters.length > 1 ? 'mt-[clamp(24px,3.4vw,52px)]' : 'mt-[clamp(32px,5vw,72px)]'}
+              />
+            </div>
             {work.more && work.more.links.length > 0 && (
               <div className="mt-[clamp(28px,3.5vw,48px)] flex flex-wrap items-center gap-x-6 gap-y-4">
                 <h3 className={LABEL}>{work.more.label}</h3>

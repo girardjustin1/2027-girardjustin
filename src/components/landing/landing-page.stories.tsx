@@ -83,6 +83,30 @@ export const ReportsTheSectionInView = meta.story({
   },
 });
 
+/**
+ * Tabs above the project cards narrow them to one kind of work (websites, applications, branding);
+ * "All projects" brings them all back. The kinds come from what each project covered.
+ */
+export const WorkTabsNarrowTheProjects = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const tabs = within(canvas.getByRole('list', { name: 'Show projects' }));
+    const cards = () => within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
+    await expect(tabs.getAllByRole('button').map((tab) => tab.textContent)).toEqual(['All projects', 'Websites', 'Applications', 'Branding']);
+    await expect(tabs.getByRole('button', { name: 'All projects' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(cards()).toHaveLength(7);
+    await userEvent.click(tabs.getByRole('button', { name: 'Websites' }));
+    await expect(tabs.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
+    await waitFor(() => expect(cards()).toHaveLength(3));
+    await expect(cards()[0]).toHaveAttribute('href', '#/showcase/fusion-worldwide');
+    await userEvent.click(tabs.getByRole('button', { name: 'Applications' }));
+    await waitFor(() => expect(cards()).toHaveLength(6));
+    await userEvent.click(tabs.getByRole('button', { name: 'Branding' }));
+    await waitFor(() => expect(cards()).toHaveLength(4));
+    await userEvent.click(tabs.getByRole('button', { name: 'All projects' }));
+    await waitFor(() => expect(cards()).toHaveLength(7));
+  },
+});
+
 /** The two parked sections put back: "How I work" after the work, the client quotes after the logos. */
 export const WithParkedSections = meta.story({
   args: { steps: LANDING_STEPS, quotes: LANDING_QUOTES },

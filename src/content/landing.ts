@@ -150,6 +150,26 @@ const AVATAR = {
 } as const;
 
 /**
+ * What each project on the page covered, from the master profile:
+ * - Fusion Worldwide: the e-commerce site and sister websites, and the rebrand under one brand identity.
+ * - Pawlicy Advisor: the pet insurance marketplace (a web platform).
+ * - Cheers Cash: branding, and a web app, a Chrome extension and an iPhone app.
+ * - TowerIQ: the brokerage app, a new brand identity and the marketing website.
+ * - One Bite: the iOS app.
+ * - Tablelist: the event and venue platform and its iOS and Android apps.
+ * The placeholder card is a copy of TowerIQ and carries the same.
+ */
+const WORK_KINDS: Record<string, string[]> = {
+  'fusion-worldwide': ['websites', 'branding'],
+  'pawlicy-advisor': ['applications'],
+  'cheers-cash': ['applications', 'branding'],
+  toweriq: ['applications', 'websites', 'branding'],
+  'one-bite': ['applications'],
+  tablelist: ['applications'],
+  placeholder: ['applications', 'websites', 'branding'],
+};
+
+/**
  * The Liniqo illustrations for the "What I do" cards (src/content/what-i-do-art.ts, kept by the
  * Liniqo illustrations session). Looked up, not imported, so the page still builds with the site's
  * own line figures if that file is ever taken out.
@@ -187,7 +207,13 @@ export const LANDING: LandingPageProps = {
     ],
   },
 
-  work: HOME_DRAFT.work!,
+  // The cards carry the kinds of work each project covered, for the tabs above them (Justin, Dec 3
+  // 2026, after the tabs on cuberto.com/projects). Kinds are from the master profile: see WORK_KINDS.
+  work: {
+    ...HOME_DRAFT.work!,
+    items: HOME_DRAFT.work!.items.map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
+    filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
+  },
 
   logos: {
     title: "Teams I've designed for",

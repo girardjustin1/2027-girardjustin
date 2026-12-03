@@ -10,6 +10,8 @@ export type CoverRowItem = {
   category?: string;
   href: string;
   image: { src: string; alt: string; position?: string };
+  /** Kinds of work the project covers (for a filter above the row), e.g. `websites`, `branding`. */
+  tags?: string[];
 };
 
 export type CoverRowProps = {
@@ -73,6 +75,15 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
     query.addEventListener('change', read);
     return () => query.removeEventListener('change', read);
   }, []);
+
+  // Other cards (a filter picked above the row): whichever card was grown is let go.
+  const ids = items.map((item) => item.id).join(' ');
+  const shownIds = useRef(ids);
+  useEffect(() => {
+    if (shownIds.current === ids) return;
+    shownIds.current = ids;
+    setHover(null);
+  }, [ids, setHover]);
 
   // The first time the row is well in view, one card is shown grown (once, and not after a pointer has been on the row).
   const met = useRef(false);
