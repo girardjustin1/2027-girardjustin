@@ -2,6 +2,8 @@ import { expect, fireEvent, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { BotAvatar } from 'bot-avatars';
+
 import { CursorFollower } from './cursor-follower';
 
 const follower = (root: HTMLElement) => root.ownerDocument.querySelector<HTMLElement>('[data-cursor-follower]')!;
@@ -15,20 +17,28 @@ const at = (dot: HTMLElement) => {
   return { x: m.m41, y: m.m42 };
 };
 
-const page = (home: false | 'dot' | 'keep') => (Story: () => React.ReactNode) => (
+const AVATAR = (
+  <BotAvatar type="circle" state="working" size="100%" color="#000000" brightness={0.5} saturation={0.5} shading="crisp" shadow={0} highlight={0} light={0} rim={0} depth={0.2} jumpEvery={0} />
+);
+
+const page = (home: false | 'dot' | 'keep' | 'avatar') => (Story: () => React.ReactNode) => (
   <div className="min-h-[220svh] bg-background p-16 font-sans text-foreground">
     {home ? (
       <p className="m-0 font-display text-[160px] leading-none uppercase">
         Home
         <span
-          data-cursor-home={home === 'keep' ? 'keep' : ''}
+          data-cursor-home={home === 'dot' ? '' : home}
           data-testid="home"
           className={
             home === 'keep'
               ? 'ml-[0.03em] inline-block size-[0.3em] rounded-[30%] bg-[var(--color-brand)]'
-              : 'ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible'
+              : home === 'avatar'
+                ? 'ml-[0.03em] inline-flex size-[0.6em] items-center justify-center data-[cursor-taken]:invisible'
+                : 'ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible'
           }
-        />
+        >
+          {home === 'avatar' ? AVATAR : null}
+        </span>
       </p>
     ) : null}
     <p className="mt-10 max-w-[40ch] text-lg text-muted-foreground">Plain page: the small dot. Move fast and it stretches along its path.</p>
@@ -159,6 +169,38 @@ export const HomeThatDrawsItself = meta.story({
     await fireEvent.pointerMove(document.body, { clientX: 300, clientY: 240, pointerType: 'mouse' });
     await waitFor(() => expect(dot).toHaveAttribute('data-on'));
     await expect(dot).toHaveAttribute('data-mode', 'dot');
+  },
+});
+
+/**
+ * With an avatar (as on the landing page): the follower plays the avatar. At home it is the avatar
+ * and the page's own copy steps aside; scrolled past, the avatar shrinks into the dot and flies to
+ * the pointer; scrolled back, the dot grows into the avatar again.
+ */
+export const AvatarBecomesTheDot = meta.story({
+  args: { avatar: AVATAR },
+  argTypes: { avatar: { control: false } },
+  decorators: [page('avatar')],
+  play: async ({ canvas, canvasElement }) => {
+    const dot = follower(canvasElement);
+    const face = canvasElement.ownerDocument.querySelector<HTMLElement>('[data-cursor-avatar]')!;
+    const home = canvas.getByTestId('home');
+    // At home: the follower's avatar is shown at full size where the page's own (now hidden) one is.
+    await waitFor(() => expect(face).toHaveAttribute('data-home'));
+    await expect(face).toHaveAttribute('data-on');
+    await expect(getComputedStyle(home).visibility).toBe('hidden');
+    await expect((face.firstElementChild as HTMLElement).style.scale).toBe('1');
+    await waitFor(() => expect(dot.firstElementChild).toHaveAttribute('data-away'));
+    // Away: the avatar is gone, shrunk to the dot's size, and the dot is at the pointer.
+    window.scrollTo({ top: window.innerHeight * 1.1 });
+    await fireEvent.pointerMove(document.body, { clientX: 300, clientY: 240, pointerType: 'mouse' });
+    await waitFor(() => expect(face).not.toHaveAttribute('data-on'));
+    await expect(Number((face.firstElementChild as HTMLElement).style.scale)).toBeLessThan(0.3);
+    await expect(dot.firstElementChild).not.toHaveAttribute('data-away');
+    await waitFor(() => expect(Math.abs(at(dot).x - 300) + Math.abs(at(dot).y - 240)).toBeLessThan(3), { timeout: 3000 });
+    // Back: the avatar again.
+    window.scrollTo({ top: 0 });
+    await waitFor(() => expect(face).toHaveAttribute('data-home'), { timeout: 3000 });
   },
 });
 

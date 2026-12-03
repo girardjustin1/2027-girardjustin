@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -24,10 +24,22 @@ export type CursorFollowerProps = {
    * while on it, and comes out of it and goes back into it.
    */
   homeSelector?: string;
+  /**
+   * A character for the dot to be while it is at a home marked `data-cursor-home="avatar"` (the
+   * landing page's headline has Justin's bot avatar there). The follower then draws it: at home it
+   * is the avatar; leaving, the avatar shrinks into the dot as it flies to the pointer; returning,
+   * the dot grows back into the avatar. Give the same element the home shows, filling its box.
+   */
+  avatar?: ReactNode;
   className?: string;
 };
 
 const DOT = 12;
+/** An avatar's body against the box it is drawn in: how wide it is, and how far above the middle it rides. */
+const AVATAR_BODY = 0.8;
+const AVATAR_LIFT = 0.17;
+/** How long the avatar takes to appear over the dot before the dot under it is put away (ms). */
+const HANDOVER = 340;
 const ARROW = 112;
 const ARROW_SMALL = 64;
 
@@ -55,9 +67,11 @@ function read(target: EventTarget | null): { mode: CursorMode; size: number; sol
  * reduced motion; then the home keeps its own dot. Mount it once, at the top of the app.
  * Interaction reference: the cursor on cuberto.com (seen Dec 3 2026). Their code is not used.
  */
-export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[data-cursor-home]', className }: CursorFollowerProps) {
+export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[data-cursor-home]', avatar, className }: CursorFollowerProps) {
   const ref = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const avatarRef = useRef<HTMLDivElement>(null);
+  const avatarBoxRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -76,7 +90,10 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
     let over = { mode: 'dot' as CursorMode, size: DOT, solid: false };
     let home: HTMLElement | null = null;
     let keeps = false; // the home draws itself; the dot is unseen while on it
+    let acts = false; // the home is the avatar's: this draws the avatar there
+    let homeSize = 0;
     let locked = false; // sitting on its home
+    let lockedAt = 0;
     let placed = false; // has a position yet
     let angle = 0;
     let squash = 0;
@@ -88,8 +105,11 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
     const homeBox = () => {
       if (!home || !home.isConnected) {
         home = document.querySelector<HTMLElement>(homeSelector);
-        // A home marked "keep" draws itself (an avatar, say): the dot only comes and goes from it.
-        keeps = home?.getAttribute('data-cursor-home') === 'keep';
+        const kind = home?.getAttribute('data-cursor-home');
+        // An avatar's home, with an avatar to draw: this takes the part. Without one, or marked "keep",
+        // the home draws itself and the dot only comes and goes from it.
+        acts = kind === 'avatar' && avatarRef.current != null;
+        keeps = kind === 'keep' || (kind === 'avatar' && !acts);
         if (home && !keeps) home.dataset.cursorTaken = '';
       }
       if (!home) return null;
@@ -97,7 +117,10 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
       if (box.width === 0 || box.bottom <= 0 || box.top >= window.innerHeight) return null;
       const cx = box.left + box.width / 2;
       const cy = Math.min(window.innerHeight - 1, Math.max(0, box.top + box.height / 2));
-      const top = document.elementFromPoint(Math.min(window.innerWidth - 1, Math.max(0, cx)), cy);
+      // What is on top there, leaving out this follower's own layers (the avatar takes clicks while at home).
+      const top = document
+        .elementsFromPoint(Math.min(window.innerWidth - 1, Math.max(0, cx)), cy)
+        .find((node) => !el.contains(node) && !avatarRef.current?.contains(node));
       // Something else is on top of that part of the page (an overlay): the dot is not at home.
       if (top && !home.closest('section, header, main, body')?.contains(top)) return null;
       return box;
@@ -114,7 +137,9 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
       if (box) {
         tx = box.left + box.width / 2;
         ty = box.top + box.height / 2;
-        size = box.width;
+        homeSize = box.width;
+        // As the avatar, the dot under it is the size of the avatar's body, not of its box.
+        size = acts ? box.width * AVATAR_BODY : box.width;
         mode = 'home';
       } else locked = false;
       const shown = box != null || (seen && inside);
@@ -135,7 +160,11 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
         const k = 1 - Math.exp((-dt / 1000) * speed);
         x += (tx - x) * k;
         y += (ty - y) * k;
-        if (box && Math.hypot(tx - x, ty - y) < 1.5) locked = true;
+        if (box && Math.hypot(tx - x, ty - y) < 1.5) {
+          locked = true;
+          lockedAt = now;
+          awakeUntil = Math.max(awakeUntil, now + HANDOVER + 80);
+        }
       }
       const v = locked ? 0 : Math.hypot(x - before.x, y - before.y) / dt; // px per ms
       if (v > 0.02) angle = Math.atan2(y - before.y, x - before.x);
@@ -148,6 +177,24 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
       el.toggleAttribute('data-on', shown && !(keeps && locked));
       el.toggleAttribute('data-solid', mode === 'arrow' && over.solid);
       body.style.width = body.style.height = `${size.toFixed(1)}px`;
+      const face = avatarRef.current;
+      const faceBox = avatarBoxRef.current;
+      if (face && faceBox) {
+        const here = acts && mode === 'home';
+        // The avatar rides with the dot. It is the dot's face: there on the way home and at home,
+        // gone on the way out, and always the size that makes its body the dot.
+        face.style.transform = el.style.transform;
+        face.toggleAttribute('data-on', here && shown);
+        face.toggleAttribute('data-home', here && locked);
+        if (homeSize) {
+          faceBox.style.width = faceBox.style.height = `${homeSize.toFixed(1)}px`;
+          faceBox.style.scale = here ? '1' : (Math.max(size, DOT) / (homeSize * AVATAR_BODY)).toFixed(3);
+        }
+        // Under the avatar the dot sits where the avatar's body is; once the avatar has fully
+        // appeared the dot is put away, so nothing shows round it while it hops about.
+        body.style.marginTop = here ? `${(-homeSize * AVATAR_LIFT).toFixed(1)}px` : '0px';
+        body.toggleAttribute('data-away', here && locked && now - lockedAt > HANDOVER);
+      }
       const resting = now > awakeUntil && squash < 0.004 && (locked || Math.abs(tx - x) + Math.abs(ty - y) < 0.2);
       frame = resting ? 0 : requestAnimationFrame(draw);
     };
@@ -201,34 +248,52 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
   }, [speed, stretch, homeSelector]);
 
   return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      data-cursor-follower=""
-      data-mode="dot"
-      className={cn(
-        // White with a difference blend reads as black on the light page and white on dark sections.
-        'group pointer-events-none fixed top-0 left-0 z-[100] opacity-0 mix-blend-difference transition-opacity duration-300 will-change-transform',
-        'data-[on]:opacity-100 data-[solid]:mix-blend-normal',
-        className,
-      )}
-    >
+    <>
       <div
-        ref={bodyRef}
+        ref={ref}
+        aria-hidden="true"
+        data-cursor-follower=""
+        data-mode="dot"
         className={cn(
-          'absolute flex size-3 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white',
-          'transition-[width,height,background-color,scale] duration-[420ms] ease-[cubic-bezier(0.3,0.9,0.3,1)]',
-          'group-data-[solid]:bg-[#17140f]',
-          // A press squeezes it a little.
-          'group-data-[down]:scale-90',
+          // White with a difference blend reads as black on the light page and white on dark sections.
+          'group pointer-events-none fixed top-0 left-0 z-[100] opacity-0 mix-blend-difference transition-opacity duration-300 will-change-transform',
+          'data-[on]:opacity-100 data-[solid]:mix-blend-normal',
+          className,
         )}
       >
-        {/* Black on the inverting circle (it shows as the page behind), white on the solid one. */}
-        <ArrowUpRight
-          className="size-[44%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=arrow]:scale-100 group-data-[mode=arrow]:opacity-100 group-data-[solid]:text-white"
-          strokeWidth={1.75}
-        />
+        <div
+          ref={bodyRef}
+          className={cn(
+            'absolute flex size-3 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white',
+            'transition-[width,height,background-color,scale,margin-top] duration-[420ms] ease-[cubic-bezier(0.3,0.9,0.3,1)]',
+            'group-data-[solid]:bg-[#17140f] data-[away]:invisible',
+            // A press squeezes it a little.
+            'group-data-[down]:scale-90',
+          )}
+        >
+          {/* Black on the inverting circle (it shows as the page behind), white on the solid one. */}
+          <ArrowUpRight
+            className="size-[44%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=arrow]:scale-100 group-data-[mode=arrow]:opacity-100 group-data-[solid]:text-white"
+            strokeWidth={1.75}
+          />
+        </div>
       </div>
-    </div>
+      {/* The avatar, on its own layer over the dot: drawn as it is, not through the dot's inverting blend. */}
+      {avatar ? (
+        <div
+          ref={avatarRef}
+          aria-hidden="true"
+          data-cursor-avatar=""
+          className="pointer-events-none fixed top-0 left-0 z-[101] opacity-0 transition-opacity duration-300 will-change-transform data-[home]:pointer-events-auto data-[on]:opacity-100"
+        >
+          <div
+            ref={avatarBoxRef}
+            className="absolute flex -translate-x-1/2 -translate-y-1/2 items-center justify-center transition-[scale] duration-[420ms] ease-[cubic-bezier(0.3,0.9,0.3,1)]"
+          >
+            {avatar}
+          </div>
+        </div>
+      ) : null}
+    </>
   );
 }

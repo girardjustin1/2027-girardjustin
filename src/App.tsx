@@ -287,7 +287,8 @@ export default function App() {
   return (
     <>
       <Pages />
-      <CursorFollower />
+      {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
+      <CursorFollower avatar={LANDING.header.stop} />
     </>
   );
 }

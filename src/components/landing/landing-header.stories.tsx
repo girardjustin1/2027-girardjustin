@@ -35,10 +35,11 @@ export const Default = meta.story({
     await expect(Math.abs(widest - title.clientWidth)).toBeLessThan(8);
     await expect(canvas.getByRole('img', { name: /Justin Girard sitting in the sand/ })).toBeVisible();
     await expect(canvasElement.querySelectorAll('header nav a')).toHaveLength(3);
-    // The avatar stands as the full stop, inside the margin, and stays drawn (the cursor dot does not replace it).
+    // The avatar stands as the full stop, inside the margin. It is marked as the cursor dot's home, so
+    // where the cursor follower is mounted (the prototype) the follower plays the avatar's part.
     const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
     await expect(stop.querySelector('canvas')).toHaveAttribute('aria-label', 'Circle bot, working');
-    await expect(stop).toHaveAttribute('data-cursor-home', 'keep');
+    await expect(stop).toHaveAttribute('data-cursor-home', 'avatar');
     await expect(stop.getBoundingClientRect().right).toBeLessThanOrEqual(title.getBoundingClientRect().right + 1);
   },
 });

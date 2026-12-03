@@ -113,13 +113,13 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
                 style={{ transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
               >
                 {word}
-                {/* The full stop. It is the cursor dot's home. The plain black dot is drawn by the cursor
-                    follower where a pointer is in use (and taken along when the page scrolls on), so
-                    this one steps aside; something of your own stays, and the follower leaves from it. */}
+                {/* The full stop. It is the cursor dot's home: where a pointer is in use the cursor follower
+                    draws it (the dot, or the avatar it was given) and takes it along when the page scrolls
+                    on, so this one steps aside. Without a follower this is what shows. */}
                 {i === words.length - 1 ? (
                   <span
-                    data-cursor-home={stop ? 'keep' : ''}
-                    className={cn('ml-[0.03em] inline-flex items-center justify-center align-baseline', !stop && 'rounded-full bg-foreground data-[cursor-taken]:invisible')}
+                    data-cursor-home={stop ? 'avatar' : ''}
+                    className={cn('ml-[0.03em] inline-flex items-center justify-center align-baseline data-[cursor-taken]:invisible', !stop && 'rounded-full bg-foreground')}
                     style={{ width: `${stopSize}em`, height: `${stopSize}em` }}
                   >
                     {stop}
