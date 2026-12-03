@@ -15,6 +15,10 @@ const COVER_ASPECT = 0.72;
 const COVER_ROUND = 0.18;
 /** How much of the next cover peeks in when the row holds more than fit, as a share of a cover. */
 const COVER_PEEK = 0.3;
+/** How wide a cover grows under the pointer, in cover widths. The others narrow to make the room. */
+const COVER_GROW = 2.2;
+/** The most a cover narrows for its neighbour, as a share of its width. */
+const COVER_GIVE = 0.28;
 
 export type Covers = {
   rects: Rect[];
@@ -34,8 +38,10 @@ export function coversInView(W: number): number {
  * Cover cards. Wide screens: one row with five in view (fewer on smaller windows); when there are
  * more, the row starts at the left margin, the next card peeks in and the row scrolls sideways.
  * Narrow screens: a two-column grid that scrolls down.
+ * With `grown` (wide screens only) that cover is widened and the others narrow, so the row keeps its
+ * length. The grown cover always still covers the place it had, so the pointer stays on it.
  */
-export function coverRects(count: number, W: number, H: number): Covers {
+export function coverRects(count: number, W: number, H: number, grown: number | null = null): Covers {
   if (W < NARROW) {
     const gap = 10;
     const w = (W - PAD * 2 - gap) / 2;
@@ -66,9 +72,19 @@ export function coverRects(count: number, W: number, H: number): Covers {
   const fits = rowW + pad * 2 <= W;
   const x0 = fits ? (W - rowW) / 2 : pad;
   const y = Math.max(88, H * 0.49 - h / 2);
+  const grows = grown != null && grown >= 0 && grown < count && count > 1;
+  const wide = grows ? w * Math.min(COVER_GROW, 1 + (count - 1) * COVER_GIVE) : w;
+  const slim = grows ? (w * count - wide) / (count - 1) : w;
+  let x = x0;
+  const rects = Array.from({ length: count }, (_, i) => {
+    const rect = { x, y, w: grows && i === grown ? wide : slim, h };
+    x += rect.w + gap;
+    return rect;
+  });
   return {
-    rects: Array.from({ length: count }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })),
-    radius: Math.min(56, w * COVER_ROUND),
+    rects,
+    // The corners keep their size whatever the cover's width.
+    radius: Math.min(56, w * COVER_ROUND, slim / 2),
     contentW: fits ? W : rowW + pad * 2,
     contentH: H,
   };

@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type TouchEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -449,6 +450,12 @@ export function Showcase({
   const [ready, setReady] = useState(false);
   /** Opened on the covers: they rise in one after another. A deep link into a project or an overlay skips it. */
   const [entrance] = useState(start.project == null && start.overlay == null);
+  /** The cover under the pointer (or reached with the keyboard): it grows wide and the others narrow. */
+  const [hovered, setHovered] = useState<number | null>(null);
+  /** False while a closed project's pictures are still gathering on their cover: the covers hold still until then. */
+  const [settled, setSettled] = useState(start.project == null);
+  /** A cover's place at the moment it was clicked, which may be part-way through growing. */
+  const [launch, setLaunch] = useState<{ index: number; rect: Rect } | null>(null);
 
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -469,7 +476,8 @@ export function Showcase({
   const narrow = W < NARROW;
   const count = projects.length;
 
-  const covers = useMemo(() => coverRects(count, W, H), [count, W, H]);
+  const grown = settled && project == null && overlay == null && !reduced && !narrow ? hovered : null;
+  const covers = useMemo(() => coverRects(count, W, H, grown), [count, W, H, grown]);
   const aspects = useMemo(() => projects.map((p) => p.shots.map((s) => s.w / s.h)), [projects]);
   /** Room kept free at the bottom for the closed panel and the dots. */
   const reserve = Math.max(152, closedH + 40);
@@ -496,9 +504,10 @@ export function Showcase({
     () =>
       projects.map((p, pi) => {
         const [px, py] = parsePosition(p.cover.position);
-        return aspects[pi].map((a) => fitOnCover(a, covers.rects[pi], px, py));
+        const cover = launch?.index === pi ? launch.rect : covers.rects[pi];
+        return aspects[pi].map((a) => fitOnCover(a, cover, px, py));
       }),
-    [projects, aspects, covers],
+    [projects, aspects, covers, launch],
   );
 
   /** The project that was open before this one (null: the covers), to tell opening from stepping across. */
@@ -508,13 +517,28 @@ export function Showcase({
 
   const open = useCallback(
     (index: number) => {
+      // The cover may be part-way through growing or narrowing. Put its pictures exactly where it is
+      // right now, in one step, so they leave from there and not from where it was heading.
+      const face = coverRefs.current[index]?.firstElementChild;
+      const root = rootRef.current;
+      const scroller = coversRef.current;
+      if (face && root && scroller && !narrow && settled) {
+        const box = face.getBoundingClientRect();
+        const origin = root.getBoundingClientRect();
+        const rect = { x: box.left - origin.left + scroller.scrollLeft, y: box.top - origin.top + scroller.scrollTop, w: box.width, h: box.height };
+        flushSync(() => setLaunch({ index, rect }));
+        // Reading a size makes the browser take that position in before the pictures are sent off.
+        void root.offsetWidth;
+      }
+      setLaunch(null);
+      setHovered(null);
       setOverlay(null);
       setDetails(false);
       setShown(index);
       setProject(index);
       setShot(narrow ? 0 : null);
     },
-    [narrow],
+    [narrow, settled],
   );
 
   const goHome = useCallback(() => {
@@ -680,6 +704,14 @@ export function Showcase({
 
   const dur = reduced || !ready ? 0 : 900;
   const fade = reduced || !ready ? 0 : 450;
+
+  // Back on the covers, wait for the pictures to gather before the covers may move again.
+  if (project != null && settled) setSettled(false);
+  useEffect(() => {
+    if (project != null) return;
+    const id = setTimeout(() => setSettled(true), dur ? dur + 520 : 0);
+    return () => clearTimeout(id);
+  }, [project, dur]);
 
   /** What the handlers below need to know, without being rebuilt on every change. */
   const live = useRef({ project, shot, details, overlayOpen, W, H, strips, reduced });
@@ -1018,7 +1050,11 @@ export function Showcase({
       borderRadius: round,
       clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)} round ${round}px)`,
       transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(${scale})`,
-      transition: `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, border-radius ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
+      // Resting under a cover (out of sight) a picture follows it at once, however the cover moves.
+      transition:
+        project == null && settled
+          ? 'none'
+          : `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, border-radius ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
     };
   }
 
@@ -1032,6 +1068,8 @@ export function Showcase({
   const sheetMs = reduced || !ready ? 0 : 700;
   /** On the way back the other covers wait until the pictures have mostly gathered. */
   const coverWait = tileFade ? 260 : 0;
+  /** How long a cover takes to grow or narrow. */
+  const coverMs = reduced || !ready ? 0 : 600;
 
   return (
     <div
@@ -1131,7 +1169,18 @@ export function Showcase({
           {projects.map((p, i) => {
             const r = covers.rects[i];
             return (
-              <li key={p.id} className="absolute top-0 left-0" style={{ transform: `translate3d(${r.x}px, ${r.y}px, 0)`, width: r.w }}>
+              <li
+                key={p.id}
+                className="absolute top-0 left-0"
+                style={{
+                  transform: `translate3d(${r.x}px, ${r.y}px, 0)`,
+                  width: r.w,
+                  transition: coverMs ? `transform ${coverMs}ms ${EASE}, width ${coverMs}ms ${EASE}` : 'none',
+                }}
+                onPointerEnter={(e) => e.pointerType !== 'touch' && setHovered(i)}
+                onPointerMove={(e) => e.pointerType !== 'touch' && hovered !== i && setHovered(i)}
+                onPointerLeave={() => setHovered((now) => (now === i ? null : now))}
+              >
                 <button
                   ref={(el) => {
                     coverRefs.current[i] = el;
@@ -1139,6 +1188,8 @@ export function Showcase({
                   type="button"
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
+                  onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHovered(i)}
+                  onBlur={() => setHovered((now) => (now === i ? null : now))}
                   className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
                   style={{ '--cover-i': i } as CSSProperties}
                 >
@@ -1180,6 +1231,8 @@ export function Showcase({
                         )}
                       >
                         {p.name}
+                        {/* The wide cover has room for what kind of work it is. */}
+                        {grown === i ? <span className="ml-2.5 font-normal text-white/75">{p.category}</span> : null}
                       </span>
                     </span>
                   </span>

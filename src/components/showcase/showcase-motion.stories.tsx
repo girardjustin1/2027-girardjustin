@@ -34,6 +34,28 @@ export const CoverNameOnHover = meta.story({
 });
 
 /**
+ * The cover under the pointer grows wide, showing more of its picture, and the others narrow to make
+ * room, so the row keeps its length. The wide cover's pill adds the kind of work. Keyboard focus does
+ * the same. Off for touch, phones and reduced motion.
+ */
+export const CoverGrowsOnHover = meta.story({
+  play: async ({ canvas }) => {
+    const cover = canvas.getByRole('img', { name: /Printed mailer box/ }).closest('button')!;
+    const first = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
+    await waitFor(() => expect(getComputedStyle(cover).opacity).toBe('1'));
+    const before = cover.getBoundingClientRect().width;
+    const firstBefore = first.getBoundingClientRect().width;
+    await userEvent.hover(cover);
+    await waitFor(() => expect(cover.getBoundingClientRect().width).toBeGreaterThan(before * 2), { timeout: 3000 });
+    await expect(first.getBoundingClientRect().width).toBeLessThan(firstBefore * 0.85);
+    await expect(within(cover).getByText('Pet Insurance')).toBeInTheDocument();
+    await userEvent.unhover(cover);
+    await waitFor(() => expect(Math.abs(cover.getBoundingClientRect().width - before)).toBeLessThan(1), { timeout: 3000 });
+    await expect(within(cover).queryByText('Pet Insurance')).toBeNull();
+  },
+});
+
+/**
  * With more covers than fit, the row runs off the right edge and the next cover peeks in. The wheel
  * moves the row along, up-and-down wheels included.
  */
