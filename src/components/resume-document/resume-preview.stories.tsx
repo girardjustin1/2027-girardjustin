@@ -75,6 +75,36 @@ export const OnPhone = meta.story({
 });
 
 /**
+ * As the site's Resume overlay shows it (Justin, Dec 3 2026): one page under the other at any width,
+ * no larger than 1.25 times life, and "Download PDF" as a large button pinned to the bottom of the
+ * screen while the pages scroll under it. Scroll the frame to see it stay put.
+ */
+export const Stacked = meta.story({
+  args: { stacked: true, dock: true },
+  decorators: [
+    (Story) => (
+      <div className="h-svh overflow-y-auto">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    const pages = await pagesIn(canvasElement);
+    await expect(pages).toHaveLength(2);
+    await waitFor(() => expect(pages[1].getBoundingClientRect().top).toBeGreaterThan(pages[0].getBoundingClientRect().bottom));
+    await expect(pages[0].getBoundingClientRect().width).toBeLessThanOrEqual(816 * 1.25 + 1);
+    // One link only, in the dock, pinned to the bottom of the scrolling frame.
+    const link = canvas.getByRole('link', { name: 'Download PDF' });
+    await expect(link).toHaveAttribute('download', 'Justin-Girard-Resume.pdf');
+    const dock = canvasElement.querySelector<HTMLElement>('[data-resume-dock]')!;
+    await expect(dock).toContainElement(link);
+    await expect(getComputedStyle(dock).position).toBe('sticky');
+    const frame = canvasElement.querySelector<HTMLElement>('.overflow-y-auto')!.getBoundingClientRect();
+    await waitFor(() => expect(Math.abs(dock.getBoundingClientRect().bottom - frame.bottom)).toBeLessThan(2));
+  },
+});
+
+/**
  * With a heading and the switches (as in Justin's tool): a switch lights up its kind on the pages
  * and says how many stretches of it there are; switching it off puts the pages back as they print.
  */

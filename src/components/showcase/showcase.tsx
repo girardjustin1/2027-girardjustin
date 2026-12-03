@@ -1267,8 +1267,14 @@ export function Showcase({
   const coverMs = reduced || !ready ? 0 : 640;
   /** Over a page: whether that page is hidden behind this. */
   const veiled = inProject || overlayOpen;
-  /** Over a page: whether the top bar shows (About and Resume only). */
-  const barUp = overlayOpen;
+  /**
+   * Over a page: the resume shows with no top bar (Justin, Dec 3 2026: "get rid of this top nav"), only
+   * its pages and the download button. Escape, a click beside the pages or the close button (touch and
+   * keyboard) take it away.
+   */
+  const resumeAlone = external && overlay === 'resume';
+  /** Over a page: whether the top bar shows (About only). */
+  const barUp = overlayOpen && !resumeAlone;
 
   return (
     <div
@@ -1356,18 +1362,18 @@ export function Showcase({
         Closing. With a mouse the cursor follower says it (the dot becomes a cross over anywhere a
         click steps back), so this button is for touch, where there is no cursor, and for the
         keyboard, where it shows when it has focus. It closes the details sheet if that is open,
-        otherwise the project.
+        otherwise the project, or the resume (which has no top bar to close it from).
       */}
       {external || details ? (
         <button
           type="button"
-          aria-label={details ? `Close ${current.name} details` : `Close ${current.name}`}
-          tabIndex={inProject ? 0 : -1}
+          aria-label={details ? `Close ${current.name} details` : resumeAlone ? `Close ${resumeLabel}` : `Close ${current.name}`}
+          tabIndex={inProject || resumeAlone ? 0 : -1}
           onClick={() => (details ? setDetails(false) : goHome())}
           className={cn(
             'absolute top-4 right-4 z-[46] flex size-11 cursor-pointer items-center justify-center rounded-full bg-foreground/5 text-foreground/70 outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color] hover:bg-foreground/10 hover:text-foreground',
             details && 'dark bg-white/10 text-white',
-            !inProject && 'invisible',
+            !inProject && !resumeAlone && 'invisible',
             // No cursor on a touch screen or a phone: always there. Otherwise only on keyboard focus.
             !narrow && 'pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100',
           )}

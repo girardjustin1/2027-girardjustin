@@ -75,7 +75,9 @@ export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
 /**
  * The Resume overlay: the resume as two Letter pages, 90% of the window wide, and a link that
  * downloads the file (Justin, Dec 3 2026: "break out pages ... two pages max ... a download link on this
- * page", then "just the two resume pages to show full width 90% of the viewport for end user"). The
+ * page", then "just the two resume pages to show full width 90% of the viewport for end user"; later
+ * the same evening: no top bar, "make the download pdf button at the very bottom fixed and big", "i
+ * dont want to show the pages side by side", so `stacked` and `dock`). The
  * switches that light up what each bullet is made of are his own tool (#/resume/tool). Pages, words
  * and file: see justin-resume-sheets.ts.
  */
@@ -83,7 +85,7 @@ export const SHOWCASE_RESUME: ShowcaseAboutBlock[] = [
   {
     kind: 'node',
     wide: true,
-    node: <ResumePreview data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }} />,
+    node: <ResumePreview data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }} stacked dock />,
   },
 ];
 
