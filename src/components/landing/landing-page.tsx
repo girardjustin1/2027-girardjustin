@@ -41,6 +41,8 @@ export type LandingPageProps = {
     still?: boolean;
     /** A card to show grown the first time the row comes into view (see CoverRow). */
     grownOnArrival?: number;
+    /** How many cards sit in one row on a wide screen. Default 4. */
+    perRow?: number;
     /**
      * Tabs above the cards that narrow them to one kind of work. Each names a tag carried by the
      * items (`tags`); a tab with no tag shows every project. Leave out for no tabs.
@@ -206,6 +208,7 @@ export function LandingPage({ nav, navOutside = false, header, work, steps, logo
               <CoverRow
                 label={work.title}
                 items={shownItems}
+                perRow={work.perRow}
                 hiddenId={work.hiddenId}
                 still={work.still}
                 grownOnArrival={work.grownOnArrival}

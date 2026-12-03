@@ -239,8 +239,13 @@ export const LANDING: LandingPageProps = {
   // 2026, after the tabs on cuberto.com/projects). Kinds are from the master profile: see WORK_KINDS.
   work: {
     ...HOME_DRAFT.work!,
-    items: HOME_DRAFT.work!.items.map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
-    filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
+    // Six case studies for the launch, three across in two rows, and no tabs for now (Justin, Dec 3
+    // 2026: "hide these tabs or switchers for the time being, lets do a 3x2 grid ... 6 case studies to
+    // start"). The placeholder seventh card is left out. The tabs come back by giving `filters` again:
+    // [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }]
+    items: HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder').map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
+    perRow: 3,
+    filters: undefined,
     // No links under the cards (Justin, Dec 3 2026: "remove these links", of the design system case studies).
     more: undefined,
   },

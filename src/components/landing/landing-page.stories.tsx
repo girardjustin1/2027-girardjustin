@@ -29,7 +29,14 @@ export const Default = meta.story({
     await expect(getComputedStyle(bar).position).toBe('fixed');
     await expect(within(bar).getByRole('link', { name: 'Justin Girard' })).toHaveTextContent(/^GJ$/);
     await expect(canvas.getAllByRole('link', { name: 'Resume' })).toHaveLength(1);
-    await expect(within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link')).toHaveLength(7);
+    // Six case studies, three across in two rows, with no tabs above them for now.
+    const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
+    await expect(work).toHaveLength(6);
+    await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
+    if (window.innerWidth >= 1100) {
+      await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
+      await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(2);
+    }
     // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
     await expect(ids).toEqual([
@@ -90,25 +97,32 @@ export const ReportsTheSectionInView = meta.story({
 
 /**
  * Tabs above the project cards narrow them to one kind of work (websites, applications, branding);
- * "All projects" brings them all back. The kinds come from what each project covered.
+ * "All projects" brings them all back. The kinds come from what each project covered. (The page
+ * has the tabs hidden for now; they come back by giving `work.filters`.)
  */
 export const WorkTabsNarrowTheProjects = meta.story({
+  args: {
+    work: {
+      ...LANDING.work,
+      filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
+    },
+  },
   play: async ({ canvas, userEvent }) => {
     const tabs = within(canvas.getByRole('list', { name: 'Show projects' }));
     const cards = () => within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(tabs.getAllByRole('button').map((tab) => tab.textContent)).toEqual(['All projects', 'Websites', 'Applications', 'Branding']);
     await expect(tabs.getByRole('button', { name: 'All projects' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(cards()).toHaveLength(7);
+    await expect(cards()).toHaveLength(6);
     await userEvent.click(tabs.getByRole('button', { name: 'Websites' }));
     await expect(tabs.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(cards()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(2));
     await expect(cards()[0]).toHaveAttribute('href', '#/showcase/fusion-worldwide');
     await userEvent.click(tabs.getByRole('button', { name: 'Applications' }));
-    await waitFor(() => expect(cards()).toHaveLength(6));
+    await waitFor(() => expect(cards()).toHaveLength(5));
     await userEvent.click(tabs.getByRole('button', { name: 'Branding' }));
-    await waitFor(() => expect(cards()).toHaveLength(4));
+    await waitFor(() => expect(cards()).toHaveLength(3));
     await userEvent.click(tabs.getByRole('button', { name: 'All projects' }));
-    await waitFor(() => expect(cards()).toHaveLength(7));
+    await waitFor(() => expect(cards()).toHaveLength(6));
   },
 });
 

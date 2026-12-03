@@ -130,3 +130,9 @@ export const LEGACY_SHOWCASE: ShowcaseProps = {
   projects: SHOWCASE_PROJECTS,
   about: LEGACY_SHOWCASE_ABOUT,
 };
+
+/**
+ * What the site itself shows: the six case studies, without the placeholder (Justin, Dec 3 2026:
+ * "i want to do 6 case studies to start for this launch").
+ */
+export const SITE_SHOWCASE: ShowcaseProps = { ...LEGACY_SHOWCASE, projects: LEGACY_SHOWCASE_PROJECTS };

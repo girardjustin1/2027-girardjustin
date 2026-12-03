@@ -28,7 +28,7 @@ import { FEATURED_PROJECTS } from '@/content/projects';
 import { SAMPLE_CASE_STUDY } from '@/content/sample-case-study';
 import { Showcase } from '@/components/showcase/showcase';
 import { SHOWCASE_HOME, parseShowcasePath, showcasePath, type ShowcaseLocation } from '@/components/showcase/showcase-location';
-import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
+import { SITE_SHOWCASE } from '@/content/showcase-legacy';
 import { useScrollLock } from '@/lib/use-scroll-lock';
 
 /**
@@ -284,7 +284,7 @@ function ShowcaseOverLanding({ route, animateIn, onClosed }: { route: string; an
   useEffect(() => {
     if (location.details) goShowcase({ ...location, details: false }, 'replace');
   }, [location]);
-  return <Showcase {...LEGACY_SHOWCASE} showDetails={false} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
+  return <Showcase {...SITE_SHOWCASE} showDetails={false} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
 }
 
 /**
@@ -331,7 +331,7 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   // Fetch the small pictures of every project while the page is idle, so a project opens with them ready.
   useEffect(() => {
     const load = () => {
-      for (const project of LEGACY_SHOWCASE.projects) for (const shot of project.shots) new Image().src = shot.thumb;
+      for (const project of SITE_SHOWCASE.projects) for (const shot of project.shots) new Image().src = shot.thumb;
     };
     const id = window.setTimeout(load, 1200);
     return () => window.clearTimeout(id);
