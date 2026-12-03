@@ -30,7 +30,7 @@ const sizeOf = (card: HTMLElement) => {
   return scale === 'none' ? 1 : parseFloat(scale);
 };
 
-/** Justin's twelve: nine companies he worked for directly, then Korn Ferry, WebMD and Scholastic. */
+/** Justin's twelve: companies he worked for directly, Netflix and Puma, then Korn Ferry, WebMD and Scholastic. */
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const logos = canvas.getAllByRole('img');

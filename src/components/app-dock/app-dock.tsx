@@ -19,9 +19,11 @@ export type AppDockProps = Omit<DockProps, 'items'> & {
   containerClassName?: string;
   /**
    * Follow the page's scroll. As the dock travels up the window a swell runs along it, icon by icon,
-   * each showing its name as it peaks, and settles when the scrolling stops; and an icon left
-   * swollen under a pointer is let go when the page scrolls it away from that pointer. Off with
-   * reduced motion.
+   * each showing its name as it peaks. The swell is held to a few icons a second, so when the page
+   * is scrolled past quickly it follows behind and every name can still be read; when the scrolling
+   * stops with the dock in view, the icon it has reached stays swollen with its name up. An icon
+   * left swollen under a pointer is let go when the page scrolls it away from that pointer. Off
+   * with reduced motion.
    */
   scrollWave?: boolean;
   /** Size of the names shown over the icons, in px. Default 12. */
@@ -32,6 +34,9 @@ export type AppDockProps = Omit<DockProps, 'items'> & {
    */
   ignorePointer?: boolean;
 };
+
+/** With `scrollWave`: the most icons the swell passes in a second, so a name stays up about four tenths of a second. */
+const ICONS_A_SECOND = 2.5;
 
 /**
  * A macOS-style Dock of the apps Justin works in, built on the React Bits Dock.
@@ -56,7 +61,12 @@ export function AppDock({
     const tell = (type: 'pointermove' | 'pointerleave', x = 0, y = 0) => root.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerType: 'mouse' }));
     const real = { x: -1, y: -1, on: false };
     let swell = false;
-    let rest = 0;
+    /** Where the swell is along the dock (0 to 1), where the scroll wants it, and the scroll's last word, in or out of range. */
+    let at = 0;
+    let want = 0;
+    let raw = 0;
+    let chase = 0;
+    let before = 0;
     const icons = () => [...root.querySelectorAll<HTMLElement>('[aria-label]')];
     /** Marks the icon the swell is on, so the dock shows its name as it does under a real pointer. */
     const name = (x: number | null) => {
@@ -75,11 +85,36 @@ export function AppDock({
       best?.setAttribute('data-swell', '');
     };
     const settle = () => {
+      cancelAnimationFrame(chase);
+      chase = 0;
       if (swell) {
         tell('pointerleave');
         name(null);
       }
       swell = false;
+    };
+    /** Puts the swell where it is now. */
+    const show = () => {
+      const rect = root.getBoundingClientRect();
+      tell('pointermove', rect.left + rect.width * at, rect.top + rect.height / 2);
+      name(rect.left + rect.width * at);
+    };
+    /**
+     * The swell goes after the place the scroll wants it, no faster than a few icons a second: however
+     * fast the page is scrolled past, each name stays up long enough to be read. It runs off the end
+     * of the dock only once the scroll has gone past that end.
+     */
+    const run = (now: number) => {
+      const most = (ICONS_A_SECOND / Math.max(1, icons().length)) * Math.min(0.05, (now - before) / 1000);
+      before = now;
+      at += Math.max(-most, Math.min(most, want - at));
+      show();
+      if (Math.abs(want - at) > 0.0005) {
+        chase = requestAnimationFrame(run);
+        return;
+      }
+      chase = 0;
+      if (raw <= 0 || raw >= 1) settle();
     };
     const onPointer = (e: PointerEvent) => {
       if (!e.isTrusted) return;
@@ -87,6 +122,8 @@ export function AppDock({
       real.y = e.clientY;
       real.on = root.contains(e.target as Node);
       if (real.on && swell) {
+        cancelAnimationFrame(chase);
+        chase = 0;
         swell = false;
         name(null);
       }
@@ -96,6 +133,8 @@ export function AppDock({
       if (under && root.contains(under)) {
         // The page moved under a pointer that is on the dock: it is over another part of it now.
         real.on = true;
+        cancelAnimationFrame(chase);
+        chase = 0;
         if (swell) name(null);
         swell = false;
         tell('pointermove', real.x, real.y);
@@ -108,17 +147,28 @@ export function AppDock({
       }
       const rect = root.getBoundingClientRect();
       const along = (window.innerHeight * 0.95 - rect.top) / (window.innerHeight * 0.7);
-      if (along <= 0 || along >= 1) return settle();
-      swell = true;
-      tell('pointermove', rect.left + rect.width * along, rect.top + rect.height / 2);
-      name(rect.left + rect.width * along);
-      window.clearTimeout(rest);
-      rest = window.setTimeout(settle, 650);
+      const was = raw;
+      raw = along;
+      // Out of the window altogether: nothing to show.
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return settle();
+      if (!swell) {
+        // Not in range, and nothing running: at rest. Otherwise it starts from the end it came in by.
+        if (along <= 0 || along >= 1) return;
+        at = was <= 0 ? 0 : was >= 1 ? 1 : along;
+        swell = true;
+      }
+      want = Math.max(0, Math.min(1, along));
+      // While the page moves the swell is redrawn where it is (the dock has moved under it).
+      show();
+      if (!chase) {
+        before = performance.now();
+        chase = requestAnimationFrame(run);
+      }
     }, 300);
     window.addEventListener('pointermove', onPointer, { passive: true });
     return () => {
       stop();
-      window.clearTimeout(rest);
+      cancelAnimationFrame(chase);
       window.removeEventListener('pointermove', onPointer);
     };
   }, [scrollWave]);

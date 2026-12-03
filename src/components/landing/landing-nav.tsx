@@ -68,7 +68,7 @@ export function LandingNav({ brand, href = '#/', links = [], fixed = true, hidde
       inert={hidden}
       className={cn(
         fixed ? 'fixed inset-x-0 top-0 z-40' : 'relative',
-        'text-foreground transition-[background-color,box-shadow,color,opacity] duration-300 motion-reduce:transition-none print:hidden',
+        'font-sans text-foreground transition-[background-color,box-shadow,color,opacity] duration-300 motion-reduce:transition-none print:hidden',
         dark && 'dark',
         fixed && scrolled && 'glass-bar',
         hidden && 'opacity-0',
@@ -83,7 +83,8 @@ export function LandingNav({ brand, href = '#/', links = [], fixed = true, hidde
           href={href}
           onClick={onLink}
           // A little room around the letters, so the pointer does not fall off them as they change.
-          className="-m-2 rounded-sm p-2 text-[clamp(14px,1.15vw,16.5px)] leading-[inherit] font-normal tracking-[-0.01em] normal-case outline-offset-0"
+          // In the bar's own typeface (DM Sans), as the links are; in its own case, so the handle reads as one.
+          className="-m-2 rounded-sm p-2 font-sans text-[clamp(14px,1.15vw,16.5px)] leading-[inherit] font-medium tracking-[0.01em] normal-case outline-offset-0"
         />
         {links.length > 0 && (
           <nav aria-label="Site">

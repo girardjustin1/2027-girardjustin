@@ -7,7 +7,8 @@
  *   Netflix (nf-ds-v1), SEA Cup 2026 (asiaCup), ROAR (handicap-follower). Full-color originals in logos/color.
  *
  * status:
- * - 'confirmed': the company/project is in justin-master-profile.md or master-experience.md.
+ * - 'confirmed': the company/project is in justin-master-profile.md or master-experience.md, or Justin
+ *   has said in chat that it belongs (the note says which).
  * - 'confirm': on the old site or found locally, but NOT in the master profile. Justin must confirm the
  *   relationship before it ships (showing a logo implies client work).
  */
@@ -43,10 +44,10 @@ export const LOGOS: LogoEntry[] = [
   { id: 'sea-cup-2026', name: 'SEA Cup 2026', status: 'confirmed', note: 'Personal project', hideInRoll: true },
   { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project', hideInRoll: true },
 
-  { id: 'netflix', name: 'Netflix', status: 'confirm', note: 'Local nf-ds-v1 project; not in master profile' },
+  { id: 'netflix', name: 'Netflix', status: 'confirmed', note: 'Justin asked for it among the teams he has designed for (chat, Dec 3 2026). Local nf-ds-v1 project; the work is not described in the master profile', hideInRoll: true },
   { id: 'google', name: 'Google', status: 'confirm', note: 'Old site strip only' },
   { id: 'nike', name: 'Nike', status: 'confirm', note: 'Old site strip only' },
-  { id: 'puma', name: 'Puma', status: 'confirm', note: 'Old site strip only' },
+  { id: 'puma', name: 'Puma', status: 'confirmed', note: 'Justin asked for it among the teams he has designed for (chat, Dec 3 2026). Inphantry campaign client, per his LinkedIn', hideInRoll: true },
   { id: 'liberty-mutual', name: 'Liberty Mutual', status: 'confirm', note: 'Old site strip only' },
   { id: 'john-hancock', name: 'John Hancock', status: 'confirm', note: 'Old site strip only' },
   { id: 'action-network', name: 'Action Network', status: 'confirm', note: 'Old site strip only' },

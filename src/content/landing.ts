@@ -28,7 +28,12 @@ import { LOGOS } from './logos';
  * Client quotes are PLACEHOLDERS. Justin has real ones to send; none may be written for him.
  */
 
-/** The twelve logos Justin chose: nine companies he worked for directly, and three reached through an agency. */
+/**
+ * The twelve logos Justin chose: companies he worked for directly, three reached through an agency,
+ * and (Dec 3 2026, his words: "put in netflix, puma, get rid of tablelist and toweriq") Netflix and
+ * Puma in place of Tablelist and TowerIQ. Puma was a campaign client at Inphantry, per his LinkedIn.
+ * What the Netflix work was is not written down in his profile yet: he has been asked.
+ */
 const LOGO_IDS = [
   'tenfore-golf',
   'eventpipe',
@@ -37,8 +42,8 @@ const LOGO_IDS = [
   'pawlicy-advisor',
   'barstool-sports',
   'draftkings',
-  'tablelist',
-  'toweriq',
+  'netflix',
+  'puma',
   'korn-ferry',
   'webmd',
   'scholastic',

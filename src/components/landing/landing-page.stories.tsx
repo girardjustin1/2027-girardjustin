@@ -42,7 +42,7 @@ export const Default = meta.story({
       'about-faq',
       'about-booking',
     ]);
-    await expect(canvas.getAllByRole('img', { name: /TenFore Golf|EventPipe|Nimbus|Fusion Worldwide|Pawlicy Advisor|Barstool Sports|DraftKings|Tablelist|TowerIQ|Korn Ferry|WebMD|Scholastic/ }).length).toBeGreaterThanOrEqual(12);
+    await expect(canvas.getAllByRole('img', { name: /TenFore Golf|EventPipe|Nimbus|Fusion Worldwide|Pawlicy Advisor|Barstool Sports|DraftKings|Netflix|Puma|Korn Ferry|WebMD|Scholastic/ }).length).toBeGreaterThanOrEqual(12);
     // No numbers in the page copy apart from "20 years in technology".
     const text = canvasElement.querySelector('main')!.textContent ?? '';
     await expect(text).not.toMatch(/1,149|employee number|raised funding/);
