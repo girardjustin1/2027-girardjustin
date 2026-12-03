@@ -55,6 +55,8 @@ export type HairlineFigureProps = {
   play?: boolean;
   /** Draw the lit strokes in the brand green instead of the text colour. */
   accent?: boolean;
+  /** 'bright' lifts the resting lines, for a figure on a near-black card. */
+  tone?: 'default' | 'bright';
   className?: string;
 };
 
@@ -63,7 +65,7 @@ export type HairlineFigureProps = {
  * It answers the pointer. Decorative here: the text beside it carries the meaning.
  * The plate colour must match what the figure sits on, so it follows `--hairline-surface`.
  */
-export function HairlineFigure({ figure, intensity = 0.5, play = true, accent = false, className }: HairlineFigureProps) {
+export function HairlineFigure({ figure, intensity = 0.5, play = true, accent = false, tone = 'default', className }: HairlineFigureProps) {
   const Figure = FIGURES[figure];
   return (
     <Figure
@@ -73,7 +75,9 @@ export function HairlineFigure({ figure, intensity = 0.5, play = true, accent = 
       className={cn(
         '[--hairline-plate:var(--hairline-surface,var(--muted))] [--hairline-stroke:1.1]',
         '[--hairline-edge:#8f8985] [--hairline-lo:#e2ddd9] [--hairline-mid:#c4bfbb]',
-        'dark:[--hairline-edge:#77726e] dark:[--hairline-lo:#2b2927] dark:[--hairline-mid:#45423f]',
+        tone === 'bright'
+          ? 'dark:[--hairline-edge:#b9b4af] dark:[--hairline-lo:#3d3a37] dark:[--hairline-mid:#75716c]'
+          : 'dark:[--hairline-edge:#77726e] dark:[--hairline-lo:#2b2927] dark:[--hairline-mid:#45423f]',
         accent ? '[--hairline-hi:var(--color-brand)]' : '[--hairline-hi:var(--foreground)]',
         className,
       )}

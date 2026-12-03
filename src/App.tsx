@@ -2,10 +2,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
-import { AboutSummary } from '@/components/about-summary/about-summary';
 import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
 import { HomePage } from '@/components/home/home-page';
+import { LandingPage } from '@/components/landing/landing-page';
 import { LogoRoll } from '@/components/logos/logo-roll';
 import { ResumePage } from '@/components/resume/resume-page';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
@@ -13,7 +13,7 @@ import { aboutWithOption } from '@/content/about-options';
 import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
-import { HOME_DRAFT } from '@/content/home-draft';
+import { LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { ROLL_LOGOS } from '@/content/logos';
@@ -32,8 +32,8 @@ import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
  * (closing any of them returns to the landing page)
  */
 /** The landing page's own addresses: its top, and its "Selected work" section. */
-const LANDING = '/';
-const LANDING_WORK = '/work';
+const HOME_ROUTE = '/';
+const WORK_ROUTE = '/work';
 /** Where a showcase address leads: a project, a picture or an overlay. The bare covers are the landing page now. */
 const inShowcase = (route: string) => {
   const location = parseShowcasePath(route);
@@ -160,7 +160,7 @@ function Resume() {
 function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
   const leaving = location.project == null && location.overlay == null;
   const cameFromProject = parseShowcasePath(window.location.hash.replace(/^#/, ''))?.project != null;
-  const hash = leaving ? `#${cameFromProject ? LANDING_WORK : LANDING}` : `#${showcasePath(location)}`;
+  const hash = leaving ? `#${cameFromProject ? WORK_ROUTE : HOME_ROUTE}` : `#${showcasePath(location)}`;
   if (hash === window.location.hash) return;
   try {
     if (mode === 'replace') window.history.replaceState(null, '', hash);
@@ -204,7 +204,7 @@ function Landing({ route, covered, hiddenId }: { route: string; covered: boolean
     const first = !arrived.current;
     arrived.current = true;
     if (covered && !first) return;
-    if (route !== LANDING_WORK) {
+    if (route !== WORK_ROUTE) {
       if (!first) window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -221,11 +221,8 @@ function Landing({ route, covered, hiddenId }: { route: string; covered: boolean
     const id = window.setTimeout(load, 1200);
     return () => window.clearTimeout(id);
   }, []);
-  const props = useMemo(
-    () => ({ ...HOME_DRAFT, work: HOME_DRAFT.work && { ...HOME_DRAFT.work, hiddenId, still: covered } }),
-    [hiddenId, covered],
-  );
-  return <AboutSummary {...props} />;
+  const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered }), [hiddenId, covered]);
+  return <LandingPage {...LANDING} work={work} />;
 }
 
 export default function App() {
@@ -241,7 +238,7 @@ export default function App() {
   const projectId = inside ? (parseShowcasePath(route)?.project ?? null) : null;
   if (projectId != null && projectId !== flightId) setFlightId(projectId);
   /** The landing page's own address, remembered while the showcase's is in the address bar. */
-  const [landingRoute, setLandingRoute] = useState(inside || route === '/showcase' ? LANDING_WORK : route);
+  const [landingRoute, setLandingRoute] = useState(inside || route === '/showcase' ? WORK_ROUTE : route);
   if (!inside && onLanding(route) && route !== '/showcase' && route !== landingRoute) setLandingRoute(route);
 
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;

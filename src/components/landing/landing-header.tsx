@@ -1,0 +1,152 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+
+import { cn } from '@/lib/utils';
+
+import { BODY_LARGE, CONTAINER, LABEL, LEAD, pill } from './tokens';
+
+export type LandingHeaderProps = {
+  name: string;
+  links?: { label: string; href: string }[];
+  /** Short facts in a row above the headline, shown in capitals. */
+  meta?: string[];
+  /** Two or three words, set as large as the page is wide, one word per line. */
+  headline: string;
+  photo?: { src: string; alt: string; position?: string };
+  caption?: string;
+  /** Beside the photo: a short line and a sentence or two. */
+  statement?: { title?: string; text: string };
+  actions?: { label: string; href: string }[];
+  className?: string;
+};
+
+/**
+ * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
+ * condensed face filling the width (one word per line, a green full stop at the end), then a small
+ * photo with a caption and a statement beside it. The headline rises into place on load.
+ * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
+ * Dec 3 2026). Nothing of theirs is used.
+ */
+export function LandingHeader({ name, links = [], meta = [], headline, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+  const words = headline.trim().split(/\s+/);
+  const box = useRef<HTMLHeadingElement>(null);
+  const [size, setSize] = useState(0);
+  const [risen, setRisen] = useState(false);
+
+  // Fit the widest word to the width: measured at 100px, then scaled.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const probes = [...el.querySelectorAll<HTMLElement>('[data-probe]')];
+      const widest = Math.max(1, ...probes.map((probe) => probe.getBoundingClientRect().width));
+      // A hair under the full width, so rounding never pushes the widest word past the edge.
+      setSize(((el.clientWidth - 2) / widest) * 100);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    document.fonts?.ready.then(fit).catch(() => {});
+    return () => observer.disconnect();
+  }, [headline]);
+
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setRisen(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  return (
+    <div className={className}>
+      <header className={cn(CONTAINER, 'flex items-center justify-between gap-6 py-6 text-[clamp(12px,1vw,14.4px)] font-medium tracking-[0.08em] uppercase')}>
+        <p className="m-0 text-[var(--color-brand)]">{name}</p>
+        {links.length > 0 && (
+          <nav aria-label="Site">
+            <ul className="m-0 flex list-none items-center gap-[clamp(16px,2.4vw,40px)] p-0">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </header>
+
+      <section aria-labelledby="landing-title" className={cn(CONTAINER, 'pt-[clamp(32px,6vw,96px)] pb-[clamp(48px,6vw,96px)]')}>
+        {meta.length > 0 && (
+          <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2 border-t border-foreground p-0 pt-4 text-[clamp(11px,1vw,14.4px)] tracking-[0.08em] uppercase md:grid-cols-4">
+            {meta.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        )}
+
+        <h1
+          ref={box}
+          id="landing-title"
+          aria-label={headline}
+          className="relative m-0 mt-[clamp(20px,3vw,48px)] font-display leading-[0.86] font-normal tracking-[-0.005em] uppercase"
+          style={{ fontSize: size || undefined, visibility: size ? undefined : 'hidden' }}
+        >
+          {words.map((word, i) => (
+            // Each word sits in a mask and rises out of it, one after the other.
+            <span key={word + i} aria-hidden="true" className="block overflow-hidden pt-[0.06em]">
+              <span
+                className="block w-fit whitespace-nowrap transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+                style={{ transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
+              >
+                {word}
+                {/* The full stop, drawn as a round dot in the brand green. */}
+                {i === words.length - 1 ? <span className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-[var(--color-brand)]" /> : null}
+              </span>
+            </span>
+          ))}
+          {/* The same words at a fixed size, out of sight, to measure against. */}
+          <span aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 block text-[100px] whitespace-nowrap">
+            {words.map((word, i) => (
+              <span key={word + i} data-probe="" className="block w-fit whitespace-nowrap">
+                {word}
+                {i === words.length - 1 ? <span className="ml-[0.03em] inline-block size-[0.19em]" /> : null}
+              </span>
+            ))}
+          </span>
+        </h1>
+
+        {(photo || statement) && (
+          <div className="mt-[clamp(32px,5vw,80px)] grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-12">
+            {photo && (
+              <figure className="m-0 md:col-span-4 lg:col-span-3">
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  decoding="async"
+                  className="block aspect-[4/5] w-full max-w-[320px] rounded-[clamp(16px,2vw,28px)] bg-muted object-cover"
+                  style={{ objectPosition: photo.position ?? '50% 50%' }}
+                />
+                {caption && <figcaption className={cn(LABEL, 'mt-4 tracking-[0.08em]')}>{caption}</figcaption>}
+              </figure>
+            )}
+            {statement && (
+              <div className="md:col-span-7 md:col-start-6 lg:col-span-5 lg:col-start-8">
+                {statement.title && <p className={cn(LEAD, 'm-0 font-medium')}>{statement.title}</p>}
+                <p className={cn(BODY_LARGE, 'm-0 text-muted-foreground', statement.title && 'mt-4')}>{statement.text}</p>
+                {actions.length > 0 && (
+                  <ul className="m-0 mt-[clamp(24px,3vw,40px)] flex list-none flex-wrap gap-3 p-0">
+                    {actions.map((action, i) => (
+                      <li key={action.href}>
+                        <a href={action.href} className={pill(i === 0)}>
+                          {action.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

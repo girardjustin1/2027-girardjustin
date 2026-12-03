@@ -1,0 +1,53 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
+
+import { BODY, CONTAINER, H2, SECTION } from './tokens';
+
+export type Faq = { question: string; answer: string };
+
+export type FaqListProps = { title: string; titleId?: string; items: Faq[]; className?: string };
+
+/**
+ * Questions and answers as an accordion: a ruled list of questions, each opening its answer. More
+ * than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
+ * Layout reference: the FAQ on cuberto.com (seen Dec 3 2026).
+ */
+export function FaqList({ title, titleId, items, className }: FaqListProps) {
+  const [open, setOpen] = useState<number[]>([]);
+  return (
+    <section aria-labelledby={titleId} className={cn(CONTAINER, SECTION, className)}>
+      <div className="grid gap-x-[clamp(24px,4vw,64px)] gap-y-10 lg:grid-cols-12">
+        <h2 id={titleId} className={cn(H2, 'lg:col-span-4')}>
+          {title}
+        </h2>
+        <ul className="m-0 list-none p-0 lg:col-span-8">
+          {items.map((item, i) => {
+            const on = open.includes(i);
+            return (
+              <li key={item.question} className="border-t border-foreground/15 last:border-b">
+                <h3 className="m-0">
+                  <button
+                    type="button"
+                    aria-expanded={on}
+                    onClick={() => setOpen((now) => (on ? now.filter((k) => k !== i) : [...now, i]))}
+                    className="flex w-full cursor-pointer items-center justify-between gap-6 py-[clamp(18px,2vw,28px)] text-left text-[clamp(17px,1.5vw,22px)] font-medium outline-offset-4"
+                  >
+                    {item.question}
+                    <Plus aria-hidden="true" className={cn('size-5 shrink-0 transition-transform duration-300 motion-reduce:transition-none', on && 'rotate-45')} strokeWidth={1.5} />
+                  </button>
+                </h3>
+                <div className={cn('grid transition-[grid-template-rows,opacity] duration-400 ease-out motion-reduce:transition-none', on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+                  <div className="min-h-0 overflow-hidden" inert={!on}>
+                    <p className={cn(BODY, 'm-0 max-w-[62ch] pb-[clamp(20px,2.4vw,32px)] text-foreground/75')}>{item.answer}</p>
+                  </div>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,166 @@
+import { Blocks, Code, Handshake, Sparkles, Star } from 'lucide-react';
+
+import type { LandingPageProps } from '@/components/landing/landing-page';
+
+import { HAIRLINE_OPTIONS } from './about-summary';
+import { HOME_DRAFT } from './home-draft';
+import { JUSTIN_ABOUT_PHOTO_BW } from './justin-about';
+import { LOGOS } from './logos';
+
+/**
+ * The landing page's content (the prototype's `#/`), Dec 3 2026.
+ *
+ * Copy, pasted as written:
+ * - Project cards, "How I work" steps, "What I design", footer line: the GJ Copywriter Agent
+ *   (`Profile and Team/portfolio-home-copy-2026-12-03.md`), as in home-draft.ts.
+ * - Header row, statement and caption, "Why Justin", the FAQs and the closing section: the GJ Resume
+ *   Agent (`Profile and Team/portfolio-home-sections-copy-2026-12-03.md`, Walter detect 17/100).
+ * - Headline "Product Designer": Justin's pick, on the Copywriter Agent's advice. The earlier
+ *   headline is the line above the statement, as that agent suggested.
+ * Justin's rules for this page: no numbers except "20 years in technology", no funding or results.
+ *
+ * The Portfolio Agent's own words, all short labels: "See the work", "View resume", "Design system
+ * case studies", the "See <project>" links, "FAQ", "What clients say", "Open the calendar" and the
+ * calendar's name for screen readers.
+ *
+ * Client quotes are PLACEHOLDERS. Justin has real ones to send; none may be written for him.
+ */
+
+/** The twelve logos Justin chose: nine companies he worked for directly, and three reached through an agency. */
+const LOGO_IDS = [
+  'tenfore-golf',
+  'eventpipe',
+  'nimbus',
+  'fusion-worldwide',
+  'pawlicy-advisor',
+  'barstool-sports',
+  'draftkings',
+  'tablelist',
+  'toweriq',
+  'korn-ferry',
+  'webmd',
+  'scholastic',
+];
+
+const STEP_FIGURES = [
+  HAIRLINE_OPTIONS['process-1-understand'][0],
+  HAIRLINE_OPTIONS['process-2-map'][0],
+  HAIRLINE_OPTIONS['process-3-system'][0],
+  HAIRLINE_OPTIONS['process-4-prototype'][0],
+  HAIRLINE_OPTIONS['process-5-handoff'][0],
+];
+
+export const LANDING: LandingPageProps = {
+  header: {
+    name: 'Justin Girard',
+    links: [
+      { label: 'Work', href: '#/work' },
+      { label: 'About', href: '#/showcase/about' },
+      { label: 'Resume', href: '#/showcase/resume' },
+    ],
+    meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
+    headline: 'Product Designer',
+    photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
+    caption: 'Justin Girard, product designer',
+    statement: {
+      title: 'Design systems, built as working code.',
+      text: 'I love making things. At work that means design systems and prototypes in code. At home it means apps for whatever comes to mind, often about golf.',
+    },
+    actions: [
+      { label: 'See the work', href: '#/work' },
+      { label: 'View resume', href: '#/showcase/resume' },
+    ],
+  },
+
+  work: HOME_DRAFT.work!,
+
+  steps: {
+    title: HOME_DRAFT.process.title,
+    items: HOME_DRAFT.process.steps.map((step, i) => ({ title: step.title, text: step.text, figure: STEP_FIGURES[i] })),
+  },
+
+  logos: {
+    title: "Teams I've designed for",
+    logos: LOGO_IDS.map((id) => LOGOS.find((logo) => logo.id === id)!),
+  },
+
+  design: { title: HOME_DRAFT.design.title, items: HOME_DRAFT.design.items },
+
+  why: {
+    label: 'Why Justin',
+    text: "I've spent most of my career in sports and at startups, working close to the people who own the product. I design the flows and the screens, then build the design system behind them in code, so product and engineering review components they can click, not pictures of them.",
+    cards: [
+      { kind: 'figure', figure: '20', label: 'years in technology', icon: Star },
+      { kind: 'statement', text: 'I work directly with founders and executives', icon: Handshake },
+      { kind: 'statement', text: 'I cover brand, interface and design systems', icon: Blocks },
+      { kind: 'statement', text: 'I build design systems in React and Vue', icon: Code },
+      { kind: 'statement', text: 'I prototype in code, with AI assistance', icon: Sparkles },
+    ],
+  },
+
+  quotes: {
+    title: 'What clients say',
+    placeholder: true,
+    quotes: Array.from({ length: 5 }, () => ({ quote: 'A client quote goes here.' })),
+  },
+
+  faq: {
+    title: 'FAQ',
+    items: [
+      {
+        question: 'What kind of role are you looking for?',
+        answer:
+          "A full-time product design or design systems role, remote. The titles I'm looking at are Senior Product Designer, Product Designer, Design Technologist, Design Systems Designer and Founding Designer. I want a role that covers the whole run from concept to launch.",
+      },
+      {
+        question: 'Where are you based, and do you work remotely?',
+        answer: "I live in the Boston area and work remotely, and I'm only looking at remote roles. Earlier in my career I worked on-site in Boston, at DraftKings.",
+      },
+      {
+        question: 'Do you design in code?',
+        answer:
+          "Yes. I prototype and build design systems as working code, documented in Storybook. Depending on the team, that's React and TypeScript with Tailwind CSS, MUI or Untitled UI, or Vue with Quasar. Design tokens come out of Figma and into the code, so design and code share one set of values.",
+      },
+      {
+        question: 'How do you use AI tools?',
+        answer:
+          "I build with AI assistance, mainly in Claude Code and OpenAI Codex. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
+      },
+      {
+        question: "What's your design systems experience?",
+        answer:
+          "It's most of my recent work. On contract I build design systems for TenFore Golf, EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
+      },
+      {
+        question: 'What industries have you worked in?',
+        answer:
+          "Mostly sports: fantasy sports at DraftKings, sports media at Barstool Sports and golf at TenFore Golf. I've also worked in pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, and with enterprise clients in healthcare, financial services and education through an agency.",
+      },
+      {
+        question: 'How do you work with product and engineering?',
+        answer:
+          'I start with whoever owns the product and bring them something they can click. Feedback goes into the prototype, and once product approves a design, I work with the developers on handoff. At Fusion Worldwide I also worked with project managers to streamline the design ticket process and set up weekly review cycles.',
+      },
+      {
+        question: 'Do you do brand work too?',
+        answer:
+          'Yes. Through an agency I made brand identities, style guides and component libraries for enterprise clients. For TowerIQ, a commercial insurance startup, I created a new brand identity, marketing website and pitch decks. At Tablelist I set the brand identity for the platform and its Membership Program.',
+      },
+    ],
+  },
+
+  booking: {
+    title: 'Have a role in mind?',
+    text: 'Pick a time on my calendar and we can talk through the role, the team and the work.',
+    // The booking page embedded on girardjustin.com.
+    calLink: 'girardjustin/30min',
+    calTitle: 'Booking calendar for a call with Justin Girard',
+    openLabel: 'Open the calendar',
+    links: [
+      { label: 'Work', href: '#/work' },
+      { label: 'Resume', href: '#/showcase/resume' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
+    ],
+    note: HOME_DRAFT.footer,
+  },
+};
