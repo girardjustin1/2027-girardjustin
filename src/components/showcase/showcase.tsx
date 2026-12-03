@@ -10,7 +10,7 @@ import {
   type TouchEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { ChevronDown } from 'lucide-react';
+import { ChevronDown, X } from 'lucide-react';
 
 import { useHoverIntent } from '@/lib/use-hover-intent';
 import { cn } from '@/lib/utils';
@@ -1171,6 +1171,8 @@ export function Showcase({
   const coverMs = reduced || !ready ? 0 : 640;
   /** Over a page: whether that page is hidden behind this. */
   const veiled = inProject || overlayOpen;
+  /** Over a page: whether the top bar shows (About and Resume only). */
+  const barUp = overlayOpen;
 
   return (
     <div
@@ -1200,7 +1202,8 @@ export function Showcase({
       <nav
         aria-label="Primary"
         className="pointer-events-none absolute inset-x-4 top-4 z-40 grid grid-cols-[1fr_auto_1fr] items-start text-[15px] leading-[21px]"
-        style={external ? { opacity: veiled ? 1 : 0, visibility: veiled ? 'visible' : 'hidden', transition: `opacity ${fade}ms ease, visibility 0ms linear ${veiled ? 0 : fade}ms` } : undefined}
+        // Over a page the bar belongs to About and Resume only: a project is shown without it.
+        style={external ? { opacity: barUp ? 1 : 0, visibility: barUp ? 'visible' : 'hidden', transition: `opacity ${fade}ms ease, visibility 0ms linear ${barUp ? 0 : fade}ms` } : undefined}
       >
         <i
           aria-hidden="true"
@@ -1250,6 +1253,20 @@ export function Showcase({
           {aboutLabel}
         </button>
       </nav>
+
+      {/* Over a page, a project has no top bar: one small button closes it and returns to the page */}
+      {external ? (
+        <button
+          type="button"
+          aria-label={`Close ${current.name}`}
+          tabIndex={inProject ? 0 : -1}
+          onClick={goHome}
+          className="absolute top-4 right-4 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full bg-foreground/5 text-foreground/70 outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color] hover:bg-foreground/10 hover:text-foreground"
+          style={{ opacity: inProject ? 1 : 0, visibility: inProject ? 'visible' : 'hidden', transitionDuration: `${fade}ms` }}
+        >
+          <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
+        </button>
+      ) : null}
 
       {/* Covers */}
       <div

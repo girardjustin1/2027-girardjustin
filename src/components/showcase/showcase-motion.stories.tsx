@@ -256,6 +256,7 @@ function PageWithACard() {
  * Over a page (how the landing page uses it): the Showcase has no covers of its own. A project's
  * pictures fly out of the card on the page underneath and fold back onto it, and the page shows
  * through while they do. When they have landed, the Showcase is taken away and the card is back.
+ * A project here has no top bar: a small button in the corner (or Escape) closes it.
  */
 export const OpensOverAPage = meta.story({
   parameters: { controls: { disable: true } },
@@ -265,7 +266,11 @@ export const OpensOverAPage = meta.story({
     await userEvent.click(card);
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible(), { timeout: 4000 });
     await expect(getComputedStyle(card).visibility).toBe('hidden');
-    await userEvent.keyboard('{Escape}');
+    // Over a page a project has no top bar, only a close button.
+    await expect(canvas.queryByRole('navigation', { name: 'Primary' })).toBeNull();
+    const close = canvas.getByRole('button', { name: 'Close Pawlicy Advisor' });
+    await expect(close).toBeVisible();
+    await userEvent.click(close);
     // The pictures fold back, then the Showcase goes and the card returns.
     await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).toBeNull(), { timeout: 5000 });
     await expect(getComputedStyle(card).visibility).toBe('visible');
