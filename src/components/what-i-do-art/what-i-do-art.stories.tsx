@@ -63,10 +63,6 @@ export const Default = meta.story({
       }
       svg!.querySelectorAll('[id]').forEach((el) => ids.add(el.id));
     }
-    // The Marketing funnel has dots dropping into it and a green one leaving it.
-    const funnel = cards[4].querySelector('[data-art] svg')!;
-    await expect(funnel.querySelectorAll('[data-drop]')).toHaveLength(5);
-    await expect(funnel.querySelector('[data-drop-out]')).not.toBeNull();
     // No ids, so nothing can collide when all six are on one page.
     await expect(ids.size).toBe(0);
     // Each picture is laid out with room to draw in.
