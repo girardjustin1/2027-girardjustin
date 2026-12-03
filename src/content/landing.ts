@@ -280,16 +280,19 @@ export const LANDING: LandingPageProps = {
     ],
   },
 
+  // "Why Justin": the GJ Copywriter Agent's text and statement cards (section 10 of its file, "speed
+  // and small teams"), pasted as written. Justin asked for the change in that session on Dec 3 2026;
+  // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
   why: {
     label: 'Why Justin',
-    text: "I've spent most of my career in sports and at startups, working close to the people who own the product. I design the flows and the screens, then build the design system behind them in code, so product and engineering review components they can click, not pictures of them.",
+    text: "I've spent most of my career in sports and at startups, working directly with founders on very small teams, and I know what it's like to work alone on an early-stage product. So I work fast and keep the design lean. I plan for what's easiest for developers to build, and hand it over as components they can click.",
     cards: [
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
       { kind: 'figure', figure: '20', label: 'years in technology', icon: drawnIcon('years'), drawn: true },
-      { kind: 'statement', text: 'I work directly with founders and executives', icon: drawnIcon('founders'), drawn: true },
-      { kind: 'statement', text: 'I cover brand, interface and design systems', icon: drawnIcon('layers'), drawn: true },
-      { kind: 'statement', text: 'I build design systems in React and Vue', icon: drawnIcon('components'), drawn: true },
-      { kind: 'statement', text: 'I prototype in code, with AI assistance', icon: drawnIcon('prototype'), drawn: true },
+      { kind: 'statement', text: "I run the reviews, workshops and design sprints", icon: drawnIcon('founders'), drawn: true },
+      { kind: 'statement', text: "I help very small teams get a lot done", icon: drawnIcon('layers'), drawn: true },
+      { kind: 'statement', text: "I design what's quickest for developers to build", icon: drawnIcon('components'), drawn: true },
+      { kind: 'statement', text: "I prototype in code, fast, with the newest AI tools", icon: drawnIcon('prototype'), drawn: true },
     ],
   },
 

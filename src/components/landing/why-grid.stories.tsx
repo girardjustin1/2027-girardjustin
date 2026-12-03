@@ -31,7 +31,7 @@ export const Default = meta.story({
     const figure = canvasElement.querySelector('[aria-hidden="true"].tabular-nums')!;
     await waitFor(() => expect(figure).toHaveTextContent(/^20$/), { timeout: 4000 });
     await expect(canvasElement.querySelector('section p')).toHaveTextContent(LANDING.why.text);
-    await waitFor(() => expect(canvas.getByText('I prototype in code, with AI assistance')).toBeVisible(), { timeout: 4000 });
+    await waitFor(() => expect(canvas.getByText('I prototype in code, fast, with the newest AI tools')).toBeVisible(), { timeout: 4000 });
   },
 });
 
