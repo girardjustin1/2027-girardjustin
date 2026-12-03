@@ -21,10 +21,16 @@ const meta = preview.meta({
   ],
 });
 
-/** Eight questions, all closed. */
+/** Eight questions, all closed, under a centred title, in a column in the middle of the page. */
 export const Default = meta.story({
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(8);
+    const title = canvas.getByRole('heading', { level: 2, name: 'Questions and Answers' });
+    await expect(getComputedStyle(title).textAlign).toBe('center');
+    // The list is as far from the left edge as from the right.
+    const list = canvasElement.querySelector('ul')!.getBoundingClientRect();
+    await expect(Math.abs(list.left - (canvasElement.getBoundingClientRect().right - list.right))).toBeLessThan(2);
+    await expect(title.getBoundingClientRect().bottom).toBeLessThanOrEqual(list.top);
   },
 });
 

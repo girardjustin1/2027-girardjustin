@@ -10,19 +10,19 @@ export type Faq = { question: string; answer: string };
 export type FaqListProps = { title: string; titleId?: string; items: Faq[]; className?: string };
 
 /**
- * Questions and answers as an accordion: a ruled list of questions, each opening its answer. More
- * than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
+ * Questions and answers as an accordion: a centred title over a ruled list of questions in a centred
+ * column, each opening its answer. More than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
  * Layout reference: the FAQ on cuberto.com (seen Dec 3 2026).
  */
 export function FaqList({ title, titleId, items, className }: FaqListProps) {
   const [open, setOpen] = useState<number[]>([]);
   return (
     <section aria-labelledby={titleId} className={cn(CONTAINER, SECTION, className)}>
-      <div className="grid gap-x-[clamp(24px,4vw,64px)] gap-y-10 lg:grid-cols-12">
-        <h2 id={titleId} className={cn(H2, 'lg:col-span-4')}>
+      <div className="mx-auto max-w-[920px]">
+        <h2 id={titleId} className={cn(H2, 'text-center')}>
           {title}
         </h2>
-        <ul className="m-0 list-none p-0 lg:col-span-8">
+        <ul className="m-0 mt-[clamp(32px,4.5vw,64px)] list-none p-0">
           {items.map((item, i) => {
             const on = open.includes(i);
             return (

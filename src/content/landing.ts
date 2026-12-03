@@ -185,7 +185,8 @@ export const LANDING: LandingPageProps = {
   },
 
   faq: {
-    title: 'FAQ',
+    // Justin's wording (Dec 3 2026).
+    title: 'Questions and Answers',
     items: [
       {
         question: 'What kind of role are you looking for?',
