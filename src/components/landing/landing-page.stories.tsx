@@ -33,6 +33,11 @@ export const Default = meta.story({
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(work).toHaveLength(6);
     await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
+    // Every "See …" link in "What I do" opens one of those six case studies.
+    const open = new Set(work.map((card) => card.getAttribute('href')));
+    const see = canvas.getAllByRole('link', { name: /^See / });
+    await expect(see).toHaveLength(6);
+    for (const link of see) await expect(open.has(link.getAttribute('href'))).toBe(true);
     if (window.innerWidth >= 1100) {
       await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
       await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(2);

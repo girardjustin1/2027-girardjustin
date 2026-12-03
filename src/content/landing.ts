@@ -285,13 +285,16 @@ export const LANDING: LandingPageProps = {
       {
         title: 'Design systems',
         text: 'I build these as working code in Storybook: tokens, components, full screens. What gets designed and what gets built start from the same components.',
-        link: { label: 'See TenFore Golf', href: '#/work/tenfore-golf' },
+        // Every link here opens one of the six case studies in Selected work (Justin, Dec 3 2026). He chose
+        // Fusion Worldwide for this card and Cheers Cash for the next, in place of TenFore Golf and EventPipe,
+        // which are not among the six yet.
+        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'exploded',
       },
       {
         title: 'Prototypes and apps',
         text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code and OpenAI Codex.',
-        link: { label: 'See EventPipe', href: '#/work/eventpipe' },
+        link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
         figure: 'laptop',
       },
       {
