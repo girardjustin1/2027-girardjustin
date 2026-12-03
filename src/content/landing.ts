@@ -236,11 +236,17 @@ export const LANDING: LandingPageProps = {
     // The booking page embedded on girardjustin.com.
     calLink: 'girardjustin/30min',
     calTitle: 'Booking calendar for a call with Justin Girard',
-    openLabel: 'Open the calendar',
+    // Justin's public contact address and profiles, as he gave them on Dec 3 2026 for this spot.
+    email: 'hello@girardjustin.com',
+    socials: [
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
+      { label: 'Instagram', href: 'https://www.instagram.com/girardjustin' },
+      { label: 'X', href: 'https://x.com/girardjustin' },
+      { label: 'GitHub', href: 'https://github.com/girardjustin1' },
+    ],
     links: [
       { label: 'Work', href: '#/work' },
       { label: 'Resume', href: '#/showcase/resume' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
     ],
     note: HOME_DRAFT.footer,
   },
