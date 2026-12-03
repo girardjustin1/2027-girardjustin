@@ -10,7 +10,7 @@ import {
   type TouchEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { X } from 'lucide-react';
+import { ArrowDown, X } from 'lucide-react';
 
 import { useHoverIntent } from '@/lib/use-hover-intent';
 import { cn } from '@/lib/utils';
@@ -92,8 +92,15 @@ export type ShowcaseProps = {
   resume?: ShowcaseAboutBlock[];
   resumeLabel?: string;
   aboutLabel?: string;
-  /** The large button under a project's pictures that opens its details sheet. */
+  /**
+   * The words under a project's pictures that lead to its details: on a wide screen, where scrolling
+   * down past the pictures opens the details ("Scroll for details"), and on a phone, where a tap
+   * does ("Project details"). Either way it is also a button.
+   */
   detailsLabel?: string;
+  detailsTapLabel?: string;
+  /** What the details sheet is called (it follows the project's name, for screen readers). */
+  detailsTitle?: string;
   /**
    * How About and Resume arrive. 'blur' (default): the text fades in over the blurred covers.
    * 'wipe' (draft): a sheet rises over the covers, then a large heading and the text come up in turn.
@@ -356,7 +363,8 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with a Project Details button underneath; closing it stacks them back under the cover,
+ * justified mosaic, with "Scroll for details" and a hopping arrow underneath (scrolling down past the
+ * pictures opens the project's details sheet, scrolling up from its top closes it); closing it stacks them back under the cover,
  * the cover's own picture on top. A picture opens into a filmstrip that
  * follows the scroll and settles on a picture. Escape steps back out. Nothing leads from one project
  * straight to the next: a project is left the way it was entered.
@@ -368,7 +376,9 @@ export function Showcase({
   resume,
   resumeLabel = 'Resume',
   aboutLabel = 'About',
-  detailsLabel = 'Project Details',
+  detailsLabel = 'Scroll for details',
+  detailsTapLabel = 'Project details',
+  detailsTitle = 'Project details',
   overlayMotion = 'blur',
   projects,
   about,
@@ -413,6 +423,8 @@ export function Showcase({
     wantAt: 0,
   });
   const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0 });
+  /** The wheel over the open details sheet: pulling up again from its very top closes it. */
+  const sheetWheel = useRef({ last: 0, sum: 0, fromTop: false, lock: 0 });
   /** True for the one scroll event that follows a scroll position set from code. */
   const scrollSet = useRef(false);
   const touch = useRef<{ x: number; y: number; target: number; dragging: boolean } | null>(null);
@@ -501,7 +513,7 @@ export function Showcase({
   const grown = settled && project == null && overlay == null && !reduced && !narrow ? hovered : null;
   const covers = useMemo(() => coverRects(count, W, H, grown), [count, W, H, grown]);
   const aspects = useMemo(() => projects.map((p) => p.shots.map((s) => s.w / s.h)), [projects]);
-  /** Room kept free at the bottom for the Project Details button. */
+  /** Room kept free at the bottom for the words that lead to the details. */
   const reserve = Math.max(152, closedH + 40);
   const mosaics = useMemo(() => {
     const area = mosaicArea(W, H, reserve);
@@ -1010,8 +1022,19 @@ export function Showcase({
         m.idle = setTimeout(settle, 130);
         return;
       }
-      // All of a project's pictures in view: the wheel does nothing (it does not lead to another project).
-      if (state.shot == null) return;
+      // All of a project's pictures in view: scrolling down past them opens the project's details,
+      // once per gesture. (The wheel never leads to another project.)
+      if (state.shot == null) {
+        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+        w.sum = Math.max(0, w.sum + d);
+        if (w.used || now < w.lock || w.sum < 60) return;
+        w.used = true;
+        w.lock = now + 700;
+        // What is left of this gesture must not close the sheet again.
+        sheetWheel.current = { last: now, sum: 0, fromTop: false, lock: now + 700 };
+        setDetails(true);
+        return;
+      }
       // One picture in view with reduced motion: one step per gesture, however long the gesture runs on.
       w.sum += d;
       if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
@@ -1506,9 +1529,11 @@ export function Showcase({
               aria-haspopup="dialog"
               aria-expanded={details}
               onClick={() => setDetails(true)}
-              className="flex h-[clamp(68px,9.5vh,108px)] cursor-pointer items-center rounded-full bg-foreground px-[clamp(40px,5.5vw,96px)] text-[clamp(20px,2.1vw,34px)] font-medium tracking-[-0.01em] text-background outline-offset-4 transition-[scale,background-color] duration-300 hover:scale-[1.03] hover:bg-foreground/90 active:scale-[0.98]"
+              className="flex cursor-pointer flex-col items-center gap-[clamp(8px,1vh,14px)] rounded-2xl px-6 py-2 text-[clamp(16px,1.35vw,21px)] font-medium tracking-[-0.01em] text-foreground outline-offset-4 transition-opacity duration-300 hover:opacity-70"
             >
-              {detailsLabel}
+              {narrow ? detailsTapLabel : detailsLabel}
+              {/* The arrow hops up and down: there is more below. */}
+              <ArrowDown aria-hidden="true" className="size-[clamp(22px,1.9vw,30px)] animate-bounce motion-reduce:animate-none" strokeWidth={1.75} />
             </button>
           </section>
         ) : null}
@@ -1520,7 +1545,7 @@ export function Showcase({
           ref={sheetRef}
           role="dialog"
           aria-modal="true"
-          aria-label={`${current.name}: ${detailsLabel}`}
+          aria-label={`${current.name}: ${detailsTitle}`}
           aria-hidden={!details}
           inert={!details}
           tabIndex={-1}
@@ -1528,6 +1553,25 @@ export function Showcase({
           onClick={(e) => {
             // The dark ground round the panel steps back; the panel itself does not.
             if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.sheetGround != null) setDetails(false);
+          }}
+          onWheel={(e) => {
+            // Scrolled up again from the very top of the sheet: back to the pictures. Only a gesture
+            // that began at the top counts, so coasting up to the top does not close it.
+            const w = sheetWheel.current;
+            const now = performance.now();
+            const top = e.currentTarget.scrollTop <= 0;
+            if (now - w.last > 180) {
+              w.sum = 0;
+              w.fromTop = top;
+            }
+            w.last = now;
+            if (!details || !top || !w.fromTop || now < w.lock || e.deltaY >= 0) return;
+            w.sum -= e.deltaY;
+            if (w.sum < 60) return;
+            w.lock = now + 700;
+            // And what is left of this gesture must not open it again.
+            wheel.current = { last: now, sum: 0, used: true, lock: now + 700 };
+            setDetails(false);
           }}
           className="dark absolute inset-0 z-[45] overflow-y-auto overscroll-contain bg-black text-foreground outline-none select-text"
           style={{

@@ -29,9 +29,9 @@ export const DeepLinkToPicture = meta.story({
 export const DeepLinkUnknownProject = meta.story({
   args: { location: { project: 'not-a-project', shot: 2, overlay: null } },
   play: async ({ canvas }) => {
-    // No project is open: no picture in view, no Project Details button, no details sheet.
+    // No project is open: no picture in view, no "Scroll for details" button, no details sheet.
     await expect(canvas.queryByRole('button', { name: /picture 2 of/ })).not.toBeInTheDocument();
-    await expect(canvas.queryByRole('button', { name: 'Project Details' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Scroll for details' })).toBeNull();
     await expect(canvas.queryByRole('dialog')).toBeNull();
     // The covers rise in on load, so the first one takes a moment to show.
     await waitFor(() => expect(canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ })).toBeVisible());
@@ -102,11 +102,11 @@ export const DeepLinkToDetails = meta.story({
   args: { location: parseShowcasePath('/showcase/toweriq/details')! },
   play: async ({ canvas, args }) => {
     await expect(args.location).toEqual({ project: 'toweriq', shot: null, overlay: null, details: true });
-    const sheet = canvas.getByRole('dialog', { name: 'TowerIQ: Project Details' });
+    const sheet = canvas.getByRole('dialog', { name: 'TowerIQ: Project details' });
     await expect(sheet).toBeVisible();
     await expect(within(sheet).getByRole('heading', { level: 2, name: 'TowerIQ' })).toBeVisible();
     // The project's button and pictures are out of reach behind the sheet.
-    const button = canvas.getByRole('button', { name: 'Project Details' });
+    const button = canvas.getByRole('button', { name: 'Scroll for details' });
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     await expect(button).not.toBeVisible();
     await expect(canvas.queryByRole('button', { name: /^TowerIQ, picture/ })).toBeNull();
@@ -128,9 +128,9 @@ export const DetailsCloseOnTheGround = meta.story({
   render: (args) => <WithAddressBar {...args} />,
   play: async ({ canvas, canvasElement, args }) => {
     const address = canvas.getByRole('status', { name: 'Address' });
-    const button = canvas.getByRole('button', { name: 'Project Details' });
+    const button = canvas.getByRole('button', { name: 'Scroll for details' });
     await userEvent.click(button);
-    const sheet = await canvas.findByRole('dialog', { name: 'TowerIQ: Project Details' });
+    const sheet = await canvas.findByRole('dialog', { name: 'TowerIQ: Project details' });
     await waitFor(() => expect(sheet).toBeVisible());
     await expect(address).toHaveTextContent('#/showcase/toweriq/details');
     await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'toweriq', shot: null, overlay: null, details: true }, 'push');

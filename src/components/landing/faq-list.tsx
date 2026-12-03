@@ -3,26 +3,44 @@ import { Plus } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-import { BODY, CONTAINER, H2, SECTION } from './tokens';
+import { BODY, BODY_LARGE, CONTAINER, H2, SECTION, pill } from './tokens';
 
 export type Faq = { question: string; answer: string };
 
-export type FaqListProps = { title: string; titleId?: string; items: Faq[]; className?: string };
+export type FaqListProps = {
+  title: string;
+  titleId?: string;
+  /** A line under the title. */
+  intro?: string;
+  items: Faq[];
+  /** What the one button under the title says while some answers are closed, and once every answer is open. */
+  expandLabel?: string;
+  collapseLabel?: string;
+  className?: string;
+};
 
 /**
- * Questions and answers as an accordion: a centred title over a ruled list of questions in a centred
- * column, each opening its answer. More than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
+ * Questions and answers as an accordion: a centred title, a line under it and one button that opens
+ * every answer (or, once all are open, closes them all), over a ruled list of questions in a centred
+ * column, each opening its own answer. More than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
  * Layout reference: the FAQ on cuberto.com (seen Dec 3 2026).
  */
-export function FaqList({ title, titleId, items, className }: FaqListProps) {
+export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand all', collapseLabel = 'Collapse all', className }: FaqListProps) {
   const [open, setOpen] = useState<number[]>([]);
+  const allOpen = items.length > 0 && items.every((_, i) => open.includes(i));
   return (
     <section aria-labelledby={titleId} className={cn(CONTAINER, SECTION, className)}>
       <div className="mx-auto max-w-[920px]">
         <h2 id={titleId} className={cn(H2, 'text-center')}>
           {title}
         </h2>
-        <ul className="m-0 mt-[clamp(32px,4.5vw,64px)] list-none p-0">
+        {intro && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[40ch] text-center text-balance text-foreground/70')}>{intro}</p>}
+        <p className="m-0 mt-[clamp(20px,2.4vw,36px)] text-center">
+          <button type="button" onClick={() => setOpen(allOpen ? [] : items.map((_, i) => i))} className={cn(pill(false), 'cursor-pointer')}>
+            {allOpen ? collapseLabel : expandLabel}
+          </button>
+        </p>
+        <ul className="m-0 mt-[clamp(28px,3.6vw,56px)] list-none p-0">
           {items.map((item, i) => {
             const on = open.includes(i);
             return (

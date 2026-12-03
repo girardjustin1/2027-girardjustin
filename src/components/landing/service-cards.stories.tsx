@@ -46,17 +46,17 @@ export const Default = meta.story({
     const title = canvas.getByRole('heading', { level: 2, name: 'What I do' });
     await expect(title).toBeVisible();
     // Under the title, in this order: the sentence, the pill, the line, the statement.
-    const intro = canvas.getByText(/^I'm a product designer first\./);
+    const intro = canvas.getByText(/^I work with founders and product teams as a design partner/);
     const pill = canvas.getByText('Full stack designer');
     const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
-    const statement = canvas.getByText(/^For a startup I redesigned the app/);
+    const statement = canvas.getByText(/^I'd rather start from a goal than a list of screens\./);
     const tops = [title, intro, pill, line, statement].map((el) => el.getBoundingClientRect().top);
     await expect([...tops].sort((a, b) => a - b)).toEqual(tops);
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(150);
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards).toHaveLength(6);
     await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Product design',
+      'Strategy and product',
       'Design systems',
       'Prototypes and apps',
       'Web and mobile',

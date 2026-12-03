@@ -47,6 +47,24 @@ export const RowUnderThePointer = meta.story({
   },
 });
 
+/** One button under the title opens every answer; once all are open it reads "Collapse all" and closes them. */
+export const ExpandAndCollapseAll = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText('The questions I get asked most. Sadly, none of them are about my golf game.')).toBeVisible();
+    const all = canvas.getByRole('button', { name: 'Expand all' });
+    await userEvent.click(all);
+    await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(8);
+    await expect(all).toHaveTextContent('Collapse all');
+    // Closing one answer by hand turns the button back into "Expand all".
+    await userEvent.click(canvas.getByRole('button', { name: 'Do you design in code?' }));
+    await expect(all).toHaveTextContent('Expand all');
+    await userEvent.click(all);
+    await expect(all).toHaveTextContent('Collapse all');
+    await userEvent.click(all);
+    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(8);
+  },
+});
+
 /** A question opens its answer; opening another leaves the first open. */
 export const OpenAnAnswer = meta.story({
   play: async ({ canvas, userEvent }) => {

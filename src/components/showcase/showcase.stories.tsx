@@ -50,13 +50,13 @@ export const ProjectDetails = meta.story({
   args: { initial: { project: 0 } },
   play: async ({ canvas }) => {
     const project = LEGACY_SHOWCASE.projects[0];
-    const button = canvas.getByRole('button', { name: 'Project Details' });
+    const button = canvas.getByRole('button', { name: 'Scroll for details' });
     await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
     await expect(button).toHaveAttribute('aria-expanded', 'false');
     await expect(canvas.queryByRole('dialog')).toBeNull();
 
     await userEvent.click(button);
-    const sheet = await canvas.findByRole('dialog', { name: `${project.name}: Project Details` });
+    const sheet = await canvas.findByRole('dialog', { name: `${project.name}: Project details` });
     await waitFor(() => expect(sheet).toBeVisible());
     await expect(sheet).toHaveFocus();
     await expect(button).toHaveAttribute('aria-expanded', 'true');

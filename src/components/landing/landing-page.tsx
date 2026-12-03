@@ -47,7 +47,7 @@ export type LandingPageProps = {
   why: { label: string; text: string; cards: WhyCard[] };
   /** Client quotes. Leave out to hide the section. */
   quotes?: { title: string; quotes: Quote[]; placeholder?: boolean };
-  faq?: { title: string; items: Faq[] };
+  faq?: { title: string; intro?: string; items: Faq[] };
   booking: Omit<BookingFooterProps, 'titleId' | 'className'>;
   /**
    * Called as the page scrolls, each time another section comes into view (`null`: the header, above
@@ -151,7 +151,7 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
 
       {/* The dark close: its top corners are round, so the light page reads as a sheet lying over it. */}
       <div className="dark rounded-t-[clamp(32px,5vw,72px)] bg-background text-foreground">
-        {faq && faq.items.length > 0 && <FaqList title={faq.title} titleId="about-faq" items={faq.items} />}
+        {faq && faq.items.length > 0 && <FaqList title={faq.title} titleId="about-faq" intro={faq.intro} items={faq.items} />}
         <BookingFooter {...booking} titleId="about-booking" />
       </div>
     </div>

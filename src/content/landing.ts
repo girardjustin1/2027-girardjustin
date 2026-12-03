@@ -188,21 +188,22 @@ export const LANDING: LandingPageProps = {
   },
 
   // "What I do" as a head and six cards (Justin, Dec 3 2026: "6 general categories that what i do
-  // encapsulates"). The GJ Copywriter Agent's copy, pasted as written from section 4c of its file
-  // (Profile and Team/portfolio-home-copy-2026-12-03.md). The pill is Justin's own phrase. The
+  // encapsulates", then "more aspirational for a ideal relationship"). The GJ Copywriter Agent's
+  // copy, pasted as written from section 4d of its file (Profile and Team/
+  // portfolio-home-copy-2026-12-03.md), which replaced 4c. The pill is Justin's own phrase. The
   // pictures are stand-ins (the site's own line figures) until illustrations are chosen.
   design: {
     title: 'What I do',
-    intro: "I'm a product designer first. Around that I do the rest of the design work a product needs, from the brand to the code.",
+    intro: 'I work with founders and product teams as a design partner for the whole job: product strategy, brand, product design, design systems and the build.',
     label: 'Full stack designer',
     statement:
-      'For a startup I redesigned the app and made the brand identity, the marketing website and the pitch decks that went with it. These days I also build the design system and the prototypes as working code, with AI assistance.',
+      "I'd rather start from a goal than a list of screens. Tell me you need a first version in front of customers, and I'll propose the plan. Once you approve it, I carry it from brand direction to a deployed application, building with AI agents.",
     // Justin's label for the dock of apps he works in (Dec 3 2026).
     tools: { title: 'Tools I use' },
     items: [
       {
-        title: 'Product design',
-        text: 'End-to-end user experience: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases, from concept to launch.',
+        title: 'Strategy and product',
+        text: 'I work with founders and executives on product strategy, then design it end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'loupe',
       },
@@ -214,7 +215,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Prototypes and apps',
-        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI assistance.',
+        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code and OpenAI Codex.',
         link: { label: 'See EventPipe', href: '#/work/eventpipe' },
         figure: 'laptop',
       },
@@ -254,6 +255,8 @@ export const LANDING: LandingPageProps = {
   faq: {
     // Justin's wording (Dec 3 2026).
     title: 'Questions and Answers',
+    // The GJ Copywriter Agent's pick, pasted as written (section 4e of its file; two alternates are there).
+    intro: 'The questions I get asked most. Sadly, none of them are about my golf game.',
     items: [
       {
         question: 'What kind of role are you looking for?',

@@ -110,14 +110,14 @@ export const SecondRowScrollsDown = meta.story({
   },
 });
 
-/** Opening a cover sends its pictures out into the mosaic, with the Project Details button underneath. */
+/** Opening a cover sends its pictures out into the mosaic, with the "Scroll for details" button underneath. */
 export const ProjectOpens = meta.story({
   play: async ({ canvas }) => {
     const cover = canvas.getByRole('img', { name: /Pawlicy Advisor comparison|Printed mailer box/ });
     await userEvent.click(cover);
     const panel = await canvas.findByRole('region', { name: 'Pawlicy Advisor details' });
     await waitFor(() => expect(panel).toBeVisible());
-    const button = within(panel).getByRole('button', { name: 'Project Details' });
+    const button = within(panel).getByRole('button', { name: 'Scroll for details' });
     await waitFor(() => expect(button).toBeVisible());
     // Keyboard users land on the button; the details sheet stays shut until it is pressed.
     await expect(button).toHaveFocus();
@@ -196,27 +196,45 @@ export const FilmstripFollowsTheWheel = meta.story({
 });
 
 /**
- * In the mosaic the wheel and the arrow keys move nothing. Nothing leads from one project straight to
- * the next: a project is left the way it was entered.
+ * In the mosaic the arrow keys move nothing, and the wheel never leads to another project: scrolling
+ * down past the pictures opens this project's own details, and scrolling up from the top of the
+ * details comes back to the pictures. There is no row of dots to jump between projects.
  */
-export const WheelStaysInTheProject = meta.story({
+export const ScrollOpensTheDetails = meta.story({
   args: { initial: { project: 1 } },
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     const panel = canvas.getByRole('region', { name: 'Pawlicy Advisor details' });
-    for (let i = 0; i < 12; i++) await fireEvent.wheel(panel, { deltaY: 60 });
+    // The words under the pictures say so, with an arrow that hops.
+    const hint = canvas.getByRole('button', { name: 'Scroll for details' });
+    await expect(hint).toBeVisible();
+    await expect(hint.querySelector('svg')).toHaveClass('animate-bounce');
+    // The arrow keys change nothing here.
     await userEvent.keyboard('{ArrowRight}{ArrowDown}');
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    // Scrolling up, or a small nudge down, opens nothing.
+    await fireEvent.wheel(panel, { deltaY: -200 });
+    await fireEvent.wheel(panel, { deltaY: 20 });
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    // Scrolling down past the pictures opens the details of the same project.
+    for (let i = 0; i < 4; i++) await fireEvent.wheel(panel, { deltaY: 60 });
+    const sheet = await canvas.findByRole('dialog', { name: 'Pawlicy Advisor: Project details' });
+    await waitFor(() => expect(sheet).toBeVisible());
+    await expect(canvas.queryAllByLabelText(/^Go to /)).toHaveLength(0);
+    // What is left of that same gesture does not close it again.
+    await fireEvent.wheel(sheet, { deltaY: -200 });
+    await expect(canvas.getByRole('dialog', { name: 'Pawlicy Advisor: Project details' })).toBeVisible();
+    // A new gesture, scrolling up from the very top of the sheet, comes back to the pictures.
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    for (let i = 0; i < 3; i++) await fireEvent.wheel(sheet, { deltaY: -60 });
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
     // Still on the same project, with all of its pictures in view and none picked out.
-    await expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Project Details' })).toBeVisible();
     const pictures = canvas.getAllByRole('button', { name: /, picture \d+ of / });
     await expect(pictures).toHaveLength(13);
     for (const picture of pictures) {
       await expect(picture).toHaveAccessibleName(/^Pawlicy Advisor, picture/);
       await expect(picture).not.toHaveAttribute('aria-current');
     }
-    // There is no row of dots to jump to another project.
-    await expect(canvas.queryAllByLabelText(/^Go to /)).toHaveLength(0);
+    await expect(canvasElement.querySelector('[data-sheet-ground]')).not.toBeNull();
   },
 });
 
@@ -299,7 +317,7 @@ export const OpensOverAPage = meta.story({
     await userEvent.click(card);
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible(), { timeout: 4000 });
     await expect(getComputedStyle(card).visibility).toBe('hidden');
-    await expect(canvas.getByRole('button', { name: 'Project Details' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Scroll for details' })).toBeVisible();
     await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
     await expect(canvas.queryByRole('dialog')).toBeNull();
     // Over a page a project has no top bar.
