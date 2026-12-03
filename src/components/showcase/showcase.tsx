@@ -434,7 +434,7 @@ export function Showcase({
     want: null as number | null,
     wantAt: 0,
   });
-  const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0, edge: 0 });
+  const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0, edge: 0, prev: 0 });
   /** The wheel over the open details sheet: pulling up again from its very top closes it. */
   const sheetWheel = useRef({ last: 0, sum: 0, fromTop: false, lock: 0 });
   /** True for the one scroll event that follows a scroll position set from code. */
@@ -1102,10 +1102,23 @@ export function Showcase({
       // All of a project's pictures in view: scrolling down goes to the next project, up to the one
       // before, one project for each gesture however long it runs on.
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      // A trackpad goes on sending smaller and smaller pushes after the fingers have left. A new
+      // swipe begun during that glide comes with no pause before it, so it is told by its strength:
+      // a push clearly stronger than the one before, or one the size of a wheel's notch. Once the
+      // last step has had its time, such a push starts a new gesture.
+      const size = Math.abs(d);
+      const fresh = now >= w.lock && (size > w.prev * 1.3 + 2 || size >= 50);
+      w.prev = size;
+      if (w.used && fresh) {
+        w.used = false;
+        w.sum = 0;
+      }
+      // A change of direction starts the count again.
+      if (w.sum !== 0 && Math.sign(d) !== Math.sign(w.sum)) w.sum = 0;
       w.sum += d;
       if (w.used || now < w.lock || Math.abs(w.sum) < 60) return;
       w.used = true;
-      w.lock = now + 700;
+      w.lock = now + 600;
       motion.current.want = null;
       stepProject(w.sum > 0 ? 1 : -1);
     };
@@ -1641,7 +1654,7 @@ export function Showcase({
             if (w.sum < 60) return;
             w.lock = now + 700;
             // And what is left of this gesture must not open it again.
-            wheel.current = { last: now, sum: 0, used: true, lock: now + 700, edge: 0 };
+            wheel.current = { last: now, sum: 0, used: true, lock: now + 700, edge: 0, prev: 0 };
             setDetails(false);
           }}
           className="dark absolute inset-0 z-[45] overflow-y-auto overscroll-contain bg-black text-foreground outline-none select-text"

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type ComponentType, type CSSProperties, ty
 import { cn } from '@/lib/utils';
 
 import { CONTAINER, LABEL, ROUND, SECTION } from './tokens';
+import { useScrollGrow } from './use-scroll-grow';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -11,9 +12,13 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
  * in when the section arrives (see `DrawnIcon`): it is shown larger and left to do that, instead of
  * being popped in.
  */
-export type WhyCard =
+export type WhyCard = (
   | { kind: 'figure'; figure: string; label: string; icon?: Icon; drawn?: boolean }
-  | { kind: 'statement'; text: string; icon?: Icon; drawn?: boolean };
+  | { kind: 'statement'; text: string; icon?: Icon; drawn?: boolean }
+) & {
+  /** Where the card leads. With it the whole card is a link. */
+  href?: string;
+};
 
 export type WhyGridProps = { label: string; labelId?: string; text: string; cards: WhyCard[]; className?: string };
 
@@ -80,62 +85,79 @@ function CountUp({ value, go, delay = 0 }: { value: string; go: boolean; delay?:
 /**
  * A label and a paragraph, then a grid of cards: one large figure with its label, and short
  * statements. Three cards across in the first row; whatever remains shares the second.
+ * The cards are outlined, with no ground of their own: under the pointer a dark ground rises to
+ * fill one and its words and icon turn light, as on the page's buttons. A card with `href` is a link. They come up from below at half size and grow with the scroll
+ * until they close into the grid, both ways, as the client logos do.
  * When the section scrolls into view it arrives in turn: the rule draws across, the paragraph rises
- * in word by word, the cards rise one after another, their icons draw themselves in and the figure
- * counts up. With reduced motion
+ * in word by word, the cards' icons draw themselves in and the figure counts up. With reduced motion
  * everything is simply there.
  * Layout reference: the "Why Cuberto" section on cuberto.com (seen Dec 3 2026).
  */
 export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps) {
   const [ref, arrived] = useArrived<HTMLElement>();
+  const grid = useRef<HTMLDivElement>(null);
+  useScrollGrow(grid, cards.length);
   const first = cards.slice(0, 3);
   const rest = cards.slice(3);
   const words = text.split(/\s+/);
   /** The cards start after the paragraph is under way. */
   const cardsAt = 350;
 
-  const card = (item: WhyCard, i: number, tint: boolean) => (
-    <li
-      key={i}
-      className={cn(
-        ROUND,
-        rise(),
-        'flex min-h-[clamp(200px,22vw,340px)] scale-[0.97] flex-col justify-between p-[clamp(24px,3vw,48px)] group-data-[in]:scale-100 motion-reduce:scale-100',
-        // Alternating grounds: a wash of the brand green, and the page's light grey.
-        tint ? 'bg-[color-mix(in_oklab,var(--color-brand)_13%,var(--background))]' : 'bg-muted',
-      )}
-      style={turn(cardsAt + i * 90)}
-    >
-      {item.icon ? (
-        <item.icon
+  const card = (item: WhyCard, i: number) => {
+    // A card that leads somewhere is a link; otherwise it is a plain block.
+    const Card = item.href ? 'a' : 'div';
+    return (
+    // The list item keeps the card's place; the card inside it grows with the scroll, as the client logos do.
+    <li key={i} data-grow-cell="" className="flex">
+      <Card
+        href={item.href}
+        className={cn(
+          ROUND,
+          'group/why relative isolate flex min-h-[clamp(200px,22vw,340px)] w-full flex-col justify-between overflow-hidden border border-foreground/15 p-[clamp(24px,3vw,48px)] text-foreground no-underline outline-offset-4',
+          // The size follows the scroll; a short ease takes the steps out of a mouse wheel. Under the
+          // pointer (or the keyboard) the card turns over: its words and icon go light on the dark ground.
+          'transition-[scale,border-color,color] duration-200 ease-out hover:border-foreground hover:text-background hover:duration-500 focus-visible:border-foreground focus-visible:text-background motion-reduce:transition-none',
+        )}
+        style={turn(cardsAt + i * 90)}
+      >
+        {/* The ground: dark, round-topped, waiting under the card's foot; under the pointer it rises and its top flattens out, as on the buttons. */}
+        <span
           aria-hidden="true"
-          className={
-            item.drawn
-              ? 'size-[clamp(40px,3.6vw,58px)]'
-              : cn(
-                  'size-[clamp(24px,2.2vw,34px)] scale-50 opacity-0 transition-[scale,opacity] duration-700 [transition-delay:var(--d,0ms)] group-data-[in]:scale-100 group-data-[in]:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none',
-                  EASE,
-                )
-          }
-          style={turn(cardsAt + i * 90 + 260)}
-          strokeWidth={1.5}
+          data-why-fill=""
+          className="pointer-events-none absolute inset-0 -z-10 translate-y-[102%] rounded-t-[50%] bg-foreground transition-[translate,border-radius] duration-500 ease-[cubic-bezier(0.4,0,0,1)] group-hover/why:translate-y-0 group-hover/why:rounded-none group-focus-visible/why:translate-y-0 group-focus-visible/why:rounded-none motion-reduce:transition-none"
         />
-      ) : (
-        <span />
-      )}
-      {item.kind === 'figure' ? (
-        <p className="m-0">
-          <span className="block font-heading text-[clamp(64px,8vw,128px)] leading-[0.9] font-medium tracking-[-0.03em]">
-            <CountUp value={item.figure} go={arrived} delay={cardsAt + i * 90 + 150} />
-          </span>
-          <span className={cn(LABEL, 'mt-3 block text-foreground')}>{item.label}</span>
-        </p>
-      ) : (
-        // A long line is given more room, so it takes three lines on a wide card, not four.
-        <p className={cn('m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.12] font-medium tracking-[-0.02em]', item.text.length > 60 ? 'max-w-[25ch]' : 'max-w-[18ch]')}>{item.text}</p>
-      )}
+        {item.icon ? (
+          <item.icon
+            aria-hidden="true"
+            className={
+              item.drawn
+                ? 'size-[clamp(40px,3.6vw,58px)]'
+                : cn(
+                    'size-[clamp(24px,2.2vw,34px)] scale-50 opacity-0 transition-[scale,opacity] duration-700 [transition-delay:var(--d,0ms)] group-data-[in]:scale-100 group-data-[in]:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none',
+                    EASE,
+                  )
+            }
+            style={turn(cardsAt + i * 90 + 260)}
+            strokeWidth={1.5}
+          />
+        ) : (
+          <span />
+        )}
+        {item.kind === 'figure' ? (
+          <p className="m-0">
+            <span className="block font-heading text-[clamp(64px,8vw,128px)] leading-[0.9] font-medium tracking-[-0.03em]">
+              <CountUp value={item.figure} go={arrived} delay={cardsAt + i * 90 + 150} />
+            </span>
+            <span className={cn(LABEL, 'mt-3 block text-current')}>{item.label}</span>
+          </p>
+        ) : (
+          // A long line is given more room, so it takes three lines on a wide card, not four.
+          <p className={cn('m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.12] font-medium tracking-[-0.02em]', item.text.length > 60 ? 'max-w-[25ch]' : 'max-w-[18ch]')}>{item.text}</p>
+        )}
+      </Card>
     </li>
-  );
+    );
+  };
 
   return (
     <section ref={ref} aria-labelledby={labelId} data-in={arrived ? '' : undefined} className={cn('group', CONTAINER, SECTION, className)}>
@@ -163,15 +185,18 @@ export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps
           ))}
         </p>
       </div>
-      <ul className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none gap-[clamp(8px,1vw,16px)] p-0 md:grid-cols-3">{first.map((item, i) => card(item, i, i % 2 === 0))}</ul>
-      {rest.length > 0 && (
-        <ul
-          className="m-0 mt-[clamp(8px,1vw,16px)] grid list-none gap-[clamp(8px,1vw,16px)] p-0 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
-          style={{ '--n': rest.length } as CSSProperties}
-        >
-          {rest.map((item, i) => card(item, i + 3, false))}
-        </ul>
-      )}
+      {/* Both rows of cards: they grow with the scroll together. */}
+      <div ref={grid} className="mt-[clamp(32px,5vw,72px)]">
+        <ul className="m-0 grid list-none gap-[clamp(8px,1vw,16px)] p-0 md:grid-cols-3">{first.map((item, i) => card(item, i))}</ul>
+        {rest.length > 0 && (
+          <ul
+            className="m-0 mt-[clamp(8px,1vw,16px)] grid list-none gap-[clamp(8px,1vw,16px)] p-0 md:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]"
+            style={{ '--n': rest.length } as CSSProperties}
+          >
+            {rest.map((item, i) => card(item, i + 3))}
+          </ul>
+        )}
+      </div>
     </section>
   );
 }

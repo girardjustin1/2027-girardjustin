@@ -1,10 +1,17 @@
-import { createElement, type CSSProperties, type SVGProps } from 'react';
+import { createElement, useEffect, useRef, useSyncExternalStore, type CSSProperties, type SVGProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
 export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype';
 
-type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | string>];
+/**
+ * How one shape of an icon keeps moving once the icon is drawn, over and over: turning about a
+ * point (`spin`), moving off and back (`shift`: the places it passes through), or one of its
+ * attributes going through `values`. `dur` is one round in seconds; `begin` delays the first round.
+ */
+type Loop = { dur: number; begin?: number } & ({ spin: [number, number] } | { shift: string } | { attr: string; values: string });
+
+type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | string>, Loop?];
 
 /**
  * Line icons for the "Why Justin" cards, made for Justin with Higgsfield (GPT Image 2.6, SVG
@@ -25,8 +32,8 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['rect', { x: 4, y: 5, width: 40, height: 38, rx: 4 }],
       ['line', { x1: 4, y1: 14, x2: 44, y2: 14 }],
       ['circle', { cx: 26, cy: 28, r: 11 }],
-      ['line', { x1: 26, y1: 28, x2: 26, y2: 21 }],
-      ['line', { x1: 26, y1: 28, x2: 31, y2: 31 }],
+      ['line', { x1: 26, y1: 28, x2: 26, y2: 21 }, { spin: [26, 28], dur: 6 }],
+      ['line', { x1: 26, y1: 28, x2: 31, y2: 31 }, { spin: [26, 28], dur: 72 }],
       ['line', { x1: 26, y1: 17, x2: 26, y2: 18 }],
       ['line', { x1: 37, y1: 28, x2: 36, y2: 28 }],
       ['line', { x1: 26, y1: 39, x2: 26, y2: 38 }],
@@ -40,9 +47,9 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['path', { d: 'M5 14V10Q5 6 9 6H35Q39 6 39 10V22' }],
       ['path', { d: 'M5 14V33Q5 37 9 37H20' }],
       ['line', { x1: 5, y1: 14, x2: 39, y2: 14 }],
-      ['path', { d: 'M39 29V26Q39 22 35 22H25Q21 22 21 26V30Q21 33 24 33V37L28 33' }],
-      ['path', { d: 'M32 29H40Q44 29 44 33V37Q44 40 41 40V44L37 40H32Q28 40 28 36' }],
-      ['path', { d: 'M28 36V33Q28 29 32 29' }],
+      ['path', { d: 'M39 29V26Q39 22 35 22H25Q21 22 21 26V30Q21 33 24 33V37L28 33' }, { shift: '0 0; 0 -1.5; 0 0; 0 0', dur: 3 }],
+      ['path', { d: 'M32 29H40Q44 29 44 33V37Q44 40 41 40V44L37 40H32Q28 40 28 36' }, { shift: '0 0; 0 -1.5; 0 0; 0 0', dur: 3, begin: 1.5 }],
+      ['path', { d: 'M28 36V33Q28 29 32 29' }, { shift: '0 0; 0 -1.5; 0 0; 0 0', dur: 3, begin: 1.5 }],
     ],
   },
   layers: {
@@ -54,10 +61,10 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['path', { d: 'M20 36h-4a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v4' }],
       ['line', { x1: 17, y1: 16, x2: 29, y2: 16 }],
       ['rect', { x: 20, y: 20, width: 24, height: 24, rx: 4 }],
-      ['rect', { x: 26, y: 26, width: 4, height: 4, rx: 0.5 }],
-      ['rect', { x: 34, y: 26, width: 4, height: 4, rx: 0.5 }],
-      ['rect', { x: 26, y: 34, width: 4, height: 4, rx: 0.5 }],
-      ['rect', { x: 34, y: 34, width: 4, height: 4, rx: 0.5 }],
+      ['rect', { x: 26, y: 26, width: 4, height: 4, rx: 0.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2 }],
+      ['rect', { x: 34, y: 26, width: 4, height: 4, rx: 0.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2, begin: 0.8 }],
+      ['rect', { x: 26, y: 34, width: 4, height: 4, rx: 0.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2, begin: 2.4 }],
+      ['rect', { x: 34, y: 34, width: 4, height: 4, rx: 0.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2, begin: 1.6 }],
     ],
   },
   components: {
@@ -79,9 +86,9 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['line', { x1: 485.333, y1: 225.634, x2: 154.667, y2: 798.366 }],
       ['line', { x1: 538.667, y1: 225.634, x2: 869.333, y2: 798.366 }],
       ['line', { x1: 181.333, y1: 844.554, x2: 842.667, y2: 844.554 }],
-      ['circle', { cx: 512, cy: 179.446, r: 53.333 }],
-      ['circle', { cx: 128, cy: 844.554, r: 53.333 }],
-      ['circle', { cx: 896, cy: 844.554, r: 53.333 }],
+      ['circle', { cx: 512, cy: 179.446, r: 53.333 }, { attr: 'r', values: '53.333; 80; 53.333; 53.333; 53.333; 53.333; 53.333', dur: 3.6 }],
+      ['circle', { cx: 128, cy: 844.554, r: 53.333 }, { attr: 'r', values: '53.333; 80; 53.333; 53.333; 53.333; 53.333; 53.333', dur: 3.6, begin: 2.4 }],
+      ['circle', { cx: 896, cy: 844.554, r: 53.333 }, { attr: 'r', values: '53.333; 80; 53.333; 53.333; 53.333; 53.333; 53.333', dur: 3.6, begin: 1.2 }],
       ['path', { d: 'M405.333 554.667 L480 629.333 L640 458.667' }],
     ],
   },
@@ -92,40 +99,91 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['path', { d: 'M565 875H192C133 875 85 827 85 768V341C85 282 133 235 192 235H704C763 235 811 282 811 341' }],
       ['path', { d: 'M811 341V725' }],
       ['line', { x1: 85, y1: 384, x2: 811, y2: 384 }],
-      ['path', { d: 'M576 635L600 870L651 813L738 939L787 906L703 783L778 769Z' }],
-      ['line', { x1: 512, y1: 619, x2: 480, y2: 597 }],
-      ['line', { x1: 579, y1: 557, x2: 575, y2: 522 }],
-      ['path', { d: 'M869 77L891 139L939 160L891 181L869 245L848 181L789 160L848 139Z' }],
+      ['path', { d: 'M576 635L600 870L651 813L738 939L787 906L703 783L778 769Z' }, { shift: '0 0; 0 0; -22 -22; 0 0', dur: 2.4 }],
+      ['line', { x1: 512, y1: 619, x2: 480, y2: 597 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
+      ['line', { x1: 579, y1: 557, x2: 575, y2: 522 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
+      ['path', { d: 'M869 77L891 139L939 160L891 181L869 245L848 181L789 160L848 139Z' }, { spin: [866, 160], dur: 7 }],
     ],
   },
 };
 
-export type DrawnIconProps = Omit<SVGProps<SVGSVGElement>, 'name'> & { name: WhyIconName };
+export type DrawnIconProps = Omit<SVGProps<SVGSVGElement>, 'name'> & {
+  name: WhyIconName;
+  /** Keep moving once drawn: a clock's hands turning, a pointer pressing, and so on. Default true. */
+  loop?: boolean;
+};
+
+const REDUCED = '(prefers-reduced-motion: reduce)';
+const watchReduced = (notify: () => void) => {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener('change', notify);
+  return () => query.removeEventListener('change', notify);
+};
+
+/** The moving part of a shape, as an animation element inside it. */
+function loopOf(loop: Loop) {
+  const shared = { dur: `${loop.dur}s`, begin: `${loop.begin ?? 0}s`, repeatCount: 'indefinite' };
+  if ('spin' in loop) {
+    const [x, y] = loop.spin;
+    return <animateTransform attributeName="transform" type="rotate" from={`0 ${x} ${y}`} to={`360 ${x} ${y}`} {...shared} />;
+  }
+  if ('shift' in loop) return <animateTransform attributeName="transform" type="translate" values={loop.shift} calcMode="spline" keySplines={easeFor(loop.shift)} {...shared} />;
+  return <animate attributeName={loop.attr} values={loop.values} calcMode="spline" keySplines={easeFor(loop.values)} {...shared} />;
+}
+/** A soft ease between each pair of values. */
+const easeFor = (values: string) => Array(values.split(';').length - 1).fill('0.4 0 0.2 1').join('; ');
 
 /**
  * One of the icons, drawing itself in. Its lines are traced one after another when an ancestor
  * marked `group` gets `data-in` (as the Why Grid's section does when it scrolls into view); `--d`
- * on it or above it, in ms, is when it starts. Before that nothing of it shows. With reduced motion
- * it is simply there. In the text colour. Decorative.
+ * on it or above it, in ms, is when it starts. Before that nothing of it shows. Once drawn, part of
+ * it keeps moving, over and over (`loop`): the clock's hands turn, the speech bubbles bob in turn,
+ * the tiles light up one after another, the triangle's corners swell in turn, the pointer presses
+ * and its spark turns. The moving rests while the icon is off screen. With reduced motion it is
+ * simply there, and still. In the text colour. Decorative.
  */
-export function DrawnIcon({ name, className, strokeWidth: _lineWeight, ...rest }: DrawnIconProps) {
+export function DrawnIcon({ name, loop = true, className, strokeWidth: _lineWeight, ...rest }: DrawnIconProps) {
   const icon = ICONS[name];
+  const svg = useRef<SVGSVGElement>(null);
+  const reduced = useSyncExternalStore(
+    watchReduced,
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
+  const moving = loop && !reduced;
+  // Off screen, the moving parts rest.
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || !moving || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) el.unpauseAnimations();
+        else el.pauseAnimations();
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [moving]);
   return (
-    <svg viewBox="0 0 1024 1024" fill="none" stroke="currentColor" strokeWidth={icon.stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" {...rest} className={cn(className)}>
+    <svg ref={svg} viewBox="0 0 1024 1024" fill="none" stroke="currentColor" strokeWidth={icon.stroke} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false" data-loop={moving ? '' : undefined} {...rest} className={cn(className)}>
       <g transform={icon.scale === 1 ? undefined : `scale(${icon.scale})`}>
-        {icon.shapes.map(([tag, attrs], i) =>
-          createElement(tag, {
-            key: i,
-            ...attrs,
-            // Every line counts as one unit long, so one rule traces them all, whatever their size.
-            pathLength: 1,
-            className:
-              'opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] group-data-[in]:opacity-100 group-data-[in]:[stroke-dashoffset:0] motion-reduce:!opacity-100 motion-reduce:![stroke-dashoffset:0] motion-reduce:!transition-none',
-            style: {
-              // A line shows only once its turn comes (a round end would otherwise show as a dot), then is traced.
-              transition: `stroke-dashoffset 900ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0ms) + ${i * 110}ms), opacity 1ms linear calc(var(--d, 0ms) + ${i * 110}ms)`,
-            } as CSSProperties,
-          }),
+        {icon.shapes.map(([tag, attrs, move], i) =>
+          createElement(
+            tag,
+            {
+              key: i,
+              ...attrs,
+              // Every line counts as one unit long, so one rule traces them all, whatever their size.
+              pathLength: 1,
+              className:
+                'opacity-0 [stroke-dasharray:1] [stroke-dashoffset:1] group-data-[in]:opacity-100 group-data-[in]:[stroke-dashoffset:0] motion-reduce:!opacity-100 motion-reduce:![stroke-dashoffset:0] motion-reduce:!transition-none',
+              style: {
+                // A line shows only once its turn comes (a round end would otherwise show as a dot), then is traced.
+                transition: `stroke-dashoffset 900ms cubic-bezier(0.3, 0, 0.2, 1) calc(var(--d, 0ms) + ${i * 110}ms), opacity 1ms linear calc(var(--d, 0ms) + ${i * 110}ms)`,
+              } as CSSProperties,
+            },
+            move && moving ? loopOf(move) : undefined,
+          ),
         )}
       </g>
     </svg>

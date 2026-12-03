@@ -1,20 +1,13 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useRef, type CSSProperties } from 'react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
 
 import { CONTAINER, H2, SECTION } from './tokens';
+import { useScrollGrow } from './use-scroll-grow';
 
 export type LogoGridProps = { title: string; titleId?: string; logos: LogoEntry[]; className?: string };
-
-/** How small a card is when it comes in from below, and where on the way up the window it reaches full size. */
-const SMALL = 0.5;
-/** A card starts to grow when its top is this far down (in window heights), over this much travel. */
-const START = 1.3;
-const TRAVEL = 0.72;
-/** Cards further right start later: by this many window heights across the full width. */
-const LAG = 0.5;
 
 /**
  * Column spans, out of twelve, for each logo on a wide screen: rows of two and three cards in turn,
@@ -43,38 +36,7 @@ function spans(count: number): number[] {
 export function LogoGrid({ title, titleId, logos, className }: LogoGridProps) {
   const list = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    const el = list.current;
-    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let frame = 0;
-    const draw = () => {
-      frame = 0;
-      const view = window.innerHeight;
-      const row = el.getBoundingClientRect();
-      for (const item of el.children) {
-        const card = item.firstElementChild as HTMLElement | null;
-        if (!card) continue;
-        // The list item keeps the card's place in the grid; only the card inside it changes size.
-        const box = item.getBoundingClientRect();
-        const across = row.width > 0 ? (box.left - row.left) / row.width : 0;
-        const come = Math.min(1, Math.max(0, (view * (START - across * LAG) - box.top) / (view * TRAVEL)));
-        const eased = 1 - (1 - come) ** 3;
-        card.style.scale = (SMALL + (1 - SMALL) * eased).toFixed(4);
-      }
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(draw);
-    };
-    draw();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      for (const item of el.children) (item.firstElementChild as HTMLElement | null)?.style.removeProperty('scale');
-    };
-  }, [logos.length]);
+  useScrollGrow(list, logos.length);
 
   const wide = spans(logos.length);
   return (
@@ -85,7 +47,7 @@ export function LogoGrid({ title, titleId, logos, className }: LogoGridProps) {
       </h2>
       <ul ref={list} className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none grid-cols-2 gap-[clamp(10px,1.3vw,18px)] p-0 lg:grid-cols-12">
         {logos.map((logo, i) => (
-          <li key={logo.id} className="lg:[grid-column:span_var(--span)]" style={{ '--span': wide[i] } as CSSProperties}>
+          <li key={logo.id} data-grow-cell="" className="lg:[grid-column:span_var(--span)]" style={{ '--span': wide[i] } as CSSProperties}>
             <div
               className={cn(
                 'flex h-[clamp(112px,15vw,232px)] items-center justify-center rounded-[clamp(16px,1.7vw,24px)] border border-foreground/15 px-[8%] text-foreground/80',
