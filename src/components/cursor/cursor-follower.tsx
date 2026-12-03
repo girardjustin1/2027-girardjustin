@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
  * - `close`: a circle with a cross, where a click closes (the ground round an open project or its
  *   details).
  * - `left`, `right`: a circle with an arrow pointing that way, where a click steps to the previous or
- *   the next of a set (the sides of a row of pictures).
+ *   the next of a set (the sides of a row of pictures). Over a picture a sign is a solid circle.
  * - `back`: a circle with a returning arrow, where a click steps back out to where you came from.
  * - `none`: hidden. The default over frames, which swallow pointer events.
  */
@@ -65,7 +65,8 @@ function read(target: EventTarget | null): { mode: CursorMode; size: number; sol
   const link = target.closest('a[href]');
   const mode = marked ? (marked.getAttribute('data-cursor') as CursorMode) : target.closest('iframe') ? 'none' : link ? 'arrow' : 'dot';
   if (mode === 'none') return { mode, size: 0, solid: false };
-  if (SIGNS.includes(mode)) return { mode, size: ARROW_SMALL, solid: false };
+  // A sign inverts what is under it, which reads well on plain ground; over a picture it is a solid circle instead.
+  if (SIGNS.includes(mode)) return { mode, size: ARROW_SMALL, solid: marked?.querySelector('img, video') != null };
   if (mode !== 'arrow') return dot;
   // A card or a picture gets the large solid circle; a line of text a smaller one that inverts what is under it.
   const box = (marked ?? link ?? target).getBoundingClientRect();
@@ -237,7 +238,7 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
         body.style.width = body.style.height = `${size.toFixed(1)}px`;
       }
       el.toggleAttribute('data-on', shown && !going && !(keeps && locked));
-      el.toggleAttribute('data-solid', mode === 'arrow' && over.solid);
+      el.toggleAttribute('data-solid', mode !== 'home' && over.solid);
       const face = avatarRef.current;
       const faceBox = avatarBoxRef.current;
       if (face && faceBox) {
@@ -342,19 +343,19 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
             strokeWidth={1.75}
           />
           <X
-            className="absolute size-[40%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=close]:scale-100 group-data-[mode=close]:opacity-100"
+            className="absolute size-[40%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=close]:scale-100 group-data-[mode=close]:opacity-100 group-data-[solid]:text-white"
             strokeWidth={1.75}
           />
           <ArrowLeft
-            className="absolute size-[42%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=left]:scale-100 group-data-[mode=left]:opacity-100"
+            className="absolute size-[42%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=left]:scale-100 group-data-[mode=left]:opacity-100 group-data-[solid]:text-white"
             strokeWidth={1.75}
           />
           <ArrowRight
-            className="absolute size-[42%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=right]:scale-100 group-data-[mode=right]:opacity-100"
+            className="absolute size-[42%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=right]:scale-100 group-data-[mode=right]:opacity-100 group-data-[solid]:text-white"
             strokeWidth={1.75}
           />
           <Undo2
-            className="absolute size-[40%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=back]:scale-100 group-data-[mode=back]:opacity-100"
+            className="absolute size-[40%] scale-50 text-black opacity-0 transition-[opacity,scale] duration-300 group-data-[mode=back]:scale-100 group-data-[mode=back]:opacity-100 group-data-[solid]:text-white"
             strokeWidth={1.75}
           />
         </div>
