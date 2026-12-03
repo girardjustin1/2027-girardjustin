@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 
-import { AiTerminalAgent } from '@/components/what-i-do-art/ai-terminal-agent';
 import { BrandStyleBoard } from '@/components/what-i-do-art/brand-style-board';
 import { DesignSystemComponents } from '@/components/what-i-do-art/design-system-components';
 import { LandingPageWireframe } from '@/components/what-i-do-art/landing-page-wireframe';
+import { MobileAppBuilderLayers } from '@/components/what-i-do-art/mobile-app-builder-layers';
 import { RoadmapMilestonePath } from '@/components/what-i-do-art/roadmap-milestone-path';
 import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobile-screens';
 
@@ -16,7 +16,7 @@ import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobi
  *
  *   0 Strategy and product   roadmap-milestone-path    (Project & Productivity)
  *   1 Design systems         design-system-components  (Creative Studio Tools)
- *   2 Prototypes and apps    ai-terminal-agent         (AI & Machine Learning)
+ *   2 Prototypes and apps    mobile-app-builder-layers (No-code & Automation; Justin's pick over ai-terminal-agent)
  *   3 Web and mobile         saas-hero-mobile-screens  (Hero Scenes: SaaS)
  *   4 Branding               brand-style-board         (Marketing & SEO)
  *   5 Websites and marketing landing-page-wireframe    (Marketing & SEO)
@@ -31,7 +31,7 @@ import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobi
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
   RoadmapMilestonePath,
   DesignSystemComponents,
-  AiTerminalAgent,
+  MobileAppBuilderLayers,
   SaasHeroMobileScreens,
   BrandStyleBoard,
   LandingPageWireframe,

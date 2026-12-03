@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, type ComponentType } from 'react';
 
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
 import { AppDock } from '@/components/app-dock/app-dock';
@@ -41,6 +41,8 @@ export type LandingPageProps = {
     label?: string;
     statement?: string;
     items: (ServiceCard & { figure?: HairlineName })[];
+    /** A picture for each card, in card order. Where one is given it takes the place of the card's `figure`. */
+    art?: ComponentType<{ className?: string }>[];
     /** A heading for the dock of apps Justin works in, at the foot of the sheet. Leave out for no dock. */
     tools?: { title: string };
   };
@@ -85,6 +87,9 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
           statement={design.statement}
           items={design.items}
           renderArt={(i) => {
+            const Art = design.art?.[i];
+            // Wide or tall, a picture keeps inside the same middle part of its card, so none looms over the others.
+            if (Art) return <Art className="h-auto max-h-full w-auto max-w-[62%] text-white/80" />;
             const figure = design.items[i].figure;
             return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
           }}

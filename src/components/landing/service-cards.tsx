@@ -49,12 +49,18 @@ function drawIn(card: Element) {
       // Not drawn (hidden, or without a shape yet): leave it.
     }
     if (!length || typeof shape.animate !== 'function') return;
+    const timing = { id: 'draw-in', duration: 1100, delay: 200 + Math.min(i * 22, 1100), easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'backwards' } as const;
+    // A line that is dashed by design cannot be traced without losing its dashes: it fades in at its turn instead.
+    if (shape.hasAttribute('stroke-dasharray') || getComputedStyle(shape).stroke === 'none') {
+      shape.animate([{ opacity: 0 }, { opacity: getComputedStyle(shape).opacity }], timing);
+      return;
+    }
     shape.animate(
       [
         { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
         { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
       ],
-      { id: 'draw-in', duration: 1100, delay: 200 + Math.min(i * 22, 1100), easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'backwards' },
+      timing,
     );
   });
 }

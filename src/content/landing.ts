@@ -1,6 +1,6 @@
-import { createElement } from 'react';
+import { createElement, type ComponentType } from 'react';
+import { drawnIcon } from '@/components/landing/why-icons';
 import { BotAvatar } from 'bot-avatars';
-import { Blocks, Code, Handshake, Sparkles, Star } from 'lucide-react';
 
 import type { LandingPageProps } from '@/components/landing/landing-page';
 
@@ -149,6 +149,13 @@ const AVATAR = {
   jumpEvery: 0,
 } as const;
 
+/**
+ * The Liniqo illustrations for the "What I do" cards (src/content/what-i-do-art.ts, kept by the
+ * Liniqo illustrations session). Looked up, not imported, so the page still builds with the site's
+ * own line figures if that file is ever taken out.
+ */
+const LINIQO_ART = Object.values(import.meta.glob<{ WHAT_I_DO_ART?: ComponentType<{ className?: string }>[] }>('./what-i-do-art.ts', { eager: true }))[0]?.WHAT_I_DO_ART;
+
 export const LANDING: LandingPageProps = {
   header: {
     name: 'Justin Girard',
@@ -191,7 +198,8 @@ export const LANDING: LandingPageProps = {
   // encapsulates", then "more aspirational for a ideal relationship"). The GJ Copywriter Agent's
   // copy, pasted as written from section 4d of its file (Profile and Team/
   // portfolio-home-copy-2026-12-03.md), which replaced 4c. The pill is Justin's own phrase. The
-  // pictures are stand-ins (the site's own line figures) until illustrations are chosen.
+  // pictures are Liniqo illustrations where this checkout has them (`art`), else the site's own
+  // line figures (`figure`).
   design: {
     title: 'What I do',
     intro: 'I work with founders and product teams as a design partner for the whole job: product strategy, brand, product design, design systems and the build.',
@@ -200,6 +208,8 @@ export const LANDING: LandingPageProps = {
       "I'd rather start from a goal than a list of screens. Tell me you need a first version in front of customers, and I'll propose the plan. Once you approve it, I carry it from brand direction to a deployed application, building with AI agents.",
     // Justin's label for the dock of apps he works in (Dec 3 2026).
     tools: { title: 'Tools I use' },
+    // Pictures by card, when there are any: they take the place of each card's `figure`.
+    art: LINIQO_ART,
     items: [
       {
         title: 'Strategy and product',
@@ -244,11 +254,12 @@ export const LANDING: LandingPageProps = {
     label: 'Why Justin',
     text: "I've spent most of my career in sports and at startups, working close to the people who own the product. I design the flows and the screens, then build the design system behind them in code, so product and engineering review components they can click, not pictures of them.",
     cards: [
-      { kind: 'figure', figure: '20', label: 'years in technology', icon: Star },
-      { kind: 'statement', text: 'I work directly with founders and executives', icon: Handshake },
-      { kind: 'statement', text: 'I cover brand, interface and design systems', icon: Blocks },
-      { kind: 'statement', text: 'I build design systems in React and Vue', icon: Code },
-      { kind: 'statement', text: 'I prototype in code, with AI assistance', icon: Sparkles },
+      // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
+      { kind: 'figure', figure: '20', label: 'years in technology', icon: drawnIcon('years'), drawn: true },
+      { kind: 'statement', text: 'I work directly with founders and executives', icon: drawnIcon('founders'), drawn: true },
+      { kind: 'statement', text: 'I cover brand, interface and design systems', icon: drawnIcon('layers'), drawn: true },
+      { kind: 'statement', text: 'I build design systems in React and Vue', icon: drawnIcon('components'), drawn: true },
+      { kind: 'statement', text: 'I prototype in code, with AI assistance', icon: drawnIcon('prototype'), drawn: true },
     ],
   },
 

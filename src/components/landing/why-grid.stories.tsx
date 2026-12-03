@@ -63,5 +63,46 @@ export const ArrivesOnScroll = meta.story({
   },
 });
 
+/**
+ * Each card's icon draws itself in when the section arrives: its lines are hidden, then traced one
+ * after another. The icons were made for these five cards with Higgsfield.
+ */
+export const IconsDrawIn = meta.story({
+  decorators: [
+    (Story) => (
+      <div>
+        <div className="h-[130vh]" />
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const icons = [...canvasElement.querySelectorAll<SVGSVGElement>('li > svg')];
+    await expect(icons).toHaveLength(5);
+    const lines = [...icons[0].querySelectorAll<SVGGeometryElement>('rect, circle, line, path')];
+    await expect(lines.length).toBeGreaterThan(5);
+    // Below the fold nothing of an icon shows yet.
+    for (const line of lines) {
+      await expect(getComputedStyle(line).opacity).toBe('0');
+      await expect(getComputedStyle(line).strokeDashoffset).toBe('1px');
+    }
+    canvasElement.querySelector('section')!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(canvasElement.querySelector('section')).toHaveAttribute('data-in'));
+    // The first line is traced before the last has begun.
+    await waitFor(() => expect(parseFloat(getComputedStyle(lines[0]).strokeDashoffset)).toBeLessThan(1), { timeout: 4000 });
+    // In the end every line of every icon is drawn in full.
+    await waitFor(
+      () => {
+        for (const icon of icons)
+          for (const line of icon.querySelectorAll('rect, circle, line, path')) {
+            expect(getComputedStyle(line).opacity).toBe('1');
+            expect(parseFloat(getComputedStyle(line).strokeDashoffset)).toBe(0);
+          }
+      },
+      { timeout: 8000 },
+    );
+  },
+});
+
 /** Dark theme. */
 export const Dark = meta.story({ globals: { theme: 'dark' } });

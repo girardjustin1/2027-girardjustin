@@ -6,9 +6,14 @@ import { CONTAINER, LABEL, ROUND, SECTION } from './tokens';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
+/**
+ * A card's `icon` is any small drawing that takes a class. With `drawn`, it is one that draws itself
+ * in when the section arrives (see `DrawnIcon`): it is shown larger and left to do that, instead of
+ * being popped in.
+ */
 export type WhyCard =
-  | { kind: 'figure'; figure: string; label: string; icon?: Icon }
-  | { kind: 'statement'; text: string; icon?: Icon };
+  | { kind: 'figure'; figure: string; label: string; icon?: Icon; drawn?: boolean }
+  | { kind: 'statement'; text: string; icon?: Icon; drawn?: boolean };
 
 export type WhyGridProps = { label: string; labelId?: string; text: string; cards: WhyCard[]; className?: string };
 
@@ -76,7 +81,8 @@ function CountUp({ value, go, delay = 0 }: { value: string; go: boolean; delay?:
  * A label and a paragraph, then a grid of cards: one large figure with its label, and short
  * statements. Three cards across in the first row; whatever remains shares the second.
  * When the section scrolls into view it arrives in turn: the rule draws across, the paragraph rises
- * in word by word, the cards rise one after another and the figure counts up. With reduced motion
+ * in word by word, the cards rise one after another, their icons draw themselves in and the figure
+ * counts up. With reduced motion
  * everything is simply there.
  * Layout reference: the "Why Cuberto" section on cuberto.com (seen Dec 3 2026).
  */
@@ -103,10 +109,14 @@ export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps
       {item.icon ? (
         <item.icon
           aria-hidden="true"
-          className={cn(
-            'size-[clamp(24px,2.2vw,34px)] scale-50 opacity-0 transition-[scale,opacity] duration-700 [transition-delay:var(--d,0ms)] group-data-[in]:scale-100 group-data-[in]:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none',
-            EASE,
-          )}
+          className={
+            item.drawn
+              ? 'size-[clamp(40px,3.6vw,58px)]'
+              : cn(
+                  'size-[clamp(24px,2.2vw,34px)] scale-50 opacity-0 transition-[scale,opacity] duration-700 [transition-delay:var(--d,0ms)] group-data-[in]:scale-100 group-data-[in]:opacity-100 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none',
+                  EASE,
+                )
+          }
           style={turn(cardsAt + i * 90 + 260)}
           strokeWidth={1.5}
         />
