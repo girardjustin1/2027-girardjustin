@@ -79,11 +79,14 @@ export type LandingPageProps = {
   className?: string;
 };
 
+/** How many icons wide the dock is at rest, its gaps and edge counted (measured: ten icons make about eleven). */
+const DOCK_ICONS_WIDE = 11.1;
+
 /**
- * The tools Justin works in, as the dock on his own Mac, closing the "What I do" sheet: as large as
- * the width allows. A swell runs along the dock as the page scrolls past, each icon growing to well
- * over twice its size and showing its name; a pointer on the dock does nothing. It is a section of its own, so it
- * has an address (`tools`).
+ * The tools Justin works in, as the dock on his own Mac, closing the "What I do" sheet. At rest it
+ * takes four fifths of the width and stays still; under a pointer the icons near it grow, as on a
+ * Mac, and the one it is on shows its name. (Until Dec 3 2026 a swell ran along it with the scroll;
+ * Justin took that out.) It is a section of its own, so it has an address (`tools`).
  */
 function ToolsDock({ title }: { title: string }) {
   const box = useRef<HTMLDivElement>(null);
@@ -97,10 +100,11 @@ function ToolsDock({ title }: { title: string }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  // Ten icons and the swell beside the largest have to fit: the icon's size comes from the width.
-  // (At its widest, with one icon swollen, the dock is about fourteen icons wide.)
-  const base = Math.round(Math.min(112, Math.max(26, width / 14.6)));
-  const swollen = Math.round(base * 2.3);
+  // At rest the dock takes four fifths of the width: the icon's size comes from that. (With its
+  // gaps and its edge, the dock at rest is about DOCK_ICONS_WIDE icons wide.)
+  const base = Math.round(Math.min(120, Math.max(24, (width * 0.8) / DOCK_ICONS_WIDE)));
+  // Under the pointer an icon grows by half again, which keeps the dock inside the page at its widest.
+  const swollen = Math.round(base * 1.5);
   return (
     <section aria-labelledby="about-tools" className="mt-[clamp(64px,9vw,144px)] text-center">
       <h3 id="about-tools" className="m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-none font-medium tracking-[-0.02em] text-foreground/80">
@@ -109,8 +113,8 @@ function ToolsDock({ title }: { title: string }) {
       {/* The room above the dock is for an icon at its largest and its name. */}
       <div ref={box} role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2" style={{ height: swollen + Math.max(56, base * 0.9) }}>
         {width > 0 && (
-          // It moves with the scroll only: a pointer on it does nothing, so the two never fight over it.
-          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 4} running={false} linkOut={false} scrollWave ignorePointer labelSize={Math.round(Math.max(13, base * 0.22))} />
+          // Still until a pointer is on it: then the icons under the pointer grow, and the one it is on shows its name.
+          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 2.4} running={false} linkOut={false} labelSize={Math.round(Math.max(13, base * 0.2))} />
         )}
       </div>
     </section>
