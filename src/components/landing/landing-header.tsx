@@ -67,7 +67,8 @@ const CIPHER_GAP = 420;
  * condensed face filling the width (one word per line, a black full stop at the end), then a small
  * photo with a caption (or several photos as a fan of prints) and a statement beside it, with a link at its end. The headline rises into place on load, or
  * deciphers itself (`reveal`); the full stop waits for it (the cursor follower holds an avatar back
- * while the stop is marked `data-cursor-wait`).
+ * while the stop is marked `data-cursor-wait`). Rising, it waits until the words are up; deciphering,
+ * only until the last word has begun, so it comes out beside that word while its letters settle.
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
@@ -83,6 +84,8 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
   const [settled, setSettled] = useState(false);
   /** Deciphering: how many words have begun. They wait for the headline's font, then go one after the other. */
   const [begun, setBegun] = useState(0);
+  /** The full stop may come: the headline is in, or (deciphering) its last word is under way, so the stop is not long in coming. */
+  const stopReady = settled || (cipher && begun >= words.length);
 
   // Fit the widest word to the width: measured at 100px, then scaled.
   useLayoutEffect(() => {
@@ -221,13 +224,13 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
                   // An inline block with nothing in the flow stands with its bottom edge on the baseline.
                   <span
                     data-cursor-home={stop ? 'avatar' : ''}
-                    // Until the headline has arrived the full stop holds back (an avatar waits for this to go).
-                    data-cursor-wait={settled ? undefined : ''}
+                    // Until then the full stop holds back (an avatar waits for this to go).
+                    data-cursor-wait={stopReady ? undefined : ''}
                     className={cn(
                       'relative ml-[0.03em] inline-block align-baseline data-[cursor-taken]:invisible',
                       !stop && 'rounded-full bg-foreground',
                       cipher && 'transition-opacity duration-500 motion-reduce:transition-none',
-                      cipher && !settled && 'opacity-0',
+                      cipher && !stopReady && 'opacity-0',
                     )}
                     style={{ width: `${stopSize}em`, height: `${stopSize}em`, top: stopDrop ? `${stopSize * stopDrop}em` : undefined }}
                   >

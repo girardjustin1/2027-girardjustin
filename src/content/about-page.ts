@@ -91,7 +91,7 @@ const ON_THE_PAGE = [
  * their Webflow site (github.com/girardjustin1/nimbus-webflow), whose Storybook is hosted in public.
  */
 const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
-  // Justin gave these three on Dec 3 2026: EventPipe's two design systems as hosted Storybooks, and the
+  // Justin gave these on Dec 3 2026: EventPipe's two design systems as hosted Storybooks, and the
   // live sites of Fusion Worldwide and Pawlicy Advisor.
   EventPipe: [
     { label: 'View Presto 2026 Storybook', href: 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs' },
@@ -99,6 +99,11 @@ const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
   ],
   'Fusion Worldwide': [{ label: 'Visit site', href: 'https://www.fusionww.com/' }],
   'Pawlicy Advisor': [{ label: 'Visit site', href: 'https://www.pawlicy.com/' }],
+  // The One Bite app on the App Store (Justin gave the address and the words, Dec 3 2026).
+  'Barstool Sports': [{ label: 'Download One Bite App', href: 'https://apps.apple.com/us/app/one-bite-by-barstool-sports/id1356660515' }],
+  'DraftKings, Inc.': [{ label: 'Visit site', href: 'https://draftkings.com/' }],
+  // The Tablelist app on the App Store.
+  Tablelist: [{ label: 'Download Tablelist App', href: 'https://apps.apple.com/us/app/tablelist/id634444177' }],
   Nimbus: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }],
 };
 

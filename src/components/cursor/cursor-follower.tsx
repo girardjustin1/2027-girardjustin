@@ -52,7 +52,7 @@ const AVATAR_LIFT = 0.17;
 /** How long the dot takes to go out where it is when its avatar comes back at home (ms). */
 const FADE = 300;
 /** How long the avatar takes to slide out into its home (ms). */
-const SLIDE = 900;
+const SLIDE = 650;
 /** How long an avatar's home must have stood still before the avatar comes out at it (ms). */
 const SETTLE = 140;
 const ARROW = 112;

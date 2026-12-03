@@ -84,21 +84,25 @@ export const Default = meta.story({
 
 /**
  * Deciphering (`reveal: 'cipher'`): the words come in one after the other as a flicker of letters
- * that settles, and the full stop holds back (`data-cursor-wait`) until the last word is in.
+ * that settles, and the full stop holds back (`data-cursor-wait`) only until the last word has begun:
+ * it comes out beside that word while its letters are still settling, so it is not long in coming.
  */
 export const Deciphers = meta.story({
   args: { reveal: 'cipher' },
   play: async ({ canvas, canvasElement }) => {
     const title = canvas.getByRole('heading', { level: 1, name: 'Product Designer' });
     const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
-    // While the headline is arriving the full stop waits, unseen.
+    // Before the last word begins the full stop waits, unseen.
     await expect(stop).toHaveAttribute('data-cursor-wait');
     await expect(getComputedStyle(stop).opacity).toBe('0');
     await waitFor(() => expect(stop).not.toHaveAttribute('data-cursor-wait'), { timeout: 8000 });
+    // It is let go as soon as the last word is under way: by then both words are on the page.
+    const early = [...title.querySelectorAll<HTMLElement>('[data-cipher] [data-face]')];
+    await expect(early.map((face) => face.textContent).join('')).toBe('PRODUCTDESIGNER');
     // Every letter has settled into the word it belongs to, and none is still hidden.
     const faces = [...title.querySelectorAll<HTMLElement>('[data-cipher] [data-face]')];
     await expect(faces.map((face) => face.textContent).join('')).toBe('PRODUCTDESIGNER');
-    await waitFor(() => expect(faces.every((face) => getComputedStyle(face).opacity === '1')).toBe(true));
+    await waitFor(() => expect(faces.every((face) => getComputedStyle(face).opacity === '1')).toBe(true), { timeout: 5000 });
     await waitFor(() => expect(Number(getComputedStyle(stop).opacity)).toBeGreaterThan(0.99));
   },
 });

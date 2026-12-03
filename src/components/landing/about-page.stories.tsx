@@ -73,6 +73,9 @@ export const Default = meta.story({
     ]);
     await expect(role('fusion-worldwide').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.fusionww.com/');
     await expect(role('pawlicy-advisor').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.pawlicy.com/');
+    await expect(role('tablelist').getByRole('link', { name: 'Download Tablelist App' })).toHaveAttribute('href', 'https://apps.apple.com/us/app/tablelist/id634444177');
+    await expect(within(canvasElement.querySelector<HTMLElement>('[id^="role-draftkings"]')!).getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://draftkings.com/');
+    await expect(role('barstool-sports').getByRole('link', { name: 'Download One Bite App' })).toHaveAttribute('href', 'https://apps.apple.com/us/app/one-bite-by-barstool-sports/id1356660515');
     for (const link of canvasElement.querySelectorAll('[data-experience-timeline] a')) {
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link.getAttribute('href')).not.toMatch(/github\.com/);
