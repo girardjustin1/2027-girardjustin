@@ -13,7 +13,7 @@ export default defineMain({
       order: [
         'Start Here',
       'Landing Page',
-      ['Page', 'Header', 'Logo Grid', 'What I Do', 'Why Grid', 'Quote Pile', 'FAQ', 'Booking Footer', 'Pill Button', 'Step Cards'],
+      ['Page', 'Nav', 'Header', 'Logo Grid', 'What I Do', 'Why Grid', 'Quote Pile', 'FAQ', 'Booking Footer', 'Pill Button', 'Step Cards'],
         'Showcase (new base)',
         ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['Home Page (Klarna layout)', 'Font Candidates', 'About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Offering List', 'Type and Wipe Transition']],
         'Scrolling Site (first build)',

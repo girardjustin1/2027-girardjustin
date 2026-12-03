@@ -2,17 +2,20 @@ import { createElement, type CSSProperties, type SVGProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'prototype';
+export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype';
 
 type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | string>];
 
 /**
- * Five line icons for the "Why Justin" cards, made for Justin with Higgsfield (GPT Image 2.6, SVG
+ * Line icons for the "Why Justin" cards, made for Justin with Higgsfield (GPT Image 2.6, SVG
  * output) on Dec 3 2026 from prompts written for each card: a window with a clock (years in
  * technology), a window with two speech bubbles (working with founders), three stacked sheets
  * (brand, interface, design system), nested boxes in code brackets (components as code) and a
  * window with a pointer and a spark (prototyping with AI). The shapes are as they were generated,
  * each in a 1024 box; `scale` is the group scale its file used and `stroke` its line weight.
+ * A sixth was made the same way later that day for the card on working with project managers: a
+ * triangle with a circle on each corner (scope, cost and time) and a check mark inside (quality).
+ * It took the place of the nested boxes on the page; those stay in the set.
  */
 const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[] }> = {
   years: {
@@ -67,6 +70,19 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['rect', { x: 384, y: 384, width: 256, height: 256, rx: 42.667 }],
       ['line', { x1: 810.667, y1: 384, x2: 938.667, y2: 512 }],
       ['line', { x1: 938.667, y1: 512, x2: 810.667, y2: 640 }],
+    ],
+  },
+  triangle: {
+    scale: 1.0,
+    stroke: 42.6667,
+    shapes: [
+      ['line', { x1: 485.333, y1: 225.634, x2: 154.667, y2: 798.366 }],
+      ['line', { x1: 538.667, y1: 225.634, x2: 869.333, y2: 798.366 }],
+      ['line', { x1: 181.333, y1: 844.554, x2: 842.667, y2: 844.554 }],
+      ['circle', { cx: 512, cy: 179.446, r: 53.333 }],
+      ['circle', { cx: 128, cy: 844.554, r: 53.333 }],
+      ['circle', { cx: 896, cy: 844.554, r: 53.333 }],
+      ['path', { d: 'M405.333 554.667 L480 629.333 L640 458.667' }],
     ],
   },
   prototype: {

@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
@@ -9,6 +9,7 @@ import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
 import { CursorFollower } from '@/components/cursor/cursor-follower';
 import { HomePage } from '@/components/home/home-page';
+import { LandingNav } from '@/components/landing/landing-nav';
 import { LandingPage } from '@/components/landing/landing-page';
 import { isLandingSection, landingSectionElement, type LandingSection } from '@/components/landing/landing-sections';
 import { LogoRoll } from '@/components/logos/logo-roll';
@@ -101,6 +102,21 @@ function followSection(section: LandingSection | null) {
     return;
   }
   landingAt.route = route;
+}
+
+/** The landing page's bar. */
+const LANDING_NAV = LANDING.nav ?? { brand: { short: 'GJ', full: 'Justin Girard' } };
+
+/**
+ * A link in the bar to where the address already is (the address follows the page as it scrolls, so
+ * the visitor may be anywhere in that section): the address will not change, so take the page there.
+ */
+function sameAddress(event: MouseEvent<HTMLAnchorElement>) {
+  const href = event.currentTarget.getAttribute('href') ?? '';
+  if (href !== (window.location.hash || `#${HOME_ROUTE}`)) return;
+  event.preventDefault();
+  const slug = href.slice(2);
+  scrollPageTo(isLandingSection(slug) ? landingSectionElement(slug) : null, true);
 }
 
 /**
@@ -319,7 +335,7 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   // The first card is shown grown when the row arrives, to show that the cards answer the pointer (Justin, Dec 3 2026).
   const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered, grownOnArrival: 0 }), [hiddenId, covered]);
   // The address follows the page as it scrolls, except while the showcase holds it still.
-  return <LandingPage {...LANDING} work={work} onSection={covered ? null : followSection} />;
+  return <LandingPage {...LANDING} navOutside work={work} onSection={covered ? null : followSection} />;
 }
 
 function Pages() {
@@ -354,6 +370,8 @@ function Pages() {
   // is open. `#/work` is its work section; `#/showcase` on its own and `#/home-draft` lead here too.
   return (
     <>
+      {/* The bar stays at the top of the window, so it stands outside the smoothed page; it steps aside for the showcase. */}
+      <LandingNav {...LANDING_NAV} hidden={showcaseUp} onLink={sameAddress} />
       <SmoothPage held={showcaseUp}>
         <Landing route={landingRoute} nav={nav} covered={showcaseUp} hiddenId={showcaseUp ? flightId : null} />
       </SmoothPage>

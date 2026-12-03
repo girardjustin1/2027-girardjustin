@@ -2,7 +2,6 @@ import { useEffect, useRef, useState, type ComponentType, type CSSProperties, ty
 
 import { cn } from '@/lib/utils';
 
-import { CipherText } from './cipher-text';
 import { CONTAINER, LABEL, ROUND, SECTION } from './tokens';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
@@ -81,8 +80,8 @@ function CountUp({ value, go, delay = 0 }: { value: string; go: boolean; delay?:
 /**
  * A label and a paragraph, then a grid of cards: one large figure with its label, and short
  * statements. Three cards across in the first row; whatever remains shares the second.
- * When the section scrolls into view it arrives in turn: the rule draws across, the label, the
- * paragraph and the cards' words decipher themselves, the cards rise one after another, their icons draw themselves in and the figure
+ * When the section scrolls into view it arrives in turn: the rule draws across, the paragraph rises
+ * in word by word, the cards rise one after another, their icons draw themselves in and the figure
  * counts up. With reduced motion
  * everything is simply there.
  * Layout reference: the "Why Cuberto" section on cuberto.com (seen Dec 3 2026).
@@ -91,6 +90,7 @@ export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps
   const [ref, arrived] = useArrived<HTMLElement>();
   const first = cards.slice(0, 3);
   const rest = cards.slice(3);
+  const words = text.split(/\s+/);
   /** The cards start after the paragraph is under way. */
   const cardsAt = 350;
 
@@ -128,14 +128,11 @@ export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps
           <span className="block font-heading text-[clamp(64px,8vw,128px)] leading-[0.9] font-medium tracking-[-0.03em]">
             <CountUp value={item.figure} go={arrived} delay={cardsAt + i * 90 + 150} />
           </span>
-          <span className={cn(LABEL, 'mt-3 block text-foreground')}>
-            <CipherText text={item.label} start={arrived} delay={cardsAt + i * 90 + 250} />
-          </span>
+          <span className={cn(LABEL, 'mt-3 block text-foreground')}>{item.label}</span>
         </p>
       ) : (
-        <p className="m-0 max-w-[18ch] font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.12] font-medium tracking-[-0.02em]">
-          <CipherText text={item.text} start={arrived} delay={cardsAt + i * 90 + 250} />
-        </p>
+        // A long line is given more room, so it takes three lines on a wide card, not four.
+        <p className={cn('m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.12] font-medium tracking-[-0.02em]', item.text.length > 60 ? 'max-w-[25ch]' : 'max-w-[18ch]')}>{item.text}</p>
       )}
     </li>
   );
@@ -152,11 +149,18 @@ export function WhyGrid({ label, labelId, text, cards, className }: WhyGridProps
       />
       <div className="grid gap-x-[clamp(24px,4vw,64px)] gap-y-6 pt-[clamp(24px,3vw,48px)] md:grid-cols-12">
         <h2 id={labelId} className={cn(LABEL, rise(), 'text-foreground md:col-span-3 md:pt-2')} style={turn(120)}>
-          <CipherText text={label} start={arrived} delay={120} />
+          {label}
         </h2>
-        {/* The paragraph deciphers itself, left to right, like the page's headline. */}
         <p className="m-0 max-w-[36ch] font-heading text-[clamp(22px,2.4vw,36px)] leading-[1.25] tracking-[-0.01em] md:col-span-8">
-          <CipherText text={text} start={arrived} delay={200} />
+          {words.map((word, i) => (
+            // Each word rises in its turn; the spaces between them stay in the text.
+            <span key={i}>
+              <span className={cn(rise('translate-y-[0.5em]', 'duration-700'), 'inline-block')} style={turn(160 + i * 14)}>
+                {word}
+              </span>
+              {i < words.length - 1 ? ' ' : ''}
+            </span>
+          ))}
         </p>
       </div>
       <ul className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none gap-[clamp(8px,1vw,16px)] p-0 md:grid-cols-3">{first.map((item, i) => card(item, i, i % 2 === 0))}</ul>

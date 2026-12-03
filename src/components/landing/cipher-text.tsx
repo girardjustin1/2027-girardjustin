@@ -23,6 +23,8 @@ export type CipherTextProps = {
  * weight, line height and alignment of where it is put. Screen readers get the plain text, once;
  * the flickering copy is hidden from them. With reduced motion the text is simply there.
  * Built on the React Bits `CipherReveal`.
+ * Not on the landing page since Dec 3 2026: with many of these on a page the scrolling slowed, so
+ * only the header's headline deciphers (Justin). Kept for a single line somewhere, never for a section.
  */
 export function CipherText({ text, start, delay = 0, duration, className }: CipherTextProps) {
   const [begun, setBegun] = useState(start === undefined);

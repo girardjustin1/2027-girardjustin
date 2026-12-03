@@ -24,6 +24,11 @@ const meta = preview.meta({
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: 'Product Designer' })).toBeVisible();
+    // The bar fixed to the top of the window: initials that open into the name, and the page's links, once.
+    const bar = canvasElement.querySelector<HTMLElement>('[data-landing-nav]')!;
+    await expect(getComputedStyle(bar).position).toBe('fixed');
+    await expect(within(bar).getByRole('link', { name: 'Justin Girard' })).toHaveTextContent(/^GJ$/);
+    await expect(canvas.getAllByRole('link', { name: 'Resume' })).toHaveLength(1);
     await expect(within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link')).toHaveLength(7);
     // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
@@ -120,7 +125,8 @@ export const WithParkedSections = meta.story({
 export const OnPhone = meta.story({
   decorators: [
     (Story) => (
-      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+      // The transform keeps the page's fixed bar inside this frame (it then scrolls away with the page, here only).
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border [transform:translateZ(0)]">
         <Story />
       </div>
     ),

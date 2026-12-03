@@ -9,6 +9,11 @@ import { BODY_LARGE, CONTAINER, LABEL, LEAD } from './tokens';
 export type LandingHeaderProps = {
   name: string;
   links?: { label: string; href: string }[];
+  /**
+   * The row with the name and the links. Turn it off where a bar of its own stands over the page
+   * (`LandingNav`): the row's room is kept, empty, so nothing below moves. Default true.
+   */
+  bar?: boolean;
   /** Short facts in a row above the headline, shown in capitals. */
   meta?: string[];
   /** Two or three words, set as large as the page is wide, one word per line. */
@@ -53,7 +58,7 @@ const CIPHER_GAP = 420;
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, caption, statement, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   const box = useRef<HTMLHeadingElement>(null);
   const [size, setSize] = useState(0);
@@ -122,22 +127,29 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
 
   return (
     <div className={className}>
-      <header className={cn(CONTAINER, 'flex items-center justify-between gap-6 py-6 text-[clamp(12px,1vw,14.4px)] font-medium tracking-[0.08em] uppercase')}>
-        <p className="m-0 text-[var(--color-brand)]">{name}</p>
-        {links.length > 0 && (
-          <nav aria-label="Site">
-            <ul className="m-0 flex list-none items-center gap-[clamp(16px,2.4vw,40px)] p-0">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </header>
+      {bar ? (
+        <header className={cn(CONTAINER, 'flex items-center justify-between gap-6 py-6 text-[clamp(12px,1vw,14.4px)] font-medium tracking-[0.08em] uppercase')}>
+          <p className="m-0 text-[var(--color-brand)]">{name}</p>
+          {links.length > 0 && (
+            <nav aria-label="Site">
+              <ul className="m-0 flex list-none items-center gap-[clamp(16px,2.4vw,40px)] p-0">
+                {links.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+        </header>
+      ) : (
+        // Room for the bar that stands over the page.
+        <div aria-hidden="true" className={cn(CONTAINER, 'py-6 text-[clamp(12px,1vw,14.4px)] leading-[1.5]')}>
+          &nbsp;
+        </div>
+      )}
 
       <section aria-labelledby="landing-title" className={cn(CONTAINER, 'pt-[clamp(32px,6vw,96px)] pb-[clamp(48px,6vw,96px)]')}>
         {meta.length > 0 && (

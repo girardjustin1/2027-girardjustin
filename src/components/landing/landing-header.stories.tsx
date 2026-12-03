@@ -171,3 +171,17 @@ export const OnPhone = meta.story({
     ),
   ],
 });
+
+/**
+ * With a bar of its own standing over the page (`LandingNav`), the header leaves out its row of
+ * name and links and keeps the row's room, so the facts and the headline stay where they were.
+ */
+export const RoomForTheBar = meta.story({
+  args: { bar: false },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('navigation')).toBeNull();
+    const facts = canvas.getAllByRole('list')[0];
+    await expect(facts.getBoundingClientRect().top).toBeGreaterThan(60);
+    await expect(canvas.getByRole('heading', { level: 1, name: 'Product Designer' })).toBeInTheDocument();
+  },
+});

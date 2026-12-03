@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { BookingFooter, type BookingFooterProps } from './booking-footer';
 import { FaqList, type Faq } from './faq-list';
 import { LandingHeader, type LandingHeaderProps } from './landing-header';
+import { LandingNav, type LandingNavProps } from './landing-nav';
 import { useLandingSection, type LandingSection } from './landing-sections';
 import { LogoGrid } from './logo-grid';
 import { PillButton } from './pill-button';
@@ -19,6 +20,17 @@ import { BODY_LARGE, CONTAINER, H2, LABEL, SECTION } from './tokens';
 import { WhyGrid, type WhyCard } from './why-grid';
 
 export type LandingPageProps = {
+  /**
+   * The bar fixed to the top of the window: initials that open into the name, and the page's links.
+   * With it, the header leaves out its own row of name and links. Leave out for the header's row.
+   */
+  nav?: LandingNavProps;
+  /**
+   * The bar is drawn by whoever holds the page, outside it (the app does, because its smooth
+   * scrolling moves the page with a transform, and nothing fixed can live inside that). The page
+   * then only keeps the bar's room.
+   */
+  navOutside?: boolean;
   header: LandingHeaderProps;
   /** Project cards in rows of four. `hiddenId` and `still` are for the Showcase when it lies over the page. */
   work: {
@@ -117,7 +129,7 @@ function ToolsDock({ title }: { title: string }) {
  * Each section has a name for an address (`LANDING_SECTIONS`: what-i-do, tools, work, process, why,
  * clients, quotes, faq, contact): `landingSectionElement` finds one to scroll to, `onSection` reports the one in view.
  */
-export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
+export function LandingPage({ nav, navOutside = false, header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
   const root = useRef<HTMLDivElement>(null);
   useLandingSection(root, onSection);
 
@@ -136,7 +148,8 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
   const shownItems = useMemo(() => (shownTag ? work.items.filter((item) => item.tags?.includes(shownTag)) : work.items), [work.items, shownTag]);
   return (
     <div ref={root} className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
-      <LandingHeader {...header} />
+      {nav && !navOutside ? <LandingNav {...nav} /> : null}
+      <LandingHeader {...header} bar={header.bar ?? !nav} />
 
       <main>
         <ServiceCards

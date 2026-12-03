@@ -56,6 +56,12 @@ const STEP_FIGURES = [
  * "How I work": the five step cards. Off the landing page since Dec 3 2026 (Justin: "store the design
  * work on storybook for the time being"); shown in Storybook under Landing Page / Step Cards.
  */
+const NAV_LINKS = [
+  { label: 'Work', href: '#/work' },
+  { label: 'About', href: '#/showcase/about' },
+  { label: 'Resume', href: '#/showcase/resume' },
+];
+
 export const LANDING_STEPS = {
   title: HOME_DRAFT.process.title,
   items: HOME_DRAFT.process.steps.map((step, i) => ({ title: step.title, text: step.text, figure: STEP_FIGURES[i] })),
@@ -177,13 +183,15 @@ const WORK_KINDS: Record<string, string[]> = {
 const LINIQO_ART = Object.values(import.meta.glob<{ WHAT_I_DO_ART?: ComponentType<{ className?: string }>[] }>('./what-i-do-art.ts', { eager: true }))[0]?.WHAT_I_DO_ART;
 
 export const LANDING: LandingPageProps = {
+  // The bar that stays at the top of the window (Justin, Dec 3 2026): "GJ", which under the pointer
+  // opens into his handle and is then deciphered into his name.
+  nav: {
+    brand: { short: 'GJ', via: 'Girardjustin', full: 'Justin Girard' },
+    links: NAV_LINKS,
+  },
   header: {
     name: 'Justin Girard',
-    links: [
-      { label: 'Work', href: '#/work' },
-      { label: 'About', href: '#/showcase/about' },
-      { label: 'Resume', href: '#/showcase/resume' },
-    ],
+    links: NAV_LINKS,
     meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
     headline: 'Product Designer',
     // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
@@ -285,13 +293,13 @@ export const LANDING: LandingPageProps = {
   // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
   why: {
     label: 'Why Justin',
-    text: "I've spent most of my career in sports and at startups, working directly with founders on very small teams, and I know what it's like to work alone on an early-stage product. So I work fast and keep the design lean. I plan for what's easiest for developers to build, and hand it over as components they can click.",
+    text: "I've spent most of my career in sports and at startups, working directly with founders on very small teams, and I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
     cards: [
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
       { kind: 'figure', figure: '20', label: 'years in technology', icon: drawnIcon('years'), drawn: true },
       { kind: 'statement', text: "I run the reviews, workshops and design sprints", icon: drawnIcon('founders'), drawn: true },
       { kind: 'statement', text: "I help very small teams get a lot done", icon: drawnIcon('layers'), drawn: true },
-      { kind: 'statement', text: "I design what's quickest for developers to build", icon: drawnIcon('components'), drawn: true },
+      { kind: 'statement', text: "I partner with project managers to protect quality within scope, cost and time", icon: drawnIcon('triangle'), drawn: true },
       { kind: 'statement', text: "I prototype in code, fast, with the newest AI tools", icon: drawnIcon('prototype'), drawn: true },
     ],
   },

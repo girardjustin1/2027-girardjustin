@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEventHandler, type ReactNode } from 'react';
 import { SunMoon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -29,23 +29,64 @@ const noise = (target: string, from: number, to: number) => {
   return out;
 };
 
+/** Where each letter of `short` stands in `via`, as the first letter of one of its parts; null if they do not line up. */
+function initialsIn(short: string, via: string) {
+  const low = via.toLowerCase();
+  const at: number[] = [];
+  let from = 0;
+  for (const letter of short.toLowerCase()) {
+    const i = low.indexOf(letter, from);
+    if (i < 0) return null;
+    at.push(i);
+    from = i + 1;
+  }
+  return at[0] === 0 ? at : null;
+}
+
+/** `via` opening out of its initials: each initial with `share` (0 to 1) of the letters that follow it. */
+function unfolded(short: string, via: string, at: number[] | null, share: number) {
+  if (!at) return via.slice(0, Math.round(short.length + (via.length - short.length) * share));
+  if (share <= 0) return short;
+  let out = '';
+  at.forEach((start, i) => {
+    const rest = via.slice(start + 1, at[i + 1] ?? via.length);
+    out += via[start] + rest.slice(0, Math.round(rest.length * share));
+  });
+  return out;
+}
+
+/** With `via`: ms to open out of the initials, to stay on that word, and to decipher it into the name. */
+const UNFOLD = 260;
+const HOLD = 420;
+const CIPHER = 720;
+
 /**
  * Shows `short` ("JG"); on hover or keyboard focus it decodes into `full` ("Justin Girard"), the
- * same scramble-then-resolve motion as the home headline, and folds back on leave. The link's
- * accessible name is always the full name. With reduced motion the text swaps without scrambling.
+ * same scramble-then-resolve motion as the home headline, and folds back on leave. Give `via` and
+ * it goes there first: the initials open out into that word ("GJ" into "Girardjustin"), it stays
+ * long enough to be read, then it is deciphered left to right into `full`. The link's accessible
+ * name is always the full name. With reduced motion the text swaps without scrambling.
  */
 export function BrandReveal({
   short,
+  via,
   full,
   href = '/',
   target,
+  onClick,
   className,
+  noiseClassName = 'text-muted-foreground/70',
 }: {
   short: string;
+  /** A word shown on the way from `short` to `full`. */
+  via?: string;
   full: string;
   href?: string;
   target?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
   className?: string;
+  /** How the letters still being deciphered are drawn. */
+  noiseClassName?: string;
 }) {
   const reduced = useSyncExternalStore(
     subscribeReduced,
@@ -53,7 +94,8 @@ export function BrandReveal({
     () => false,
   );
   const [open, setOpen] = useState(false);
-  const [view, setView] = useState({ solved: short, scrambled: '' });
+  /** Left to right: letters settled, letters being deciphered, letters of the word before not yet reached. */
+  const [view, setView] = useState({ solved: short, scrambled: '', rest: '' });
   const shown = useRef(short.length);
   const first = useRef(true);
 
@@ -64,37 +106,57 @@ export function BrandReveal({
     }
     const goal = open ? full : short;
     const fromLen = shown.current;
-    const duration = reduced ? 0 : open ? 620 : 360;
+    const through = open && via && !reduced ? via : null;
+    const at = through ? initialsIn(short, through) : null;
+    const duration = reduced ? 0 : through ? UNFOLD + HOLD + CIPHER : open ? 620 : 360;
     const start = performance.now();
     let raf = 0;
     let lastDraw = 0;
     const tick = (now: number) => {
-      const t = duration === 0 ? 1 : Math.min(1, (now - start) / duration);
-      if (t >= 1) {
+      const passed = now - start;
+      if (passed >= duration) {
         shown.current = goal.length;
-        setView({ solved: goal, scrambled: '' });
+        setView({ solved: goal, scrambled: '', rest: '' });
         return;
       }
-      // Redraw the scramble about 25 times a second, like the headline.
-      if (now - lastDraw > 40) {
+      if (through && passed < UNFOLD + HOLD) {
+        // Out of the initials, then still.
+        const share = Math.min(1, passed / UNFOLD);
+        const text = unfolded(short, through, at, 1 - (1 - share) * (1 - share));
+        shown.current = text.length;
+        setView((was) => (was.solved === text && !was.scrambled && !was.rest ? was : { solved: text, scrambled: '', rest: '' }));
+      } else if (now - lastDraw > 40) {
+        // Redraw the scramble about 25 times a second, like the headline.
         lastDraw = now;
-        const eased = 1 - (1 - t) * (1 - t);
-        const len = Math.round(fromLen + (goal.length - fromLen) * eased);
-        const solvedCount = Math.min(len, Math.floor(goal.length * t));
-        shown.current = len;
-        setView({ solved: goal.slice(0, solvedCount), scrambled: noise(goal, solvedCount, len) });
+        if (through) {
+          // A band of other letters crosses the word; the name is left behind it.
+          const t = (passed - UNFOLD - HOLD) / CIPHER;
+          const len = Math.round(through.length + (goal.length - through.length) * t);
+          const solvedCount = Math.min(len, Math.floor(goal.length * t));
+          const front = Math.min(len, Math.max(solvedCount, Math.ceil(goal.length * Math.min(1, t * 1.7 + 0.14))));
+          shown.current = len;
+          setView({ solved: goal.slice(0, solvedCount), scrambled: noise(goal, solvedCount, front), rest: through.slice(front, len) });
+        } else {
+          const t = passed / duration;
+          const eased = 1 - (1 - t) * (1 - t);
+          const len = Math.round(fromLen + (goal.length - fromLen) * eased);
+          const solvedCount = Math.min(len, Math.floor(goal.length * t));
+          shown.current = len;
+          setView({ solved: goal.slice(0, solvedCount), scrambled: noise(goal, solvedCount, len), rest: '' });
+        }
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [open, full, short, reduced]);
+  }, [open, full, short, via, reduced]);
 
   return (
     <a
       href={href}
       target={target}
       aria-label={full}
+      onClick={onClick}
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       onFocus={() => setOpen(true)}
@@ -103,7 +165,8 @@ export function BrandReveal({
     >
       <span aria-hidden>
         {view.solved}
-        <span className="text-muted-foreground/70">{view.scrambled}</span>
+        <span className={noiseClassName}>{view.scrambled}</span>
+        {view.rest}
       </span>
     </a>
   );

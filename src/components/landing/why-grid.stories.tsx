@@ -37,7 +37,7 @@ export const Default = meta.story({
 
 /**
  * Below the fold it waits: the cards are unseen and the figure reads 0. Scrolled into view, the rule
- * draws, the words decipher themselves, the cards rise in turn and the figure counts up to 20.
+ * draws, the words and cards rise in turn and the figure counts up to 20.
  */
 export const ArrivesOnScroll = meta.story({
   decorators: [
@@ -60,19 +60,6 @@ export const ArrivesOnScroll = meta.story({
     await waitFor(() => expect(section).toHaveAttribute('data-in'));
     await waitFor(() => expect(getComputedStyle(cards[4]).opacity).toBe('1'), { timeout: 4000 });
     await waitFor(() => expect(figure).toHaveTextContent(/^20$/), { timeout: 4000 });
-    // The paragraph and the cards' words decipher themselves: in the end every letter is in place,
-    // and screen readers have the plain words all along. (Words that are off screen wait until
-    // they are seen, so only the paragraph and the cards, which are in view here, are checked.)
-    const paragraph = section.querySelector('p')!;
-    await expect(paragraph.querySelector('.sr-only')).toHaveTextContent(LANDING.why.text);
-    await waitFor(
-      () => {
-        const letters = [...section.querySelectorAll<HTMLElement>('p [data-cipher-text] [data-face]')];
-        expect(letters.length).toBeGreaterThan(200);
-        expect(letters.every((letter) => getComputedStyle(letter).opacity === '1')).toBe(true);
-      },
-      { timeout: 8000 },
-    );
   },
 });
 

@@ -28,9 +28,6 @@ export const Default = meta.story({
     await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(8);
     const title = canvas.getByRole('heading', { level: 2, name: 'Questions and Answers' });
     await expect(getComputedStyle(title).textAlign).toBe('center');
-    // The title deciphers itself for the eye; screen readers get the plain words once.
-    await expect(title.querySelector('[data-cipher-text]')).toHaveAttribute('aria-hidden', 'true');
-    await expect(title.querySelector('.sr-only')).toHaveTextContent('Questions and Answers');
     // The list is as far from the left edge as from the right.
     const list = canvasElement.querySelector('ul')!.getBoundingClientRect();
     await expect(Math.abs(list.left - (canvasElement.getBoundingClientRect().right - list.right))).toBeLessThan(2);
