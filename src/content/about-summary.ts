@@ -1,4 +1,5 @@
 import type { AboutArt, AboutSummaryProps } from '@/components/about-summary/about-summary';
+import type { HairlineName } from '@/components/about-summary/hairline-figure';
 
 import { ROLL_LOGOS } from './logos';
 
@@ -40,10 +41,31 @@ export const ABOUT_ART_NAMES = [
 ] as const;
 
 export type AboutArtName = (typeof ABOUT_ART_NAMES)[number];
-export type AboutArtSet = 'paper' | 'line';
+export type AboutArtSet = 'paper' | 'line' | 'hairline' | 'hairline-green';
 
-export const aboutArt = (set: AboutArtSet, name: AboutArtName): AboutArt =>
-  set === 'paper' ? { kind: 'image', src: PAPER[name] } : { kind: 'line', svg: LINE[name] };
+/**
+ * Ready-made Hairline figures (@lucasmarkes/hairline) that could stand for each idea. The first is
+ * the pick; the rest are alternatives shown on the Options Board. These are the library's own
+ * objects (a loupe, a terminal), not drawings of Justin's work.
+ */
+export const HAIRLINE_OPTIONS: Record<AboutArtName, HairlineName[]> = {
+  'hero-kit-of-parts': ['riffle', 'terrain'],
+  'design-systems': ['keyboard', 'stack'],
+  'design-web-platforms': ['exploded', 'laptop'],
+  'design-mobile-apps': ['phone'],
+  'design-new-products': ['settle', 'format'],
+  'process-1-understand': ['loupe', 'query', 'dish'],
+  'process-2-map': ['relay', 'hub'],
+  'process-3-system': ['rebuild', 'cabinet'],
+  'process-4-prototype': ['terminal', 'laptop'],
+  'process-5-handoff': ['branches', 'slow'],
+};
+
+export function aboutArt(set: AboutArtSet, name: AboutArtName): AboutArt {
+  if (set === 'paper') return { kind: 'image', src: PAPER[name] };
+  if (set === 'line') return { kind: 'line', svg: LINE[name] };
+  return { kind: 'figure', figure: HAIRLINE_OPTIONS[name][0], accent: set === 'hairline-green' };
+}
 
 /** Test images from the two directions that were not taken to a full set. */
 export const ABOUT_ART_OTHER_DIRECTIONS = byName(directionFiles);

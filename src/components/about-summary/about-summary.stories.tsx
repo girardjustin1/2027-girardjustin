@@ -121,11 +121,8 @@ export const ImageryDirections = meta.story({
               return (
                 <li key={name}>
                   <div className="aspect-[1024/688] overflow-hidden rounded-2xl bg-muted">
-                    {art.kind === 'image' ? (
-                      <img src={art.src} alt="" className="size-full object-cover" />
-                    ) : (
-                      <LineArt svg={art.svg} className="[--line-art-surface:var(--card)]" />
-                    )}
+                    {art.kind === 'image' && <img src={art.src} alt="" className="size-full object-cover" />}
+                    {art.kind === 'line' && <LineArt svg={art.svg} className="[--line-art-surface:var(--card)]" />}
                   </div>
                   <p className="mt-2 font-mono text-xs text-muted-foreground">{name}</p>
                 </li>

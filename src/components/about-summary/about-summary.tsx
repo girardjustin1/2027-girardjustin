@@ -4,10 +4,17 @@ import { LogoMark } from '@/components/logos/logo-mark';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
 
+import { HairlineFigure, type HairlineName } from './hairline-figure';
 import { LineArt } from './line-art';
 
-/** A picture for a card or a step: a still image, or a line icon that draws itself. Decorative. */
-export type AboutArt = { kind: 'image'; src: string } | { kind: 'line'; svg: string };
+/**
+ * A picture for a card or a step. Decorative.
+ * image: a still. line: an icon that draws itself. figure: an isometric figure that answers the pointer.
+ */
+export type AboutArt =
+  | { kind: 'image'; src: string }
+  | { kind: 'line'; svg: string }
+  | { kind: 'figure'; figure: HairlineName; accent?: boolean };
 
 export type AboutItem = { title: string; text: string; art?: AboutArt };
 
@@ -61,10 +68,13 @@ function Art({ art, className }: { art?: AboutArt; className?: string }) {
   if (!art) return null;
   return (
     <div className={cn('aspect-[1024/688] overflow-hidden rounded-[clamp(18px,2.2vw,32px)] bg-muted', className)}>
-      {art.kind === 'image' ? (
-        <img src={art.src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
-      ) : (
-        <LineArt svg={art.svg} className="[--line-art-surface:var(--card)]" />
+      {art.kind === 'image' && <img src={art.src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
+      {art.kind === 'line' && <LineArt svg={art.svg} className="[--line-art-surface:var(--card)]" />}
+      {art.kind === 'figure' && (
+        // Figures are 5:4: fit the height and centre, so nothing is cropped.
+        <div className="flex size-full items-center justify-center p-[3%]">
+          <HairlineFigure figure={art.figure} accent={art.accent} className="h-full w-auto" />
+        </div>
       )}
     </div>
   );
