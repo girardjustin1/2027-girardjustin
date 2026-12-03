@@ -7,10 +7,10 @@ import { LANDING } from '@/content/landing';
 import { BookingFooter } from './booking-footer';
 
 /**
- * The dark close of the page: a heading, one sentence and Justin's Cal.com booking calendar (the
- * same booking page girardjustin.com embeds), his email address as the call to action with his
- * profiles under it, then the footer line and links. The calendar loads from cal.com when the
- * section comes near the window.
+ * The dark close of the page, and its foot: a heading, one sentence and Justin's Cal.com booking
+ * calendar (the same booking page girardjustin.com embeds), then his email address in very large
+ * type and round buttons to his profiles. The calendar loads from cal.com when the section comes
+ * near the window. Layout reference for the email and buttons: outcrowd.io's footer.
  */
 const meta = preview.meta({
   title: 'Landing Page/Booking Footer',
@@ -26,32 +26,72 @@ const meta = preview.meta({
   ],
 });
 
-/** The calendar frame points at his booking page; under it, his email is the call to action, with four profiles. */
+/** The calendar frame points at his booking page; under it, his email in very large type and four round buttons. */
 export const Default = meta.story({
-  play: async ({ canvas }) => {
+  play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { name: 'Have a role in mind?' })).toBeVisible();
     await waitFor(() => expect(canvas.getByTitle('Booking calendar for a call with Justin Girard')).toHaveAttribute('src', expect.stringContaining('cal.com/girardjustin/30min')));
-    // The email is written out and opens a new message; there is no separate calendar button.
-    await expect(canvas.getByRole('link', { name: 'hello@girardjustin.com' })).toHaveAttribute('href', 'mailto:hello@girardjustin.com');
-    await expect(canvas.queryByRole('link', { name: 'Open the calendar' })).toBeNull();
-    const elsewhere = within(canvas.getByRole('list', { name: 'Elsewhere' }));
-    const profiles = elsewhere.getAllByRole('link');
-    await expect(profiles.map((link) => link.textContent)).toEqual(['LinkedIn', 'Instagram', 'X', 'GitHub']);
+    // The email is written out, very large, on one line, and opens a new message.
+    const email = canvas.getByRole('link', { name: 'hello@girardjustin.com' });
+    await expect(email).toHaveAttribute('href', 'mailto:hello@girardjustin.com');
+    await expect(parseFloat(getComputedStyle(email).fontSize)).toBeGreaterThan(56);
+    await expect(email.getBoundingClientRect().width).toBeLessThanOrEqual(canvasElement.getBoundingClientRect().width);
+    // Four profiles, each a round button named for its service, with the service's mark inside.
+    const profiles = within(canvas.getByRole('list', { name: 'Elsewhere' })).getAllByRole('link');
+    await expect(profiles.map((link) => link.getAttribute('aria-label'))).toEqual(['LinkedIn', 'Instagram', 'X', 'GitHub']);
     await expect(profiles.map((link) => link.getAttribute('href'))).toEqual([
       'https://www.linkedin.com/in/girardjustin/',
       'https://www.instagram.com/girardjustin',
       'https://x.com/girardjustin',
       'https://github.com/girardjustin1',
     ]);
-    for (const link of profiles) await expect(link).toHaveAttribute('target', '_blank');
+    for (const link of profiles) {
+      const box = link.getBoundingClientRect();
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link.querySelector('svg path')).not.toBeNull();
+      await expect(box.width).toBeGreaterThanOrEqual(64);
+      await expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+      await expect(parseFloat(getComputedStyle(link).borderTopLeftRadius)).toBeGreaterThanOrEqual(box.width / 2);
+    }
+    // Nothing follows: no footer line, no other links.
+    await expect(canvas.queryByRole('link', { name: 'Open the calendar' })).toBeNull();
+    await expect(canvas.queryByRole('link', { name: 'Work' })).toBeNull();
+    await expect(canvas.queryByRole('link', { name: 'Resume' })).toBeNull();
+    await expect(canvas.queryByText(/product designer in the Boston area/)).toBeNull();
   },
 });
 
-/** Without an email or profiles, the calendar is followed by the footer line alone. */
+/** Without an email or profiles, the calendar ends the page. */
 export const CalendarOnly = meta.story({
   args: { email: undefined, socials: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link', { name: /@/ })).toBeNull();
     await expect(canvas.queryByRole('list', { name: 'Elsewhere' })).toBeNull();
+  },
+});
+
+/** A profile without a mark shows the first letter of its name instead. */
+export const ProfileWithoutAMark = meta.story({
+  args: { socials: [{ label: 'Dribbble', href: 'https://dribbble.com/' }] },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'Dribbble' });
+    await expect(link).toHaveTextContent('D');
+    await expect(link.querySelector('svg')).toBeNull();
+  },
+});
+
+/** Phone width (390px): the address still sits on one line, sized to the width. */
+export const OnPhone = meta.story({
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const email = canvas.getByRole('link', { name: 'hello@girardjustin.com' });
+    await waitFor(() => expect(email.getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(email.getBoundingClientRect().width).toBeLessThanOrEqual(390);
   },
 });

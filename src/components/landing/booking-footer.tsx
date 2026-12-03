@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { SocialMark, type SocialName } from '@/components/logos/social-mark';
 import { cn } from '@/lib/utils';
 
-import { BODY, BODY_LARGE, CONTAINER, H2, pill } from './tokens';
+import { BODY_LARGE, CONTAINER, H2 } from './tokens';
 
 export type BookingFooterProps = {
   title: string;
@@ -12,22 +13,21 @@ export type BookingFooterProps = {
   calLink: string;
   /** Name for the embedded calendar, read by screen readers. */
   calTitle: string;
-  /** An address to write to, shown under the calendar as the call to action (a `mailto:` link). */
+  /** An address to write to, set very large under the calendar (a `mailto:` link). */
   email?: string;
-  /** Profiles elsewhere, in a row under the email. They open in a new tab. */
-  socials?: { label: string; href: string }[];
-  links?: { label: string; href: string }[];
-  note?: string;
+  /** Profiles elsewhere, as a row of large round buttons under the email. `icon` picks the mark; without one the label's first letter stands in. They open in a new tab. */
+  socials?: { label: string; href: string; icon?: SocialName }[];
   className?: string;
 };
 
 /**
- * The page's last section: a heading, one sentence and a booking calendar, then an email address
- * as the call to action with links to profiles elsewhere, then the footer links. The calendar is
- * Cal.com's own embed page in a frame, loaded only when the section comes near the window. Made
- * for a dark ground.
+ * The page's last section, and its foot: a heading, one sentence and a booking calendar, then an
+ * email address in very large type and a row of round buttons to profiles elsewhere. Nothing comes
+ * after it. The calendar is Cal.com's own embed page in a frame, loaded only when the section comes
+ * near the window. Made for a dark ground.
+ * Layout reference for the email and the buttons: the footer of outcrowd.io (seen Dec 3 2026).
  */
-export function BookingFooter({ title, titleId, text, calLink, calTitle, email, socials = [], links = [], note, className }: BookingFooterProps) {
+export function BookingFooter({ title, titleId, text, calLink, calTitle, email, socials = [], className }: BookingFooterProps) {
   const frame = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver there is nothing to wait for: load the calendar at once.
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
@@ -43,7 +43,7 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, email, 
   const page = `https://cal.com/${calLink}`;
   return (
     <footer className={className}>
-      <section aria-labelledby={titleId} className={cn(CONTAINER, 'pt-[clamp(56px,8vw,128px)] pb-[clamp(40px,5vw,80px)] text-center')}>
+      <section aria-labelledby={titleId} className={cn(CONTAINER, 'pt-[clamp(56px,8vw,128px)] pb-[clamp(56px,7vw,112px)] text-center')}>
         <h2 id={titleId} className={H2}>
           {title}
         </h2>
@@ -52,38 +52,36 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, email, 
           {near ? <iframe src={`${page}?embed=true&theme=dark&layout=month_view`} title={calTitle} loading="lazy" className="size-full border-0" /> : null}
         </div>
         {email && (
-          <p className="m-0 mt-[clamp(28px,3.5vw,48px)]">
-            <a href={`mailto:${email}`} className={cn(pill(true), 'text-[clamp(16px,1.5vw,22px)]')}>
+          <p className="m-0 mt-[clamp(56px,8vw,128px)]">
+            <a
+              href={`mailto:${email}`}
+              // As large as the width allows: the address never wraps, so its size follows the window.
+              className="inline-block max-w-full rounded-md font-heading text-[clamp(24px,7.4vw,128px)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap underline-offset-[0.12em] outline-offset-8 hover:underline"
+            >
               {email}
             </a>
           </p>
         )}
         {socials.length > 0 && (
-          <ul aria-label="Elsewhere" className="m-0 mt-[clamp(20px,2.4vw,32px)] flex list-none flex-wrap justify-center gap-x-[clamp(20px,3vw,40px)] gap-y-2 p-0 text-[clamp(13px,1.05vw,15px)] font-medium tracking-[0.08em] uppercase">
+          <ul aria-label="Elsewhere" className="m-0 mt-[clamp(28px,3.6vw,56px)] flex list-none flex-wrap justify-center gap-[clamp(10px,1.2vw,18px)] p-0">
             {socials.map((social) => (
               <li key={social.href}>
-                <a href={social.href} target="_blank" rel="noreferrer" className="rounded-sm text-foreground/70 underline-offset-4 outline-offset-4 transition-colors hover:text-foreground hover:underline">
-                  {social.label}
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={social.label}
+                  // The button answers the pointer itself, so the cursor follower stays a dot and leaves the mark in view.
+                  data-cursor="dot"
+                  className="flex size-[clamp(64px,7.6vw,116px)] items-center justify-center rounded-full bg-foreground/10 text-foreground outline-offset-4 transition-colors duration-300 hover:bg-foreground hover:text-background"
+                >
+                  {social.icon ? <SocialMark name={social.icon} className="size-[36%]" /> : <span className="text-[clamp(20px,2.4vw,36px)] font-medium">{social.label.slice(0, 1)}</span>}
                 </a>
               </li>
             ))}
           </ul>
         )}
       </section>
-      <div className={cn(CONTAINER, 'flex flex-wrap items-center justify-between gap-x-10 gap-y-4 border-t border-foreground/15 py-[clamp(24px,3vw,40px)]')}>
-        {note && <p className={cn(BODY, 'm-0 max-w-[46ch] text-foreground/60')}>{note}</p>}
-        {links.length > 0 && (
-          <ul className="m-0 flex list-none flex-wrap gap-x-8 gap-y-2 p-0">
-            {links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
     </footer>
   );
 }

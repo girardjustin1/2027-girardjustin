@@ -239,15 +239,10 @@ export const LANDING: LandingPageProps = {
     // Justin's public contact address and profiles, as he gave them on Dec 3 2026 for this spot.
     email: 'hello@girardjustin.com',
     socials: [
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
-      { label: 'Instagram', href: 'https://www.instagram.com/girardjustin' },
-      { label: 'X', href: 'https://x.com/girardjustin' },
-      { label: 'GitHub', href: 'https://github.com/girardjustin1' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/', icon: 'linkedin' },
+      { label: 'Instagram', href: 'https://www.instagram.com/girardjustin', icon: 'instagram' },
+      { label: 'X', href: 'https://x.com/girardjustin', icon: 'x' },
+      { label: 'GitHub', href: 'https://github.com/girardjustin1', icon: 'github' },
     ],
-    links: [
-      { label: 'Work', href: '#/work' },
-      { label: 'Resume', href: '#/showcase/resume' },
-    ],
-    note: HOME_DRAFT.footer,
   },
 };
