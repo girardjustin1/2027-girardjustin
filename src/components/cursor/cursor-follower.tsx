@@ -158,7 +158,8 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
         // An avatar does not fly home. Once its place is in view and has stopped moving (the headline
         // rises on load), the dot goes out where it is and the avatar slides out at its place.
         const key = `${Math.round(box.left + window.scrollX)},${Math.round(box.top + window.scrollY)},${Math.round(box.width)}`;
-        if (key !== stoodKey) {
+        // A home marked `data-cursor-wait` is not ready for its avatar yet (its headline is still arriving).
+        if (key !== stoodKey || home?.hasAttribute('data-cursor-wait')) {
           stoodKey = key;
           stoodAt = now;
         }

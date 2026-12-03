@@ -62,6 +62,8 @@ export const LANDING: LandingPageProps = {
     ],
     meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
     headline: 'Product Designer',
+    // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
+    reveal: 'cipher',
     // The headline's full stop: the avatar Justin made with bot-avatars (MIT), with his settings as
     // given on Dec 3 2026. Only the size differs: it follows the headline (his was 114px) so it fits
     // at any window width.

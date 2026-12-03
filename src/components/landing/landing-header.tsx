@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
+import CipherReveal from '@/components/react-bits/cipher-reveal';
 import { cn } from '@/lib/utils';
 
 import { BODY_LARGE, CONTAINER, LABEL, LEAD, pill } from './tokens';
@@ -24,6 +25,12 @@ export type LandingHeaderProps = {
    * needs a little drop for the figure itself to stand on the line. Default 0.
    */
   stopDrop?: number;
+  /**
+   * How the headline arrives on load. `rise`: each word rises out of a mask. `cipher`: the letters
+   * come in left to right as a flicker of other letters that settles into the word, one word after
+   * the other. Either way the full stop comes last. Default `rise`.
+   */
+  reveal?: 'rise' | 'cipher';
   photo?: { src: string; alt: string; position?: string };
   caption?: string;
   /** Beside the photo: a short line and a sentence or two. */
@@ -32,20 +39,29 @@ export type LandingHeaderProps = {
   className?: string;
 };
 
+/** Deciphering: seconds one word takes, and the gap between one word beginning and the next (ms). */
+const CIPHER_TIME = 1.15;
+const CIPHER_GAP = 420;
+
 /**
  * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
  * condensed face filling the width (one word per line, a black full stop at the end), then a small
- * photo with a caption and a statement beside it. The headline rises into place on load.
+ * photo with a caption and a statement beside it. The headline rises into place on load, or
+ * deciphers itself (`reveal`); the full stop waits for it (the cursor follower holds an avatar back
+ * while the stop is marked `data-cursor-wait`).
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, caption, statement, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   const box = useRef<HTMLHeadingElement>(null);
   const [size, setSize] = useState(0);
+  const cipher = reveal === 'cipher';
   const [risen, setRisen] = useState(false);
   /** The words rise out of a mask; once they are up the mask comes off, so a full stop that moves is not cut by it. */
   const [settled, setSettled] = useState(false);
+  /** Deciphering: how many words have begun. They wait for the headline's font, then go one after the other. */
+  const [begun, setBegun] = useState(0);
 
   // Fit the widest word to the width: measured at 100px, then scaled.
   useLayoutEffect(() => {
@@ -68,13 +84,40 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
   }, [headline]);
 
   useEffect(() => {
+    if (cipher) return;
     const id = requestAnimationFrame(() => setRisen(true));
     const done = window.setTimeout(() => setSettled(true), 1100 + words.length * 110 + 100);
     return () => {
       cancelAnimationFrame(id);
       window.clearTimeout(done);
     };
-  }, [words.length]);
+  }, [cipher, words.length]);
+
+  useEffect(() => {
+    if (!cipher) return;
+    // With reduced motion the words are simply there.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setBegun(words.length);
+      setSettled(true);
+      return;
+    }
+    const timers: number[] = [];
+    let live = true;
+    const start = () => {
+      if (!live || timers.length) return;
+      words.forEach((_, i) => timers.push(window.setTimeout(() => setBegun(i + 1), i * CIPHER_GAP)));
+      // The last word reports when it is done; this is only in case it cannot.
+      timers.push(window.setTimeout(() => setSettled(true), (words.length - 1) * CIPHER_GAP + CIPHER_TIME * 1000 + 600));
+    };
+    // Wait for the headline's own font, but not for long.
+    const late = window.setTimeout(start, 900);
+    document.fonts?.ready.then(() => requestAnimationFrame(start)).catch(() => {});
+    return () => {
+      live = false;
+      window.clearTimeout(late);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [cipher, words.length]);
 
   return (
     <div className={className}>
@@ -112,13 +155,37 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
           style={{ fontSize: size || undefined, visibility: size ? undefined : 'hidden' }}
         >
           {words.map((word, i) => (
-            // Each word sits in a mask and rises out of it, one after the other.
-            <span key={word + i} aria-hidden="true" className={cn('block pt-[0.06em]', !settled && 'overflow-hidden')}>
+            // Each word sits in a mask and rises out of it, one after the other. Deciphering, it stays put.
+            <span key={word + i} aria-hidden="true" className={cn('block pt-[0.06em]', !settled && !cipher && 'overflow-hidden')}>
               <span
-                className="block w-fit whitespace-nowrap transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
-                style={{ transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
+                className={cn('block w-fit whitespace-nowrap', !cipher && 'transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none')}
+                style={cipher ? undefined : { transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
               >
-                {word}
+                {!cipher ? (
+                  word
+                ) : begun > i ? (
+                  // Given in capitals, as it is drawn, so the letters that stand in are capitals of the same width.
+                  <CipherReveal
+                    text={word.toUpperCase()}
+                    fontSize="inherit"
+                    fontWeight={400}
+                    letterSpacing="inherit"
+                    lineHeight={0.86}
+                    align="left"
+                    trigger="mount"
+                    from="blank"
+                    order="left"
+                    duration={CIPHER_TIME}
+                    scramble={0.5}
+                    rate={18}
+                    scrambleOpacity={0.5}
+                    hover="none"
+                    onComplete={i === words.length - 1 ? () => setSettled(true) : undefined}
+                  />
+                ) : (
+                  // Not begun yet: the word holds its place, unseen.
+                  <span className="invisible">{word}</span>
+                )}
                 {/* The full stop. It is the cursor dot's home: where a pointer is in use the cursor follower
                     draws it (the dot, or the avatar it was given) and takes it along when the page scrolls
                     on, so this one steps aside. Without a follower this is what shows. */}
@@ -126,7 +193,14 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
                   // An inline block with nothing in the flow stands with its bottom edge on the baseline.
                   <span
                     data-cursor-home={stop ? 'avatar' : ''}
-                    className={cn('relative ml-[0.03em] inline-block align-baseline data-[cursor-taken]:invisible', !stop && 'rounded-full bg-foreground')}
+                    // Until the headline has arrived the full stop holds back (an avatar waits for this to go).
+                    data-cursor-wait={settled ? undefined : ''}
+                    className={cn(
+                      'relative ml-[0.03em] inline-block align-baseline data-[cursor-taken]:invisible',
+                      !stop && 'rounded-full bg-foreground',
+                      cipher && 'transition-opacity duration-500 motion-reduce:transition-none',
+                      cipher && !settled && 'opacity-0',
+                    )}
                     style={{ width: `${stopSize}em`, height: `${stopSize}em`, top: stopDrop ? `${stopSize * stopDrop}em` : undefined }}
                   >
                     {stop ? <span className="absolute inset-0 flex items-center justify-center">{stop}</span> : null}
