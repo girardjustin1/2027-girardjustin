@@ -47,7 +47,9 @@ export const ProjectCardGrows = meta.story({
     const cards = within(work).getAllByRole('link');
     await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(0));
     const before = cards.map((card) => card.getBoundingClientRect().width);
-    await userEvent.hover(cards[1]);
+    // The row reads where the pointer is, so the pointer goes to the middle of the card.
+    const box = cards[1].getBoundingClientRect();
+    await userEvent.pointer({ target: cards[1], coords: { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 } });
     await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(before[1] * 2), { timeout: 3000 });
     await expect(cards[0].getBoundingClientRect().width).toBeLessThan(before[0] * 0.85);
     await expect(within(cards[1]).getByText('Pet Insurance')).toBeInTheDocument();

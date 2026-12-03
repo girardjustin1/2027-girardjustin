@@ -1,4 +1,4 @@
-import { expect, fireEvent, waitFor } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -106,9 +106,6 @@ export const KeyboardFocus = meta.story({
     const before = first.getBoundingClientRect().width;
     await userEvent.tab();
     await expect(first).toHaveFocus();
-    // A window that is not the focused one (a test run in a background tab) gets no focus event from
-    // the browser: send the one it left out.
-    if (!document.hasFocus()) await fireEvent.focusIn(first);
     await waitFor(() => expect(first.getBoundingClientRect().width).toBeGreaterThan(before * 2), { timeout: 3000 });
     await waitFor(() => expect(canvas.getByText(ITEMS[0].name).parentElement).toHaveStyle({ opacity: '1' }));
   },

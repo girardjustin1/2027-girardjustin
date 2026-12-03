@@ -1,4 +1,4 @@
-import { expect, userEvent, waitFor } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -23,7 +23,10 @@ const meta = preview.meta({
 export const Home = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /Justin Girard, Product Designer/ })).toBeVisible();
-    await expect(canvas.getAllByRole('button', { name: /picture 1 of/, hidden: true })).toHaveLength(7);
+    // Every project's pictures wait folded under its cover, hidden from screen readers until it opens.
+    const folded = canvas.getAllByLabelText(/picture 1 of/);
+    await expect(folded).toHaveLength(7);
+    for (const picture of folded) await expect(picture).toHaveAttribute('aria-hidden', 'true');
     // The covers rise in on load, so the first one takes a moment to show.
     await waitFor(() => expect(canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ })).toBeVisible());
   },
@@ -39,15 +42,40 @@ export const Project = meta.story({
   },
 });
 
-/** "Outcomes" opens the rest of the panel over the blurred mosaic. */
+/**
+ * One large button under the pictures opens the project's details: a dark sheet with the name, the
+ * area and dates, the cover and every section. Escape closes it and the button has the keyboard again.
+ */
 export const ProjectDetails = meta.story({
   args: { initial: { project: 0 } },
   play: async ({ canvas }) => {
-    const toggle = canvas.getByRole('button', { name: 'Outcomes' });
-    await userEvent.click(toggle);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    await waitFor(() => expect(canvas.getByRole('heading', { name: 'Engagement' })).toBeVisible());
-    await expect(canvas.getByText('Freelance Product Designer')).toBeVisible();
+    const project = LEGACY_SHOWCASE.projects[0];
+    const button = canvas.getByRole('button', { name: 'Project Details' });
+    await expect(button).toHaveAttribute('aria-haspopup', 'dialog');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+
+    await userEvent.click(button);
+    const sheet = await canvas.findByRole('dialog', { name: `${project.name}: Project Details` });
+    await waitFor(() => expect(sheet).toBeVisible());
+    await expect(sheet).toHaveFocus();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(within(sheet).getByRole('heading', { level: 2, name: project.name })).toBeVisible();
+    await expect(within(sheet).getByText('Area:').nextElementSibling).toHaveTextContent(project.category);
+    await expect(within(sheet).getByText('When:').nextElementSibling).toHaveTextContent(project.years!);
+    await expect(within(sheet).getByRole('img', { name: project.cover.alt })).toBeVisible();
+    for (const section of project.sections) {
+      await expect(within(sheet).getByRole('heading', { level: 3, name: section.label })).toBeVisible();
+      await expect(within(sheet).getByText(section.kind === 'pills' ? section.items.join(' · ') : section.items[0])).toBeVisible();
+    }
+    // The pictures stay behind the sheet, out of reach.
+    await expect(canvas.queryByRole('button', { name: new RegExp(`^${project.name}, picture`) })).toBeNull();
+
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
+    await waitFor(() => expect(button).toHaveFocus());
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.getAllByRole('button', { name: new RegExp(`^${project.name}, picture`) })).toHaveLength(project.shots.length);
   },
 });
 

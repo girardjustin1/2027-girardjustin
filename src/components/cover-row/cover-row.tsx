@@ -130,7 +130,11 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
               href={item.href}
               data-cover-id={item.id}
               data-cursor="arrow"
-              onFocus={() => hover.set(i)}
+              onFocus={(e) => {
+                // Reached with the keyboard only: focus that comes from a click, or is handed back
+                // from code, must not leave the card grown.
+                if (e.currentTarget.matches(':focus-visible')) hover.set(i);
+              }}
               onBlur={() => hover.release(i)}
               className="group relative block overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
               style={{ height: card / ASPECT, borderRadius: Math.min(56, card * 0.18), visibility: hiddenId === item.id ? 'hidden' : undefined }}

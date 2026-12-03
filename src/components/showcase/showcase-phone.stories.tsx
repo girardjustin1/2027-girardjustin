@@ -41,6 +41,6 @@ export const DeepLinkOnPhone = meta.story({
   decorators: [phone],
   play: async ({ canvas, args }) => {
     await waitFor(() => expect(canvas.getByRole('button', { name: /^Tablelist, picture 1 of 12/ })).toHaveAttribute('aria-current', 'true'));
-    await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'tablelist', shot: 1, overlay: null }, 'replace');
+    await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'tablelist', shot: 1, overlay: null, details: false }, 'replace');
   },
 });

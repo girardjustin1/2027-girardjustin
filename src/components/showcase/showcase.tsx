@@ -619,7 +619,7 @@ export function Showcase({
     if (followed.current === locKey) return;
     followed.current = locKey;
     if (!hasLocation) return;
-    const echo = echoes.current.lastIndexOf(`${locProject}/${locShot}/${locOverlay}`);
+    const echo = echoes.current.lastIndexOf(`${locProject}/${locShot}/${locOverlay}/${locDetails}`);
     if (echo >= 0) {
       echoes.current.splice(0, echo + 1);
       return;
@@ -704,7 +704,8 @@ export function Showcase({
   }, [project, ready]);
 
   // The details sheet takes the keyboard when it opens and gives it back to its button when it closes.
-  const sheetWas = useRef(details);
+  // (An address that leads straight to the details counts as opening them: the sheet takes the keyboard then too.)
+  const sheetWas = useRef(false);
   useEffect(() => {
     if (!ready || sheetWas.current === details) return;
     sheetWas.current = details;
@@ -1190,6 +1191,8 @@ export function Showcase({
       {/* Top bar */}
       <nav
         aria-label="Primary"
+        // The details sheet is a dialog over everything: what lies behind it is out of reach meanwhile.
+        inert={details}
         className="pointer-events-none absolute inset-x-4 top-4 z-40 grid grid-cols-[1fr_auto_1fr] items-start text-[15px] leading-[21px]"
         // Over a page the bar belongs to About and Resume only: a project is shown without it.
         style={external ? { opacity: barUp ? 1 : 0, visibility: barUp ? 'visible' : 'hidden', transition: `opacity ${fade}ms ease, visibility 0ms linear ${barUp ? 0 : fade}ms` } : undefined}
@@ -1319,7 +1322,11 @@ export function Showcase({
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
                   data-cursor="arrow"
-                  onFocus={() => hover.set(i)}
+                  onFocus={(e) => {
+                    // Reached with the keyboard only: focus that comes from a click, or is handed back
+                    // from code when a project closes, must not leave the card grown.
+                    if (e.currentTarget.matches(':focus-visible')) hover.set(i);
+                  }}
                   onBlur={() => hover.release(i)}
                   className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
                   style={{ '--cover-i': i } as CSSProperties}

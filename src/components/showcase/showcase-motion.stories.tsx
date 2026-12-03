@@ -16,6 +16,9 @@ const meta = preview.meta({
   args: LEGACY_SHOWCASE,
 });
 
+/** True once a cover has risen in: the entrance animation eases out, so its last frames sit a hair under 1. */
+const risen = (cover: Element) => parseFloat(getComputedStyle(cover).opacity) > 0.99;
+
 /**
  * A cover's name sits on a pill at the foot of the card. It is hidden until the cover is hovered or
  * reached with the keyboard (checked here with focus); on touch screens and phones it always shows.
@@ -24,14 +27,17 @@ export const CoverNameOnHover = meta.story({
   play: async ({ canvas }) => {
     const cover = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
     const pill = within(cover).getByText('Fusion Worldwide').parentElement!;
-    await waitFor(() => expect(getComputedStyle(cover).opacity).toBe('1'));
+    await waitFor(() => expect(risen(cover)).toBe(true), { timeout: 3000 });
     await expect(getComputedStyle(pill).opacity).toBe('0');
+    const before = cover.getBoundingClientRect().width;
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await userEvent.tab();
     await expect(cover).toHaveFocus();
-    await waitFor(() => expect(getComputedStyle(pill).opacity).toBe('1'));
+    await waitFor(() => expect(parseFloat(getComputedStyle(pill).opacity)).toBeGreaterThan(0.99));
+    // The focused cover grows wide, the same as under the pointer.
+    await waitFor(() => expect(cover.getBoundingClientRect().width).toBeGreaterThan(before * 2), { timeout: 3000 });
   },
 });
 
@@ -44,7 +50,7 @@ export const CoverGrowsOnHover = meta.story({
   play: async ({ canvas }) => {
     const cover = canvas.getByRole('img', { name: /Printed mailer box/ }).closest('button')!;
     const first = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
-    await waitFor(() => expect(getComputedStyle(cover).opacity).toBe('1'));
+    await waitFor(() => expect(risen(cover)).toBe(true), { timeout: 3000 });
     const before = cover.getBoundingClientRect().width;
     const firstBefore = first.getBoundingClientRect().width;
     await userEvent.hover(cover);
@@ -66,7 +72,7 @@ export const PointerPassingThrough = meta.story({
     const covers = [/Angled collage of Fusion Worldwide/, /Printed mailer box/].map(
       (name) => canvas.getByRole('img', { name }).closest('button')!,
     );
-    await waitFor(() => expect(getComputedStyle(covers[0]).opacity).toBe('1'));
+    await waitFor(() => expect(covers.every(risen)).toBe(true), { timeout: 3000 });
     const before = covers.map((el) => el.getBoundingClientRect().width);
     // Across two covers and off again, well inside the wait.
     await userEvent.hover(covers[0]);
@@ -98,19 +104,28 @@ export const SecondRowScrollsDown = meta.story({
     const before = box(4).top;
     scroller.scrollTop = 200;
     await waitFor(() => expect(box(4).top).toBeLessThan(before - 100));
-    const picture = canvas.getAllByRole('button', { name: /^Placeholder, picture/, hidden: true })[0];
+    // Folded pictures are hidden from screen readers, so they are found by their label, not by role.
+    const picture = canvas.getAllByLabelText(/^Placeholder, picture/)[0];
     await waitFor(() => expect(new DOMMatrixReadOnly(getComputedStyle(picture.parentElement!).transform).m42).toBeLessThan(-100));
   },
 });
 
-/** Opening a cover sends its pictures out into the mosaic, with the outcomes underneath. */
+/** Opening a cover sends its pictures out into the mosaic, with the Project Details button underneath. */
 export const ProjectOpens = meta.story({
   play: async ({ canvas }) => {
     const cover = canvas.getByRole('img', { name: /Pawlicy Advisor comparison|Printed mailer box/ });
     await userEvent.click(cover);
-    await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible());
-    await expect(canvas.getByText('Raised conversion from 9% to 22%')).toBeVisible();
-    await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
+    const panel = await canvas.findByRole('region', { name: 'Pawlicy Advisor details' });
+    await waitFor(() => expect(panel).toBeVisible());
+    const button = within(panel).getByRole('button', { name: 'Project Details' });
+    await waitFor(() => expect(button).toBeVisible());
+    // Keyboard users land on the button; the details sheet stays shut until it is pressed.
+    await expect(button).toHaveFocus();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    const pictures = canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ });
+    await expect(pictures).toHaveLength(13);
+    for (const picture of pictures) await expect(picture).toBeVisible();
   },
 });
 
@@ -124,6 +139,10 @@ export const ClosesBackUnderTheCover = meta.story({
     // Pawlicy Advisor's cover is its eighth picture.
     const coverPicture = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 8 of 13/ });
     const another = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 2 of 13/ });
+    // The Showcase starts in place without motion and moves from its second frame on: closing before
+    // that would be instant, so let it settle first.
+    await waitFor(() => expect(coverPicture.getBoundingClientRect().width).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 150));
     await userEvent.keyboard('{Escape}');
     await new Promise((resolve) => setTimeout(resolve, 300));
     await expect(getComputedStyle(coverPicture).opacity).toBe('1');
@@ -176,15 +195,28 @@ export const FilmstripFollowsTheWheel = meta.story({
   },
 });
 
-/** In the mosaic one scroll gesture moves one project, however long the gesture runs on. */
-export const OneProjectPerScroll = meta.story({
+/**
+ * In the mosaic the wheel and the arrow keys move nothing. Nothing leads from one project straight to
+ * the next: a project is left the way it was entered.
+ */
+export const WheelStaysInTheProject = meta.story({
   args: { initial: { project: 1 } },
   play: async ({ canvas }) => {
     const panel = canvas.getByRole('region', { name: 'Pawlicy Advisor details' });
     for (let i = 0; i < 12; i++) await fireEvent.wheel(panel, { deltaY: 60 });
-    await waitFor(() => expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible());
+    await userEvent.keyboard('{ArrowRight}{ArrowDown}');
     await new Promise((resolve) => setTimeout(resolve, 700));
-    await expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible();
+    // Still on the same project, with all of its pictures in view and none picked out.
+    await expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Project Details' })).toBeVisible();
+    const pictures = canvas.getAllByRole('button', { name: /, picture \d+ of / });
+    await expect(pictures).toHaveLength(13);
+    for (const picture of pictures) {
+      await expect(picture).toHaveAccessibleName(/^Pawlicy Advisor, picture/);
+      await expect(picture).not.toHaveAttribute('aria-current');
+    }
+    // There is no row of dots to jump to another project.
+    await expect(canvas.queryAllByLabelText(/^Go to /)).toHaveLength(0);
   },
 });
 
@@ -256,7 +288,8 @@ function PageWithACard() {
  * Over a page (how the landing page uses it): the Showcase has no covers of its own. A project's
  * pictures fly out of the card on the page underneath and fold back onto it, and the page shows
  * through while they do. When they have landed, the Showcase is taken away and the card is back.
- * A project here has no top bar: a small button in the corner (or Escape) closes it.
+ * A project here has no top bar. A click on the empty ground (or Escape) closes it; the small close
+ * button in the corner is for touch and the keyboard, so with a mouse it stays out of sight.
  */
 export const OpensOverAPage = meta.story({
   parameters: { controls: { disable: true } },
@@ -266,13 +299,107 @@ export const OpensOverAPage = meta.story({
     await userEvent.click(card);
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible(), { timeout: 4000 });
     await expect(getComputedStyle(card).visibility).toBe('hidden');
-    // Over a page a project has no top bar, only a close button.
+    await expect(canvas.getByRole('button', { name: 'Project Details' })).toBeVisible();
+    await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    // Over a page a project has no top bar.
     await expect(canvas.queryByRole('navigation', { name: 'Primary' })).toBeNull();
+    // The close button is there for touch and the keyboard; with a mouse it is not shown.
     const close = canvas.getByRole('button', { name: 'Close Pawlicy Advisor' });
-    await expect(close).toBeVisible();
-    await userEvent.click(close);
+    if (window.matchMedia('(hover: none)').matches) await expect(close).toBeVisible();
+    else await expect(close).not.toBeVisible();
+    // A click on the empty ground steps back out.
+    const ground = canvas.getByRole('button', { name: 'Back' });
+    await expect(ground).toHaveAttribute('data-cursor', 'close');
+    await userEvent.click(ground);
     // The pictures fold back, then the Showcase goes and the card returns.
-    await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).toBeNull(), { timeout: 5000 });
-    await expect(getComputedStyle(card).visibility).toBe('visible');
+    await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).toBeNull());
+    await waitFor(() => expect(getComputedStyle(card).visibility).toBe('visible'), { timeout: 5000 });
+    await expect(canvas.queryByRole('button', { name: 'Back' })).toBeNull();
+    await expect(canvas.queryByLabelText(/^Pawlicy Advisor, picture/)).toBeNull();
+  },
+});
+
+/**
+ * In a project's mosaic the empty ground is one large "Back" button. The cursor follower reads its
+ * hint and shows a cross there: a click closes the project.
+ */
+export const MosaicCursorHint = meta.story({
+  args: { initial: { project: 3 } },
+  play: async ({ canvas }) => {
+    const ground = canvas.getByRole('button', { name: 'Back' });
+    await expect(ground).toHaveAttribute('data-cursor', 'close');
+    // No picture is in view, so there is nothing to step through.
+    await expect(canvas.queryByRole('button', { name: 'Previous picture' })).toBeNull();
+    await expect(canvas.queryByRole('button', { name: 'Next picture' })).toBeNull();
+    await userEvent.click(ground);
+    await waitFor(() => expect(canvas.queryByRole('region', { name: 'TowerIQ details' })).toBeNull());
+  },
+});
+
+/**
+ * With one picture in view the hints change. The band the row of pictures takes is two halves, lying
+ * over the pictures: the left half steps to the picture before (an arrow left), the right half to the
+ * one after (an arrow right). Above and below the band the ground steps back to the mosaic (a
+ * returning arrow). At the first picture the left half does nothing, so quick clicks never fall out
+ * of the row.
+ */
+export const FilmstripCursorHints = meta.story({
+  args: { initial: { project: 0, shot: 4 } },
+  play: async ({ canvas }) => {
+    const picture = (n: number) => canvas.getByRole('button', { name: new RegExp(`picture ${n} of 12`) });
+    const ground = canvas.getByRole('button', { name: 'Back' });
+    const previous = () => canvas.getByRole('button', { name: 'Previous picture' });
+    const next = () => canvas.getByRole('button', { name: 'Next picture' });
+    await expect(picture(5)).toHaveAttribute('aria-current', 'true');
+    await expect(ground).toHaveAttribute('data-cursor', 'back');
+    await expect(previous()).toHaveAttribute('data-cursor', 'left');
+    await expect(previous()).toHaveAttribute('aria-disabled', 'false');
+    await expect(next()).toHaveAttribute('data-cursor', 'right');
+    await expect(next()).toHaveAttribute('aria-disabled', 'false');
+    // Over a picture the sign is drawn solid.
+    await expect(previous()).toHaveAttribute('data-cursor-solid');
+    await expect(next()).toHaveAttribute('data-cursor-solid');
+
+    // Each half is half the screen wide and as tall as the row, and lies over the pictures.
+    const whole = ground.getBoundingClientRect();
+    const left = previous().getBoundingClientRect();
+    const right = next().getBoundingClientRect();
+    const inView = picture(5).getBoundingClientRect();
+    await expect(Math.abs(left.width - whole.width / 2)).toBeLessThan(1);
+    await expect(Math.abs(right.width - whole.width / 2)).toBeLessThan(1);
+    await expect(Math.abs(left.left - whole.left)).toBeLessThan(1);
+    await expect(Math.abs(right.left - (whole.left + whole.width / 2))).toBeLessThan(1);
+    await expect(right.top).toBe(left.top);
+    await expect(right.height).toBe(left.height);
+    await expect(left.top).toBeLessThanOrEqual(inView.top + 1);
+    await expect(left.bottom).toBeGreaterThanOrEqual(inView.bottom - 1);
+    // A click on the picture in view lands on a half, not on the picture.
+    const middle = { x: whole.left + whole.width / 2, y: inView.top + inView.height / 2 };
+    await expect(document.elementFromPoint(middle.x - 10, middle.y)).toBe(previous());
+    await expect(document.elementFromPoint(middle.x + 10, middle.y)).toBe(next());
+    // The pictures themselves give no hint of their own.
+    for (const n of [4, 5, 6]) await expect(picture(n)).toHaveAttribute('data-cursor', 'dot');
+
+    // The right half steps one picture on.
+    await userEvent.click(next());
+    await waitFor(() => expect(picture(6)).toHaveAttribute('aria-current', 'true'));
+    await expect(picture(5)).not.toHaveAttribute('aria-current');
+
+    // Back to the first picture, one step per click.
+    for (let n = 5; n >= 1; n--) {
+      await userEvent.click(previous());
+      await waitFor(() => expect(picture(n)).toHaveAttribute('aria-current', 'true'));
+    }
+    await expect(previous()).toHaveAttribute('aria-disabled', 'true');
+    await expect(previous()).toHaveAttribute('data-cursor', 'dot');
+    await expect(next()).toHaveAttribute('data-cursor', 'right');
+
+    // At the end of the row that half does nothing: same picture, and the row stays open.
+    await userEvent.click(previous());
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(picture(1)).toHaveAttribute('aria-current', 'true');
+    await expect(ground).toHaveAttribute('data-cursor', 'back');
+    await expect(next()).toBeInTheDocument();
   },
 });
