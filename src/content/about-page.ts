@@ -123,10 +123,9 @@ export const ABOUT_PAGE: AboutPageProps = {
   ],
   experience: {
     title: "Experience",
-    // The deck's line for this section ("Where I've worked, most recent first. Open a role for the detail.")
-    // no longer fits: the roles are a timeline with nothing to open, and EventPipe is first by Justin's
-    // choice. Left out until the Copywriter Agent sends another.
-    text: undefined,
+    // The deck's second line for this section (section E), written after the roles became a timeline with
+    // EventPipe first: it says nothing about the order of the rows.
+    text: "Contract design work today. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
     skills: JUSTIN_RESUME.skills && { label: 'Skills and tools', items: JUSTIN_RESUME.skills },
     education: JUSTIN_RESUME.education && { label: 'Education', items: JUSTIN_RESUME.education },
