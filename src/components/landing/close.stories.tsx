@@ -34,6 +34,19 @@ export const Default = meta.story({
   },
 });
 
+/**
+ * The row under the pointer takes a faint grey wash (the grey of the round buttons at the foot of
+ * the page). A test cannot put a real pointer on the row, so this checks only that the row carries
+ * the rule for it and is clear at rest; move the pointer over a row here to see it.
+ */
+export const RowUnderThePointer = meta.story({
+  play: async ({ canvas }) => {
+    const row = canvas.getByRole('button', { name: 'Do you design in code?' }).closest('li')!;
+    await expect(row).toHaveClass('hover:bg-foreground/10');
+    await expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  },
+});
+
 /** A question opens its answer; opening another leaves the first open. */
 export const OpenAnAnswer = meta.story({
   play: async ({ canvas, userEvent }) => {

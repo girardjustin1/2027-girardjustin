@@ -81,7 +81,7 @@ export const Default = meta.story({
   },
 });
 
-/** A card fades up once when it comes into view, and takes up the same room before and after. */
+/** A card fades up once when it comes into view and its picture draws itself in, once; it takes up the same room before and after. */
 export const CardsFadeUp = meta.story({
   decorators: [
     (Story) => (
@@ -106,11 +106,12 @@ export const CardsFadeUp = meta.story({
     await waitFor(() => expect(Number(getComputedStyle(cards[0]).opacity)).toBeGreaterThan(0.99), { timeout: 3000 });
     // Its size in the layout has not changed: nothing below it moved.
     await expect(cards[0].offsetHeight).toBe(height);
-    // Once the drawing is done, a pointer coming onto the card draws the picture again.
+    // Once the drawing is done it stays done: a pointer coming onto the card does not draw it again.
     const drawing = () => cards[0].querySelector('[data-art] svg')!.getAnimations({ subtree: true }).filter((animation) => animation.id === 'draw-in' && animation.playState !== 'finished').length;
     await waitFor(() => expect(drawing()).toBe(0), { timeout: 6000 });
     cards[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
-    await waitFor(() => expect(drawing()).toBeGreaterThan(0));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(drawing()).toBe(0);
   },
 });
 
