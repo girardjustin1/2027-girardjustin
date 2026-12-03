@@ -49,10 +49,12 @@ export const Default = meta.story({
       await expect(svg).toHaveAttribute('aria-hidden', 'true');
       await expect(svg!.hasAttribute('width')).toBe(false);
       await expect(svg!.querySelectorAll('path[stroke]').length).toBeGreaterThan(5);
-      // Lines in the card's text colour, at most the brand green as an accent.
-      for (const path of svg!.querySelectorAll('path')) {
-        const stroke = getComputedStyle(path).stroke;
-        await expect(stroke === 'none' || /^rgba?\(/.test(stroke)).toBe(true);
+      // Lines take the card's text colour (Tailwind gives it as oklab, so any colour syntax counts):
+      // the path itself says currentColor, or the brand green as the accent.
+      for (const path of svg!.querySelectorAll('path[stroke]:not([stroke="none"])')) {
+        const own = path.getAttribute('stroke')!;
+        const accent = (path as SVGPathElement).style.stroke.includes('--color-brand');
+        await expect(own === 'currentColor' || accent).toBe(true);
       }
       svg!.querySelectorAll('[id]').forEach((el) => ids.add(el.id));
     }

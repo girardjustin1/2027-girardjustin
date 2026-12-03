@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 
-import { BrandStyleBoard } from '@/components/what-i-do-art/brand-style-board';
 import { DesignSystemComponents } from '@/components/what-i-do-art/design-system-components';
+import { FunnelConversionStages } from '@/components/what-i-do-art/funnel-conversion-stages';
 import { LandingPageWireframe } from '@/components/what-i-do-art/landing-page-wireframe';
 import { MobileAppBuilderLayers } from '@/components/what-i-do-art/mobile-app-builder-layers';
 import { RoadmapMilestonePath } from '@/components/what-i-do-art/roadmap-milestone-path';
@@ -18,12 +18,13 @@ import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobi
  *   1 Design systems         design-system-components  (Creative Studio Tools)
  *   2 Prototypes and apps    mobile-app-builder-layers (No-code & Automation; Justin's pick over ai-terminal-agent)
  *   3 Web and mobile         saas-hero-mobile-screens  (Hero Scenes: SaaS)
- *   4 Branding               brand-style-board         (Marketing & SEO)
+ *   4 Marketing              funnel-conversion-stages  (Analytics & Charts, free; Justin asked for a funnel in place of
+ *                            brand-style-board when the card changed from Branding to Marketing)
  *   5 Websites and marketing landing-page-wireframe    (Marketing & SEO)
  *
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
- * plan, no attribution needed. All six are from the paid library (not among the 100 free ones), so
- * they rely on Justin's paid key. The terms forbid reselling or giving away the files themselves,
+ * plan, no attribution needed. Five are from the paid library and rely on Justin's
+ * paid key; the funnel is one of the 100 free ones. The terms forbid reselling or giving away the files themselves,
  * and this repo is public, so the source files are readable here: Justin chose to commit them anyway
  * (Dec 3 2026: six drawings used on his own site, not a pack). Never commit the licence key or a
  * liniqo.com/api URL carrying it.
@@ -33,6 +34,6 @@ export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
   DesignSystemComponents,
   MobileAppBuilderLayers,
   SaasHeroMobileScreens,
-  BrandStyleBoard,
+  FunnelConversionStages,
   LandingPageWireframe,
 ];
