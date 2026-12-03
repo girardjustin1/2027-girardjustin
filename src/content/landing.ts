@@ -1,3 +1,5 @@
+import { createElement } from 'react';
+import { BotAvatar } from 'bot-avatars';
 import { Blocks, Code, Handshake, Sparkles, Star } from 'lucide-react';
 
 import type { LandingPageProps } from '@/components/landing/landing-page';
@@ -60,6 +62,25 @@ export const LANDING: LandingPageProps = {
     ],
     meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
     headline: 'Product Designer',
+    // The headline's full stop: the avatar Justin made with bot-avatars (MIT), with his settings as
+    // given on Dec 3 2026. Only the size differs: it follows the headline (his was 114px) so it fits
+    // at any window width.
+    stop: createElement(BotAvatar, {
+      type: 'circle',
+      state: 'working',
+      size: '100%',
+      color: '#000000',
+      brightness: 0.5,
+      saturation: 0.5,
+      shading: 'crisp',
+      shadow: 0,
+      highlight: 0,
+      light: 0,
+      rim: 0,
+      depth: 0.2,
+      jumpEvery: 0,
+    }),
+    stopSize: 0.3,
     photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
     caption: 'Justin Girard, product designer',
     statement: {

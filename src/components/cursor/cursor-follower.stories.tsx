@@ -15,12 +15,20 @@ const at = (dot: HTMLElement) => {
   return { x: m.m41, y: m.m42 };
 };
 
-const page = (home: boolean) => (Story: () => React.ReactNode) => (
+const page = (home: false | 'dot' | 'keep') => (Story: () => React.ReactNode) => (
   <div className="min-h-[220svh] bg-background p-16 font-sans text-foreground">
     {home ? (
       <p className="m-0 font-display text-[160px] leading-none uppercase">
         Home
-        <span data-cursor-home="" data-testid="home" className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible" />
+        <span
+          data-cursor-home={home === 'keep' ? 'keep' : ''}
+          data-testid="home"
+          className={
+            home === 'keep'
+              ? 'ml-[0.03em] inline-block size-[0.3em] rounded-[30%] bg-[var(--color-brand)]'
+              : 'ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible'
+          }
+        />
       </p>
     ) : null}
     <p className="mt-10 max-w-[40ch] text-lg text-muted-foreground">Plain page: the small dot. Move fast and it stretches along its path.</p>
@@ -107,7 +115,7 @@ export const IgnoresTouch = meta.story({
  * page scrolls past, it flies to the pointer and follows it; scrolled back, it returns.
  */
 export const HomeAndAway = meta.story({
-  decorators: [page(true)],
+  decorators: [page('dot')],
   play: async ({ canvas, canvasElement }) => {
     const dot = follower(canvasElement);
     const home = canvas.getByTestId('home');
@@ -130,6 +138,27 @@ export const HomeAndAway = meta.story({
     window.scrollTo({ top: 0 });
     await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'home'));
     await waitFor(() => expect(Math.abs(at(dot).x - centre(home).clientX) + Math.abs(at(dot).y - centre(home).clientY)).toBeLessThan(3), { timeout: 3000 });
+  },
+});
+
+/**
+ * A home that draws itself (marked `data-cursor-home="keep"`, as the avatar on the landing page is):
+ * it stays as it is, and the dot is unseen while on it. Scrolled past, the dot comes out of it for
+ * the pointer.
+ */
+export const HomeThatDrawsItself = meta.story({
+  decorators: [page('keep')],
+  play: async ({ canvas, canvasElement }) => {
+    const dot = follower(canvasElement);
+    const home = canvas.getByTestId('home');
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'home'));
+    await expect(dot).not.toHaveAttribute('data-on');
+    await expect(home).not.toHaveAttribute('data-cursor-taken');
+    await expect(getComputedStyle(home).visibility).toBe('visible');
+    window.scrollTo({ top: window.innerHeight * 1.1 });
+    await fireEvent.pointerMove(document.body, { clientX: 300, clientY: 240, pointerType: 'mouse' });
+    await waitFor(() => expect(dot).toHaveAttribute('data-on'));
+    await expect(dot).toHaveAttribute('data-mode', 'dot');
   },
 });
 

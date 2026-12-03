@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -11,6 +11,13 @@ export type LandingHeaderProps = {
   meta?: string[];
   /** Two or three words, set as large as the page is wide, one word per line. */
   headline: string;
+  /**
+   * What stands as the headline's full stop. Default: a round black dot. Give something of your own
+   * (an animated avatar, say) and it is drawn in a square box `stopSize` wide; make it fill that box.
+   */
+  stop?: ReactNode;
+  /** Width of the full stop, in ems of the headline. Default 0.19 for the dot. */
+  stopSize?: number;
   photo?: { src: string; alt: string; position?: string };
   caption?: string;
   /** Beside the photo: a short line and a sentence or two. */
@@ -26,11 +33,13 @@ export type LandingHeaderProps = {
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], meta = [], headline, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   const box = useRef<HTMLHeadingElement>(null);
   const [size, setSize] = useState(0);
   const [risen, setRisen] = useState(false);
+  /** The words rise out of a mask; once they are up the mask comes off, so a full stop that moves is not cut by it. */
+  const [settled, setSettled] = useState(false);
 
   // Fit the widest word to the width: measured at 100px, then scaled.
   useLayoutEffect(() => {
@@ -54,8 +63,12 @@ export function LandingHeader({ name, links = [], meta = [], headline, photo, ca
 
   useEffect(() => {
     const id = requestAnimationFrame(() => setRisen(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
+    const done = window.setTimeout(() => setSettled(true), 1100 + words.length * 110 + 100);
+    return () => {
+      cancelAnimationFrame(id);
+      window.clearTimeout(done);
+    };
+  }, [words.length]);
 
   return (
     <div className={className}>
@@ -94,17 +107,23 @@ export function LandingHeader({ name, links = [], meta = [], headline, photo, ca
         >
           {words.map((word, i) => (
             // Each word sits in a mask and rises out of it, one after the other.
-            <span key={word + i} aria-hidden="true" className="block overflow-hidden pt-[0.06em]">
+            <span key={word + i} aria-hidden="true" className={cn('block pt-[0.06em]', !settled && 'overflow-hidden')}>
               <span
                 className="block w-fit whitespace-nowrap transition-transform duration-[1100ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
                 style={{ transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
               >
                 {word}
-                {/* The full stop, drawn as a round black dot. It is the cursor dot's home: where a pointer
-                    is in use the cursor follower draws it (and takes it along when the page scrolls on),
-                    so this one steps aside. */}
+                {/* The full stop. It is the cursor dot's home. The plain black dot is drawn by the cursor
+                    follower where a pointer is in use (and taken along when the page scrolls on), so
+                    this one steps aside; something of your own stays, and the follower leaves from it. */}
                 {i === words.length - 1 ? (
-                  <span data-cursor-home="" className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible" />
+                  <span
+                    data-cursor-home={stop ? 'keep' : ''}
+                    className={cn('ml-[0.03em] inline-flex items-center justify-center align-baseline', !stop && 'rounded-full bg-foreground data-[cursor-taken]:invisible')}
+                    style={{ width: `${stopSize}em`, height: `${stopSize}em` }}
+                  >
+                    {stop}
+                  </span>
                 ) : null}
               </span>
             </span>
@@ -114,7 +133,7 @@ export function LandingHeader({ name, links = [], meta = [], headline, photo, ca
             {words.map((word, i) => (
               <span key={word + i} data-probe="" className="block w-fit whitespace-nowrap">
                 {word}
-                {i === words.length - 1 ? <span className="ml-[0.03em] inline-block size-[0.19em]" /> : null}
+                {i === words.length - 1 ? <span className="ml-[0.03em] inline-block" style={{ width: `${stopSize}em`, height: `${stopSize}em` }} /> : null}
               </span>
             ))}
           </span>

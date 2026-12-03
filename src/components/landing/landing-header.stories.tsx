@@ -21,7 +21,10 @@ const meta = preview.meta({
   ],
 });
 
-/** The headline fills the width whatever the window's size, one word per line, and rises in on load. */
+/**
+ * The headline fills the width whatever the window's size, one word per line, and rises in on load.
+ * Its full stop is the avatar Justin made with bot-avatars: a black circle with a face, at work.
+ */
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const title = canvas.getByRole('heading', { level: 1, name: 'Product Designer' });
@@ -32,6 +35,21 @@ export const Default = meta.story({
     await expect(Math.abs(widest - title.clientWidth)).toBeLessThan(8);
     await expect(canvas.getByRole('img', { name: /Justin Girard sitting in the sand/ })).toBeVisible();
     await expect(canvasElement.querySelectorAll('header nav a')).toHaveLength(3);
+    // The avatar stands as the full stop, inside the margin, and stays drawn (the cursor dot does not replace it).
+    const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
+    await expect(stop.querySelector('canvas')).toHaveAttribute('aria-label', 'Circle bot, working');
+    await expect(stop).toHaveAttribute('data-cursor-home', 'keep');
+    await expect(stop.getBoundingClientRect().right).toBeLessThanOrEqual(title.getBoundingClientRect().right + 1);
+  },
+});
+
+/** Without something of its own, the full stop is a plain round black dot. */
+export const PlainDot = meta.story({
+  args: { stop: undefined, stopSize: undefined },
+  play: async ({ canvasElement }) => {
+    const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
+    await expect(stop.querySelector('canvas')).toBeNull();
+    await expect(getComputedStyle(stop).borderRadius).not.toBe('0px');
   },
 });
 

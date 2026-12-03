@@ -20,7 +20,8 @@ export type CursorFollowerProps = {
   /**
    * An element the dot belongs to when that element is on screen: it sits exactly on it, at its
    * size, and leaves for the pointer when the element scrolls away. On the landing page this is the
-   * full stop of the headline.
+   * full stop of the headline. A home marked `data-cursor-home="keep"` draws itself: the dot is unseen
+   * while on it, and comes out of it and goes back into it.
    */
   homeSelector?: string;
   className?: string;
@@ -74,6 +75,7 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
     let inside = true; // the pointer is over the window
     let over = { mode: 'dot' as CursorMode, size: DOT, solid: false };
     let home: HTMLElement | null = null;
+    let keeps = false; // the home draws itself; the dot is unseen while on it
     let locked = false; // sitting on its home
     let placed = false; // has a position yet
     let angle = 0;
@@ -86,7 +88,9 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
     const homeBox = () => {
       if (!home || !home.isConnected) {
         home = document.querySelector<HTMLElement>(homeSelector);
-        if (home) home.dataset.cursorTaken = '';
+        // A home marked "keep" draws itself (an avatar, say): the dot only comes and goes from it.
+        keeps = home?.getAttribute('data-cursor-home') === 'keep';
+        if (home && !keeps) home.dataset.cursorTaken = '';
       }
       if (!home) return null;
       const box = home.getBoundingClientRect();
@@ -141,7 +145,7 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
       const turn = mode === 'arrow' || squash < 0.004 ? 0 : angle;
       el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${turn.toFixed(3)}rad) scale(${(1 + squash).toFixed(3)}, ${(1 - squash * 0.45).toFixed(3)})`;
       el.dataset.mode = mode;
-      el.toggleAttribute('data-on', shown);
+      el.toggleAttribute('data-on', shown && !(keeps && locked));
       el.toggleAttribute('data-solid', mode === 'arrow' && over.solid);
       body.style.width = body.style.height = `${size.toFixed(1)}px`;
       const resting = now > awakeUntil && squash < 0.004 && (locked || Math.abs(tx - x) + Math.abs(ty - y) < 0.2);
