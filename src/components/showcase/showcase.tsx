@@ -110,7 +110,7 @@ export type ShowcaseProps = {
   location?: ShowcaseLocation;
   /**
    * Called when the visitor moves. 'push' is a step in or out (open a project, open a picture,
-   * close); 'replace' is a step sideways (next picture, next project), so Back does not have to
+   * close); 'replace' is a step sideways (the next picture), so Back does not have to
    * walk through every picture.
    */
   onLocationChange?: (location: ShowcaseLocation, mode: 'push' | 'replace') => void;
@@ -356,10 +356,10 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with the project's outcomes underneath; closing it stacks them back under the cover,
+ * justified mosaic, with a Project Details button underneath; closing it stacks them back under the cover,
  * the cover's own picture on top. A picture opens into a filmstrip that
- * follows the scroll and settles on a picture. In the mosaic, one scroll gesture or an arrow key moves
- * one project; Escape steps back out.
+ * follows the scroll and settles on a picture. Escape steps back out. Nothing leads from one project
+ * straight to the next: a project is left the way it was entered.
  */
 export function Showcase({
   brand,
@@ -501,7 +501,7 @@ export function Showcase({
   const grown = settled && project == null && overlay == null && !reduced && !narrow ? hovered : null;
   const covers = useMemo(() => coverRects(count, W, H, grown), [count, W, H, grown]);
   const aspects = useMemo(() => projects.map((p) => p.shots.map((s) => s.w / s.h)), [projects]);
-  /** Room kept free at the bottom for the closed panel and the dots. */
+  /** Room kept free at the bottom for the Project Details button. */
   const reserve = Math.max(152, closedH + 40);
   const mosaics = useMemo(() => {
     const area = mosaicArea(W, H, reserve);
@@ -577,18 +577,6 @@ export function Showcase({
     setShot(null);
     setDetails(false);
   }, []);
-
-  const stepProject = useCallback(
-    (dir: 1 | -1) => {
-      setProject((p) => {
-        if (p == null) return p;
-        const next = Math.min(count - 1, Math.max(0, p + dir));
-        setShown(next);
-        return next;
-      });
-    },
-    [count],
-  );
 
   const stepShot = useCallback(
     (dir: 1 | -1) => {
@@ -695,17 +683,16 @@ export function Showcase({
         return;
       }
       if (project == null || overlayOpen || details) return;
+      // The arrows step through one project's pictures. Nothing steps from one project to the next:
+      // a project is left the way it was entered.
       if (shot != null) {
         if (e.key === 'ArrowRight') stepShot(1);
         if (e.key === 'ArrowLeft') stepShot(-1);
-      } else {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') stepProject(1);
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') stepProject(-1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [project, shot, details, overlayOpen, back, stepShot, stepProject]);
+  }, [project, shot, details, overlayOpen, back, stepShot]);
 
   // Keyboard users land on the panel when a project opens and back on its cover when it closes.
   const lastProject = useRef<number | null>(start.project);
@@ -1022,17 +1009,18 @@ export function Showcase({
         m.idle = setTimeout(settle, 130);
         return;
       }
-      // Mosaic (or reduced motion): one step per gesture, however long the gesture runs on.
+      // All of a project's pictures in view: the wheel does nothing (it does not lead to another project).
+      if (state.shot == null) return;
+      // One picture in view with reduced motion: one step per gesture, however long the gesture runs on.
       w.sum += d;
       if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
       w.used = true;
       w.lock = now + 500;
-      if (state.shot == null) stepProject(w.sum > 0 ? 1 : -1);
-      else stepShot(w.sum > 0 ? 1 : -1);
+      stepShot(w.sum > 0 ? 1 : -1);
     };
     root.addEventListener('wheel', onWheel, { passive: false });
     return () => root.removeEventListener('wheel', onWheel);
-  }, [pull, settle, stepProject, stepShot]);
+  }, [pull, settle, stepShot]);
 
   // A finger drags the strip and lets go.
   const onTouchStart = (e: TouchEvent) => {
@@ -1332,9 +1320,7 @@ export function Showcase({
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
                   data-cursor="arrow"
-                  onFocus={(e) => {
-                    if (e.currentTarget.matches(':focus-visible')) hover.set(i);
-                  }}
+                  onFocus={() => hover.set(i)}
                   onBlur={() => hover.release(i)}
                   className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
                   style={{ '--cover-i': i } as CSSProperties}
@@ -1518,30 +1504,6 @@ export function Showcase({
             </button>
           </section>
         ) : null}
-      </div>
-
-      {/* Which project you are on */}
-      <div
-        className={cn('absolute inset-x-0 bottom-3 z-30 flex justify-center gap-1', (!inProject || details) && 'pointer-events-none')}
-        style={{ opacity: inProject && !details ? 1 : 0, transition: `opacity ${fade}ms ease` }}
-      >
-        {projects.map((p, i) => (
-          <button
-            key={p.id}
-            type="button"
-            tabIndex={inProject && !details ? 0 : -1}
-            aria-label={`Go to ${p.name}`}
-            aria-current={project === i ? 'true' : undefined}
-            onClick={() => {
-              setShown(i);
-              setProject(i);
-              setShot(narrow ? 0 : null);
-            }}
-            className="group grid size-3 place-items-center outline-none"
-          >
-            <span className={cn('size-1 rounded-full transition-colors group-focus-visible:ring-2 group-focus-visible:ring-ring', project === i ? 'bg-foreground/70' : 'bg-foreground/20')} />
-          </button>
-        ))}
       </div>
 
       {/* A project's details: a dark sheet over everything, with its own address */}
