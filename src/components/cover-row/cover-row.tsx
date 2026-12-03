@@ -103,6 +103,7 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
             <a
               href={item.href}
               data-cover-id={item.id}
+              data-cursor="arrow"
               onFocus={(e) => {
                 if (e.currentTarget.matches(':focus-visible')) hover.set(i);
               }}

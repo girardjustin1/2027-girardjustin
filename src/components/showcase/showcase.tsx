@@ -1319,6 +1319,7 @@ export function Showcase({
                   type="button"
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
+                  data-cursor="arrow"
                   onFocus={(e) => {
                     if (e.currentTarget.matches(':focus-visible')) hover.set(i);
                   }}
@@ -1381,7 +1382,7 @@ export function Showcase({
 
       {/* Click anywhere empty to step back */}
       {inProject ? (
-        <button type="button" aria-label="Back" tabIndex={-1} onClick={back} className="absolute inset-0 z-10 cursor-zoom-out" />
+        <button type="button" aria-label="Back" tabIndex={-1} onClick={back} data-cursor="dot" className="absolute inset-0 z-10 cursor-zoom-out" />
       ) : null}
 
       {/* Pictures: every one is mounted once and only its transform changes */}
@@ -1415,6 +1416,7 @@ export function Showcase({
                     aria-hidden={!active}
                     aria-label={`${p.name}, picture ${si + 1} of ${p.shots.length}: ${s.alt}`}
                     aria-current={selected ? 'true' : undefined}
+                    data-cursor="dot"
                     onClick={() => {
                       motion.current.want = null;
                       setShot(selected && !narrow ? null : si);

@@ -4,6 +4,7 @@ import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/
 import { AboutSection } from '@/components/about/about-section';
 import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
+import { CursorFollower } from '@/components/cursor/cursor-follower';
 import { HomePage } from '@/components/home/home-page';
 import { LandingPage } from '@/components/landing/landing-page';
 import { LogoRoll } from '@/components/logos/logo-roll';
@@ -208,8 +209,23 @@ function Landing({ route, covered, hiddenId }: { route: string; covered: boolean
       if (!first) window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    const section = document.getElementById('about-work')?.closest('section');
-    section?.scrollIntoView({ block: 'start', behavior: first ? 'auto' : 'smooth' });
+    const go = (behavior: ScrollBehavior) => document.getElementById('about-work')?.closest('section')?.scrollIntoView({ block: 'start', behavior });
+    go(first ? 'auto' : 'smooth');
+    if (!first) return;
+    // On arrival the header is still settling (its headline is sized once the font is in), which moves
+    // everything under it. Go again when it has, unless the visitor has started scrolling.
+    let moved = false;
+    const stop = () => (moved = true);
+    window.addEventListener('wheel', stop, { passive: true, once: true });
+    window.addEventListener('touchmove', stop, { passive: true, once: true });
+    const again = () => !moved && go('auto');
+    document.fonts?.ready.then(() => requestAnimationFrame(again)).catch(() => {});
+    const late = window.setTimeout(again, 500);
+    return () => {
+      window.clearTimeout(late);
+      window.removeEventListener('wheel', stop);
+      window.removeEventListener('touchmove', stop);
+    };
     // Only a change of address moves the page; being covered or uncovered does not.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, [route]);
@@ -225,7 +241,7 @@ function Landing({ route, covered, hiddenId }: { route: string; covered: boolean
   return <LandingPage {...LANDING} work={work} />;
 }
 
-export default function App() {
+function Pages() {
   const route = useRoute();
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
@@ -262,6 +278,16 @@ export default function App() {
           }}
         />
       ) : null}
+    </>
+  );
+}
+
+/** Every page, with the dot that follows the pointer over all of them. */
+export default function App() {
+  return (
+    <>
+      <Pages />
+      <CursorFollower />
     </>
   );
 }

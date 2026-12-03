@@ -27,7 +27,7 @@ export default defineMain({
           ['Template', 'Nimbus', 'EventPipe', 'TenFore'],
         ],
         'Shared Parts',
-        ['Site Shell', 'Cover Row', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
+        ['Site Shell', 'Cursor Follower', 'Cover Row', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
         'Effects Lab',
         'Archive',
       ],
