@@ -6,13 +6,13 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type PointerEvent,
   type ReactNode,
   type TouchEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
 import { ChevronDown } from 'lucide-react';
 
+import { useHoverIntent } from '@/lib/use-hover-intent';
 import { cn } from '@/lib/utils';
 
 import './showcase.css';
@@ -458,51 +458,15 @@ export function Showcase({
   const [ready, setReady] = useState(false);
   /** Opened on the covers: they rise in one after another. A deep link into a project or an overlay skips it. */
   const [entrance] = useState(start.project == null && start.overlay == null);
-  /** The cover under the pointer (or reached with the keyboard): it grows wide and the others narrow. */
-  const [hovered, setHovered] = useState<number | null>(null);
+  /**
+   * The cover under the pointer (or reached with the keyboard): it grows wide and the others narrow.
+   * Hover with intent, so a pointer rushing across the row moves nothing.
+   */
+  const hover = useHoverIntent({ wait: HOVER_WAIT, leave: LEAVE_WAIT, rush: HOVER_RUSH });
+  const hovered = hover.hovered;
+  const setHover = hover.set;
   /** False while a closed project's pictures are still gathering on their cover: the covers hold still until then. */
   const [settled, setSettled] = useState(start.project == null);
-  /**
-   * Hover with intent. A cover grows only once the pointer has stayed on it for a moment and slowed
-   * down, and the row relaxes a moment after the pointer leaves, so a pointer rushing across the row,
-   * or crossing the gap between two covers, moves nothing.
-   */
-  const intent = useRef({ timer: 0 as ReturnType<typeof setTimeout> | 0, target: null as number | null, x: 0, y: 0, at: 0, speed: 0 });
-  const dropAim = useCallback(() => {
-    clearTimeout(intent.current.timer);
-    intent.current.timer = 0;
-  }, []);
-  const aim = useCallback((index: number | null, wait: number) => {
-    const it = intent.current;
-    if (it.timer && it.target === index) return;
-    clearTimeout(it.timer);
-    it.target = index;
-    const fire = () => {
-      // Still moving fast over a cover: look again shortly.
-      if (index != null && performance.now() - it.at < 60 && it.speed > HOVER_RUSH) {
-        it.timer = setTimeout(fire, 70);
-        return;
-      }
-      it.timer = 0;
-      setHovered(index);
-    };
-    it.timer = setTimeout(fire, wait);
-  }, []);
-  useEffect(() => dropAim, [dropAim]);
-  /** Notes how fast the pointer is going, then asks for this cover (or keeps it, if it already has the row). */
-  const overCover = (index: number, e: PointerEvent) => {
-    if (e.pointerType === 'touch') return;
-    const it = intent.current;
-    const now = performance.now();
-    const dt = now - it.at;
-    if (dt > 0 && dt < 120) it.speed = Math.hypot(e.clientX - it.x, e.clientY - it.y) / dt;
-    else it.speed = 0;
-    it.x = e.clientX;
-    it.y = e.clientY;
-    it.at = now;
-    if (hovered === index) dropAim();
-    else aim(index, HOVER_WAIT);
-  };
   /** A cover's place at the moment it was clicked, which may be part-way through growing. */
   const [launch, setLaunch] = useState<{ index: number; rect: Rect } | null>(null);
 
@@ -580,15 +544,14 @@ export function Showcase({
         void root.offsetWidth;
       }
       setLaunch(null);
-      dropAim();
-      setHovered(null);
+      setHover(null);
       setOverlay(null);
       setDetails(false);
       setShown(index);
       setProject(index);
       setShot(narrow ? 0 : null);
     },
-    [narrow, settled, dropAim],
+    [narrow, settled, setHover],
   );
 
   const goHome = useCallback(() => {
@@ -1227,9 +1190,9 @@ export function Showcase({
                   width: r.w,
                   transition: coverMs ? `transform ${coverMs}ms ${COVER_EASE}, width ${coverMs}ms ${COVER_EASE}` : 'none',
                 }}
-                onPointerEnter={(e) => overCover(i, e)}
-                onPointerMove={(e) => overCover(i, e)}
-                onPointerLeave={(e) => e.pointerType !== 'touch' && aim(null, LEAVE_WAIT)}
+                onPointerEnter={(e) => hover.over(i, e)}
+                onPointerMove={(e) => hover.over(i, e)}
+                onPointerLeave={hover.out}
               >
                 <button
                   ref={(el) => {
@@ -1239,11 +1202,9 @@ export function Showcase({
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
                   onFocus={(e) => {
-                    if (!e.currentTarget.matches(':focus-visible')) return;
-                    dropAim();
-                    setHovered(i);
+                    if (e.currentTarget.matches(':focus-visible')) hover.set(i);
                   }}
-                  onBlur={() => setHovered((now) => (now === i ? null : now))}
+                  onBlur={() => hover.release(i)}
                   className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
                   style={{ '--cover-i': i } as CSSProperties}
                 >

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
+import { AboutSummary } from '@/components/about-summary/about-summary';
 import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
 import { HomePage } from '@/components/home/home-page';
@@ -12,6 +13,7 @@ import { aboutWithOption } from '@/content/about-options';
 import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
+import { HOME_DRAFT } from '@/content/home-draft';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { ROLL_LOGOS } from '@/content/logos';
@@ -25,6 +27,7 @@ import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
  * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume
+ * a long home page draft: #/home-draft
  * and the showcase with its deep links: #/showcase  #/showcase/<project>  #/showcase/<project>/<picture>  #/showcase/about
  */
 function useRoute() {
@@ -161,5 +164,7 @@ export default function App() {
   // New base under review: the one-screen showcase, filled with the old-site work.
   if (parseShowcasePath(route)) return <ShowcaseRoute route={route} />;
   if (route === '/resume') return <Resume />;
+  // Draft for review: a long home page in the reference's section order. It replaces nothing.
+  if (route === '/home-draft') return <AboutSummary {...HOME_DRAFT} />;
   return <Home />;
 }

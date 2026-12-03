@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
+import { CoverRow, type CoverRowItem } from '@/components/cover-row/cover-row';
 import { LogoMark } from '@/components/logos/logo-mark';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
@@ -21,17 +22,34 @@ export type AboutItem = { title: string; text: string; art?: AboutArt };
 
 export type AboutQuote = { quote: string; name: string; role: string };
 
+/** The sections that can follow the hero. */
+export type AboutSectionKey = 'work' | 'design' | 'logos' | 'process' | 'audiences' | 'facts' | 'quotes' | 'personal' | 'closing';
+
+const ABOUT_ORDER: AboutSectionKey[] = ['design', 'logos', 'process', 'audiences', 'facts', 'quotes', 'personal', 'closing'];
+
 export type AboutSummaryProps = {
   /** Top bar: name and role on the left, links on the right. */
   name: string;
   role: string;
   links?: { label: string; href: string }[];
   /** Hero. */
-  eyebrow: string;
+  eyebrow?: string;
   title: string;
   lead: string;
-  intro: string;
+  intro?: string;
   heroArt?: AboutArt;
+  /** Links under the hero text, as pills. The first is the main one. */
+  heroActions?: { label: string; href: string }[];
+  /** A row of project cards that grow on hover (the Showcase covers). Shown only when `order` includes 'work'. */
+  work?: {
+    title: string;
+    text?: string;
+    items: CoverRowItem[];
+    /** Further links under the row, e.g. case studies that are not among the cards. */
+    more?: { label: string; links: { label: string; href: string }[] };
+  };
+  /** Which sections follow the hero, in order. Default: the About page's. */
+  order?: AboutSectionKey[];
   /** "What I design": cards with a picture. */
   design: { title: string; items: AboutItem[] };
   /** Logos, drawn in the text colour. Leave out to hide the row. */
@@ -53,6 +71,8 @@ export type AboutSummaryProps = {
   personal?: { title: string; text: string };
   /** Closing panel. */
   closing: { title: string; text: string; actions: { label: string; href: string }[] };
+  /** One line at the foot of the page. */
+  footer?: string;
   className?: string;
 };
 
@@ -92,6 +112,13 @@ function Art({ art, className }: { art?: AboutArt; className?: string }) {
   );
 }
 
+/** A link drawn as a pill. `main` fills it. */
+const pill = (main: boolean) =>
+  cn(
+    'inline-flex h-[clamp(44px,3.6vw,56px)] items-center rounded-full border px-[clamp(20px,2vw,32px)] text-[clamp(15px,1.25vw,18px)] font-medium outline-offset-4 transition-colors',
+    main ? 'border-foreground bg-foreground text-background hover:bg-foreground/85' : 'border-foreground/25 hover:border-foreground',
+  );
+
 function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
   return (
     <h2 id={id} className={H2}>
@@ -114,6 +141,9 @@ export function AboutSummary({
   lead,
   intro,
   heroArt,
+  heroActions = [],
+  work,
+  order = ABOUT_ORDER,
   design,
   logos,
   process,
@@ -123,45 +153,38 @@ export function AboutSummary({
   quotes,
   personal,
   closing,
+  footer,
   className,
 }: AboutSummaryProps) {
-  return (
-    <div className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
-      <header className={cn(CONTAINER, 'flex items-center justify-between gap-6 py-6 text-[clamp(14px,1.25vw,18px)]')}>
-        <p className="m-0 font-medium">
-          {name}
-          <span className="font-normal text-muted-foreground">, {role}</span>
-        </p>
-        {links.length > 0 && (
-          <nav aria-label="Site">
-            <ul className="m-0 flex list-none items-center gap-[clamp(16px,2vw,32px)] p-0">
-              {links.map((link) => (
-                <li key={link.href}>
-                  <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-      </header>
-
-      <main>
-        <section aria-labelledby="about-title" className={cn(CONTAINER, 'pt-[clamp(40px,7vw,112px)] pb-[clamp(56px,8vw,128px)]')}>
-          <div className="grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className={LABEL}>{eyebrow}</p>
-              <h1 id="about-title" className={cn(H1, 'mt-[clamp(20px,2.5vw,36px)]')}>
-                {title}
-              </h1>
-              <p className={cn(LEAD, 'mt-[clamp(24px,3vw,44px)] max-w-[26ch] font-medium')}>{lead}</p>
-              <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{intro}</p>
+  /** Every section after the hero, by name, so a page can choose which to show and in what order. */
+  const blocks: Record<AboutSectionKey, ReactNode> = {
+    work: work && work.items.length > 0 && (
+        <section aria-labelledby="about-work" className={cn(SECTION, DIVIDER)}>
+          <div className={CONTAINER}>
+            <SectionHeading id="about-work">{work.title}</SectionHeading>
+            {work.text && <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{work.text}</p>}
+            {/* The row runs out through the right margin to the edge of the window. */}
+            <div className="mt-[clamp(32px,5vw,72px)] -mr-[clamp(20px,5vw,80px)]">
+              <CoverRow label={work.title} items={work.items} rowClassName="pr-[clamp(20px,5vw,80px)]" />
             </div>
-            <Art art={heroArt} className="lg:col-span-5" />
+            {work.more && work.more.links.length > 0 && (
+              <div className="mt-[clamp(28px,3.5vw,48px)] flex flex-wrap items-center gap-x-6 gap-y-4">
+                <h3 className={LABEL}>{work.more.label}</h3>
+                <ul className="m-0 flex list-none flex-wrap gap-3 p-0">
+                  {work.more.links.map((link) => (
+                    <li key={link.href}>
+                      <a href={link.href} className={pill(false)}>
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </section>
-
+      ),
+    design: (
         <section aria-labelledby="about-design" className={cn(CONTAINER, SECTION, DIVIDER)}>
           <SectionHeading id="about-design">{design.title}</SectionHeading>
           <div className="mt-[clamp(32px,5vw,72px)] grid gap-x-[clamp(20px,2.5vw,40px)] gap-y-[clamp(40px,5vw,72px)] sm:grid-cols-2">
@@ -174,8 +197,8 @@ export function AboutSummary({
             ))}
           </div>
         </section>
-
-        {logos && logos.logos.length > 0 && (
+    ),
+    logos: logos && logos.logos.length > 0 && (
           <section aria-labelledby="about-logos" className={cn(CONTAINER, DIVIDER, 'py-[clamp(40px,5vw,72px)]')}>
             <h2 id="about-logos" className={LABEL}>
               {logos.title}
@@ -188,9 +211,8 @@ export function AboutSummary({
               ))}
             </ul>
           </section>
-        )}
-
-        {processLayout === 'scroll' ? (
+        ),
+    process: processLayout === 'scroll' ? (
           <section aria-labelledby="about-process" className={DIVIDER}>
             <ScrollSteps
               label={process.title}
@@ -221,8 +243,8 @@ export function AboutSummary({
               ))}
             </ol>
           </section>
-        )}
-
+        ),
+    audiences: (
         <section aria-labelledby="about-audiences" className={cn(CONTAINER, SECTION, DIVIDER)}>
           <SectionHeading id="about-audiences">{audiences.title}</SectionHeading>
           <div className="mt-[clamp(32px,5vw,72px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-3">
@@ -234,8 +256,8 @@ export function AboutSummary({
             ))}
           </div>
         </section>
-
-        {facts && (
+    ),
+    facts: facts && (
           <section aria-label={`${facts.figure} ${facts.label}`} className={cn(CONTAINER, SECTION, DIVIDER)}>
             <div className="grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-12">
               <p className="m-0 md:col-span-6">
@@ -253,9 +275,8 @@ export function AboutSummary({
               </ul>
             </div>
           </section>
-        )}
-
-        {quotes && quotes.items.length > 0 && (
+        ),
+    quotes: quotes && quotes.items.length > 0 && (
           <section aria-labelledby="about-quotes" className={cn(CONTAINER, SECTION, DIVIDER)}>
             <SectionHeading id="about-quotes">{quotes.title}</SectionHeading>
             <div className="mt-[clamp(32px,5vw,72px)] grid gap-[clamp(16px,2vw,32px)] md:grid-cols-3">
@@ -270,9 +291,8 @@ export function AboutSummary({
               ))}
             </div>
           </section>
-        )}
-
-        {personal && (
+        ),
+    personal: personal && (
           <section aria-labelledby="about-personal" className={cn(CONTAINER, SECTION, DIVIDER)}>
             <div className="grid gap-x-[clamp(24px,4vw,64px)] gap-y-6 md:grid-cols-12">
               <h2 id="about-personal" className={cn(LABEL, 'md:col-span-4 md:pt-2')}>
@@ -281,8 +301,8 @@ export function AboutSummary({
               <p className={cn(LEAD, 'm-0 max-w-[40ch] md:col-span-8')}>{personal.text}</p>
             </div>
           </section>
-        )}
-
+        ),
+    closing: (
         <section aria-labelledby="about-closing" className={cn(CONTAINER, 'pb-[clamp(40px,6vw,96px)]')}>
           <div className="rounded-[clamp(24px,3vw,48px)] bg-muted px-[clamp(24px,5vw,80px)] py-[clamp(40px,7vw,112px)]">
             <SectionHeading id="about-closing">{closing.title}</SectionHeading>
@@ -292,12 +312,7 @@ export function AboutSummary({
                 <li key={action.href}>
                   <a
                     href={action.href}
-                    className={cn(
-                      'inline-flex h-[clamp(44px,3.6vw,56px)] items-center rounded-full border px-[clamp(20px,2vw,32px)] text-[clamp(15px,1.25vw,18px)] font-medium outline-offset-4 transition-colors',
-                      i === 0
-                        ? 'border-foreground bg-foreground text-background hover:bg-foreground/85'
-                        : 'border-foreground/25 hover:border-foreground',
-                    )}
+                    className={pill(i === 0)}
                   >
                     {action.label}
                   </a>
@@ -306,7 +321,66 @@ export function AboutSummary({
             </ul>
           </div>
         </section>
+    ),
+  };
+
+  return (
+    <div className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
+      <header className={cn(CONTAINER, 'flex items-center justify-between gap-6 py-6 text-[clamp(14px,1.25vw,18px)]')}>
+        <p className="m-0 font-medium">
+          {name}
+          <span className="font-normal text-muted-foreground">, {role}</span>
+        </p>
+        {links.length > 0 && (
+          <nav aria-label="Site">
+            <ul className="m-0 flex list-none items-center gap-[clamp(16px,2vw,32px)] p-0">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="rounded-sm underline-offset-4 outline-offset-4 hover:underline">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+      </header>
+
+      <main>
+        <section aria-labelledby="about-title" className={cn(CONTAINER, 'pt-[clamp(40px,7vw,112px)] pb-[clamp(56px,8vw,128px)]')}>
+          <div className="grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-12 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              {eyebrow && <p className={LABEL}>{eyebrow}</p>}
+              <h1 id="about-title" className={cn(H1, eyebrow && 'mt-[clamp(20px,2.5vw,36px)]')}>
+                {title}
+              </h1>
+              <p className={cn(LEAD, 'mt-[clamp(24px,3vw,44px)] max-w-[26ch] font-medium')}>{lead}</p>
+              {intro && <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{intro}</p>}
+              {heroActions.length > 0 && (
+                <ul className="m-0 mt-[clamp(28px,3.5vw,48px)] flex list-none flex-wrap gap-3 p-0">
+                  {heroActions.map((action, i) => (
+                    <li key={action.href}>
+                      <a href={action.href} className={pill(i === 0)}>
+                        {action.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+            <Art art={heroArt} className="lg:col-span-5" />
+          </div>
+        </section>
+
+        {order.map((key) => (
+          <Fragment key={key}>{blocks[key]}</Fragment>
+        ))}
       </main>
+      {footer && (
+        <footer className={cn(CONTAINER, 'pb-[clamp(32px,4vw,64px)]')}>
+          <p className={cn(BODY, 'm-0 max-w-[46ch] text-muted-foreground')}>{footer}</p>
+        </footer>
+      )}
     </div>
   );
 }

@@ -15,7 +15,7 @@ const meta = preview.meta({
 });
 
 /**
- * The whole site on one screen. The covers are tall round cards, five in view with the next one
+ * The whole site on one screen. The covers are tall round cards, four in view with the next one
  * peeking in; the row scrolls sideways. They rise in one after another on load. A hovered or focused
  * cover grows wide while the others narrow, and shows its name on a pill. Click one to open it.
  */

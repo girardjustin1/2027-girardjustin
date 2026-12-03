@@ -13,7 +13,7 @@ export default defineMain({
       order: [
         'Start Here',
         'Showcase (new base)',
-        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Type and Wipe Transition']],
+        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['Home Page (Klarna layout)', 'About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Type and Wipe Transition']],
         'Scrolling Site (first build)',
         [
           'Home',
@@ -25,7 +25,7 @@ export default defineMain({
           ['Template', 'Nimbus', 'EventPipe', 'TenFore'],
         ],
         'Shared Parts',
-        ['Site Shell', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
+        ['Site Shell', 'Cover Row', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
         'Effects Lab',
         'Archive',
       ],

@@ -31,11 +31,11 @@ export type Covers = {
 
 /** How many covers show at once in the row on a wide screen. */
 export function coversInView(W: number): number {
-  return W >= 1100 ? 5 : W >= 900 ? 4 : 3;
+  return W >= 900 ? 4 : 3;
 }
 
 /**
- * Cover cards. Wide screens: one row with five in view (fewer on smaller windows); when there are
+ * Cover cards. Wide screens: one row with four in view (three on smaller windows); when there are
  * more, the row starts at the left margin, the next card peeks in and the row scrolls sideways.
  * Narrow screens: a two-column grid that scrolls down.
  * With `grown` (wide screens only) that cover is widened and the others narrow, so the row keeps its
