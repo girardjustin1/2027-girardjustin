@@ -60,6 +60,15 @@ export const ProjectRowArrows = meta.story({
   },
 });
 
+/**
+ * Nav and body text in DM Sans, the open-source typeface closest to the reference site's (same
+ * foundry). Headings stay in Inter. The Typeface button in the toolbar applies it to any story.
+ */
+export const DmSansBody = meta.story({ globals: { typeface: 'dm-sans-body' } });
+
+/** DM Sans for headings too. */
+export const DmSansEverywhere = meta.story({ globals: { typeface: 'dm-sans' } });
+
 /** Dark theme. */
 export const Dark = meta.story({ globals: { theme: 'dark' } });
 

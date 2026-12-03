@@ -4,6 +4,7 @@
 /* Core fonts carried over from the previous girardjustin.com */
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/dm-sans";
 /* Mono for labels, meta and tags (resume template) */
 @import "@fontsource/dm-mono/300.css";
 @import "@fontsource/dm-mono/400.css";
@@ -31,6 +32,15 @@
   --app-font-heading: 'Inter Variable', sans-serif;
   --app-font-sans: 'Inter Variable', sans-serif;
   --app-font-mono: 'Fragment Mono', ui-monospace, monospace;
+}
+/* DM Sans (Colophon Foundry, open source): the free typeface closest to the nav and body face of
+   Justin's reference site, which is a custom face by the same foundry. Candidate, Dec 3 2026. */
+:root[data-typeface='dm-sans-body'] {
+  --app-font-sans: 'DM Sans Variable', sans-serif;
+}
+:root[data-typeface='dm-sans'] {
+  --app-font-heading: 'DM Sans Variable', sans-serif;
+  --app-font-sans: 'DM Sans Variable', sans-serif;
 }
 :root[data-typeface='serif-headings'] {
   --app-font-heading: 'Libre Baskerville', Georgia, serif;

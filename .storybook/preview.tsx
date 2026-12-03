@@ -39,6 +39,8 @@ export default definePreview({
         icon: 'paragraph',
         items: [
           { value: 'default', title: 'Current: Inter / Plus Jakarta / DM Mono' },
+          { value: 'dm-sans-body', title: 'DM Sans for nav and body, Inter headings' },
+          { value: 'dm-sans', title: 'DM Sans everywhere' },
           { value: 'fragment-labels', title: 'Fragment Mono labels' },
           { value: 'inter-fragment', title: 'Inter + Fragment Mono (hansoljang.com)' },
           { value: 'serif-headings', title: 'Serif headings: Libre Baskerville (rachelchen.tech)' },
