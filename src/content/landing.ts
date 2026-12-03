@@ -223,7 +223,7 @@ export const LANDING: LandingPageProps = {
   // "What I do" as a head and six cards (Justin, Dec 3 2026: "6 general categories that what i do
   // encapsulates", then "more aspirational for a ideal relationship"). The GJ Copywriter Agent's
   // copy, pasted as written from section 4d of its file (Profile and Team/
-  // portfolio-home-copy-2026-12-03.md), which replaced 4c, with card 5 from section 4h (Justin
+  // portfolio-home-copy-2026-12-03.md), which replaced 4c, with card 5 from section 4j, which revised 4h (Justin
   // asked for "something with Design Management" and chose this "Design operations" version over
   // the Marketing ones in 4f and 4g on Dec 3 2026) and card 6 from section 4i (Justin: "Can we
   // change it to be SEO and Conversion Focused"; the SEO sentence is his own answer on what SEO work
@@ -267,7 +267,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Design operations',
-        text: 'I help the design work run: a ticket process worked out with project managers, weekly review cycles and handoff to developers. On an iOS app I was product manager as well as designer.',
+        text: 'I run design reviews, stakeholder workshops and design sprints. Around them: a ticket process worked out with project managers, weekly review cycles and handoff to developers.',
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
