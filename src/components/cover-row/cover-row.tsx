@@ -18,6 +18,13 @@ export type CoverRowProps = {
   items: CoverRowItem[];
   /** How many cards sit in one row on a wide screen. Three on a middling one, two on a phone. */
   perRow?: number;
+  /**
+   * A card to keep in place but not draw, while something else stands in for it (the Showcase, when
+   * that card's project is open over the page and its pictures are flying out of or back onto it).
+   */
+  hiddenId?: string | null;
+  /** Hold every card at rest and ignore the pointer, e.g. while the Showcase lies over the page. */
+  still?: boolean;
   className?: string;
 };
 
@@ -29,12 +36,13 @@ const GIVE = 0.4;
 const EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
 
 /**
- * Tall round cards in rows, each a link: seven cards sit as four and three. The card under the
+ * Tall round cards in rows, each a link: seven cards sit as four and three, the short row centred
+ * under the full one. The card under the
  * pointer (or reached with the keyboard) grows wide and shows more of its picture while the others
  * in its row narrow, so the row keeps its length; its name sits on a pill at the foot.
  * The same cards as the Showcase covers. Layout reference: a card row on klarna.com/us (Dec 3 2026).
  */
-export function CoverRow({ label, items, perRow = 4, className }: CoverRowProps) {
+export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, className }: CoverRowProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [width, setWidth] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -62,13 +70,18 @@ export function CoverRow({ label, items, perRow = 4, className }: CoverRowProps)
   const gap = Math.round(Math.min(28, Math.max(10, width * 0.016)));
   const card = (width - gap * (across - 1)) / across;
   const grows = !reduced && width >= 600;
-  const grown = grows ? hover.hovered : null;
+  const grown = grows && !still ? hover.hovered : null;
+  // Held still, the row lets go of whichever card it had.
+  const setHover = hover.set;
+  useEffect(() => {
+    if (still) setHover(null);
+  }, [still, setHover]);
 
   return (
     <ul
       ref={ref}
       aria-label={label}
-      className={cn('m-0 flex list-none flex-wrap p-0', className)}
+      className={cn('m-0 flex list-none flex-wrap justify-center p-0', className)}
       style={{ gap, visibility: width ? undefined : 'hidden' }}
     >
       {items.map((item, i) => {
@@ -83,18 +96,19 @@ export function CoverRow({ label, items, perRow = 4, className }: CoverRowProps)
             key={item.id}
             className="min-w-0 shrink-0"
             style={{ width: w, transition: reduced ? 'none' : `width 640ms ${EASE}` }}
-            onPointerEnter={(e) => hover.over(i, e)}
-            onPointerMove={(e) => hover.over(i, e)}
-            onPointerLeave={hover.out}
+            onPointerEnter={(e) => !still && hover.over(i, e)}
+            onPointerMove={(e) => !still && hover.over(i, e)}
+            onPointerLeave={(e) => !still && hover.out(e)}
           >
             <a
               href={item.href}
+              data-cover-id={item.id}
               onFocus={(e) => {
                 if (e.currentTarget.matches(':focus-visible')) hover.set(i);
               }}
               onBlur={() => hover.release(i)}
               className="group relative block overflow-hidden bg-muted outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              style={{ height: card / ASPECT, borderRadius: Math.min(56, card * 0.18) }}
+              style={{ height: card / ASPECT, borderRadius: Math.min(56, card * 0.18), visibility: hiddenId === item.id ? 'hidden' : undefined }}
             >
               <img
                 src={item.image.src}
@@ -110,7 +124,7 @@ export function CoverRow({ label, items, perRow = 4, className }: CoverRowProps)
                 className={cn(
                   'pointer-events-none absolute inset-x-0 bottom-[7%] flex translate-y-1.5 justify-center px-3 opacity-0 transition-[opacity,transform] duration-300 ease-out',
                   'group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
-                  grows ? hover.hovered === i && 'translate-y-0 opacity-100' : 'group-hover:translate-y-0 group-hover:opacity-100',
+                  grows ? grown === i && 'translate-y-0 opacity-100' : 'group-hover:translate-y-0 group-hover:opacity-100',
                 )}
               >
                 <span

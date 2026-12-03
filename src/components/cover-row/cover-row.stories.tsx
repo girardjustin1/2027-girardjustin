@@ -26,7 +26,7 @@ const meta = preview.meta({
   ],
 });
 
-/** Seven cards sit as four and three; the second row starts under the first card. */
+/** Seven cards sit as four and three; the short row is centred under the full one. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
     const cards = canvas.getAllByRole('link');
@@ -35,7 +35,9 @@ export const Default = meta.story({
     const box = (i: number) => cards[i].getBoundingClientRect();
     await expect(box(3).top).toBe(box(0).top);
     await expect(box(4).top).toBeGreaterThan(box(0).bottom);
-    await expect(Math.abs(box(4).left - box(0).left)).toBeLessThan(1);
+    // The short row is centred under the full one.
+    await expect(Math.abs((box(4).left + box(6).right) / 2 - (box(0).left + box(3).right) / 2)).toBeLessThan(1);
+    await expect(box(4).left).toBeGreaterThan(box(0).left + 20);
   },
 });
 

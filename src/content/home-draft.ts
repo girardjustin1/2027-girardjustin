@@ -1,6 +1,7 @@
 import type { AboutSectionKey, AboutSummaryProps } from '@/components/about-summary/about-summary';
 
 import { aboutArt, type AboutArtSet } from './about-summary';
+import { JUSTIN_ABOUT_PHOTO_BW } from './justin-about';
 import { ROLL_LOGOS } from './logos';
 import { SHOWCASE_PROJECTS } from './showcase-legacy';
 
@@ -30,7 +31,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     name: 'Justin Girard',
     role: 'Product Designer',
     links: [
-      { label: 'Work', href: '#/showcase' },
+      { label: 'Work', href: '#/work' },
       { label: 'About', href: '#/showcase/about' },
       { label: 'Resume', href: '#/showcase/resume' },
     ],
@@ -38,12 +39,18 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     title: 'Design systems, built as working code',
     lead: "I'm Justin Girard, a product designer with 20 years in technology, most of it in sports.",
     heroArt: aboutArt(art, 'hero-kit-of-parts'),
+    // Justin's pick for the hero (Dec 3 2026): the black-and-white beach photo.
+    heroPhoto: JUSTIN_ABOUT_PHOTO_BW && {
+      src: JUSTIN_ABOUT_PHOTO_BW.src,
+      alt: JUSTIN_ABOUT_PHOTO_BW.alt,
+      position: JUSTIN_ABOUT_PHOTO_BW.focus,
+    },
     heroActions: [
-      { label: 'See the work', href: '#/showcase' },
+      { label: 'See the work', href: '#/work' },
       { label: 'View resume', href: '#/showcase/resume' },
     ],
 
-    // The Showcase's projects; a card opens its project there.
+    // The Showcase's projects; a card opens its project there. `#/work` is this section of the page.
     work: {
       title: 'Selected work',
       text: 'Apps, platforms and design systems for startups and product teams, mostly in sports, insurance and events.',
@@ -96,6 +103,10 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
       ],
     },
 
+    // A centred list in the manner of the reference, each item linking to a case study that shows it.
+    // The pairings follow the Copywriter Agent's facts check for these four lines. The link labels
+    // are the Portfolio Agent's: "See" plus the project's name.
+    designLayout: 'list',
     design: {
       title: 'What I design',
       items: [
@@ -103,21 +114,25 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
           title: 'Design systems',
           text: 'I build these as working code in Storybook: tokens, components, full screens.',
           art: aboutArt(art, 'design-systems'),
+          link: { label: 'See TenFore Golf', href: '#/work/tenfore-golf' },
         },
         {
           title: 'Web platforms',
           text: 'Booking flows, point of sale, a pet insurance marketplace and a publisher ad platform.',
           art: aboutArt(art, 'design-web-platforms'),
+          link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         },
         {
           title: 'Mobile apps',
           text: 'iOS and Android apps, from a first release to the component library behind one.',
           art: aboutArt(art, 'design-mobile-apps'),
+          link: { label: 'See One Bite', href: '#/showcase/one-bite' },
         },
         {
           title: 'New products',
           text: 'Minimum viable products and first releases, from concept to launch.',
           art: aboutArt(art, 'design-new-products'),
+          link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
         },
       ],
     },
@@ -153,7 +168,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
       title: "What I'm looking for",
       text: "I'm looking for a full-time product design or design systems role. Remote, and one that covers the whole run from concept to launch.",
       actions: [
-        { label: 'Work', href: '#/showcase' },
+        { label: 'Work', href: '#/work' },
         { label: 'Resume', href: '#/showcase/resume' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },
       ],

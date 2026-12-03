@@ -71,6 +71,18 @@ export type ShowcaseAboutBlock =
 /** One entry of a work or education history. */
 export type ShowcaseRole = { org: string; title: string; dates?: string; location?: string; points?: string[] };
 
+/** A cover's place on the page under the Showcase, in window coordinates, with its corner radius. */
+export type ShowcaseCoverRect = Rect & { radius?: number };
+
+export type ShowcaseOutside = {
+  /** Where a project's cover is right now, or null if the page has none. With `reveal`, the page first scrolls it into view. */
+  coverRect: (projectId: string, reveal?: boolean) => ShowcaseCoverRect | null;
+  /** The pictures have folded back (or an overlay has closed): the Showcase can be taken away. */
+  onClosed: () => void;
+  /** Open the starting project with its pictures flying out of the cover. False: start in place. */
+  animateIn?: boolean;
+};
+
 export type ShowcaseProps = {
   brand: string;
   tagline: string;
@@ -100,8 +112,14 @@ export type ShowcaseProps = {
    * walk through every picture.
    */
   onLocationChange?: (location: ShowcaseLocation, mode: 'push' | 'replace') => void;
-  /** 'viewport' fills the screen; 'container' fills the nearest positioned parent. */
-  fill?: 'viewport' | 'container';
+  /** 'viewport' fills the screen; 'container' fills the nearest positioned parent; 'fixed' lies over the page. */
+  fill?: 'viewport' | 'container' | 'fixed';
+  /**
+   * The covers live outside this Showcase, on a page underneath it (use with `fill="fixed"`). It then
+   * shows no covers of its own: a project's pictures fly out of the place its cover has on that page
+   * and fold back onto it, and the page shows through while they do.
+   */
+  outside?: ShowcaseOutside;
   className?: string;
 };
 
@@ -378,6 +396,7 @@ export function Showcase({
   location,
   onLocationChange,
   fill = 'viewport',
+  outside,
   className,
 }: ShowcaseProps) {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -433,7 +452,7 @@ export function Showcase({
     },
     [projects, hasResume],
   );
-  const [start] = useState(() =>
+  const [target] = useState(() =>
     location
       ? resolve(location)
       : {
@@ -442,6 +461,16 @@ export function Showcase({
           overlay: (initial?.about ? 'about' : initial?.resume && hasResume ? 'resume' : null) as ShowcaseOverlay | null,
         },
   );
+  /** Over a page, a project can start folded on its cover there and fly out once this has been laid out. */
+  const [takeoff] = useState(() => (outside?.animateIn && target.project != null && target.shot == null ? target.project : null));
+  const [start] = useState(() => (takeoff != null ? { project: null, shot: null, overlay: null } : target));
+  const external = outside != null;
+  const outsideRef = useRef(outside);
+  useEffect(() => {
+    outsideRef.current = outside;
+  });
+  /** Each project's cover on the page underneath, measured when this opens and again when a project closes. */
+  const [outsideRects, setOutsideRects] = useState<(ShowcaseCoverRect | null)[] | null>(null);
 
   const [{ W, H }, setSize] = useState({ W: 0, H: 0 });
   const [project, setProject] = useState<number | null>(start.project);
@@ -450,7 +479,7 @@ export function Showcase({
   const [overlay, setOverlay] = useState<ShowcaseOverlay | null>(start.overlay);
   const overlayOpen = overlay != null;
   /** Last opened project, so the panel keeps its content while it fades out. */
-  const [shown, setShown] = useState(start.project ?? 0);
+  const [shown, setShown] = useState(start.project ?? takeoff ?? 0);
   const [panelH, setPanelH] = useState(0);
   /** Height of the part of the panel that shows before it is opened: name plus the first section. */
   const [closedH, setClosedH] = useState(112);
@@ -517,10 +546,10 @@ export function Showcase({
     () =>
       projects.map((p, pi) => {
         const [px, py] = parsePosition(p.cover.position);
-        const cover = launch?.index === pi ? launch.rect : covers.rects[pi];
+        const cover = outsideRects?.[pi] ?? (launch?.index === pi ? launch.rect : covers.rects[pi]);
         return aspects[pi].map((a) => fitOnCover(a, cover, px, py));
       }),
-    [projects, aspects, covers, launch],
+    [projects, aspects, covers, launch, outsideRects],
   );
 
   /** The project that was open before this one (null: the covers), to tell opening from stepping across. */
@@ -613,12 +642,13 @@ export function Showcase({
   const locShot = location?.shot ?? null;
   const locOverlay = location?.overlay ?? null;
   const hasLocation = location != null;
-  const firstLocation = useRef(true);
+  // The location last acted on. Comparing with it (and not counting runs) keeps this correct when
+  // React runs an effect twice in development.
+  const locKey = `${locProject}/${locShot}/${locOverlay}`;
+  const followed = useRef(locKey);
   useEffect(() => {
-    if (firstLocation.current) {
-      firstLocation.current = false;
-      return;
-    }
+    if (followed.current === locKey) return;
+    followed.current = locKey;
     if (!hasLocation) return;
     const echo = echoes.current.lastIndexOf(`${locProject}/${locShot}/${locOverlay}`);
     if (echo >= 0) {
@@ -637,7 +667,7 @@ export function Showcase({
     if (next.project != null) setShown(next.project);
     // Only a change of location should run this; the current state is read, not watched.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasLocation, locProject, locShot, locOverlay, resolve]);
+  }, [hasLocation, locKey, locProject, locShot, locOverlay, resolve]);
 
   // On a phone a project has no mosaic: it is always on a picture.
   useEffect(() => {
@@ -717,6 +747,52 @@ export function Showcase({
 
   const dur = reduced || !ready ? 0 : 900;
   const fade = reduced || !ready ? 0 : 450;
+
+  // Over a page: note where its covers are, so the pictures can start folded on them.
+  useLayoutEffect(() => {
+    const page = outsideRef.current;
+    if (!page) return;
+    setOutsideRects(projects.map((p) => page.coverRect(p.id)));
+  }, [projects]);
+
+  // Over a page: once laid out, send the starting project's pictures out of its cover.
+  const tookOff = useRef(false);
+  useEffect(() => {
+    if (takeoff == null || !ready || tookOff.current) return;
+    tookOff.current = true;
+    quiet.current = true;
+    setShown(takeoff);
+    setProject(takeoff);
+    setShot(narrow ? 0 : null);
+  }, [takeoff, ready, narrow]);
+
+  // Over a page: when a project closes, find its cover again (the page may bring it into view) so the
+  // pictures fold onto where it is now. Runs before the screen is drawn, so they never aim at the old place.
+  const openBefore = useRef<number | null>(start.project);
+  useLayoutEffect(() => {
+    const page = outsideRef.current;
+    const was = openBefore.current;
+    openBefore.current = project;
+    if (!page || project != null || was == null) return;
+    const rect = page.coverRect(projects[was].id, true);
+    setOutsideRects((rects) => projects.map((_, i) => (i === was ? rect : (rects?.[i] ?? null))));
+  }, [project, projects]);
+
+  // Over a page: when everything is closed and the pictures have landed, say so.
+  const everOpen = useRef(false);
+  const closedFrom = useRef<'project' | 'overlay'>('overlay');
+  useEffect(() => {
+    if (!external) return;
+    if (project != null || overlay != null) {
+      everOpen.current = true;
+      closedFrom.current = project != null ? 'project' : 'overlay';
+      return;
+    }
+    if (!everOpen.current) return;
+    const wait = closedFrom.current === 'project' ? (dur ? dur + 260 : 0) : fade;
+    const id = setTimeout(() => outsideRef.current?.onClosed(), wait);
+    return () => clearTimeout(id);
+  }, [external, project, overlay, dur, fade]);
 
   // Back on the covers, wait for the pictures to gather before the covers may move again.
   if (project != null && settled) setSettled(false);
@@ -1039,10 +1115,16 @@ export function Showcase({
       rect = fit.rect;
       inset = fit.inset;
       // Folded on its cover a picture takes the cover's round corners.
-      radius = covers.radius;
+      radius = outsideRects?.[pi]?.radius ?? covers.radius;
       delay = lag;
-      opacity = 0;
-      showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
+      if (external) {
+        // There is no cover of its own to take over: the stack itself stands in for the page's cover
+        // (which the page hides meanwhile) until this Showcase is taken away.
+        opacity = pi === shown ? 1 : 0;
+      } else {
+        opacity = 0;
+        showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
+      }
     } else {
       opacity = 0;
       rect = { ...base, y: base.y + (pi < project ? -1 : 1) * H * 0.22 };
@@ -1087,6 +1169,8 @@ export function Showcase({
   const coverWait = tileFade ? 260 : 0;
   /** How long a cover takes to grow or narrow. */
   const coverMs = reduced || !ready ? 0 : 640;
+  /** Over a page: whether that page is hidden behind this. */
+  const veiled = inProject || overlayOpen;
 
   return (
     <div
@@ -1096,15 +1180,27 @@ export function Showcase({
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchEnd}
       className={cn(
-        'touch-pan-y overflow-hidden overscroll-none bg-background font-sans text-foreground select-none',
-        fill === 'viewport' ? 'relative h-svh w-full' : 'absolute inset-0',
+        'touch-pan-y overflow-hidden overscroll-none font-sans text-foreground select-none',
+        fill === 'viewport' ? 'relative h-svh w-full' : fill === 'fixed' ? 'fixed inset-0 z-50' : 'absolute inset-0',
+        // Over a page, the page shows (and can be used) whenever nothing of this is open.
+        external ? !veiled && 'pointer-events-none' : 'bg-background',
         className,
       )}
     >
+      {/* Over a page: the sheet that hides it while a project or an overlay is open */}
+      {external ? (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-background"
+          style={{ opacity: veiled ? 1 : 0, transition: `opacity ${fade}ms ease` }}
+        />
+      ) : null}
+
       {/* Top bar */}
       <nav
         aria-label="Primary"
         className="pointer-events-none absolute inset-x-4 top-4 z-40 grid grid-cols-[1fr_auto_1fr] items-start text-[15px] leading-[21px]"
+        style={external ? { opacity: veiled ? 1 : 0, visibility: veiled ? 'visible' : 'hidden', transition: `opacity ${fade}ms ease, visibility 0ms linear ${veiled ? 0 : fade}ms` } : undefined}
       >
         <i
           aria-hidden="true"
@@ -1184,7 +1280,7 @@ export function Showcase({
         }}
       >
         <ul className="relative m-0 list-none p-0" style={{ width: covers.contentW, height: covers.contentH }}>
-          {projects.map((p, i) => {
+          {(external ? [] : projects).map((p, i) => {
             const r = covers.rects[i];
             return (
               <li
@@ -1314,6 +1410,11 @@ export function Showcase({
                     style={shotStyle(pi, si)}
                   >
                     <img src={s.thumb} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full object-cover" />
+                    {/* Over a page, the cover's picture stands in for the page's own card from the first frame,
+                        so it uses the file that card has already loaded. */}
+                    {external && si === coverShots[pi] ? (
+                      <img src={p.cover.src} alt="" draggable={false} decoding="sync" className="absolute inset-0 size-full object-cover" />
+                    ) : null}
                     {s.kind === 'video' && project === pi ? (
                       <video
                         src={s.src}

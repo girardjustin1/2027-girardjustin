@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
@@ -26,19 +26,34 @@ import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/ (the long home page)  #/work/<id>  #/about  #/resume
+ * Hash routes keep it a single static page: #/ (the landing page)  #/work (its work section)  #/work/<id>  #/about  #/resume
  * the first build's home: #/first-build
- * and the showcase with its deep links: #/showcase  #/showcase/<project>  #/showcase/<project>/<picture>  #/showcase/about
+ * and the showcase with its deep links: #/showcase/<project>  #/showcase/<project>/<picture>  #/showcase/about
+ * (closing any of them returns to the landing page)
  */
+/** The landing page's own addresses: its top, and its "Selected work" section. */
+const LANDING = '/';
+const LANDING_WORK = '/work';
+/** Where a showcase address leads: a project, a picture or an overlay. The bare covers are the landing page now. */
+const inShowcase = (route: string) => {
+  const location = parseShowcasePath(route);
+  return location != null && (location.project != null || location.overlay != null);
+};
+const onLanding = (route: string) => !inShowcase(route) && !route.startsWith('/work/') && !['/about', '/resume', '/first-build'].includes(route);
+
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
   const [route, setRoute] = useState(read);
   useEffect(() => {
+    let last = read();
     const on = () => {
       const next = read();
+      // The showcase lies over the landing page, so moving between the two, or inside either, must not
+      // jump the page: the landing page scrolls itself where it needs to.
+      const stays = (onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next));
+      last = next;
       setRoute(next);
-      // The showcase is one fixed screen; moving inside it must not jump the page.
-      if (!parseShowcasePath(next)) window.scrollTo(0, 0);
+      if (!stays) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -137,9 +152,15 @@ function Resume() {
   );
 }
 
-/** Puts the visitor's place in the showcase into the address bar. */
+/**
+ * Puts the visitor's place in the showcase into the address bar. Stepping back out of a project
+ * leads to the landing page's work section, and closing About or Resume to its top: the showcase's
+ * own cover screen is no longer part of the site.
+ */
 function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
-  const hash = `#${showcasePath(location)}`;
+  const leaving = location.project == null && location.overlay == null;
+  const cameFromProject = parseShowcasePath(window.location.hash.replace(/^#/, ''))?.project != null;
+  const hash = leaving ? `#${cameFromProject ? LANDING_WORK : LANDING}` : `#${showcasePath(location)}`;
   if (hash === window.location.hash) return;
   try {
     if (mode === 'replace') window.history.replaceState(null, '', hash);
@@ -152,20 +173,98 @@ function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
-function ShowcaseRoute({ route }: { route: string }) {
-  const location = useMemo(() => parseShowcasePath(route) ?? SHOWCASE_HOME, [route]);
-  return <Showcase {...LEGACY_SHOWCASE} location={location} onLocationChange={goShowcase} />;
+/** Where a project's card is on the landing page right now, for the showcase to fly its pictures out of and back onto. */
+function landingCoverRect(projectId: string, reveal?: boolean) {
+  const card = document.querySelector<HTMLElement>(`[data-cover-id="${CSS.escape(projectId)}"]`);
+  if (!card) return null;
+  if (reveal) card.scrollIntoView({ block: 'nearest' });
+  const box = card.getBoundingClientRect();
+  return { x: box.left, y: box.top, w: box.width, h: box.height, radius: parseFloat(getComputedStyle(card).borderTopLeftRadius) || 0 };
+}
+
+/**
+ * The showcase, lying over the landing page: a project opens out of its card there and folds back
+ * onto it. It stays mounted while it closes, after the address has already moved on.
+ */
+function ShowcaseOverLanding({ route, animateIn, onClosed }: { route: string; animateIn: boolean; onClosed: () => void }) {
+  const location = useMemo(() => (inShowcase(route) ? (parseShowcasePath(route) ?? SHOWCASE_HOME) : SHOWCASE_HOME), [route]);
+  const [outside] = useState(() => ({ coverRect: landingCoverRect, animateIn }));
+  return <Showcase {...LEGACY_SHOWCASE} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
+}
+
+/**
+ * The landing page. At `#/work` it shows its "Selected work" section: at once on arrival, with a
+ * glide when already here. While the showcase is over it (`covered`) it holds still, so the card a
+ * project folds back onto does not move; `hiddenId` is that card, not drawn while the showcase
+ * stands in for it.
+ */
+function Landing({ route, covered, hiddenId }: { route: string; covered: boolean; hiddenId: string | null }) {
+  const arrived = useRef(false);
+  useLayoutEffect(() => {
+    const first = !arrived.current;
+    arrived.current = true;
+    if (covered && !first) return;
+    if (route !== LANDING_WORK) {
+      if (!first) window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const section = document.getElementById('about-work')?.closest('section');
+    section?.scrollIntoView({ block: 'start', behavior: first ? 'auto' : 'smooth' });
+    // Only a change of address moves the page; being covered or uncovered does not.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [route]);
+  // Fetch the small pictures of every project while the page is idle, so a project opens with them ready.
+  useEffect(() => {
+    const load = () => {
+      for (const project of LEGACY_SHOWCASE.projects) for (const shot of project.shots) new Image().src = shot.thumb;
+    };
+    const id = window.setTimeout(load, 1200);
+    return () => window.clearTimeout(id);
+  }, []);
+  const props = useMemo(
+    () => ({ ...HOME_DRAFT, work: HOME_DRAFT.work && { ...HOME_DRAFT.work, hiddenId, still: covered } }),
+    [hiddenId, covered],
+  );
+  return <AboutSummary {...props} />;
 }
 
 export default function App() {
   const route = useRoute();
+  const inside = inShowcase(route);
+  /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
+  const [showcaseUp, setShowcaseUp] = useState(inside);
+  if (inside && !showcaseUp) setShowcaseUp(true);
+  /** Loaded straight into the showcase: there was no card to fly out of. Every later opening has one. */
+  const [flyOut, setFlyOut] = useState(!inside);
+  /** The project whose card the showcase is standing in for, kept through the close. */
+  const [flightId, setFlightId] = useState<string | null>(null);
+  const projectId = inside ? (parseShowcasePath(route)?.project ?? null) : null;
+  if (projectId != null && projectId !== flightId) setFlightId(projectId);
+  /** The landing page's own address, remembered while the showcase's is in the address bar. */
+  const [landingRoute, setLandingRoute] = useState(inside || route === '/showcase' ? LANDING_WORK : route);
+  if (!inside && onLanding(route) && route !== '/showcase' && route !== landingRoute) setLandingRoute(route);
+
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
   if (route === '/about') return <About />;
-  // New base under review: the one-screen showcase, filled with the old-site work.
-  if (parseShowcasePath(route)) return <ShowcaseRoute route={route} />;
   if (route === '/resume') return <Resume />;
   // The first build's scrolling home, kept for comparison.
   if (route === '/first-build') return <Home />;
-  // The home page (Justin, Dec 3 2026). `/home-draft` is its old address.
-  return <AboutSummary {...HOME_DRAFT} />;
+  // The landing page (Justin, Dec 3 2026), with the showcase over it when a project, About or Resume
+  // is open. `#/work` is its work section; `#/showcase` on its own and `#/home-draft` lead here too.
+  return (
+    <>
+      <Landing route={landingRoute} covered={showcaseUp} hiddenId={showcaseUp ? flightId : null} />
+      {showcaseUp ? (
+        <ShowcaseOverLanding
+          route={route}
+          animateIn={flyOut}
+          onClosed={() => {
+            setShowcaseUp(false);
+            setFlightId(null);
+            setFlyOut(true);
+          }}
+        />
+      ) : null}
+    </>
+  );
 }

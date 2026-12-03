@@ -7,10 +7,10 @@ import { HOME_DRAFT, homeDraft } from '@/content/home-draft';
 import { AboutSummary } from './about-summary';
 
 /**
- * The home page: the section order of klarna.com/us, Justin's reference, with his content. Hero,
- * project cards in rows of four that grow on hover, "How I work" pinned while the isometric figures
- * stack, then what he designs, logos, the 20 years block, who he has worked with and a closing
- * panel. Copy: the GJ Copywriter Agent's draft (Dec 3 2026) with Justin's decisions of the same day.
+ * The landing page: the section order of klarna.com/us, Justin's reference, with his content. Hero
+ * with his photo, project cards in rows of four that grow on hover, "How I work" pinned while the
+ * isometric figures stack, "What I design" as a centred list linking to case studies, logos, the 20
+ * years block, who he has worked with and a closing panel. Copy: the GJ Copywriter Agent's draft (Dec 3 2026) with Justin's decisions of the same day.
  * It is the prototype's front page (`#/`); the one-screen Showcase sits behind its work links.
  */
 const meta = preview.meta({
@@ -29,6 +29,10 @@ export const Default = meta.story({
     await expect(within(work).getAllByRole('link')[0]).toHaveAttribute('href', '#/showcase/fusion-worldwide');
     await expect(canvas.getByRole('link', { name: 'TenFore Golf' })).toHaveAttribute('href', '#/work/tenfore-golf');
     await expect(canvas.getByRole('heading', { level: 1, name: 'Design systems, built as working code' })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: /Justin Girard sitting in the sand/ })).toBeVisible();
+    // "What I design" is a list with one item open, linking to a case study.
+    await expect(canvas.getByRole('button', { name: 'Design systems' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getByRole('link', { name: 'See TenFore Golf' })).toHaveAttribute('href', '#/work/tenfore-golf');
     // The sections run in the reference's order: cards, then the pinned steps, then the rest.
     const ids = [...canvasElement.querySelectorAll('main section')].map((section) => section.getAttribute('aria-labelledby') ?? 'facts');
     await expect(ids).toEqual(['about-title', 'about-work', 'about-process', 'about-design', 'about-logos', 'facts', 'about-audiences', 'about-closing']);
@@ -56,8 +60,8 @@ export const PreviousTypefaces = meta.story({ globals: { typeface: 'inter-jakart
 /** Dark theme. */
 export const Dark = meta.story({ globals: { theme: 'dark' } });
 
-/** The paper stills in place of the isometric figures. */
-export const PaperImagery = meta.story({ args: homeDraft('paper') });
+/** The paper stills in place of the isometric figures, and "What I design" as picture cards. */
+export const PaperImagery = meta.story({ args: { ...homeDraft('paper'), designLayout: 'cards', heroPhoto: undefined } });
 
 /** Phone width (390px): project cards two per row, and the steps as a plain list. */
 export const OnPhone = meta.story({

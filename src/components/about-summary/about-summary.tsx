@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils';
 
 import { HairlineFigure, type HairlineName } from './hairline-figure';
 import { LineArt } from './line-art';
+import { OfferingList } from './offering-list';
 import { ScrollSteps } from './scroll-steps';
 
 /**
@@ -18,7 +19,7 @@ export type AboutArt =
   | { kind: 'line'; svg: string }
   | { kind: 'figure'; figure: HairlineName; accent?: boolean };
 
-export type AboutItem = { title: string; text: string; art?: AboutArt };
+export type AboutItem = { title: string; text: string; art?: AboutArt; link?: { label: string; href: string } };
 
 export type AboutQuote = { quote: string; name: string; role: string };
 
@@ -38,6 +39,8 @@ export type AboutSummaryProps = {
   lead: string;
   intro?: string;
   heroArt?: AboutArt;
+  /** A photo of Justin for the hero, in a tall round card. Shown in place of `heroArt`. */
+  heroPhoto?: { src: string; alt: string; position?: string };
   /** Links under the hero text, as pills. The first is the main one. */
   heroActions?: { label: string; href: string }[];
   /** Project cards in rows of four that grow on hover (the Showcase covers). Shown only when `order` includes 'work'. */
@@ -45,6 +48,10 @@ export type AboutSummaryProps = {
     title: string;
     text?: string;
     items: CoverRowItem[];
+    /** A card to keep in place but not draw, while the Showcase stands in for it. */
+    hiddenId?: string | null;
+    /** Hold the cards at rest, e.g. while the Showcase lies over the page. */
+    still?: boolean;
     /** Further links under the row, e.g. case studies that are not among the cards. */
     more?: { label: string; links: { label: string; href: string }[] };
   };
@@ -52,6 +59,11 @@ export type AboutSummaryProps = {
   order?: AboutSectionKey[];
   /** "What I design": cards with a picture. */
   design: { title: string; items: AboutItem[] };
+  /**
+   * How "What I design" is shown. 'cards' (default): a picture, title and text each. 'list': a centred
+   * list of large headings, one open at a time with its text and a link to a case study.
+   */
+  designLayout?: 'cards' | 'list';
   /** Logos, drawn in the text colour. Leave out to hide the row. */
   logos?: { title: string; logos: LogoEntry[] };
   /** "How I work": numbered steps with a picture. */
@@ -141,10 +153,12 @@ export function AboutSummary({
   lead,
   intro,
   heroArt,
+  heroPhoto,
   heroActions = [],
   work,
   order = ABOUT_ORDER,
   design,
+  designLayout = 'cards',
   logos,
   process,
   processLayout = 'list',
@@ -163,7 +177,7 @@ export function AboutSummary({
           <div className={CONTAINER}>
             <SectionHeading id="about-work">{work.title}</SectionHeading>
             {work.text && <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{work.text}</p>}
-            <CoverRow label={work.title} items={work.items} className="mt-[clamp(32px,5vw,72px)]" />
+            <CoverRow label={work.title} items={work.items} hiddenId={work.hiddenId} still={work.still} className="mt-[clamp(32px,5vw,72px)]" />
             {work.more && work.more.links.length > 0 && (
               <div className="mt-[clamp(28px,3.5vw,48px)] flex flex-wrap items-center gap-x-6 gap-y-4">
                 <h3 className={LABEL}>{work.more.label}</h3>
@@ -181,7 +195,12 @@ export function AboutSummary({
           </div>
         </section>
       ),
-    design: (
+    design:
+      designLayout === 'list' ? (
+        <section aria-labelledby="about-design" className={cn(CONTAINER, SECTION, DIVIDER)}>
+          <OfferingList title={design.title} titleId="about-design" items={design.items} />
+        </section>
+      ) : (
         <section aria-labelledby="about-design" className={cn(CONTAINER, SECTION, DIVIDER)}>
           <SectionHeading id="about-design">{design.title}</SectionHeading>
           <div className="mt-[clamp(32px,5vw,72px)] grid gap-x-[clamp(20px,2.5vw,40px)] gap-y-[clamp(40px,5vw,72px)] sm:grid-cols-2">
@@ -194,7 +213,7 @@ export function AboutSummary({
             ))}
           </div>
         </section>
-    ),
+      ),
     logos: logos && logos.logos.length > 0 && (
           <section aria-labelledby="about-logos" className={cn(CONTAINER, DIVIDER, 'py-[clamp(40px,5vw,72px)]')}>
             <h2 id="about-logos" className={LABEL}>
@@ -365,7 +384,19 @@ export function AboutSummary({
                 </ul>
               )}
             </div>
-            <Art art={heroArt} className="lg:col-span-5" />
+            {heroPhoto ? (
+              <div className="lg:col-span-5">
+                <img
+                  src={heroPhoto.src}
+                  alt={heroPhoto.alt}
+                  decoding="async"
+                  className="ml-auto block aspect-[4/5] w-full max-w-[min(100%,58svh)] rounded-[clamp(28px,3.4vw,52px)] bg-muted object-cover"
+                  style={{ objectPosition: heroPhoto.position ?? '50% 50%' }}
+                />
+              </div>
+            ) : (
+              <Art art={heroArt} className="lg:col-span-5" />
+            )}
           </div>
         </section>
 

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
@@ -5,6 +6,7 @@ import preview from '../../../.storybook/preview';
 import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 
 import { Showcase } from './showcase';
+import { SHOWCASE_HOME, type ShowcaseLocation } from './showcase-location';
 
 /** How the Showcase moves: opening and closing a project, the wheel, the keyboard. Each story plays the interaction and checks it. */
 const meta = preview.meta({
@@ -88,7 +90,9 @@ export const SecondRowScrollsDown = meta.story({
     const box = (i: number) => covers[i].getBoundingClientRect();
     await expect(box(3).top).toBe(box(0).top);
     await expect(box(4).top).toBeGreaterThan(box(0).bottom);
-    await expect(Math.abs(box(4).left - box(0).left)).toBeLessThan(1);
+    // The short row is centred under the full one.
+    await expect(Math.abs((box(4).left + box(6).right) / 2 - (box(0).left + box(3).right) / 2)).toBeLessThan(1);
+    await expect(box(4).left).toBeGreaterThan(box(0).left + 20);
     const scroller = first.closest('ul')!.parentElement!;
     await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
     const before = box(4).top;
@@ -202,5 +206,68 @@ export const ResumeClosesOnEscape = meta.story({
     await expect(canvas.getByRole('region', { name: 'Resume' })).toBeVisible();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.getByRole('button', { name: 'Resume' })).toHaveAttribute('aria-pressed', 'false'));
+  },
+});
+
+/** A stand-in for the landing page: one project card on a page, with the Showcase laid over it when the card is clicked. */
+function PageWithACard() {
+  const project = LEGACY_SHOWCASE.projects[1];
+  const [location, setLocation] = useState<ShowcaseLocation>(SHOWCASE_HOME);
+  const [up, setUp] = useState(false);
+  return (
+    <div className="min-h-svh bg-background p-16 font-sans text-foreground">
+      <p className="m-0 text-sm text-muted-foreground">A page with one project card. Click it; Escape closes the project.</p>
+      <button
+        type="button"
+        data-cover-id={project.id}
+        aria-label={`Open ${project.name}`}
+        onClick={() => {
+          setLocation({ project: project.id, shot: null, overlay: null });
+          setUp(true);
+        }}
+        className="mt-8 block h-[420px] w-[300px] cursor-zoom-in overflow-hidden rounded-[48px] bg-muted"
+        style={{ visibility: up ? 'hidden' : undefined }}
+      >
+        <img src={project.cover.src} alt="" className="size-full object-cover" style={{ objectPosition: project.cover.position }} />
+      </button>
+      {up ? (
+        <Showcase
+          {...LEGACY_SHOWCASE}
+          fill="fixed"
+          location={location}
+          onLocationChange={setLocation}
+          outside={{
+            animateIn: true,
+            onClosed: () => setUp(false),
+            coverRect: (id) => {
+              const card = document.querySelector<HTMLElement>(`[data-cover-id="${id}"]`);
+              if (!card) return null;
+              const box = card.getBoundingClientRect();
+              return { x: box.left, y: box.top, w: box.width, h: box.height, radius: 48 };
+            },
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Over a page (how the landing page uses it): the Showcase has no covers of its own. A project's
+ * pictures fly out of the card on the page underneath and fold back onto it, and the page shows
+ * through while they do. When they have landed, the Showcase is taken away and the card is back.
+ */
+export const OpensOverAPage = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <PageWithACard />,
+  play: async ({ canvas }) => {
+    const card = canvas.getByRole('button', { name: 'Open Pawlicy Advisor' });
+    await userEvent.click(card);
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible(), { timeout: 4000 });
+    await expect(getComputedStyle(card).visibility).toBe('hidden');
+    await userEvent.keyboard('{Escape}');
+    // The pictures fold back, then the Showcase goes and the card returns.
+    await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).toBeNull(), { timeout: 5000 });
+    await expect(getComputedStyle(card).visibility).toBe('visible');
   },
 });

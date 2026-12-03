@@ -13,7 +13,7 @@ export default defineMain({
       order: [
         'Start Here',
         'Showcase (new base)',
-        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['Home Page (Klarna layout)', 'Font Candidates', 'About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Type and Wipe Transition']],
+        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts', ['Home Page (Klarna layout)', 'Font Candidates', 'About Page', 'About Page (Hairline figures)', 'About Scroll Steps', 'Offering List', 'Type and Wipe Transition']],
         'Scrolling Site (first build)',
         [
           'Home',

@@ -33,7 +33,8 @@ export function coversPerRow(W: number): number {
 }
 
 /**
- * Cover cards. Wide screens: rows of four (three on smaller windows), so seven covers sit as 4 + 3.
+ * Cover cards. Wide screens: rows of four (three on smaller windows), so seven covers sit as 4 + 3,
+ * each row centred.
  * One row is centred on the screen; with more, the first row starts higher, the next shows below it
  * and the covers scroll down. Narrow screens: a two-column grid that scrolls down.
  * With `grown` (wide screens only) that cover is widened and the others in its row narrow, so the
@@ -65,9 +66,6 @@ export function coverRects(count: number, W: number, H: number, grown: number | 
     w = h * COVER_ASPECT;
   }
   const rows = Math.ceil(count / perRow);
-  // Every row starts at the same left edge; a single short row is centred instead.
-  const across = rows > 1 ? perRow : Math.max(1, count);
-  const x0 = (W - (w * across + gap * (across - 1))) / 2;
   const y0 = rows > 1 ? Math.max(88, H * 0.15) : Math.max(88, H * 0.49 - h / 2);
   const rects: Rect[] = [];
   let slimmest = w;
@@ -78,7 +76,8 @@ export function coverRects(count: number, W: number, H: number, grown: number | 
     const wide = grows ? w * Math.min(COVER_GROW, 1 + (n - 1) * COVER_GIVE) : w;
     const slim = grows ? (w * n - wide) / (n - 1) : w;
     slimmest = Math.min(slimmest, slim);
-    let x = x0;
+    // Each row is centred, so a short last row sits in the middle under the full ones.
+    let x = (W - (w * n + gap * (n - 1))) / 2;
     for (let i = first; i < first + n; i++) {
       const rect = { x, y: y0 + row * (h + gap), w: grows && i === grown ? wide : slim, h };
       rects.push(rect);
