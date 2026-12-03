@@ -60,7 +60,7 @@ export const Default = meta.story({
       'Design systems',
       'Prototypes and apps',
       'Web and mobile',
-      'Marketing',
+      'Design operations',
       'Conversion',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));

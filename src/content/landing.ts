@@ -223,10 +223,11 @@ export const LANDING: LandingPageProps = {
   // "What I do" as a head and six cards (Justin, Dec 3 2026: "6 general categories that what i do
   // encapsulates", then "more aspirational for a ideal relationship"). The GJ Copywriter Agent's
   // copy, pasted as written from section 4d of its file (Profile and Team/
-  // portfolio-home-copy-2026-12-03.md), which replaced 4c, with card 5 from section 4f (Justin:
-  // "Branding can we change to marketing and do a funnel instead?") and card 6 from section 4g
-  // (Justin: "Can we change it to be SEO and Conversion Focused"; the heading says Conversion only
-  // until the profile has SEO work to back the other word). A revised card 5 in 4g waits for his OK. The pill is Justin's own phrase. The
+  // portfolio-home-copy-2026-12-03.md), which replaced 4c, with card 5 from section 4h (Justin
+  // asked for "something with Design Management" and chose this "Design operations" version over
+  // the Marketing ones in 4f and 4g on Dec 3 2026) and card 6 from section 4g (Justin: "Can we
+  // change it to be SEO and Conversion Focused"; the heading says Conversion only until the profile
+  // has SEO work to back the other word). The pill is Justin's own phrase. The
   // pictures are Liniqo illustrations where this checkout has them (`art`), else the site's own
   // line figures (`figure`).
   design: {
@@ -265,9 +266,9 @@ export const LANDING: LandingPageProps = {
         figure: 'phone',
       },
       {
-        title: 'Marketing',
-        text: 'Design for each stage of the funnel: ad creative I A/B test, lead generation tools and the purchase flow at the end. Email templates and marketing materials too.',
-        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+        title: 'Design operations',
+        text: 'I help the design work run: a ticket process worked out with project managers, weekly review cycles and handoff to developers. On an iOS app I was product manager as well as designer.',
+        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
       {
