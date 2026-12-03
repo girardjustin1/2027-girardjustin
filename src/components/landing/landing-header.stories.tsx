@@ -6,6 +6,36 @@ import { LANDING } from '@/content/landing';
 
 import { LandingHeader } from './landing-header';
 
+/** A round stand-in for a full stop of one's own: it fills the box it is given. */
+const ROUND_STOP = <div className="size-full rounded-full bg-[var(--color-brand)]" />;
+
+/**
+ * Where the full stop's box stands once the headline has risen into place: how far its bottom edge
+ * is below the baseline of its line (px), and how tall it is.
+ */
+const stopOnItsLine = async (canvasElement: HTMLElement) => {
+  const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
+  const word = stop.parentElement!;
+  // The headline is fitted to the width, then arrives (rising takes about 1.3s): wait for both. The
+  // stop is marked `data-cursor-wait` until the headline is in.
+  await waitFor(() => expect(parseFloat(getComputedStyle(word).fontSize)).toBeGreaterThan(120), { timeout: 5000 });
+  await waitFor(
+    () => {
+      expect(getComputedStyle(word).transform).toBe('none');
+      expect(stop).not.toHaveAttribute('data-cursor-wait');
+    },
+    { timeout: 8000 },
+  );
+  // An empty inline block with no height stands with its bottom edge on the baseline: put one beside the stop to find the line.
+  const mark = document.createElement('span');
+  mark.style.cssText = 'display: inline-block; width: 0; height: 0; vertical-align: baseline;';
+  word.append(mark);
+  const baseline = mark.getBoundingClientRect().bottom;
+  mark.remove();
+  const box = stop.getBoundingClientRect();
+  return { below: box.bottom - baseline, height: box.height };
+};
+
 /** The landing page's header: nav, a ruled row of facts, a headline as wide as the page, then photo and statement. */
 const meta = preview.meta({
   title: 'Landing Page/Header',
@@ -29,10 +59,16 @@ export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const title = canvas.getByRole('heading', { level: 1, name: 'Product Designer' });
     await waitFor(() => expect(parseFloat(getComputedStyle(title).fontSize)).toBeGreaterThan(120));
-    // The widest word reaches (almost exactly) from margin to margin.
+    // The widest word reaches (almost exactly) from margin to margin, once the headline's font has
+    // arrived and the headline has been fitted to it.
     const words = [...title.querySelectorAll<HTMLElement>(':scope > span:not(.invisible) > span')];
-    const widest = Math.max(...words.map((word) => word.getBoundingClientRect().width));
-    await expect(Math.abs(widest - title.clientWidth)).toBeLessThan(8);
+    await waitFor(
+      () => {
+        const widest = Math.max(...words.map((word) => word.getBoundingClientRect().width));
+        expect(Math.abs(widest - title.clientWidth)).toBeLessThan(8);
+      },
+      { timeout: 8000 },
+    );
     await expect(canvas.getByRole('img', { name: /Justin Girard sitting in the sand/ })).toBeVisible();
     await expect(canvasElement.querySelectorAll('header nav a')).toHaveLength(3);
     // The avatar stands as the full stop, inside the margin. It is marked as the cursor dot's home, so
@@ -51,6 +87,31 @@ export const PlainDot = meta.story({
     const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
     await expect(stop.querySelector('canvas')).toBeNull();
     await expect(getComputedStyle(stop).borderRadius).not.toBe('0px');
+  },
+});
+
+/** A full stop of one's own (here a round stand-in) is drawn in a box that stands on the baseline. */
+export const StopOnTheBaseline = meta.story({
+  args: { stop: ROUND_STOP, stopDrop: 0 },
+  argTypes: { stop: { control: false } },
+  play: async ({ canvasElement }) => {
+    const { below, height } = await stopOnItsLine(canvasElement);
+    await expect(height).toBeGreaterThan(20);
+    await expect(Math.abs(below)).toBeLessThanOrEqual(1);
+  },
+});
+
+/**
+ * `stopDrop` hangs the box below the baseline by that share of its size, for a drawing that leaves
+ * room under its figure (the avatar has 0.05, so its landed body stands on the line).
+ */
+export const StopDropped = meta.story({
+  args: { stop: ROUND_STOP, stopDrop: 0.05 },
+  argTypes: { stop: { control: false } },
+  play: async ({ canvasElement }) => {
+    const { below, height } = await stopOnItsLine(canvasElement);
+    await expect(height).toBeGreaterThan(20);
+    await expect(Math.abs(below - 0.05 * height)).toBeLessThanOrEqual(1);
   },
 });
 

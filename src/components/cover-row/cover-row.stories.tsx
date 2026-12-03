@@ -1,4 +1,4 @@
-import { expect, waitFor } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -47,7 +47,9 @@ export const ShortRowGrows = meta.story({
     const cards = canvas.getAllByRole('link');
     await waitFor(() => expect(cards[5].getBoundingClientRect().width).toBeGreaterThan(0));
     const before = cards.map((card) => card.getBoundingClientRect().width);
-    await userEvent.hover(cards[5]);
+    // The row reads where the pointer is, so the pointer goes to the middle of the card.
+    const box = cards[5].getBoundingClientRect();
+    await userEvent.pointer({ target: cards[5], coords: { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 } });
     await waitFor(() => expect(cards[5].getBoundingClientRect().width).toBeGreaterThan(before[5] * 1.4), { timeout: 3000 });
     await expect(cards[4].getBoundingClientRect().width).toBeLessThan(before[4] * 0.9);
     await expect(Math.abs(cards[0].getBoundingClientRect().width - before[0])).toBeLessThan(1);
@@ -70,7 +72,11 @@ export const KeyboardFocus = meta.story({
     const before = first.getBoundingClientRect().width;
     await userEvent.tab();
     await expect(first).toHaveFocus();
+    // A window that is not the focused one (a test run in a background tab) gets no focus event from
+    // the browser: send the one it left out.
+    if (!document.hasFocus()) await fireEvent.focusIn(first);
     await waitFor(() => expect(first.getBoundingClientRect().width).toBeGreaterThan(before * 2), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByText(ITEMS[0].name).parentElement).toHaveStyle({ opacity: '1' }));
   },
 });
 

@@ -37,8 +37,9 @@ export const Default = meta.story({
     const first = canvas.getByRole('button', { name: 'Product design' });
     await expect(first).toHaveAttribute('aria-expanded', 'true');
     await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(9);
+    // The size follows on the next frame and eases over 150ms, so both are waited for.
     await waitFor(() => expect(grown(first)).toBeGreaterThan(1.4));
-    await expect(grown(canvas.getByRole('button', { name: 'Branding' }))).toBeLessThan(1.01);
+    await waitFor(() => expect(grown(canvas.getByRole('button', { name: 'Branding' }))).toBeLessThan(1.01));
   },
 });
 
@@ -51,7 +52,7 @@ export const FollowsTheScroll = meta.story({
     await waitFor(() => expect(item).toHaveAttribute('aria-expanded', 'true'));
     await waitFor(() => expect(grown(item)).toBeGreaterThan(1.3));
     await waitFor(() => expect(canvas.getByRole('link', { name: 'See One Bite' })).toBeVisible());
-    await expect(grown(canvas.getByRole('button', { name: 'Product design' }))).toBeLessThan(1.01);
+    await waitFor(() => expect(grown(canvas.getByRole('button', { name: 'Product design' }))).toBeLessThan(1.01));
   },
 });
 
