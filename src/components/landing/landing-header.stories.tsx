@@ -2,6 +2,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
+import { JUSTIN_FAMILY_PHOTOS } from '@/content/justin-about';
 import { LANDING } from '@/content/landing';
 
 import { LandingHeader } from './landing-header';
@@ -70,7 +71,7 @@ export const Default = meta.story({
       },
       { timeout: 8000 },
     );
-    await expect(canvas.getByRole('img', { name: /Justin Girard sitting in the sand/ })).toBeVisible();
+    await expect(canvas.getByRole('img', { name: LANDING.header.photo!.alt })).toBeVisible();
     await expect(canvasElement.querySelectorAll('header nav a')).toHaveLength(3);
     // The avatar stands as the full stop, inside the margin. It is marked as the cursor dot's home, so
     // where the cursor follower is mounted (the prototype) the follower plays the avatar's part.
@@ -187,27 +188,28 @@ export const RoomForTheBar = meta.story({
 });
 
 /**
- * Under the headline: the photos as a fan of prints with one caption, and at the end of the
- * statement a link to the About page, before the two buttons.
+ * Under the headline: one photo with its caption, and at the end of the statement a link to the
+ * About page, before the two buttons.
  */
-export const PhotosAndAboutLink = meta.story({
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvasElement.querySelectorAll('[data-photo-fan] img')).toHaveLength(LANDING.header.photos!.length);
-    await expect(canvas.getByText('Girard Family 2026')).toBeVisible();
+export const PhotoAndAboutLink = meta.story({
+  play: async ({ canvas, canvasElement, args }) => {
+    await expect(canvasElement.querySelector('[data-photo-fan]')).toBeNull();
+    await expect(canvas.getByRole('img', { name: args.photo!.alt })).toBeVisible();
+    await expect(canvas.getByText(args.caption!)).toBeVisible();
     const more = canvas.getByRole('link', { name: 'More about me' });
     await expect(more).toHaveAttribute('href', '#/showcase/about');
     // The link is part of the statement's paragraph.
-    await expect(more.closest('p')).toHaveTextContent(/I'm a husband and a dad of two/);
+    await expect(more.closest('p')).toHaveTextContent(args.statement!.text);
     await expect(canvas.getByRole('link', { name: 'See the work' })).toBeVisible();
     await expect(canvas.getByRole('link', { name: 'View resume' })).toBeVisible();
   },
 });
 
-/** One photo only: it stands on its own with its caption, as before. */
-export const OnePhoto = meta.story({
-  args: { photos: undefined, more: undefined, caption: 'Justin Girard, product designer' },
+/** Several photos: they are laid out as a fan of prints with one caption (not on the page now). */
+export const PhotosAsAFan = meta.story({
+  args: { photos: JUSTIN_FAMILY_PHOTOS, caption: 'Girard Family 2026' },
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvasElement.querySelector('[data-photo-fan]')).toBeNull();
-    await expect(canvas.getAllByRole('img', { name: /Justin Girard/ })).toHaveLength(1);
+    await expect(canvasElement.querySelectorAll('[data-photo-fan] img')).toHaveLength(JUSTIN_FAMILY_PHOTOS.length);
+    await expect(canvas.getByText('Girard Family 2026')).toBeVisible();
   },
 });

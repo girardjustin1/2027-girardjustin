@@ -4,7 +4,7 @@ import { LogoMark } from '@/components/logos/logo-mark';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
 
-import { BODY_LARGE, CONTAINER, SECTION } from './tokens';
+import { CONTAINER, H2, SECTION } from './tokens';
 
 export type LogoGridProps = { title: string; titleId?: string; logos: LogoEntry[]; className?: string };
 
@@ -79,7 +79,8 @@ export function LogoGrid({ title, titleId, logos, className }: LogoGridProps) {
   const wide = spans(logos.length);
   return (
     <section aria-labelledby={titleId} className={cn(CONTAINER, SECTION, className)}>
-      <h2 id={titleId} className={cn(BODY_LARGE, 'm-0 text-center font-medium')}>
+      {/* The same size as the page's other section titles (Selected work, Questions and Answers). */}
+      <h2 id={titleId} className={cn(H2, 'm-0 text-center')}>
         {title}
       </h2>
       <ul ref={list} className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none grid-cols-2 gap-[clamp(10px,1.3vw,18px)] p-0 lg:grid-cols-12">

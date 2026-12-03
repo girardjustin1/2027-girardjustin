@@ -6,7 +6,7 @@ import type { LandingPageProps } from '@/components/landing/landing-page';
 
 import { HAIRLINE_OPTIONS } from './about-summary';
 import { HOME_DRAFT } from './home-draft';
-import { JUSTIN_ABOUT_PHOTO_BW, JUSTIN_FAMILY_PHOTOS } from './justin-about';
+import { JUSTIN_HEADER_PHOTO } from './justin-about';
 import { LOGOS } from './logos';
 
 /**
@@ -209,17 +209,17 @@ export const LANDING: LandingPageProps = {
     stopSize: 0.3,
     // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
     stopDrop: 0.05,
-    photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
-    // More photos, as a fan of prints, and a link to About at the end of the statement (Justin, Dec 3
-    // 2026). The caption is his wording ("Girard Family 2026"); the Copywriter Agent's alternative is
-    // "The Girard family". The link's label is the Copywriter Agent's.
-    photos: JUSTIN_FAMILY_PHOTOS,
-    caption: 'Girard Family 2026',
+    // One photo, with Justin's caption (Dec 3 2026; before that, five as a fan of prints, which stay in
+    // Storybook under Landing Page / Photo Fan). The link at the end of the statement leads to About;
+    // its label is the Copywriter Agent's.
+    photo: { src: JUSTIN_HEADER_PHOTO.src, alt: JUSTIN_HEADER_PHOTO.alt, position: JUSTIN_HEADER_PHOTO.position },
+    caption: JUSTIN_HEADER_PHOTO.caption,
     more: { label: 'More about me', href: '#/showcase/about' },
-    // The GJ Copywriter Agent's copy, pasted as written from section 11 of its file (Justin as a person).
+    // Short, with no headline, and written for a founder or a recruiter (Justin, Dec 3 2026: "one or two
+    // lines, no headline", then "targeted to a founder or recruiter ... high quality, speed, and low
+    // cost"). The GJ Copywriter Agent's copy, pasted as written from section 11c of its file.
     statement: {
-      title: "I'm always building something.",
-      text: "I'm a husband and a dad of two, and they come first. I've been making things with technology since high school. I love it, so if I get an idea for an app I build it to try it out. Lately that's also where I experiment with AI tools.",
+      text: "High-quality design shouldn't need a big team or a big budget. I bring the ideas and the design, fast.",
     },
     actions: [
       { label: 'See the work', href: '#/work' },

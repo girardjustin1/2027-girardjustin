@@ -249,19 +249,19 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
                 {caption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] tracking-[0.08em]')}>{caption}</figcaption>}
               </figure>
             ) : photo ? (
-              <figure className="m-0 md:col-span-4 lg:col-span-3">
+              <figure className="m-0 md:col-span-5 lg:col-span-4">
                 <img
                   src={photo.src}
                   alt={photo.alt}
                   decoding="async"
-                  className="block aspect-[4/5] w-full max-w-[320px] rounded-[clamp(16px,2vw,28px)] bg-muted object-cover"
+                  className="block aspect-[4/5] w-full max-w-[380px] rounded-[clamp(16px,2vw,28px)] bg-muted object-cover"
                   style={{ objectPosition: photo.position ?? '50% 50%' }}
                 />
-                {caption && <figcaption className={cn(LABEL, 'mt-4 tracking-[0.08em]')}>{caption}</figcaption>}
+                {caption && <figcaption className={cn(LABEL, 'mt-4 leading-[1.3] tracking-[0.08em]')}>{caption}</figcaption>}
               </figure>
             ) : null}
             {statement && (
-              <div className={fan ? 'lg:col-span-5' : 'md:col-span-7 md:col-start-6 lg:col-span-5 lg:col-start-8'}>
+              <div className={fan ? 'lg:col-span-5' : 'md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8'}>
                 {statement.title && <p className={cn(LEAD, 'm-0 font-medium')}>{statement.title}</p>}
                 <p className={cn(BODY_LARGE, 'm-0 text-muted-foreground', statement.title && 'mt-4')}>
                   {statement.text}

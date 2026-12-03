@@ -48,7 +48,10 @@ export const RowUnderThePointer = meta.story({
   },
 });
 
-/** With `openOnArrival`, that one answer opens by itself the first time the section comes into view, to show that the rows open. */
+/**
+ * With `openOnArrival`, that one answer opens by itself the first time the section comes into view,
+ * to show that the rows open. It waits a moment first (`openAfter`), so the visitor sees it open.
+ */
 export const OpensOneOnArrival = meta.story({
   args: { openOnArrival: 0 },
   decorators: [
@@ -63,7 +66,10 @@ export const OpensOneOnArrival = meta.story({
     // Below the window, nothing is open.
     await expect(canvas.queryAllByRole('button', { expanded: true })).toHaveLength(0);
     canvasElement.querySelector('section')!.scrollIntoView({ block: 'start' });
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'What kind of role are you looking for?' })).toHaveAttribute('aria-expanded', 'true'));
+    // In view, it is still closed for a moment.
+    await new Promise((done) => setTimeout(done, 400));
+    await expect(canvas.queryAllByRole('button', { expanded: true })).toHaveLength(0);
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'What kind of role are you looking for?' })).toHaveAttribute('aria-expanded', 'true'), { timeout: 3000 });
     await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(1);
   },
 });

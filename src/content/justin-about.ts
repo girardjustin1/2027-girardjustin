@@ -57,3 +57,18 @@ export const JUSTIN_FAMILY_PHOTOS: { src: string; alt: string; position?: string
   { src: family('shore'), alt: "Justin's two daughters seen from behind at the water's edge, framed by their parents' joined hands.", position: '50% 50%' },
   { src: family('studio'), alt: 'Justin, his wife and their two daughters, smiling in a studio portrait.', position: '50% 30%' },
 ].filter((item) => Boolean(item.src));
+
+/**
+ * The one photo under the home page's headline (Justin, Dec 3 2026: "can we just use one photo",
+ * then this one, IMG_6463, with the caption "Merry Xmas 2026"): the family at Christmas. Like the
+ * other family photos its file is not in git; without it the black-and-white photo of Justin stands
+ * in, with its own caption.
+ */
+export const JUSTIN_HEADER_PHOTO: { src: string; alt: string; position?: string; caption: string } = family('xmas')
+  ? {
+      src: family('xmas'),
+      alt: 'Justin, his wife and their two daughters standing in front of a canopy bed dressed with greenery for Christmas.',
+      position: '50% 85%',
+      caption: 'Merry Xmas 2026',
+    }
+  : { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus, caption: 'Justin Girard, product designer' };
