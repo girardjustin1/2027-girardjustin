@@ -108,12 +108,7 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
         {photos.length > 0 && (
           <figure data-about-photos="" className={cn(CONTAINER, 'm-0')}>
             {/* Large prints, a third of each lying over the one before; they can be dragged into another order. */}
-            {objects.length > 0 ? (
-              // With a few prints the fan is kept to the middle of the table, so they stay a sensible size.
-              <PhotoTable photos={photos} objects={objects} lap={0.3} fan={photos.length <= 3 ? 58 : photos.length === 4 ? 76 : 100} />
-            ) : (
-              <PhotoFan photos={photos} lap={0.3} sortable />
-            )}
+            {objects.length > 0 ? <PhotoTable photos={photos} objects={objects} /> : <PhotoFan photos={photos} lap={0.3} sortable />}
             {photosCaption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] text-center tracking-[0.08em]')}>{photosCaption}</figcaption>}
           </figure>
         )}

@@ -7,10 +7,10 @@ import { JUSTIN_FAMILY_PHOTOS, JUSTIN_TABLE_OBJECTS } from '@/content/justin-abo
 import { PhotoTable } from './photo-table';
 
 /**
- * A table seen from above, with no table drawn: a fan of prints across the middle and, scattered
- * round them on the white of the page, small cut-out things that say who the photos' owner is (made
- * with Higgsfield). The prints can be dragged into another order and each thing can be picked up
- * and moved. The things keep their true proportions to one another. Used at the top of the About page.
+ * A table seen from above, with no table drawn: prints across the middle and, scattered round them
+ * on the white of the page, small cut-out things that say who the photos' owner is (made with
+ * Higgsfield). Every print and every thing can be picked up, moved anywhere on the table and left
+ * there. The things keep their true proportions to one another. Used at the top of the About page.
  */
 const meta = preview.meta({
   title: 'Landing Page/Photo Table',
@@ -45,16 +45,29 @@ export const Default = meta.story({
   },
 });
 
-/** With three prints the fan is kept to the middle of the table, and things lie down both sides as well. */
-export const ThreePrints = meta.story({
-  args: { photos: JUSTIN_FAMILY_PHOTOS.slice(0, 3), fan: 58 },
-  play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getAllByRole('img')).toHaveLength(Math.min(3, JUSTIN_FAMILY_PHOTOS.length));
+/** A print can be picked up, carried anywhere on the table and left there; it then lies over the other prints. */
+export const DragAPrint = meta.story({
+  play: async ({ canvasElement }) => {
     if (window.innerWidth < 768) return;
-    const table = canvasElement.querySelector<HTMLElement>('[data-photo-table]')!.getBoundingClientRect();
-    const fan = canvasElement.querySelector<HTMLElement>('[data-photo-fan]')!.getBoundingClientRect();
-    await expect(fan.width).toBeLessThan(table.width * 0.65);
-    await expect(Math.abs(fan.left + fan.width / 2 - (table.left + table.width / 2))).toBeLessThan(4);
+    const prints = [...canvasElement.querySelectorAll<HTMLElement>('[data-table-print]')];
+    await expect(prints).toHaveLength(JUSTIN_FAMILY_PHOTOS.length);
+    const print = prints[1];
+    await waitFor(() => expect(getComputedStyle(print).opacity).toBe('1'), { timeout: 5000 });
+    const from = print.getBoundingClientRect();
+    const at = (x: number, y: number, buttons = 1) => ({ clientX: x, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons, bubbles: true });
+    const x = from.left + from.width / 2;
+    const y = from.top + from.height / 2;
+    print.dispatchEvent(new PointerEvent('pointerdown', at(x, y)));
+    for (let i = 1; i <= 12; i++) {
+      window.dispatchEvent(new PointerEvent('pointermove', at(x + i * 14, y - i * 6)));
+      await new Promise((done) => setTimeout(done, 25));
+    }
+    window.dispatchEvent(new PointerEvent('pointerup', at(x + 168, y - 72, 0)));
+    // It stays where it was let go, and nothing else has moved to make room.
+    await waitFor(() => expect(print.getBoundingClientRect().left).toBeGreaterThan(from.left + 100), { timeout: 3000 });
+    await new Promise((done) => setTimeout(done, 600));
+    await expect(print.getBoundingClientRect().left).toBeGreaterThan(from.left + 100);
+    await expect(Number(getComputedStyle(print).zIndex)).toBeGreaterThan(Number(getComputedStyle(prints[0]).zIndex));
   },
 });
 

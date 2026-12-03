@@ -97,9 +97,10 @@ export const ABOUT_PAGE: AboutPageProps = {
   // (Justin, Dec 3 2026: "add this guy at the top of the headline ... cutely animate in 4 other
   // characters ... randomize the looks however you like but just colors and shapes in the same style").
   hero: { ...ABOUT_ANGLES[0].hero, mark: createElement(AvatarCrew, { lead: AVATAR }) },
-  // Three prints at the top, the three Justin chose (Dec 3 2026: "use just these three photos"), which
-  // can be dragged into another order. The caption is the deck's, from section F.
-  photos: justinPhotos('sunset', 'studio', 'shore'),
+  // Six prints at the top (Justin, Dec 3 2026: "Lets go with 6 aimegs and allow me to drag the photos and
+  // leave them wherever i want in this hero"): each can be moved anywhere on the table and left there.
+  // The caption is the deck's, from section F.
+  photos: justinPhotos('beach', 'canopy', 'sunset', 'kiss', 'studio', 'shore'),
   photosCaption: "The Girard family",
   // Things that say who he is, cut out and scattered on the page round the prints; each can be moved.
   objects: JUSTIN_TABLE_OBJECTS,

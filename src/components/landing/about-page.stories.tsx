@@ -37,9 +37,11 @@ export const Default = meta.story({
     await expect(canvasElement.querySelectorAll('section[aria-labelledby="about-values"] li svg')).toHaveLength(5);
     // Above the headline: his avatar with four friends, as one picture for a screen reader.
     await expect(canvas.getByRole('img', { name: /avatar with four friends/ })).toBeInTheDocument();
-    // At the top: the photos as a fan of prints that can be dragged into another order, with small
-    // things scattered round them on the page (decoration: hidden from screen readers).
-    await expect(canvasElement.querySelector('[data-about-photos] [data-photo-fan]')).toHaveAttribute('data-sortable');
+    // At the top: six prints on a table, each movable and each described, with small things scattered
+    // round them on the page (decoration: hidden from screen readers).
+    const prints = canvasElement.querySelectorAll<HTMLImageElement>('[data-about-photos] [data-table-print] img');
+    await expect(prints).toHaveLength(args.photos!.length);
+    for (const print of prints) await expect(print.alt.length).toBeGreaterThan(10);
     const things = canvasElement.querySelectorAll('[data-about-photos] [data-table-object]');
     await expect(things.length).toBeGreaterThanOrEqual(10);
     for (const thing of things) await expect(thing).toHaveAttribute('aria-hidden', 'true');
