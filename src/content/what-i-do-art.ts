@@ -2,10 +2,10 @@ import type { ComponentType } from 'react';
 
 import { DesignSystemComponents } from '@/components/what-i-do-art/design-system-components';
 import { FunnelConversionStages } from '@/components/what-i-do-art/funnel-conversion-stages';
+import { GoalProgressLadder } from '@/components/what-i-do-art/goal-progress-ladder';
 import { LandingPageWireframe } from '@/components/what-i-do-art/landing-page-wireframe';
 import { MobileAppBuilderLayers } from '@/components/what-i-do-art/mobile-app-builder-layers';
-import { RoadmapMilestonePath } from '@/components/what-i-do-art/roadmap-milestone-path';
-import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobile-screens';
+import { PhoneApp } from '@/components/what-i-do-art/phone-app';
 // The float loop for every picture (and its pause and reduced-motion rules).
 import '@/components/what-i-do-art/what-i-do-art.css';
 
@@ -18,15 +18,14 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  * accent in the brand green, faces in the card colour (`--hairline-surface`). No people, one family
  * (same 2.1 line and isometric floor), every viewBox 4:3 around the drawing so all read the same size.
  *
- *   0 Strategy and product   roadmap-milestone-path    (Project & Productivity)
+ *   0 Strategy and product   goal-progress-ladder      (Analytics & Charts; Justin's pick, replacing
+ *                            roadmap-milestone-path)
  *   1 Design systems         design-system-components  (Creative Studio Tools)
  *   2 Prototypes and apps    mobile-app-builder-layers (No-code & Automation; Justin's pick over ai-terminal-agent)
- *   3 Web and mobile         saas-hero-mobile-screens  (Hero Scenes: SaaS; Justin asked to see more options:
- *                            responsive-devices-web, responsive-breakpoints, phone-app, app-store-listing,
- *                            side by side in the draft story. Delete the ones not picked.)
- *   4 Marketing              funnel-conversion-stages  (Analytics & Charts, free; Justin asked for a funnel in place of
- *                            brand-style-board when the card changed from Branding to Marketing)
- *   5 Websites and marketing landing-page-wireframe    (Marketing & SEO)
+ *   3 Web and mobile         phone-app                 (Basics; Justin's pick of five options)
+ *   4 Marketing              funnel-conversion-stages  (Analytics & Charts, free; Justin asked for a funnel with
+ *                            dots going into it: the dots are drawn and animated here, not Liniqo's)
+ *   5 Brand and websites     landing-page-wireframe    (Marketing & SEO)
  *
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
  * plan, no attribution needed. Five are from the paid library and rely on Justin's paid
@@ -36,10 +35,10 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  * liniqo.com/api URL carrying it.
  */
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
-  RoadmapMilestonePath,
+  GoalProgressLadder,
   DesignSystemComponents,
   MobileAppBuilderLayers,
-  SaasHeroMobileScreens,
+  PhoneApp,
   FunnelConversionStages,
   LandingPageWireframe,
 ];

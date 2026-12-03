@@ -20,12 +20,59 @@
   animation: what-i-do-float 2.8s ease-in-out 1.6s infinite;
 }
 
-[data-art-paused] [data-float] {
+/*
+ * The Marketing funnel (Justin, Dec 3 2026: "there should be dots going into the funnel"): five dots
+ * drop into its mouth one after another, a steady stream (5 x 0.56s = one 2.8s loop), and a green dot
+ * leaves the spout. Each circle rests where it is drawn; these move it above and below that place.
+ */
+@keyframes what-i-do-drop {
+  0% {
+    transform: translateY(-150px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(80px);
+    opacity: 0;
+  }
+}
+
+@keyframes what-i-do-drop-out {
+  0% {
+    transform: translateY(-50px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(60px);
+    opacity: 0;
+  }
+}
+
+[data-in] [data-drop] {
+  animation: what-i-do-drop 2.8s cubic-bezier(0.5, 0, 0.75, 0.4) both infinite;
+}
+
+[data-in] [data-drop-out] {
+  animation: what-i-do-drop-out 2.8s ease-in both infinite;
+}
+
+[data-art-paused] :is([data-float], [data-drop], [data-drop-out]) {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-in] [data-float] {
+  [data-in] :is([data-float], [data-drop], [data-drop-out]) {
     animation: none;
   }
 }

@@ -2,7 +2,7 @@
 // (Dec 3 2026): Liniqo's classes became currentColor lines, the brand green accent and the card
 // colour for faces; title, styles, ids and size removed. The drawing floats over its dashed floor
 // (what-i-do-art.css), as in Liniqo's "float" animation; the viewBox is 4:3 around the drawing.
-// Path data is Liniqo's, unchanged. Licence notes: src/content/what-i-do-art.ts.
+// Path data is Liniqo's, unchanged; the dots at the end are added here. Licence notes: src/content/what-i-do-art.ts.
 
 type Props = { className?: string };
 
@@ -22,6 +22,17 @@ export function FunnelConversionStages({ className }: Props) {
           <path stroke="currentColor" d="M198.9,325.6 L200.4,310.8 L204.7,296.2 L211.9,281.8 L221.8,267.9 L234.5,254.6 L249.7,241.9 L267.2,230 L287.1,219.1 L309,209.2 L332.7,200.4 L358.1,192.8 L384.8,186.5 L412.6,181.5 L441.3,177.9 L470.5,175.7 L500,175 L529.5,175.7 L558.7,177.9 L587.4,181.5 L615.2,186.5 L641.9,192.8 L667.3,200.4 L691,209.2 L712.9,219.1 L732.8,230 L750.3,241.9 L765.5,254.6 L778.2,267.9 L788.1,281.8 L795.3,296.2 L799.6,310.8 L801.1,325.6 L799.6,340.3 L795.3,354.9 L788.1,369.3 L730.5,464.8 L722.5,475.9 L712.4,486.6 L700.3,496.8 L686.2,506.3 L670.3,515 L652.8,522.9 L633.8,530 L613.5,536.1 L592.2,541.1 L569.9,545.1 L547,548 L523.6,549.7 L500,550.3 L476.4,549.7 L453,548 L430.1,545.1 L407.8,541.1 L386.5,536.1 L366.2,530 L347.2,522.9 L329.7,515 L313.8,506.3 L299.7,496.8 L287.6,486.6 L277.5,475.9 L269.5,464.8 L211.9,369.3 L204.7,354.9 L200.4,340.3 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
           <path stroke="currentColor" strokeOpacity={0.5} d="M712.9,432 L693.6,440.9 L672.7,448.9 L650.6,455.9 L627.2,462 L603,467 L577.9,471 L552.3,473.8 L526.3,475.5 L500,476.1 L473.7,475.5 L447.7,473.8 L422.1,471 L397,467 L372.8,462 L349.4,455.9 L327.3,448.9 L306.4,440.9 L287.1,432 L269.3,422.3 L253.3,411.9 L239.2,400.8 L227.1,389.2 L217.1,377 L209.2,364.5 L203.5,351.7 L200,338.7 L198.9,325.6 L200,312.4 L203.5,299.4 L209.2,286.6 L217.1,274.1 L227.1,261.9 L239.2,250.3 L253.3,239.2 L269.3,228.8 L287.1,219.1 L306.4,210.2 L327.3,202.2 L349.4,195.2 L372.8,189.1 L397,184.1 L422.1,180.1 L447.7,177.3 L473.7,175.6 L500,175 L526.3,175.6 L552.3,177.3 L577.9,180.1 L603,184.1 L627.3,189.1 L650.6,195.2 L672.7,202.2 L693.6,210.2 L712.9,219.1 L730.7,228.8 L746.7,239.2 L760.8,250.3 L772.9,261.9 L782.9,274.1 L790.8,286.6 L796.5,299.4 L800,312.4 L801.1,325.6 L800,338.7 L796.5,351.7 L790.8,364.5 L782.9,377 L772.9,389.2 L760.8,400.8 L746.7,411.9 L730.7,422.3 Z" strokeWidth="2.1" />
           <path stroke="currentColor" strokeOpacity={0.28} d="M656.1,403.6 L641.9,410.1 L626.6,416 L610.4,421.2 L593.3,425.6 L575.5,429.3 L557.1,432.2 L538.3,434.3 L519.2,435.5 L500,436 L480.8,435.5 L461.7,434.3 L442.9,432.2 L424.5,429.3 L406.7,425.6 L389.6,421.2 L373.4,416 L358.1,410.1 L343.9,403.6 L330.8,396.5 L319.1,388.9 L308.8,380.8 L299.9,372.2 L292.5,363.3 L286.7,354.1 L282.6,344.7 L280,335.2 L279.2,325.6 L280,315.9 L282.6,306.4 L286.7,297 L292.5,287.8 L299.9,278.9 L308.8,270.4 L319.1,262.2 L330.9,254.6 L343.9,247.5 L358.1,241 L373.4,235.1 L389.6,229.9 L406.7,225.5 L424.5,221.8 L442.9,218.9 L461.7,216.8 L480.8,215.6 L500,215.2 L519.2,215.6 L538.3,216.8 L557.1,218.9 L575.5,221.8 L593.3,225.5 L610.4,230 L626.6,235.1 L641.9,241 L656.1,247.5 L669.2,254.6 L680.9,262.2 L691.2,270.4 L700.1,278.9 L707.5,287.8 L713.3,297 L717.4,306.4 L720,315.9 L720.8,325.6 L720,335.2 L717.4,344.7 L713.3,354.1 L707.5,363.3 L700.1,372.2 L691.2,380.8 L680.9,388.9 L669.1,396.5 Z" strokeWidth="2.1" />
+          {/* Added for Justin (Dec 3 2026: "there should be dots going into the funnel"): leads drop into
+              the mouth on a loop and a green one leaves the spout. Not Liniqo's: drawn here, moved by
+              what-i-do-art.css. */}
+          <g data-drops="">
+            <circle data-drop="" cx="452" cy="300" r="10" fill="currentColor" stroke="none" style={{ animationDelay: '0s' }} />
+            <circle data-drop="" cx="548" cy="300" r="10" fill="currentColor" stroke="none" style={{ animationDelay: '0.56s' }} />
+            <circle data-drop="" cx="492" cy="300" r="10" fill="currentColor" stroke="none" style={{ animationDelay: '1.12s' }} />
+            <circle data-drop="" cx="420" cy="300" r="10" fill="currentColor" stroke="none" style={{ animationDelay: '1.68s' }} />
+            <circle data-drop="" cx="572" cy="300" r="10" fill="currentColor" stroke="none" style={{ animationDelay: '2.24s' }} />
+            <circle data-drop-out="" cx="500" cy="790" r="11" stroke="none" style={{ fill: 'var(--color-brand, #21bd78)', animationDelay: '1.4s' }} />
+          </g>
         </g>
       </g>
     </svg>
