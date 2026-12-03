@@ -94,8 +94,9 @@ export type ShowcaseProps = {
   aboutLabel?: string;
   /**
    * The words under a project's pictures that lead to its details: on a wide screen, where scrolling
-   * down past the pictures opens the details ("Scroll for details"), and on a phone, where a tap
-   * does ("Project details"). Either way it is also a button.
+   * leads through the pictures one by one and then into the details ("Scroll for details"), and on
+   * a phone, where a tap does ("Project details"). Either way it is also a button, which skips
+   * straight to the details.
    */
   detailsLabel?: string;
   detailsTapLabel?: string;
@@ -363,8 +364,9 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with "Scroll for details" and a hopping arrow underneath (scrolling down past the
- * pictures opens the project's details sheet, scrolling up from its top closes it); closing it stacks them back under the cover,
+ * justified mosaic, with "Scroll for details" and a hopping arrow underneath. Scrolling down leads to
+ * the first picture, on through every picture, then into the project's details sheet, and scrolling
+ * up leads back the same way; the words are a button that skips to the details. Closing a project stacks its pictures back under the cover,
  * the cover's own picture on top. A picture opens into a filmstrip that
  * follows the scroll and settles on a picture. Escape steps back out. Nothing leads from one project
  * straight to the next: a project is left the way it was entered.
@@ -422,7 +424,7 @@ export function Showcase({
     want: null as number | null,
     wantAt: 0,
   });
-  const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0 });
+  const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0, edge: 0 });
   /** The wheel over the open details sheet: pulling up again from its very top closes it. */
   const sheetWheel = useRef({ last: 0, sum: 0, fromTop: false, lock: 0 });
   /** True for the one scroll event that follows a scroll position set from code. */
@@ -1013,34 +1015,66 @@ export function Showcase({
       if (now - w.last > 180) {
         w.sum = 0;
         w.used = false;
+        w.edge = 0;
       }
       w.last = now;
-      if (state.shot != null && !state.reduced) {
-        const m = motion.current;
-        pull(m.target + Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, d * WHEEL_GAIN)));
-        clearTimeout(m.idle);
-        m.idle = setTimeout(settle, 130);
-        return;
-      }
-      // All of a project's pictures in view: scrolling down past them opens the project's details,
-      // once per gesture. (The wheel never leads to another project.)
-      if (state.shot == null) {
-        if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-        w.sum = Math.max(0, w.sum + d);
-        if (w.used || now < w.lock || w.sum < 60) return;
+      // Scrolling leads through a project in order: all its pictures, then each picture in turn, then
+      // its details; and back the same way. (The wheel never leads to another project.)
+      const toDetails = () => {
         w.used = true;
         w.lock = now + 700;
+        w.edge = 0;
         // What is left of this gesture must not close the sheet again.
         sheetWheel.current = { last: now, sum: 0, fromTop: false, lock: now + 700 };
         setDetails(true);
+      };
+      const toAll = () => {
+        w.used = true;
+        w.lock = now + 500;
+        w.edge = 0;
+        motion.current.want = null;
+        setShot(null);
+      };
+      if (state.shot != null && state.project != null) {
+        const pictures = state.strips[state.project].centres;
+        const final = pictures.length - 1;
+        if (!state.reduced) {
+          // Just arrived among the pictures: the rest of that same push does not run on through them.
+          if (now < w.lock) return;
+          const m = motion.current;
+          const pastEnd = d > 0 && state.shot === final && m.target >= pictures[final] - 1;
+          const beforeStart = d < 0 && state.shot === 0 && m.target <= pictures[0] + 1;
+          if (pastEnd || beforeStart) {
+            // Pushing on past the last picture opens the details; pulling back before the first
+            // returns to all the pictures. Once per gesture, and only with a real push.
+            w.edge += Math.abs(d);
+            if (!w.used && w.edge >= 120) (pastEnd ? toDetails : toAll)();
+            return;
+          }
+          w.edge = 0;
+          pull(m.target + Math.max(-WHEEL_MAX, Math.min(WHEEL_MAX, d * WHEEL_GAIN)));
+          clearTimeout(m.idle);
+          m.idle = setTimeout(settle, 130);
+          return;
+        }
+        // With reduced motion: one step per gesture, however long the gesture runs on.
+        w.sum += d;
+        if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
+        if (w.sum > 0 && state.shot === final) return toDetails();
+        if (w.sum < 0 && state.shot === 0) return toAll();
+        w.used = true;
+        w.lock = now + 500;
+        stepShot(w.sum > 0 ? 1 : -1);
         return;
       }
-      // One picture in view with reduced motion: one step per gesture, however long the gesture runs on.
-      w.sum += d;
-      if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
+      // All of a project's pictures in view: scrolling down goes to the first picture, once per gesture.
+      if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+      w.sum = Math.max(0, w.sum + d);
+      if (w.used || now < w.lock || w.sum < 60) return;
       w.used = true;
-      w.lock = now + 500;
-      stepShot(w.sum > 0 ? 1 : -1);
+      w.lock = now + 450;
+      motion.current.want = null;
+      setShot(0);
     };
     root.addEventListener('wheel', onWheel, { passive: false });
     return () => root.removeEventListener('wheel', onWheel);
@@ -1570,7 +1604,7 @@ export function Showcase({
             if (w.sum < 60) return;
             w.lock = now + 700;
             // And what is left of this gesture must not open it again.
-            wheel.current = { last: now, sum: 0, used: true, lock: now + 700 };
+            wheel.current = { last: now, sum: 0, used: true, lock: now + 700, edge: 0 };
             setDetails(false);
           }}
           className="dark absolute inset-0 z-[45] overflow-y-auto overscroll-contain bg-black text-foreground outline-none select-text"
