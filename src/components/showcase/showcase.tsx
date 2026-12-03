@@ -13,6 +13,8 @@ import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
+import './showcase.css';
+
 import {
   NARROW,
   coverRects,
@@ -402,6 +404,8 @@ export function Showcase({
     wantAt: 0,
   });
   const wheel = useRef({ last: 0, sum: 0, used: false, lock: 0 });
+  /** True for the one scroll event that follows a scroll position set from code. */
+  const scrollSet = useRef(false);
   const touch = useRef<{ x: number; y: number; target: number; dragging: boolean } | null>(null);
   const reduced = usePrefersReducedMotion();
 
@@ -442,6 +446,8 @@ export function Showcase({
   const [closedH, setClosedH] = useState(112);
   /** Skip the first transition so a story or deep link starts in place. */
   const [ready, setReady] = useState(false);
+  /** Opened on the covers: they rise in one after another. A deep link into a project or an overlay skips it. */
+  const [entrance] = useState(start.project == null && start.overlay == null);
 
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -771,6 +777,23 @@ export function Showcase({
     const m = motion.current;
     const before = placed.current;
     const glide = `transform ${dur}ms ${EASE}`;
+    const scroller = coversRef.current;
+    // Back on the covers: bring the row to the project that was open, so its pictures fold onto a cover in view.
+    if (scroller && project == null && before.project != null && scroller.scrollWidth > scroller.clientWidth + 1) {
+      const r = covers.rects[before.project];
+      const margin = covers.rects[0]?.x ?? 0;
+      const max = scroller.scrollWidth - scroller.clientWidth;
+      let left = scroller.scrollLeft;
+      if (r && r.x - margin < left) left = r.x - margin;
+      if (r && r.x + r.w + margin > left + scroller.clientWidth) left = r.x + r.w + margin - scroller.clientWidth;
+      left = Math.max(0, Math.min(max, left));
+      if (Math.abs(left - scroller.scrollLeft) > 0.5) {
+        scrollSet.current = true;
+        scroller.scrollLeft = left;
+      }
+    }
+    const scrolledX = project == null ? (scroller?.scrollLeft ?? 0) : 0;
+    const scrolledY = project == null ? (scroller?.scrollTop ?? 0) : 0;
     layerRefs.current.forEach((el, pi) => {
       if (!el) return;
       const active = inStrip && project === pi;
@@ -794,15 +817,14 @@ export function Showcase({
           m.following = false;
         }
         // On the covers the layer rides along with their scroller, so a folded picture stays on its cover.
-        const scrolled = project == null ? (coversRef.current?.scrollTop ?? 0) : 0;
         el.style.transition = glide;
-        el.style.transform = `translate3d(0px, ${-scrolled}px, 0)`;
+        el.style.transform = `translate3d(${-scrolledX}px, ${-scrolledY}px, 0)`;
       }
     });
     placed.current = { project, inStrip };
     // `shot` is read for the starting picture only; moving along the strip is the spring's job.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, inStrip, W, strips, dur]);
+  }, [project, inStrip, W, strips, dur, covers]);
 
   // A picture chosen with a key, a click or a link: glide to it.
   useEffect(() => {
@@ -852,10 +874,19 @@ export function Showcase({
     if (!root) return;
     const onWheel = (e: globalThis.WheelEvent) => {
       const state = live.current;
-      // On the covers, in the open panel and in an overlay the wheel scrolls the page as usual.
-      if (state.project == null || state.overlayOpen || state.details) return;
-      e.preventDefault();
       const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? state.H : 1;
+      // In the open panel and in an overlay the wheel scrolls the page as usual. So it does on the
+      // covers, except that an up-and-down wheel also moves a row that is wider than the screen.
+      if (state.project == null || state.overlayOpen || state.details) {
+        const row = coversRef.current;
+        const sideways = row != null && row.scrollWidth > row.clientWidth + 1;
+        if (state.project == null && !state.overlayOpen && sideways && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          e.preventDefault();
+          row.scrollLeft += e.deltaY * unit;
+        }
+        return;
+      }
+      e.preventDefault();
       const d = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
       const now = performance.now();
       const w = wheel.current;
@@ -911,14 +942,20 @@ export function Showcase({
     } else settle();
   };
 
-  /** Keeps the folded pictures on their covers while the covers are scrolled (phones). */
+  /** Keeps the folded pictures on their covers while the covers are scrolled: down on phones, sideways in the row. */
   const onCoversScroll = () => {
+    if (scrollSet.current) {
+      // The scroll this code made itself when a project closed: the layers are already gliding there.
+      scrollSet.current = false;
+      return;
+    }
     if (project != null) return;
     const top = coversRef.current?.scrollTop ?? 0;
+    const left = coversRef.current?.scrollLeft ?? 0;
     for (const el of layerRefs.current) {
       if (!el) continue;
       el.style.transition = 'none';
-      el.style.transform = `translate3d(0px, ${-top}px, 0)`;
+      el.style.transform = `translate3d(${-left}px, ${-top}px, 0)`;
     }
   };
 
@@ -929,6 +966,7 @@ export function Showcase({
     const lag = reduced ? 0 : Math.min(220, Math.abs(si - top) * 14);
     let rect: Rect;
     let inset = { top: 0, right: 0, bottom: 0, left: 0 };
+    let folds = false;
     let opacity = 1;
     let delay = 0;
     let showHide = '0ms'; // how opacity changes
@@ -946,6 +984,7 @@ export function Showcase({
       const fit = folded[pi][si];
       rect = fit.rect;
       inset = fit.inset;
+      folds = true;
       delay = lag;
       opacity = 0;
       showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
@@ -957,6 +996,8 @@ export function Showcase({
     const scale = base.w > 0 ? rect.w / base.w : 1;
     const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
     const line = 2 / Math.max(scale, 0.01);
+    // Folded on its cover a picture takes the cover's round corners; on the way out they square off.
+    const round = folds ? covers.radius / Math.max(scale, 0.01) : 0;
     return {
       width: base.w,
       height: base.h,
@@ -966,7 +1007,7 @@ export function Showcase({
       outlineOffset: -line,
       opacity,
       zIndex: project === pi && shot === si ? 200 : si === top ? 150 : 100 - si,
-      clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)})`,
+      clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)} round ${Math.round(round * 100) / 100}px)`,
       transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(${scale})`,
       transition: `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
     };
@@ -1055,7 +1096,13 @@ export function Showcase({
         ref={coversRef}
         onScroll={onCoversScroll}
         aria-hidden={inProject || overlayOpen}
-        className={cn('absolute inset-0', narrow ? 'overflow-y-auto' : 'overflow-hidden', (inProject || overlayOpen) && 'pointer-events-none')}
+        className={cn(
+          'absolute inset-0',
+          narrow
+            ? 'overflow-y-auto'
+            : 'touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          (inProject || overlayOpen) && 'pointer-events-none',
+        )}
         style={{
           ...(overlayMotion === 'wipe'
             ? {
@@ -1071,7 +1118,7 @@ export function Showcase({
               }),
         }}
       >
-        <ul className="relative m-0 list-none p-0" style={{ height: covers.contentH }}>
+        <ul className="relative m-0 list-none p-0" style={{ width: covers.contentW, height: covers.contentH }}>
           {projects.map((p, i) => {
             const r = covers.rects[i];
             return (
@@ -1083,16 +1130,18 @@ export function Showcase({
                   type="button"
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
-                  className="group block w-full cursor-zoom-in text-center outline-none"
+                  className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
+                  style={{ '--cover-i': i } as CSSProperties}
                 >
                   {/*
                     The opened project's cover is swapped for its own pictures: gone the moment they leave,
                     back the moment they have stacked up again. The other covers fade.
                   */}
                   <span
-                    className="block overflow-hidden bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring"
+                    className="relative block overflow-hidden bg-muted group-focus-visible:ring-2 group-focus-visible:ring-ring"
                     style={{
                       height: r.h,
+                      borderRadius: covers.radius,
                       opacity: inProject ? 0 : 1,
                       transition:
                         i === shown
@@ -1107,13 +1156,23 @@ export function Showcase({
                       className="size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       style={{ objectPosition: p.cover.position ?? '50% 50%' }}
                     />
-                  </span>
-                  <span
-                    className="block"
-                    style={{ opacity: inProject ? 0 : 1, transition: `opacity ${tileFade}ms ease ${inProject ? 0 : coverWait}ms` }}
-                  >
-                    <span className="mt-2.5 block text-[15px] leading-[21px] text-foreground/65">{p.name}</span>
-                    <span className="block text-[15px] leading-[21px] text-foreground/40">{p.category}</span>
+                    {/* The project's name, on a pill: on hover and focus, and always where there is no hover. */}
+                    <span
+                      className={cn(
+                        'pointer-events-none absolute inset-x-0 bottom-[7%] flex justify-center px-3 transition-[opacity,transform] duration-300 ease-out',
+                        !narrow &&
+                          'translate-y-1.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
+                      )}
+                    >
+                      <span
+                        className={cn(
+                          'max-w-full truncate rounded-full bg-[rgb(96_96_96/0.55)] py-2 leading-5 font-semibold text-white backdrop-blur-md',
+                          narrow ? 'px-3.5 text-[12px]' : 'px-5 text-[13px]',
+                        )}
+                      >
+                        {p.name}
+                      </span>
+                    </span>
                   </span>
                 </button>
               </li>

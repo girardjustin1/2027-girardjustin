@@ -8,33 +8,69 @@ export const NARROW = 768;
 const PAD = 16;
 const GAP = 2;
 
-/** Cover tiles: one centred row on wide screens, a two-column grid that scrolls on narrow ones. */
-export function coverRects(count: number, W: number, H: number): { rects: Rect[]; captionH: number; contentH: number } {
-  const captionH = 52;
+/** A cover is a tall card: its width over its height. */
+const COVER_ASPECT = 0.72;
+/** A cover's corner radius, as a share of its width. */
+const COVER_ROUND = 0.18;
+/** How much of the next cover peeks in when the row holds more than fit, as a share of a cover. */
+const COVER_PEEK = 0.3;
+
+export type Covers = {
+  rects: Rect[];
+  /** Corner radius of every cover. */
+  radius: number;
+  /** The full size of the covers. Wider than the screen: the row scrolls sideways. Taller: it scrolls down. */
+  contentW: number;
+  contentH: number;
+};
+
+/** How many covers show at once in the row on a wide screen. */
+export function coversInView(W: number): number {
+  return W >= 1100 ? 5 : W >= 900 ? 4 : 3;
+}
+
+/**
+ * Cover cards. Wide screens: one row with five in view (fewer on smaller windows); when there are
+ * more, the row starts at the left margin, the next card peeks in and the row scrolls sideways.
+ * Narrow screens: a two-column grid that scrolls down.
+ */
+export function coverRects(count: number, W: number, H: number): Covers {
   if (W < NARROW) {
-    const w = (W - PAD * 2 - GAP) / 2;
-    const h = w * 1.25;
+    const gap = 10;
+    const w = (W - PAD * 2 - gap) / 2;
+    const h = w / COVER_ASPECT;
     const top = 96;
     const rects = Array.from({ length: count }, (_, i) => ({
-      x: PAD + (i % 2) * (w + GAP),
-      y: top + Math.floor(i / 2) * (h + captionH + 14),
+      x: PAD + (i % 2) * (w + gap),
+      y: top + Math.floor(i / 2) * (h + gap),
       w,
       h,
     }));
     const last = rects[rects.length - 1];
-    return { rects, captionH, contentH: last ? last.y + last.h + captionH + 48 : H };
+    return { rects, radius: w * COVER_ROUND, contentW: W, contentH: last ? last.y + last.h + 48 : H };
   }
-  let w = (W - PAD * 2 - GAP * (count - 1)) / count;
-  let h = w * 1.25;
-  const maxH = H * 0.5;
+  const inView = coversInView(W);
+  const pad = W >= 1100 ? 32 : 24;
+  const gap = Math.round(Math.min(28, Math.max(12, W * 0.016)));
+  const more = count > inView;
+  let w = more ? (W - pad - inView * gap) / (inView + COVER_PEEK) : (W - pad * 2 - (inView - 1) * gap) / inView;
+  let h = w / COVER_ASPECT;
+  const maxH = Math.max(160, H * 0.64);
   if (h > maxH) {
     h = maxH;
-    w = h * 0.8;
+    w = h * COVER_ASPECT;
   }
-  const rowW = w * count + GAP * (count - 1);
-  const x0 = (W - rowW) / 2;
-  const y = Math.max(96, H * 0.457 - h / 2);
-  return { rects: Array.from({ length: count }, (_, i) => ({ x: x0 + i * (w + GAP), y, w, h })), captionH, contentH: H };
+  const rowW = w * count + gap * (count - 1);
+  // A row that fits is centred; one that does not starts at the margin and runs off the right edge.
+  const fits = rowW + pad * 2 <= W;
+  const x0 = fits ? (W - rowW) / 2 : pad;
+  const y = Math.max(88, H * 0.49 - h / 2);
+  return {
+    rects: Array.from({ length: count }, (_, i) => ({ x: x0 + i * (w + gap), y, w, h })),
+    radius: Math.min(56, w * COVER_ROUND),
+    contentW: fits ? W : rowW + pad * 2,
+    contentH: H,
+  };
 }
 
 /** Where the mosaic may sit: under the nav, above the project panel. */

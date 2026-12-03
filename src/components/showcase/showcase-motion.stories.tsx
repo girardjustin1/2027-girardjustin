@@ -1,4 +1,4 @@
-import { expect, fireEvent, userEvent, waitFor } from 'storybook/test';
+import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
@@ -12,6 +12,43 @@ const meta = preview.meta({
   component: Showcase,
   parameters: { layout: 'fullscreen' },
   args: LEGACY_SHOWCASE,
+});
+
+/**
+ * A cover's name sits on a pill at the foot of the card. It is hidden until the cover is hovered or
+ * reached with the keyboard (checked here with focus); on touch screens and phones it always shows.
+ */
+export const CoverNameOnHover = meta.story({
+  play: async ({ canvas }) => {
+    const cover = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
+    const pill = within(cover).getByText('Fusion Worldwide').parentElement!;
+    await waitFor(() => expect(getComputedStyle(cover).opacity).toBe('1'));
+    await expect(getComputedStyle(pill).opacity).toBe('0');
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(cover).toHaveFocus();
+    await waitFor(() => expect(getComputedStyle(pill).opacity).toBe('1'));
+  },
+});
+
+/**
+ * With more covers than fit, the row runs off the right edge and the next cover peeks in. The wheel
+ * moves the row along, up-and-down wheels included.
+ */
+export const CoverRowFollowsTheWheel = meta.story({
+  play: async ({ canvas }) => {
+    const first = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
+    const row = first.closest('ul')!.parentElement!;
+    await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
+    const before = first.getBoundingClientRect().left;
+    await fireEvent.wheel(first, { deltaY: 240 });
+    await waitFor(() => expect(first.getBoundingClientRect().left).toBeLessThan(before - 100));
+    // The folded pictures ride along, so a project still opens from under its own cover.
+    const picture = canvas.getAllByRole('button', { name: /^Fusion Worldwide, picture/, hidden: true })[0];
+    await waitFor(() => expect(new DOMMatrixReadOnly(getComputedStyle(picture.parentElement!).transform).m41).toBeLessThan(-100));
+  },
 });
 
 /** Opening a cover sends its pictures out into the mosaic, with the outcomes underneath. */

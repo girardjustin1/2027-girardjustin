@@ -14,12 +14,17 @@ const meta = preview.meta({
   args: LEGACY_SHOWCASE,
 });
 
-/** The whole site on one screen: six covers. Click one. Scroll or use the arrow keys to move between projects. */
+/**
+ * The whole site on one screen. The covers are tall round cards, five in view with the next one
+ * peeking in; the row scrolls sideways. They rise in one after another on load, and a cover's name
+ * shows on a pill when it is hovered or focused. Click one to open it.
+ */
 export const Home = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /Justin Girard, Product Designer/ })).toBeVisible();
     await expect(canvas.getAllByRole('button', { name: /picture 1 of/, hidden: true })).toHaveLength(6);
-    await expect(canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ })).toBeVisible();
+    // The covers rise in on load, so the first one takes a moment to show.
+    await waitFor(() => expect(canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ })).toBeVisible());
   },
 });
 
