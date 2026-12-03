@@ -13,33 +13,31 @@ const GAP = 6;
 const COVER_ASPECT = 0.72;
 /** A cover's corner radius, as a share of its width. */
 const COVER_ROUND = 0.18;
-/** How much of the next cover peeks in when the row holds more than fit, as a share of a cover. */
-const COVER_PEEK = 0.3;
 /** How wide a cover grows under the pointer, in cover widths. The others narrow to make the room. */
 const COVER_GROW = 2.2;
 /** The most a cover narrows for its neighbour, as a share of its width. */
-const COVER_GIVE = 0.28;
+const COVER_GIVE = 0.4;
 
 export type Covers = {
   rects: Rect[];
   /** Corner radius of every cover. */
   radius: number;
-  /** The full size of the covers. Wider than the screen: the row scrolls sideways. Taller: it scrolls down. */
+  /** The full size of the covers. Taller than the screen: they scroll down. */
   contentW: number;
   contentH: number;
 };
 
-/** How many covers show at once in the row on a wide screen. */
-export function coversInView(W: number): number {
+/** How many covers sit in one row on a wide screen. */
+export function coversPerRow(W: number): number {
   return W >= 900 ? 4 : 3;
 }
 
 /**
- * Cover cards. Wide screens: one row with four in view (three on smaller windows); when there are
- * more, the row starts at the left margin, the next card peeks in and the row scrolls sideways.
- * Narrow screens: a two-column grid that scrolls down.
- * With `grown` (wide screens only) that cover is widened and the others narrow, so the row keeps its
- * length. The grown cover always still covers the place it had, so the pointer stays on it.
+ * Cover cards. Wide screens: rows of four (three on smaller windows), so seven covers sit as 4 + 3.
+ * One row is centred on the screen; with more, the first row starts higher, the next shows below it
+ * and the covers scroll down. Narrow screens: a two-column grid that scrolls down.
+ * With `grown` (wide screens only) that cover is widened and the others in its row narrow, so the
+ * row keeps its length. The grown cover always still covers the place it had, so the pointer stays on it.
  */
 export function coverRects(count: number, W: number, H: number, grown: number | null = null): Covers {
   if (W < NARROW) {
@@ -56,37 +54,43 @@ export function coverRects(count: number, W: number, H: number, grown: number | 
     const last = rects[rects.length - 1];
     return { rects, radius: w * COVER_ROUND, contentW: W, contentH: last ? last.y + last.h + 48 : H };
   }
-  const inView = coversInView(W);
+  const perRow = coversPerRow(W);
   const pad = W >= 1100 ? 32 : 24;
   const gap = Math.round(Math.min(28, Math.max(12, W * 0.016)));
-  const more = count > inView;
-  let w = more ? (W - pad - inView * gap) / (inView + COVER_PEEK) : (W - pad * 2 - (inView - 1) * gap) / inView;
+  let w = (W - pad * 2 - gap * (perRow - 1)) / perRow;
   let h = w / COVER_ASPECT;
   const maxH = Math.max(160, H * 0.64);
   if (h > maxH) {
     h = maxH;
     w = h * COVER_ASPECT;
   }
-  const rowW = w * count + gap * (count - 1);
-  // A row that fits is centred; one that does not starts at the margin and runs off the right edge.
-  const fits = rowW + pad * 2 <= W;
-  const x0 = fits ? (W - rowW) / 2 : pad;
-  const y = Math.max(88, H * 0.49 - h / 2);
-  const grows = grown != null && grown >= 0 && grown < count && count > 1;
-  const wide = grows ? w * Math.min(COVER_GROW, 1 + (count - 1) * COVER_GIVE) : w;
-  const slim = grows ? (w * count - wide) / (count - 1) : w;
-  let x = x0;
-  const rects = Array.from({ length: count }, (_, i) => {
-    const rect = { x, y, w: grows && i === grown ? wide : slim, h };
-    x += rect.w + gap;
-    return rect;
-  });
+  const rows = Math.ceil(count / perRow);
+  // Every row starts at the same left edge; a single short row is centred instead.
+  const across = rows > 1 ? perRow : Math.max(1, count);
+  const x0 = (W - (w * across + gap * (across - 1))) / 2;
+  const y0 = rows > 1 ? Math.max(88, H * 0.15) : Math.max(88, H * 0.49 - h / 2);
+  const rects: Rect[] = [];
+  let slimmest = w;
+  for (let row = 0; row < rows; row++) {
+    const first = row * perRow;
+    const n = Math.min(perRow, count - first);
+    const grows = grown != null && grown >= first && grown < first + n && n > 1;
+    const wide = grows ? w * Math.min(COVER_GROW, 1 + (n - 1) * COVER_GIVE) : w;
+    const slim = grows ? (w * n - wide) / (n - 1) : w;
+    slimmest = Math.min(slimmest, slim);
+    let x = x0;
+    for (let i = first; i < first + n; i++) {
+      const rect = { x, y: y0 + row * (h + gap), w: grows && i === grown ? wide : slim, h };
+      rects.push(rect);
+      x += rect.w + gap;
+    }
+  }
   return {
     rects,
     // The corners keep their size whatever the cover's width.
-    radius: Math.min(56, w * COVER_ROUND, slim / 2),
-    contentW: fits ? W : rowW + pad * 2,
-    contentH: H,
+    radius: Math.min(56, w * COVER_ROUND, slimmest / 2),
+    contentW: W,
+    contentH: rows > 1 ? y0 + rows * h + (rows - 1) * gap + Math.max(48, H * 0.08) : H,
   };
 }
 

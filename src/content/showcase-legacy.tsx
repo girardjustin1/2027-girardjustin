@@ -100,10 +100,33 @@ export const SHOWCASE_RESUME: ShowcaseAboutBlock[] = [
   { kind: 'links', label: 'Print', lines: [{ links: [{ label: 'Open the full-page resume', href: '#/resume' }] }] },
 ];
 
+/**
+ * PLACEHOLDER, to be removed. Justin asked (Dec 3 2026) for a seventh card so the grid can be judged
+ * as 4 + 3 before the next case study exists. It is a copy of TowerIQ's pictures under a name that
+ * says so; its panel says the same. Replace it with the real seventh project.
+ */
+export const SHOWCASE_PLACEHOLDER: ShowcaseProject = {
+  ...LEGACY_SHOWCASE_PROJECTS[3],
+  id: 'placeholder',
+  name: 'Placeholder',
+  category: 'Copy of TowerIQ',
+  years: undefined,
+  sections: [
+    {
+      label: 'Note',
+      kind: 'text',
+      items: ['A placeholder card: a copy of TowerIQ, here only to preview a grid of seven. A real case study takes its place.'],
+    },
+  ],
+};
+
+/** The six projects plus the placeholder: what the Showcase and the home page show today. */
+export const SHOWCASE_PROJECTS: ShowcaseProject[] = [...LEGACY_SHOWCASE_PROJECTS, SHOWCASE_PLACEHOLDER];
+
 export const LEGACY_SHOWCASE: ShowcaseProps = {
   brand: LEGACY_COPY.home.hero[0].text,
   tagline: LEGACY_COPY.home.hero[1].text,
   resume: SHOWCASE_RESUME,
-  projects: LEGACY_SHOWCASE_PROJECTS,
+  projects: SHOWCASE_PROJECTS,
   about: LEGACY_SHOWCASE_ABOUT,
 };

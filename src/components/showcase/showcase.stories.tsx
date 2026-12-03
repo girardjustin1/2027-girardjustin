@@ -15,14 +15,15 @@ const meta = preview.meta({
 });
 
 /**
- * The whole site on one screen. The covers are tall round cards, four in view with the next one
- * peeking in; the row scrolls sideways. They rise in one after another on load. A hovered or focused
- * cover grows wide while the others narrow, and shows its name on a pill. Click one to open it.
+ * The work on one screen. The covers are tall round cards in rows of four, so seven sit as four
+ * and three (the seventh is a placeholder for now); scroll down for the second row. They rise in one
+ * after another on load. A hovered or focused cover grows wide while the others in its row narrow,
+ * and shows its name on a pill. Click one to open it.
  */
 export const Home = meta.story({
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('button', { name: /Justin Girard, Product Designer/ })).toBeVisible();
-    await expect(canvas.getAllByRole('button', { name: /picture 1 of/, hidden: true })).toHaveLength(6);
+    await expect(canvas.getAllByRole('button', { name: /picture 1 of/, hidden: true })).toHaveLength(7);
     // The covers rise in on load, so the first one takes a moment to show.
     await waitFor(() => expect(canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ })).toBeVisible());
   },

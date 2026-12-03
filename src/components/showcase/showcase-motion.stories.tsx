@@ -76,20 +76,26 @@ export const PointerPassingThrough = meta.story({
 });
 
 /**
- * With more covers than fit, the row runs off the right edge and the next cover peeks in. The wheel
- * moves the row along, up-and-down wheels included.
+ * Seven covers sit as four and three. The second row shows below the first and the covers scroll
+ * down to it; the pictures folded under each cover ride along, so a project in the second row still
+ * opens from under its own cover.
  */
-export const CoverRowFollowsTheWheel = meta.story({
+export const SecondRowScrollsDown = meta.story({
   play: async ({ canvas }) => {
     const first = canvas.getByRole('img', { name: /Angled collage of Fusion Worldwide/ }).closest('button')!;
-    const row = first.closest('ul')!.parentElement!;
-    await expect(row.scrollWidth).toBeGreaterThan(row.clientWidth);
-    const before = first.getBoundingClientRect().left;
-    await fireEvent.wheel(first, { deltaY: 240 });
-    await waitFor(() => expect(first.getBoundingClientRect().left).toBeLessThan(before - 100));
-    // The folded pictures ride along, so a project still opens from under its own cover.
-    const picture = canvas.getAllByRole('button', { name: /^Fusion Worldwide, picture/, hidden: true })[0];
-    await waitFor(() => expect(new DOMMatrixReadOnly(getComputedStyle(picture.parentElement!).transform).m41).toBeLessThan(-100));
+    const covers = [...first.closest('ul')!.querySelectorAll('button')];
+    await expect(covers).toHaveLength(7);
+    const box = (i: number) => covers[i].getBoundingClientRect();
+    await expect(box(3).top).toBe(box(0).top);
+    await expect(box(4).top).toBeGreaterThan(box(0).bottom);
+    await expect(Math.abs(box(4).left - box(0).left)).toBeLessThan(1);
+    const scroller = first.closest('ul')!.parentElement!;
+    await expect(scroller.scrollHeight).toBeGreaterThan(scroller.clientHeight);
+    const before = box(4).top;
+    scroller.scrollTop = 200;
+    await waitFor(() => expect(box(4).top).toBeLessThan(before - 100));
+    const picture = canvas.getAllByRole('button', { name: /^Placeholder, picture/, hidden: true })[0];
+    await waitFor(() => expect(new DOMMatrixReadOnly(getComputedStyle(picture.parentElement!).transform).m42).toBeLessThan(-100));
   },
 });
 

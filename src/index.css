@@ -18,11 +18,12 @@
 
 @custom-variant dark (&:is(.dark *));
 
-/* Typeface presets. Default = Inter / Plus Jakarta Sans / DM Mono.
+/* Typeface presets. Default = DM Sans for headings, nav and body, with DM Mono (Justin, Dec 3 2026).
+   DM Sans is open source, by Colophon Foundry: the closest embeddable match to his reference site.
    Switch with <html data-typeface="..."> (Storybook toolbar: Typeface). */
 :root {
-  --app-font-heading: 'Inter Variable', sans-serif;
-  --app-font-sans: 'Plus Jakarta Sans Variable', sans-serif;
+  --app-font-heading: 'DM Sans Variable', sans-serif;
+  --app-font-sans: 'DM Sans Variable', sans-serif;
   --app-font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 :root[data-typeface='fragment-labels'] {
@@ -33,14 +34,10 @@
   --app-font-sans: 'Inter Variable', sans-serif;
   --app-font-mono: 'Fragment Mono', ui-monospace, monospace;
 }
-/* DM Sans (Colophon Foundry, open source): the free typeface closest to the nav and body face of
-   Justin's reference site, which is a custom face by the same foundry. Candidate, Dec 3 2026. */
-:root[data-typeface='dm-sans-body'] {
-  --app-font-sans: 'DM Sans Variable', sans-serif;
-}
-:root[data-typeface='dm-sans'] {
-  --app-font-heading: 'DM Sans Variable', sans-serif;
-  --app-font-sans: 'DM Sans Variable', sans-serif;
+/* The pairing used until Dec 3 2026, kept for comparison. */
+:root[data-typeface='inter-jakarta'] {
+  --app-font-heading: 'Inter Variable', sans-serif;
+  --app-font-sans: 'Plus Jakarta Sans Variable', sans-serif;
 }
 :root[data-typeface='serif-headings'] {
   --app-font-heading: 'Libre Baskerville', Georgia, serif;

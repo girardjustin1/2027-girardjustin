@@ -40,7 +40,7 @@ export type AboutSummaryProps = {
   heroArt?: AboutArt;
   /** Links under the hero text, as pills. The first is the main one. */
   heroActions?: { label: string; href: string }[];
-  /** A row of project cards that grow on hover (the Showcase covers). Shown only when `order` includes 'work'. */
+  /** Project cards in rows of four that grow on hover (the Showcase covers). Shown only when `order` includes 'work'. */
   work?: {
     title: string;
     text?: string;
@@ -163,10 +163,7 @@ export function AboutSummary({
           <div className={CONTAINER}>
             <SectionHeading id="about-work">{work.title}</SectionHeading>
             {work.text && <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{work.text}</p>}
-            {/* The row runs out through the right margin to the edge of the window. */}
-            <div className="mt-[clamp(32px,5vw,72px)] -mr-[clamp(20px,5vw,80px)]">
-              <CoverRow label={work.title} items={work.items} rowClassName="pr-[clamp(20px,5vw,80px)]" />
-            </div>
+            <CoverRow label={work.title} items={work.items} className="mt-[clamp(32px,5vw,72px)]" />
             {work.more && work.more.links.length > 0 && (
               <div className="mt-[clamp(28px,3.5vw,48px)] flex flex-wrap items-center gap-x-6 gap-y-4">
                 <h3 className={LABEL}>{work.more.label}</h3>

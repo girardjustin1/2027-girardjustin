@@ -2,21 +2,22 @@ import type { AboutSectionKey, AboutSummaryProps } from '@/components/about-summ
 
 import { aboutArt, type AboutArtSet } from './about-summary';
 import { ROLL_LOGOS } from './logos';
-import { LEGACY_SHOWCASE_PROJECTS } from './showcase-legacy';
+import { SHOWCASE_PROJECTS } from './showcase-legacy';
 
 /**
- * A long home page (draft, Dec 3 2026) that follows the section order of klarna.com/us, Justin's
- * reference: hero, a row of cards, a pinned scroll section, then supporting sections.
+ * The home page (the prototype's `#/` since Dec 3 2026). It follows the section order of
+ * klarna.com/us, Justin's reference: hero, project cards, a pinned scroll section, then supporting
+ * sections.
  *
  * Copy: the GJ Copywriter Agent's first draft, Dec 3 2026, pasted as written
- * (`Profile and Team/portfolio-home-copy-2026-12-03.md`: sources, locked terms, Walter record 15/100,
- * six questions for Justin). Two things differ from that file, both waiting on Justin:
- * - The "Startups" column leaves out its second sentence (about funding) until he says the home page
- *   may carry it.
- * - Two case-study links sit under the work row, as the agent recommended, so the page shows the
- *   design system work its headline talks about.
- * Not settled: the order of the five steps, numbers on this page (1,149 stories), which headline,
- * which logos, and whether Cheers Cash and Tablelist stay.
+ * (`Profile and Team/portfolio-home-copy-2026-12-03.md`: sources, locked terms, Walter record 15/100).
+ * Justin's decisions the same day: this headline; the five steps in this order; the current logos;
+ * and no numbers on this page apart from "20 years in technology". So:
+ * The agent then rewrote steps 01 and 03, the work sentence and the "Startups" column without
+ * numbers or funding; those versions are the ones below.
+ * - Two case-study links sit under the project cards (the agent's flag: the headline talks about
+ *   design system work the six older projects do not show). Their label is the Portfolio Agent's.
+ * The seventh card is a placeholder (see SHOWCASE_PLACEHOLDER).
  */
 export const HOME_DRAFT_ORDER: AboutSectionKey[] = ['work', 'process', 'design', 'logos', 'facts', 'audiences', 'closing'];
 
@@ -45,8 +46,8 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     // The Showcase's projects; a card opens its project there.
     work: {
       title: 'Selected work',
-      text: 'Apps, platforms and a rebrand, mostly for startups in insurance, sports and events.',
-      items: LEGACY_SHOWCASE_PROJECTS.map((p) => ({
+      text: 'Apps, platforms and design systems for startups and product teams, mostly in sports, insurance and events.',
+      items: SHOWCASE_PROJECTS.map((p) => ({
         id: p.id,
         name: p.name,
         category: p.category,
@@ -69,7 +70,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
       steps: [
         {
           title: 'Understand',
-          text: "I start with whoever owns the product. At startups that's been the founders, and at one it was the CEO and CTO, when I was employee number three.",
+          text: "I start with whoever owns the product. At startups that's been the founders, and at one it was the CEO and CTO, who I worked with on product strategy.",
           art: aboutArt(art, 'process-1-understand'),
         },
         {
@@ -79,7 +80,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
         },
         {
           title: 'Build the system',
-          text: 'I build the design system as working code in Storybook. For a golf point of sale that came to 1,149 stories across three device sizes.',
+          text: 'I build the design system as working code in Storybook. For a golf point of sale that came to a register, a tee sheet, check-in and payments.',
           art: aboutArt(art, 'process-3-system'),
         },
         {
@@ -135,8 +136,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
       items: [
         {
           title: 'Startups',
-          // The agent's second sentence (funding) is held back until Justin OKs it for this page.
-          text: "I've worked directly with founders and executives at early-stage companies.",
+          text: "I've worked directly with founders and executives at early-stage companies, on product strategy as well as design.",
         },
         {
           title: 'Product teams',

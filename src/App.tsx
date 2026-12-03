@@ -26,8 +26,8 @@ import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/  #/work/<id>  #/about  #/resume
- * a long home page draft: #/home-draft
+ * Hash routes keep it a single static page: #/ (the long home page)  #/work/<id>  #/about  #/resume
+ * the first build's home: #/first-build
  * and the showcase with its deep links: #/showcase  #/showcase/<project>  #/showcase/<project>/<picture>  #/showcase/about
  */
 function useRoute() {
@@ -164,7 +164,8 @@ export default function App() {
   // New base under review: the one-screen showcase, filled with the old-site work.
   if (parseShowcasePath(route)) return <ShowcaseRoute route={route} />;
   if (route === '/resume') return <Resume />;
-  // Draft for review: a long home page in the reference's section order. It replaces nothing.
-  if (route === '/home-draft') return <AboutSummary {...HOME_DRAFT} />;
-  return <Home />;
+  // The first build's scrolling home, kept for comparison.
+  if (route === '/first-build') return <Home />;
+  // The home page (Justin, Dec 3 2026). `/home-draft` is its old address.
+  return <AboutSummary {...HOME_DRAFT} />;
 }

@@ -8,17 +8,17 @@ const FACES = [
   {
     name: 'DM Sans',
     family: "'DM Sans Variable', sans-serif",
-    note: 'Candidate. Open source, by Colophon Foundry, who also drew the reference site’s custom typeface. On Google Fonts and Adobe Fonts.',
+    note: 'The site\u2019s typeface since Dec 3 2026. Open source, by Colophon Foundry, who also drew the reference site’s custom typeface. On Google Fonts and Adobe Fonts.',
   },
   {
     name: 'Plus Jakarta Sans',
     family: "'Plus Jakarta Sans Variable', sans-serif",
-    note: 'The body typeface the site uses today.',
+    note: 'The body typeface until Dec 3 2026.',
   },
   {
     name: 'Inter',
     family: "'Inter Variable', sans-serif",
-    note: 'The heading typeface the site uses today.',
+    note: 'The heading typeface until Dec 3 2026.',
   },
 ];
 
@@ -54,7 +54,7 @@ const meta = preview.meta({
   parameters: { layout: 'fullscreen', controls: { disable: true } },
 });
 
-/** DM Sans beside the two typefaces the site uses now, with the same words. */
+/** DM Sans beside the two typefaces the site used before, with the same words. */
 export const NavAndBody = meta.story({
   render: () => (
     <div className="min-h-svh bg-background px-[clamp(20px,5vw,80px)] py-12 text-foreground">

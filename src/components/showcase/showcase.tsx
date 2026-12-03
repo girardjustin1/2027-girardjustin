@@ -824,18 +824,22 @@ export function Showcase({
     const before = placed.current;
     const glide = `transform ${dur}ms ${EASE}`;
     const scroller = coversRef.current;
-    // Back on the covers: bring the row to the project that was open, so its pictures fold onto a cover in view.
-    if (scroller && project == null && before.project != null && scroller.scrollWidth > scroller.clientWidth + 1) {
-      const r = covers.rects[before.project];
-      const margin = covers.rects[0]?.x ?? 0;
-      const max = scroller.scrollWidth - scroller.clientWidth;
-      let left = scroller.scrollLeft;
-      if (r && r.x - margin < left) left = r.x - margin;
-      if (r && r.x + r.w + margin > left + scroller.clientWidth) left = r.x + r.w + margin - scroller.clientWidth;
-      left = Math.max(0, Math.min(max, left));
-      if (Math.abs(left - scroller.scrollLeft) > 0.5) {
+    // Back on the covers: scroll to the project that was open, so its pictures fold onto a cover in view.
+    const home = project == null && before.project != null ? covers.rects[before.project] : null;
+    if (scroller && home) {
+      const fit = (start: number, size: number, at: number, view: number, room: number, lead: number) => {
+        if (room <= 1) return at;
+        let next = at;
+        if (start - lead < next) next = start - lead;
+        if (start + size + 24 > next + view) next = start + size + 24 - view;
+        return Math.max(0, Math.min(room, next));
+      };
+      const left = fit(home.x, home.w, scroller.scrollLeft, scroller.clientWidth, scroller.scrollWidth - scroller.clientWidth, 24);
+      // The top bar covers the first 96px.
+      const top = fit(home.y, home.h, scroller.scrollTop, scroller.clientHeight, scroller.scrollHeight - scroller.clientHeight, 96);
+      if (Math.abs(left - scroller.scrollLeft) > 0.5 || Math.abs(top - scroller.scrollTop) > 0.5) {
         scrollSet.current = true;
-        scroller.scrollLeft = left;
+        scroller.scrollTo(left, top);
       }
     }
     const scrolledX = project == null ? (scroller?.scrollLeft ?? 0) : 0;
@@ -1158,9 +1162,10 @@ export function Showcase({
         aria-hidden={inProject || overlayOpen}
         className={cn(
           'absolute inset-0',
-          narrow
-            ? 'overflow-y-auto'
-            : 'touch-pan-x overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
+          // The covers scroll down when there are more rows than fit. On a wide screen the bar is hidden:
+          // the next row showing below is the cue.
+          'overflow-x-hidden overflow-y-auto',
+          !narrow && '[scrollbar-width:none] [&::-webkit-scrollbar]:hidden',
           (inProject || overlayOpen) && 'pointer-events-none',
         )}
         style={{
