@@ -43,6 +43,7 @@ export const LOGOS: LogoEntry[] = [
   { id: 'nuts-com', name: 'Nuts.com', status: 'confirmed', note: 'Mondo client' },
   { id: 'sea-cup-2026', name: 'SEA Cup 2026', status: 'confirmed', note: 'Personal project', hideInRoll: true },
   { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project', hideInRoll: true },
+  { id: 'ma-ticket-winners', name: 'MA Ticket Winners', status: 'confirmed', note: 'Personal project; mark made for it with Higgsfield, Dec 3 2026', hideInRoll: true },
 
   { id: 'netflix', name: 'Netflix', status: 'confirmed', note: 'Justin asked for it among the teams he has designed for (chat, Dec 3 2026). Local nf-ds-v1 project; the work is not described in the master profile', hideInRoll: true },
   { id: 'google', name: 'Google', status: 'confirm', note: 'Old site strip only' },

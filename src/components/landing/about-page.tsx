@@ -46,7 +46,8 @@ export type AboutPageProps = {
   projects?: {
     title: string;
     text?: string;
-    items: { name: string; text: string; stack?: string; logoId?: string; links: { label: string; href: string }[] }[];
+    /** `logo` is a picture of the project's own logo, shown as it is; `logoId` is one from the site's logo registry, drawn in the text colour. */
+    items: { name: string; text: string; stack?: string; logo?: { src: string; alt: string }; logoId?: string; /** The colour a `logoId` mark is drawn in, where the project has one of its own. */ logoColor?: string; links: { label: string; href: string }[] }[];
   };
   /** Life outside work: a label and a short paragraph. With `photos`, a fan of them stands beside it. */
   outside?: { title: string; text: string; photos?: FanPhoto[]; caption?: string };
@@ -107,7 +108,12 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
         {photos.length > 0 && (
           <figure data-about-photos="" className={cn(CONTAINER, 'm-0')}>
             {/* Large prints, a third of each lying over the one before; they can be dragged into another order. */}
-            {objects.length > 0 ? <PhotoTable photos={photos} objects={objects} lap={0.3} /> : <PhotoFan photos={photos} lap={0.3} sortable />}
+            {objects.length > 0 ? (
+              // With a few prints the fan is kept to the middle of the table, so they stay a sensible size.
+              <PhotoTable photos={photos} objects={objects} lap={0.3} fan={photos.length <= 3 ? 58 : photos.length === 4 ? 76 : 100} />
+            ) : (
+              <PhotoFan photos={photos} lap={0.3} sortable />
+            )}
             {photosCaption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] text-center tracking-[0.08em]')}>{photosCaption}</figcaption>}
           </figure>
         )}
@@ -227,14 +233,16 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
             <ul className="m-0 mt-[clamp(32px,5vw,72px)] grid list-none gap-[clamp(10px,1.3vw,18px)] p-0 md:grid-cols-2 lg:[grid-template-columns:repeat(var(--n),minmax(0,1fr))]" style={{ '--n': Math.min(3, projects.items.length) } as CSSProperties}>
               {projects.items.map((item) => (
                 <li key={item.name} id={`project-${item.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`} className={cn(ROUND, 'flex scroll-mt-28 flex-col gap-[clamp(24px,3vw,44px)] border border-foreground/15 p-[clamp(24px,3vw,48px)]')}>
-                  <div className="flex min-h-[clamp(28px,2.8vw,40px)] items-center">
-                    {item.logoId ? (
+                  <div className="flex h-[clamp(56px,5.6vw,88px)] items-center">
+                    {item.logo ? (
+                      <img src={item.logo.src} alt={item.logo.alt} loading="lazy" decoding="async" className="block h-full w-auto" />
+                    ) : item.logoId ? (
                       <LogoMark
                         id={item.logoId}
                         name={item.name}
-                        className="h-[clamp(28px,2.8vw,40px)] w-[clamp(120px,11vw,170px)]"
+                        className="h-[72%] w-[clamp(120px,12vw,190px)]"
                         // Against the card's left edge, like the words under it.
-                        style={{ maskPosition: 'left center', WebkitMaskPosition: 'left center' }}
+                        style={{ maskPosition: 'left center', WebkitMaskPosition: 'left center', color: item.logoColor }}
                       />
                     ) : null}
                   </div>

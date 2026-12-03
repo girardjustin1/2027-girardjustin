@@ -45,6 +45,19 @@ export const Default = meta.story({
   },
 });
 
+/** With three prints the fan is kept to the middle of the table, and things lie down both sides as well. */
+export const ThreePrints = meta.story({
+  args: { photos: JUSTIN_FAMILY_PHOTOS.slice(0, 3), fan: 58 },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getAllByRole('img')).toHaveLength(Math.min(3, JUSTIN_FAMILY_PHOTOS.length));
+    if (window.innerWidth < 768) return;
+    const table = canvasElement.querySelector<HTMLElement>('[data-photo-table]')!.getBoundingClientRect();
+    const fan = canvasElement.querySelector<HTMLElement>('[data-photo-fan]')!.getBoundingClientRect();
+    await expect(fan.width).toBeLessThan(table.width * 0.65);
+    await expect(Math.abs(fan.left + fan.width / 2 - (table.left + table.width / 2))).toBeLessThan(4);
+  },
+});
+
 /** A thing can be picked up and moved. */
 export const DragAThing = meta.story({
   play: async ({ canvasElement }) => {

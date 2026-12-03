@@ -128,26 +128,32 @@ const LIFE_SIZE: Record<string, number> = {
 /** The table's width a centimetre takes, in hundredths of that width: the keyboard is a fifth of the table. */
 const PER_CM = 0.64;
 
-/** Where each thing lies round the fan of prints: `x`, `y` as shares of the table, `turn` in degrees. Its width follows its size in life. */
+/**
+ * Where each thing lies round the fan of prints: `x`, `y` as shares of the table, `turn` in degrees.
+ * Its width follows its size in life. Laid out for three prints in the middle three fifths of the
+ * table: a row above, a row below, and a few down each side.
+ */
 export const JUSTIN_TABLE_OBJECTS = [
   // Above the prints.
-  { name: 'sketchbook', x: 13, y: 9.5, turn: -8 },
-  { name: 'swatches', x: 29, y: 9, turn: 14 },
-  { name: 'ball', x: 37.5, y: 13, turn: 0 },
-  { name: 'tees', x: 43.5, y: 9, turn: 22 },
-  { name: 'latte', x: 52.5, y: 9, turn: -12 },
-  { name: 'drawing', x: 65, y: 9, turn: 6 },
-  { name: 'crayons', x: 76.5, y: 10.5, turn: -18 },
-  { name: 'bows', x: 85, y: 9, turn: 10 },
-  { name: 'pencil', x: 92.5, y: 12, turn: 18 },
+  { name: 'sketchbook', x: 13.5, y: 10, turn: -8 },
+  { name: 'swatches', x: 30.5, y: 8.5, turn: 14 },
+  { name: 'tees', x: 41, y: 8, turn: 22 },
+  { name: 'latte', x: 51, y: 8.5, turn: -12 },
+  { name: 'drawing', x: 64, y: 8.5, turn: 6 },
+  { name: 'crayons', x: 76.5, y: 10, turn: -18 },
+  { name: 'bows', x: 86.5, y: 11, turn: 10 },
+  // Down the left side.
+  { name: 'glove', x: 8.5, y: 36, turn: -14 },
+  { name: 'ball', x: 14.5, y: 54, turn: 0 },
+  { name: 'phone', x: 7.5, y: 68, turn: -7 },
+  // Down the right side.
+  { name: 'cap', x: 91, y: 37, turn: 12 },
+  { name: 'pencil', x: 86, y: 56, turn: 18 },
+  { name: 'bunny', x: 92.5, y: 70, turn: -9 },
   // Below them.
-  { name: 'glove', x: 5.5, y: 88, turn: -14 },
-  { name: 'keyboard', x: 21.5, y: 91.5, turn: 4 },
-  { name: 'phone', x: 36, y: 90, turn: -7 },
-  { name: 'notes', x: 45, y: 91.5, turn: 9 },
+  { name: 'keyboard', x: 25, y: 91, turn: 4 },
+  { name: 'notes', x: 43, y: 91.5, turn: 9 },
   { name: 'pizza', x: 58, y: 91, turn: -10 },
-  { name: 'cap', x: 73.5, y: 90, turn: 12 },
-  { name: 'bunny', x: 88, y: 90, turn: -9 },
 ]
   .map((object) => ({ ...object, w: +(LIFE_SIZE[object.name] * PER_CM).toFixed(2), src: thing(object.name) }))
   .filter((object): object is typeof object & { src: string } => Boolean(object.src));

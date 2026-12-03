@@ -4,6 +4,8 @@ import type { AboutPageProps } from '@/components/landing/about-page';
 import { AvatarCrew } from '@/components/landing/avatar-crew';
 import { drawnIcon } from '@/components/landing/why-icons';
 
+import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
+
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
 import { JUSTIN_RESUME } from './justin-resume';
 import { AVATAR, LANDING } from './landing';
@@ -95,9 +97,9 @@ export const ABOUT_PAGE: AboutPageProps = {
   // (Justin, Dec 3 2026: "add this guy at the top of the headline ... cutely animate in 4 other
   // characters ... randomize the looks however you like but just colors and shapes in the same style").
   hero: { ...ABOUT_ANGLES[0].hero, mark: createElement(AvatarCrew, { lead: AVATAR }) },
-  // Six prints at the top, large, and draggable into another order (Justin, Dec 3 2026: "put this card
-  // style at top to be bigger and drag and sortable"). The caption is the deck's, from section F.
-  photos: justinPhotos('beach', 'canopy', 'sunset', 'kiss', 'studio', 'shore'),
+  // Three prints at the top, the three Justin chose (Dec 3 2026: "use just these three photos"), which
+  // can be dragged into another order. The caption is the deck's, from section F.
+  photos: justinPhotos('sunset', 'studio', 'shore'),
   photosCaption: "The Girard family",
   // Things that say who he is, cut out and scattered on the page round the prints; each can be moved.
   objects: JUSTIN_TABLE_OBJECTS,
@@ -134,7 +136,9 @@ export const ABOUT_PAGE: AboutPageProps = {
   // Side projects (Justin, Dec 3 2026: "can we do some side projects listings ... with descriptions related
   // to those personal design and dev projects"). The Copywriter Agent's copy, pasted as written from
   // section S of the deck. ROAR and SEA Cup 2026 have no "View code": those two repositories are private,
-  // so the links he gave lead nowhere for a visitor. The third project's name is Justin's ("Lets call this
+  // so the links he gave lead nowhere for a visitor. Storybooks are linked where one is public (Justin:
+  // "make sure we're showing the public accessible storybooks"): on Dec 3 2026 only this third project's
+  // was reachable; ROAR's and SEA Cup 2026's were not found at their sites or on GitHub Pages. The third project's name is Justin's ("Lets call this
   // MA Ticket Winners"); the deck and the site itself call it MA Scratch Claims Explorer.
   projects: {
     title: "Side projects",
@@ -144,7 +148,8 @@ export const ABOUT_PAGE: AboutPageProps = {
         name: "SEA Cup 2026",
         text: "I helped organize a golf tournament, so I built the platform for it. Players signed up, picked a team, got their pairings by email and kept score on their phones while the leaderboard updated live.",
         stack: "Built with: Next.js, Clerk, Supabase, Resend, Storybook",
-        logoId: "sea-cup-2026",
+        // The event's own badge, from its site (Justin gave the address of the file).
+        logo: { src: seaCupBadge, alt: 'SEA Cup 2026 logo: a gold trophy in a red, white and blue ring' },
         links: [{ label: "Visit site", href: "https://seacup2026.com/" }],
       },
       {
@@ -152,13 +157,17 @@ export const ABOUT_PAGE: AboutPageProps = {
         text: "A sports picks app I built to pull expert picks, live odds and community takes into one place, so you can tail or fade a call. It's a working app you can sign up for.",
         stack: "Built with: React, MUI, Clerk, Supabase, Storybook",
         logoId: "roar",
+        // ROAR's own blue (the app's primary colour, read from roarbet.app), as Justin asked.
+        logoColor: '#2F4BFF',
         links: [{ label: "Visit site", href: "https://www.roarbet.app/" }],
       },
       {
         name: "MA Ticket Winners",
+        // A mark made for it with Higgsfield (Justin, Dec 3 2026: "make a cool logo for this project"): a ticket with a star and rising bars cut out of it.
+        logoId: 'ma-ticket-winners',
         text: "I wanted to see how Massachusetts scratch-ticket claims line up with Census tract income, geography, game and date, so I built a dashboard. It describes and never predicts, and the public demo uses made-up data.",
         stack: "Built with: React, TypeScript, Tailwind CSS, Python, Storybook",
-        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: "View code", href: "https://github.com/girardjustin1/ma-scratch-2026" }],
+        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: "View code", href: "https://github.com/girardjustin1/ma-scratch-2026" }, { label: 'View Storybook', href: 'https://girardjustin1.github.io/ma-scratch-2026/storybook/' }],
       },
     ],
   },

@@ -17,6 +17,11 @@ export type PhotoTableProps = {
   objects: TableObject[];
   /** How much of itself each print lays over the one before (see `PhotoFan`). Default 0.3. */
   lap?: number;
+  /**
+   * How much of the table's width the fan of prints takes, 30 to 100. With few prints a narrower
+   * fan keeps them a sensible size and leaves the sides free for things. Default 100.
+   */
+  fan?: number;
   className?: string;
 };
 
@@ -28,7 +33,7 @@ export type PhotoTableProps = {
  * sit in a strip under it. The things are decoration: screen readers get the photos only.
  * The things are cut-outs with a transparent ground, so they can lie on the page or over a print.
  */
-export function PhotoTable({ photos, objects, lap = 0.3, className }: PhotoTableProps) {
+export function PhotoTable({ photos, objects, lap = 0.3, fan = 100, className }: PhotoTableProps) {
   const table = useRef<HTMLDivElement>(null);
   const [arrived, setArrived] = useState(false);
   useEffect(() => {
@@ -51,8 +56,10 @@ export function PhotoTable({ photos, objects, lap = 0.3, className }: PhotoTable
 
   return (
     <div ref={table} data-photo-table="" data-in={arrived ? '' : undefined} className={cn('group/table relative', className)}>
-      {/* Room above and below the prints for the things round them. */}
-      <PhotoFan photos={photos} lap={lap} sortable className="md:!py-[14%]" />
+      {/* Room above and below the prints (and, with a narrow fan, beside them) for the things round them. */}
+      <div className="md:mx-auto md:w-[var(--fan)] md:py-[11%]" style={{ '--fan': `${Math.min(100, Math.max(30, fan))}%` } as CSSProperties}>
+        <PhotoFan photos={photos} lap={lap} sortable />
+      </div>
       {objects.map((object, i) => (
         <motion.img
           key={object.name}

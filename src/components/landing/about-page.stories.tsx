@@ -59,8 +59,12 @@ export const Default = meta.story({
     // Side projects: a card each, with links that open in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
     await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);
+    // Each card carries its project's logo: the event's own badge, and two marks in the text colour.
+    await expect(projects.getByRole('img', { name: /SEA Cup 2026 logo/ })).toBeInTheDocument();
     // No link to a private repository: only the one public code link is offered.
     await expect(projects.getAllByRole('link', { name: 'View code' })).toHaveLength(1);
+    // A Storybook is linked where one is public.
+    await expect(projects.getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/ma-scratch-2026/storybook/');
     for (const link of projects.getAllByRole('link')) await expect(link).toHaveAttribute('target', '_blank');
     // Every photo is described.
     for (const image of canvasElement.querySelectorAll('[data-photo-fan] img')) await expect(image.getAttribute('alt')!.length).toBeGreaterThan(10);
