@@ -197,7 +197,8 @@ export const LANDING: LandingPageProps = {
   // "What I do" as a head and six cards (Justin, Dec 3 2026: "6 general categories that what i do
   // encapsulates", then "more aspirational for a ideal relationship"). The GJ Copywriter Agent's
   // copy, pasted as written from section 4d of its file (Profile and Team/
-  // portfolio-home-copy-2026-12-03.md), which replaced 4c. The pill is Justin's own phrase. The
+  // portfolio-home-copy-2026-12-03.md), which replaced 4c, with cards 5 and 6 from section 4f
+  // (Justin: "Branding can we change to marketing and do a funnel instead?"). The pill is Justin's own phrase. The
   // pictures are Liniqo illustrations where this checkout has them (`art`), else the site's own
   // line figures (`figure`).
   design: {
@@ -236,15 +237,15 @@ export const LANDING: LandingPageProps = {
         figure: 'phone',
       },
       {
-        title: 'Branding',
-        text: 'Brand identities, style guides and rebrands, for startups and for enterprise and agency clients. Pitch decks too, and slide templates that export to editable Google Slides.',
-        link: { label: 'See TowerIQ', href: '#/showcase/toweriq' },
+        title: 'Marketing',
+        text: 'Design for each stage of the funnel: ad creative I A/B test, lead generation tools and the purchase flow at the end. Email templates and marketing materials too.',
+        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'format',
       },
       {
-        title: 'Websites and marketing',
-        text: 'Marketing websites and e-commerce sites, plus article templates and embeds for Webflow. For marketing teams I make ad creative, email templates and marketing materials.',
-        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
+        title: 'Brand and websites',
+        text: 'Brand identities, style guides and rebrands, for startups and for enterprise and agency clients. Then the things that carry the brand: marketing websites, e-commerce sites and pitch decks.',
+        link: { label: 'See TowerIQ', href: '#/showcase/toweriq' },
         figure: 'hub',
       },
     ],

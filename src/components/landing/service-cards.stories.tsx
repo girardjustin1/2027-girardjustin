@@ -60,8 +60,8 @@ export const Default = meta.story({
       'Design systems',
       'Prototypes and apps',
       'Web and mobile',
-      'Branding',
-      'Websites and marketing',
+      'Marketing',
+      'Brand and websites',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     const box = (i: number) => cards[i].getBoundingClientRect();

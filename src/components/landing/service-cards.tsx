@@ -71,7 +71,8 @@ function drawIn(card: Element) {
  * large type; then cards two across, each with a centred heading, a sentence or two and a picture
  * in its lower part. The right-hand cards hang a little lower than the left-hand ones. Each card
  * fades up once as it comes into view and its picture draws itself in, line by line, that one time
- * only (a pointer on the card does not draw it again); nothing changes
+ * only (a pointer on the card does not draw it again). A picture may go on moving afterwards; it is
+ * paused while the sheet is off screen (`data-art-paused` on the section). Nothing changes
  * size or place as the page scrolls, so the page moves exactly with the scroll.
  * One across where there is no room for two (it follows its own width, not the window's). Layout reference: the Services section of outcrowd.io (seen Dec 3 2026).
  * Their code, text and pictures are not used.
@@ -102,8 +103,22 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
     return () => observer.disconnect();
   }, [items.length]);
 
+  // Pictures that keep moving (a float, say) rest while the sheet is out of sight: they pause on
+  // `data-art-paused`, set here on the section whenever none of it is on screen.
+  const sheet = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = sheet.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) el.toggleAttribute('data-art-paused', !entry.isIntersecting);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <section
+      ref={sheet}
       aria-labelledby={titleId}
       className={cn('dark mx-[clamp(6px,0.8vw,14px)] rounded-[clamp(32px,5vw,72px)] bg-background py-[clamp(72px,10vw,176px)] text-foreground', className)}
     >
