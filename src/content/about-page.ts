@@ -79,8 +79,18 @@ const ON_THE_PAGE = [
   ...JUSTIN_RESUME.experience.filter((role) => role.company !== 'EventPipe' && role.company !== 'TenFore Golf'),
 ];
 
+/**
+ * Places to see a role's work, by company. Storybooks only, and only public ones (Justin: "no code
+ * links, and please always include the storybook links"). Nimbus: the blog design kit he built for
+ * their Webflow site (github.com/girardjustin1/nimbus-webflow), whose Storybook is hosted in public.
+ */
+const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
+  Nimbus: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }],
+};
+
 const ROLES = ON_THE_PAGE.map((role) => ({
   ...role,
+  links: ROLE_LINKS[role.company],
   location: role.company === 'Tablelist' ? undefined : role.location,
   bullets: role.bullets.filter((bullet) => !(HELD_BACK[role.company] ?? []).some((words) => bullet.includes(words))),
 }));

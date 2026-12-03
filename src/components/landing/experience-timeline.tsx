@@ -1,8 +1,18 @@
 import { cn } from '@/lib/utils';
 
+import { PillButton } from './pill-button';
 import { BODY, LABEL } from './tokens';
 
-export type ExperienceRole = { company: string; title: string; start: string; end: string; location?: string; bullets: string[] };
+export type ExperienceRole = {
+  company: string;
+  title: string;
+  start: string;
+  end: string;
+  location?: string;
+  bullets: string[];
+  /** Places to see the work from this role (a hosted Storybook, say). They open in a new tab. */
+  links?: { label: string; href: string }[];
+};
 
 /** The word a role has in an address and in its entry's id (`role-<slug>`): its company, in lower case with dashes. */
 export const roleSlug = (company: string) =>
@@ -18,8 +28,8 @@ export type ExperienceTimelineProps = {
 
 /**
  * A work history as a timeline: a line down the left with a ring at each role, and beside it where,
- * as what and when, then what was done there, as the resume has it. Everything is in view; nothing
- * opens or closes. Each entry has an id (`role-<slug>`), so an address can lead to one. Takes
+ * as what and when, then what was done there, as the resume has it, and links to see the work where
+ * a role has them. Everything is in view; nothing opens or closes. Each entry has an id (`role-<slug>`), so an address can lead to one. Takes
  * whatever palette surrounds it.
  * Layout reference: the Experience list on carlthomasiv.com (seen Dec 3 2026). Nothing of theirs is used.
  */
@@ -50,6 +60,17 @@ export function ExperienceTimeline({ roles, className }: ExperienceTimelineProps
               {role.bullets.map((bullet) => (
                 <li key={bullet} className="max-w-[72ch]">
                   {bullet}
+                </li>
+              ))}
+            </ul>
+          )}
+          {role.links && role.links.length > 0 && (
+            <ul className="m-0 mt-[clamp(16px,1.8vw,24px)] flex list-none flex-wrap gap-3 p-0">
+              {role.links.map((link) => (
+                <li key={link.href}>
+                  <PillButton href={link.href} target="_blank" rel="noopener noreferrer">
+                    {link.label}
+                  </PillButton>
                 </li>
               ))}
             </ul>

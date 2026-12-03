@@ -50,6 +50,17 @@ export const RoleWithoutBullets = meta.story({
   },
 });
 
+/** A role can carry links to see its work; they open in a new tab. */
+export const RoleWithALink = meta.story({
+  args: { roles: [{ ...JUSTIN_RESUME.experience[0], links: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }] }, JUSTIN_RESUME.experience[1]] },
+  play: async ({ canvas }) => {
+    const link = canvas.getByRole('link', { name: 'View Storybook' });
+    await expect(link).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(canvas.getAllByRole('link')).toHaveLength(1);
+  },
+});
+
 /** One role: a ring and no line below it. */
 export const OneRole = meta.story({ args: { roles: JUSTIN_RESUME.experience.slice(0, 1) } });
 

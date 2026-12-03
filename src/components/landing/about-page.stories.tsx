@@ -55,6 +55,8 @@ export const Default = meta.story({
     await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
     await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
+    // Nimbus links the Storybook of the blog design kit built for their Webflow site.
+    await expect(within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!).getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
     // Bullets held back until the resume master is fixed do not show: no personal, investor or venue names.
     const shown = args.experience.roles.flatMap((role) => role.bullets).join(' ');
     await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
