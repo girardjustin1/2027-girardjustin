@@ -40,6 +40,8 @@ const EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
  * under the full one. The card under the
  * pointer (or reached with the keyboard) grows wide and shows more of its picture while the others
  * in its row narrow, so the row keeps its length; its name sits on a pill at the foot.
+ * The gaps between the cards belong to the nearest card: the pointer crossing one keeps that card
+ * hovered and the cursor follower's arrow at one size, and a click there opens that card.
  * The same cards as the Showcase covers. Layout reference: a card row on klarna.com/us (Dec 3 2026).
  */
 export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, className }: CoverRowProps) {
@@ -77,12 +79,39 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
     if (still) setHover(null);
   }, [still, setHover]);
 
+  /** The card nearest a point: the one under it or, from a gap, the one whose edge is closest. */
+  const nearest = (x: number, y: number) => {
+    let best: { card: HTMLAnchorElement; index: number } | null = null;
+    let least = Infinity;
+    ref.current?.querySelectorAll<HTMLAnchorElement>('a[data-cover-id]').forEach((el, index) => {
+      const box = el.getBoundingClientRect();
+      const away = Math.hypot(Math.max(box.left - x, 0, x - box.right), Math.max(box.top - y, 0, y - box.bottom));
+      if (away < least) {
+        least = away;
+        best = { card: el, index };
+      }
+    });
+    return best as { card: HTMLAnchorElement; index: number } | null;
+  };
+
   return (
+    // The list takes the pointer for its cards, so the gaps between them count as the nearest card.
     <ul
       ref={ref}
       aria-label={label}
-      className={cn('m-0 flex list-none flex-wrap justify-center p-0', className)}
+      data-cursor={still ? undefined : 'arrow'}
+      className={cn('m-0 flex list-none flex-wrap justify-center p-0', !still && 'cursor-pointer', className)}
       style={{ gap, visibility: width ? undefined : 'hidden' }}
+      onPointerMove={(e) => {
+        const at = still ? null : nearest(e.clientX, e.clientY);
+        if (at) hover.over(at.index, e);
+      }}
+      onPointerLeave={(e) => !still && hover.out(e)}
+      onClick={(e) => {
+        // A click in a gap opens the nearest card. On a card, the link does its own work.
+        if (still || (e.target as Element).closest('a')) return;
+        nearest(e.clientX, e.clientY)?.card.click();
+      }}
     >
       {items.map((item, i) => {
         // The cards that share this one's row, and what happens to its width when one of them grows.
@@ -96,9 +125,6 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
             key={item.id}
             className="min-w-0 shrink-0"
             style={{ width: w, transition: reduced ? 'none' : `width 640ms ${EASE}` }}
-            onPointerEnter={(e) => !still && hover.over(i, e)}
-            onPointerMove={(e) => !still && hover.over(i, e)}
-            onPointerLeave={(e) => !still && hover.out(e)}
           >
             <a
               href={item.href}
