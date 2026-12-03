@@ -103,6 +103,13 @@ export type ShowcaseProps = {
   /** What the details sheet is called (it follows the project's name, for screen readers). */
   detailsTitle?: string;
   /**
+   * Whether a project has its details sheet. Default true. With `false` the sheet is out of reach
+   * (no "Scroll for details", an address that names the details shows the project): scrolling past
+   * the last picture, or stepping on from it, goes back to all the project's pictures instead.
+   * (The landing page's showcase has them off since Dec 3 2026: Justin is keeping the sheet for later.)
+   */
+  showDetails?: boolean;
+  /**
    * How About and Resume arrive. 'blur' (default): the text fades in over the blurred covers.
    * 'wipe' (draft): a sheet rises over the covers, then a large heading and the text come up in turn.
    */
@@ -364,12 +371,14 @@ function Overlay({
 
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
- * justified mosaic, with "Scroll for details" and a hopping arrow underneath. Scrolling down leads to
- * the first picture, on through every picture, then into the project's details sheet, and scrolling
- * up leads back the same way; the words are a button that skips to the details. Closing a project stacks its pictures back under the cover,
- * the cover's own picture on top. A picture opens into a filmstrip that
- * follows the scroll and settles on a picture. Escape steps back out. Nothing leads from one project
- * straight to the next: a project is left the way it was entered.
+ * justified mosaic, with "Scroll for details" and a hopping arrow underneath: a button that opens the
+ * project's details sheet. With all of a project's pictures in view, scrolling (or the down and up
+ * arrows) leads to the next project and back to the one before. A picture opens into a filmstrip
+ * that follows the scroll and settles on a picture; scrolling on past the last one opens the
+ * details, and back before the first returns to all the pictures. Closing a project stacks its
+ * pictures back under the cover, the cover's own picture on top. Escape steps back out.
+ * `showDetails={false}` puts the details sheet out of reach: no words under the pictures, and past
+ * the last picture the way leads back to all of them.
  */
 export function Showcase({
   brand,
@@ -381,6 +390,7 @@ export function Showcase({
   detailsLabel = 'Scroll for details',
   detailsTapLabel = 'Project details',
   detailsTitle = 'Project details',
+  showDetails = true,
   overlayMotion = 'blur',
   projects,
   about,
@@ -442,9 +452,10 @@ export function Showcase({
       if (pi < 0) return none;
       const total = projects[pi].shots.length;
       const si = loc.shot == null || total === 0 ? null : Math.min(total, Math.max(1, Math.round(loc.shot))) - 1;
-      return { ...none, project: pi, shot: loc.details ? null : si, details: Boolean(loc.details) };
+      const sheet = showDetails && Boolean(loc.details);
+      return { ...none, project: pi, shot: sheet ? null : si, details: sheet };
     },
-    [projects, hasResume],
+    [projects, hasResume, showDetails],
   );
   const [target] = useState(() =>
     location
@@ -453,7 +464,7 @@ export function Showcase({
           project: initial?.project ?? null,
           shot: initial?.project != null ? (initial?.shot ?? null) : null,
           overlay: (initial?.about ? 'about' : initial?.resume && hasResume ? 'resume' : null) as ShowcaseOverlay | null,
-          details: Boolean(initial?.details),
+          details: showDetails && Boolean(initial?.details),
         },
   );
   /** Over a page, a project can start folded on its cover there and fly out once this has been laid out. */
@@ -602,6 +613,19 @@ export function Showcase({
     [project, projects],
   );
 
+  /** To the project after this one, or the one before: from all of one project's pictures to all of the next one's. */
+  const stepProject = useCallback(
+    (dir: 1 | -1) => {
+      setProject((p) => {
+        if (p == null) return p;
+        const next = Math.min(count - 1, Math.max(0, p + dir));
+        setShown(next);
+        return next;
+      });
+    },
+    [count],
+  );
+
   /** One step back: an overlay, then details, then filmstrip, then the project. */
   const back = useCallback(() => {
     if (overlayOpen) setOverlay(null);
@@ -697,22 +721,29 @@ export function Showcase({
         return;
       }
       if (project == null || overlayOpen || details) return;
-      // The arrows step through one project's pictures. Nothing steps from one project to the next:
-      // a project is left the way it was entered.
+      // With one picture in view the arrows step through that project's pictures (without the details
+      // sheet, stepping on from the last one goes back to all of them). With all of a project's
+      // pictures in view, down and up step to the next project and the one before, as the wheel does.
       if (shot != null) {
-        if (e.key === 'ArrowRight') stepShot(1);
+        if (e.key === 'ArrowRight') {
+          if (!showDetails && shot === projects[project].shots.length - 1) setShot(null);
+          else stepShot(1);
+        }
         if (e.key === 'ArrowLeft') stepShot(-1);
+      } else if (!narrow) {
+        if (e.key === 'ArrowDown') stepProject(1);
+        if (e.key === 'ArrowUp') stepProject(-1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [project, shot, details, overlayOpen, back, stepShot]);
+  }, [project, shot, details, overlayOpen, back, stepShot, stepProject, showDetails, projects, narrow]);
 
   // Keyboard users land on the panel when a project opens and back on its cover when it closes.
   const lastProject = useRef<number | null>(start.project);
   useEffect(() => {
     if (!ready) return;
-    if (project != null && lastProject.current == null) toggleRef.current?.focus({ preventScroll: true });
+    if (project != null && lastProject.current == null) (toggleRef.current ?? panelRef.current)?.focus({ preventScroll: true });
     if (project == null && lastProject.current != null) coverRefs.current[lastProject.current]?.focus({ preventScroll: true });
     lastProject.current = project;
   }, [project, ready]);
@@ -798,9 +829,9 @@ export function Showcase({
   }, [project, dur]);
 
   /** What the handlers below need to know, without being rebuilt on every change. */
-  const live = useRef({ project, shot, details, overlayOpen, W, H, strips, reduced });
+  const live = useRef({ project, shot, details, overlayOpen, W, H, strips, reduced, showDetails });
   useEffect(() => {
-    live.current = { project, shot, details, overlayOpen, W, H, strips, reduced };
+    live.current = { project, shot, details, overlayOpen, W, H, strips, reduced, showDetails };
   });
 
   /** Runs the spring until the strip has reached its target. */
@@ -1018,8 +1049,9 @@ export function Showcase({
         w.edge = 0;
       }
       w.last = now;
-      // Scrolling leads through a project in order: all its pictures, then each picture in turn, then
-      // its details; and back the same way. (The wheel never leads to another project.)
+      // With all of a project's pictures in view, scrolling leads to the next project (and back up to
+      // the one before). With one picture in view it leads through the pictures in turn; past the last
+      // one it opens the details, or without the details sheet goes back to all the pictures.
       const toDetails = () => {
         w.used = true;
         w.lock = now + 700;
@@ -1048,7 +1080,7 @@ export function Showcase({
             // Pushing on past the last picture opens the details; pulling back before the first
             // returns to all the pictures. Once per gesture, and only with a real push.
             w.edge += Math.abs(d);
-            if (!w.used && w.edge >= 120) (pastEnd ? toDetails : toAll)();
+            if (!w.used && w.edge >= 120) (pastEnd && state.showDetails ? toDetails : toAll)();
             return;
           }
           w.edge = 0;
@@ -1060,25 +1092,26 @@ export function Showcase({
         // With reduced motion: one step per gesture, however long the gesture runs on.
         w.sum += d;
         if (w.used || now < w.lock || Math.abs(w.sum) < 30) return;
-        if (w.sum > 0 && state.shot === final) return toDetails();
+        if (w.sum > 0 && state.shot === final) return (state.showDetails ? toDetails : toAll)();
         if (w.sum < 0 && state.shot === 0) return toAll();
         w.used = true;
         w.lock = now + 500;
         stepShot(w.sum > 0 ? 1 : -1);
         return;
       }
-      // All of a project's pictures in view: scrolling down goes to the first picture, once per gesture.
+      // All of a project's pictures in view: scrolling down goes to the next project, up to the one
+      // before, one project for each gesture however long it runs on.
       if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-      w.sum = Math.max(0, w.sum + d);
-      if (w.used || now < w.lock || w.sum < 60) return;
+      w.sum += d;
+      if (w.used || now < w.lock || Math.abs(w.sum) < 60) return;
       w.used = true;
-      w.lock = now + 450;
+      w.lock = now + 700;
       motion.current.want = null;
-      setShot(0);
+      stepProject(w.sum > 0 ? 1 : -1);
     };
     root.addEventListener('wheel', onWheel, { passive: false });
     return () => root.removeEventListener('wheel', onWheel);
-  }, [pull, settle, stepShot]);
+  }, [pull, settle, stepShot, stepProject]);
 
   // A finger drags the strip and lets go.
   const onTouchStart = (e: TouchEvent) => {
@@ -1526,17 +1559,19 @@ export function Showcase({
       {strip && !details
         ? ([-1, 1] as const).map((dir) => {
             const more = dir < 0 ? shot! > 0 : shot! < current.shots.length - 1;
+            // Without the details sheet, stepping on from the last picture goes back to all of them.
+            const out = dir > 0 && !more && !showDetails;
             return (
               <button
                 key={dir}
                 type="button"
-                aria-label={dir < 0 ? 'Previous picture' : 'Next picture'}
-                aria-disabled={!more}
+                aria-label={out ? 'Back to all pictures' : dir < 0 ? 'Previous picture' : 'Next picture'}
+                aria-disabled={!more && !out}
                 tabIndex={-1}
-                data-cursor={more ? (dir < 0 ? 'left' : 'right') : 'dot'}
+                data-cursor={more ? (dir < 0 ? 'left' : 'right') : out ? 'back' : 'dot'}
                 data-cursor-solid=""
-                onClick={() => more && stepShot(dir)}
-                className={cn('absolute z-[25] w-1/2', dir < 0 ? 'left-0' : 'left-1/2', more ? 'cursor-pointer' : 'cursor-default')}
+                onClick={() => (more ? stepShot(dir) : out ? setShot(null) : undefined)}
+                className={cn('absolute z-[25] w-1/2', dir < 0 ? 'left-0' : 'left-1/2', more || out ? 'cursor-pointer' : 'cursor-default')}
                 style={{ top: strip.top, height: strip.height }}
               />
             );
@@ -1554,8 +1589,9 @@ export function Showcase({
         }}
       >
         {current ? (
-          <section ref={panelRef} aria-label={`${current.name} details`} aria-hidden={!inProject} className="relative">
+          <section ref={panelRef} tabIndex={-1} aria-label={showDetails ? `${current.name} details` : current.name} aria-hidden={!inProject} className="relative outline-none">
             <h2 className="sr-only">{current.name}</h2>
+            {showDetails ? (
             <button
               ref={toggleRef}
               type="button"
@@ -1569,6 +1605,7 @@ export function Showcase({
               {/* The arrow hops up and down: there is more below. */}
               <ArrowDown aria-hidden="true" className="size-[clamp(22px,1.9vw,30px)] animate-bounce motion-reduce:animate-none" strokeWidth={1.75} />
             </button>
+            ) : null}
           </section>
         ) : null}
       </div>

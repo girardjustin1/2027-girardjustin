@@ -280,7 +280,11 @@ function ShowcaseOverLanding({ route, animateIn, onClosed }: { route: string; an
   useScrollLock(true);
   const location = useMemo(() => (inShowcase(route) ? (parseShowcasePath(route) ?? SHOWCASE_HOME) : SHOWCASE_HOME), [route]);
   const [outside] = useState(() => ({ coverRect: landingCoverRect, animateIn }));
-  return <Showcase {...LEGACY_SHOWCASE} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
+  // The details sheet is in Justin's back pocket for now (Dec 3 2026): an address that names it shows the project.
+  useEffect(() => {
+    if (location.details) goShowcase({ ...location, details: false }, 'replace');
+  }, [location]);
+  return <Showcase {...LEGACY_SHOWCASE} showDetails={false} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
 }
 
 /**

@@ -198,36 +198,72 @@ export const FilmstripFollowsTheWheel = meta.story({
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
- * Scrolling leads through a project in order, and never to another project. From all its pictures,
- * a scroll down goes to the first picture. The words under the pictures are a button that skips
- * straight to the details. There is no row of dots to jump between projects.
+ * With all of a project's pictures in view, scrolling leads to the next project, and back up to the
+ * one before: one project for each gesture, stopping at the first and the last. The down and up
+ * arrows do the same. A click on a picture is the way in among the pictures. The words under the
+ * pictures are a button that opens the details. There is no row of dots to jump between projects.
  */
-export const ScrollStartsThePictures = meta.story({
+export const ScrollLeadsToTheNextProject = meta.story({
   args: { initial: { project: 1 } },
   play: async ({ canvas }) => {
     const panel = canvas.getByRole('region', { name: 'Pawlicy Advisor details' });
-    // The words under the pictures say so, with an arrow that hops.
+    // The words under the pictures, with an arrow that hops.
     const hint = canvas.getByRole('button', { name: 'Scroll for details' });
     await expect(hint).toBeVisible();
     await expect(hint.querySelector('svg')).toHaveClass('animate-bounce');
-    // The arrow keys change nothing here, nor does scrolling up or a small nudge down.
-    await userEvent.keyboard('{ArrowRight}{ArrowDown}');
-    await fireEvent.wheel(panel, { deltaY: -200 });
+    // A small nudge changes nothing.
     await fireEvent.wheel(panel, { deltaY: 20 });
-    await expect(canvas.queryByRole('dialog')).toBeNull();
-    await expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ })).not.toHaveAttribute('aria-current');
-    // A scroll down goes to the first picture, not to the details, and the rest of that push does not run on.
+    await expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeInTheDocument();
+    // A scroll down goes to the next project, and the rest of that push does not run on to the one after.
+    await pause(400);
     for (let i = 0; i < 6; i++) await fireEvent.wheel(panel, { deltaY: 60 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ })).toHaveAttribute('aria-current', 'true'));
+    await canvas.findByRole('region', { name: 'Cheers Cash details' });
+    await pause(300);
+    await expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeInTheDocument();
+    // No picture is singled out, and nothing has opened.
+    await expect(canvas.getByRole('button', { name: /^Cheers Cash, picture 1 of 9/ })).not.toHaveAttribute('aria-current');
     await expect(canvas.queryByRole('dialog')).toBeNull();
     await expect(canvas.queryAllByLabelText(/^Go to /)).toHaveLength(0);
-    // Pulling back before the first picture, in a new gesture, returns to all the pictures.
+    // Scrolling up, in new gestures, goes back to the one before, and stops at the first project.
+    for (const name of ['Pawlicy Advisor details', 'Fusion Worldwide details', 'Fusion Worldwide details']) {
+      await pause(800);
+      for (let i = 0; i < 3; i++) await fireEvent.wheel(canvas.getByRole('region', { name: /details$/ }), { deltaY: -60 });
+      await canvas.findByRole('region', { name });
+    }
+    // The arrows: down to the next project, up to the one before.
+    await pause(800);
+    await userEvent.keyboard('{ArrowDown}');
+    await canvas.findByRole('region', { name: 'Pawlicy Advisor details' });
+    // A click on a picture leads in among the pictures.
+    await userEvent.click(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ })).toHaveAttribute('aria-current', 'true'));
+  },
+});
+
+/**
+ * `showDetails={false}` (the landing page's setting for now): there is no "Scroll for details", and
+ * from the last picture a further scroll, or a click on the right half of the row, goes back to all
+ * the project's pictures.
+ */
+export const WithoutTheDetailsSheet = meta.story({
+  args: { showDetails: false, initial: { project: 1, shot: 12 } },
+  play: async ({ canvas }) => {
+    const last = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 13 of 13/ });
+    await expect(last).toHaveAttribute('aria-current', 'true');
+    await expect(canvas.queryByRole('button', { name: 'Scroll for details' })).toBeNull();
+    // A real push past the end goes back to all the pictures; nothing opens.
+    await pause(400);
+    for (let i = 0; i < 3; i++) await fireEvent.wheel(last, { deltaY: 60 });
+    await waitFor(() => expect(last).not.toHaveAttribute('aria-current'));
+    await expect(canvas.queryByRole('dialog')).toBeNull();
+    await expect(canvas.getByRole('region', { name: 'Pawlicy Advisor' })).toBeInTheDocument();
+    // In among the pictures again, at the last one: the right half of the row leads back out.
+    await pause(900);
+    await userEvent.click(last);
+    await waitFor(() => expect(last).toHaveAttribute('aria-current', 'true'));
     await pause(700);
-    for (let i = 0; i < 3; i++) await fireEvent.wheel(panel, { deltaY: -60 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ })).not.toHaveAttribute('aria-current'));
-    // The words are a button: it skips straight to the details.
-    await userEvent.click(canvas.getByRole('button', { name: 'Scroll for details' }));
-    await waitFor(() => expect(canvas.getByRole('dialog', { name: 'Pawlicy Advisor: Project details' })).toBeVisible());
+    await userEvent.click(canvas.getByRole('button', { name: 'Back to all pictures' }));
+    await waitFor(() => expect(last).not.toHaveAttribute('aria-current'));
   },
 });
 

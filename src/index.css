@@ -49,6 +49,20 @@
   --app-font-mono: 'Fragment Mono', ui-monospace, monospace;
 }
 
+/* A hand waving hello: a few quick swings from the wrist, then a rest (the greeting under the home headline). */
+@theme {
+    --animate-wave: wave 2.8s ease-in-out infinite;
+    @keyframes wave {
+        0%, 55%, 100% { rotate: 0deg; }
+        8% { rotate: 16deg; }
+        16% { rotate: -10deg; }
+        24% { rotate: 16deg; }
+        32% { rotate: -6deg; }
+        40% { rotate: 10deg; }
+        48% { rotate: -2deg; }
+    }
+}
+
 @theme inline {
     /* The landing header's giant headline: a heavy condensed face (Anton, open source). */
     --font-display: 'Anton', 'DM Sans Variable', sans-serif;

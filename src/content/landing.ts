@@ -35,18 +35,20 @@ import { LOGOS } from './logos';
  * What the Netflix work was is not written down in his profile yet: he has been asked.
  */
 const LOGO_IDS = [
+  // Best known first (Justin, Dec 3 2026: "order these logos based on brand popularity"). The order is
+  // the Portfolio Agent's judgement of how widely each name is known, not a measured ranking.
+  'netflix',
+  'puma',
+  'draftkings',
+  'webmd',
+  'scholastic',
+  'barstool-sports',
+  'korn-ferry',
+  'fusion-worldwide',
+  'pawlicy-advisor',
   'tenfore-golf',
   'eventpipe',
   'nimbus',
-  'fusion-worldwide',
-  'pawlicy-advisor',
-  'barstool-sports',
-  'draftkings',
-  'netflix',
-  'puma',
-  'korn-ferry',
-  'webmd',
-  'scholastic',
 ];
 
 const STEP_FIGURES = [
@@ -210,20 +212,23 @@ export const LANDING: LandingPageProps = {
     // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
     stopDrop: 0.05,
     // One photo, with Justin's caption (Dec 3 2026; before that, five as a fan of prints, which stay in
-    // Storybook under Landing Page / Photo Fan). The link at the end of the statement leads to About;
-    // its label is the Copywriter Agent's.
+    // Storybook under Landing Page / Photo Fan).
     photo: { src: JUSTIN_HEADER_PHOTO.src, alt: JUSTIN_HEADER_PHOTO.alt, position: JUSTIN_HEADER_PHOTO.position },
     caption: JUSTIN_HEADER_PHOTO.caption,
-    more: { label: 'More about me', href: '#/showcase/about' },
     // Short, with no headline, and written for a founder or a recruiter (Justin, Dec 3 2026: "one or two
     // lines, no headline", then "targeted to a founder or recruiter ... high quality, speed, and low
     // cost"). The GJ Copywriter Agent's copy, pasted as written from section 11c of its file.
+    // The greeting and its waving hand are Justin's (Dec 3 2026: "Hey, I'm Justin with a animated wave emoji").
     statement: {
+      title: "Hey, I'm Justin",
+      wave: true,
       text: "High-quality design shouldn't need a big team or a big budget. I bring the ideas and the design, fast.",
     },
+    // Two buttons, in Justin's words (Dec 3 2026): "View Work and About Me as the two button links in the
+    // hero". The "More about me" link after the statement is gone; the resume stays in the nav.
     actions: [
-      { label: 'See the work', href: '#/work' },
-      { label: 'View resume', href: '#/showcase/resume' },
+      { label: 'View Work', href: '#/work' },
+      { label: 'About Me', href: '#/showcase/about' },
     ],
   },
 
@@ -233,6 +238,8 @@ export const LANDING: LandingPageProps = {
     ...HOME_DRAFT.work!,
     items: HOME_DRAFT.work!.items.map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
     filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
+    // No links under the cards (Justin, Dec 3 2026: "remove these links", of the design system case studies).
+    more: undefined,
   },
 
   logos: {

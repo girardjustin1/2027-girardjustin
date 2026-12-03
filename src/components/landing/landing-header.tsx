@@ -6,7 +6,8 @@ import { cn } from '@/lib/utils';
 
 import { PhotoFan, type FanPhoto } from './photo-fan';
 import { PillButton } from './pill-button';
-import { BODY_LARGE, CONTAINER, LABEL, LEAD } from './tokens';
+import { BODY_LARGE, CONTAINER, LABEL } from './tokens';
+import { WavingHand } from './waving-hand';
 
 export type LandingHeaderProps = {
   name: string;
@@ -46,7 +47,13 @@ export type LandingHeaderProps = {
   /** A link at the end of the statement's text (to the About page, say). */
   more?: { label: string; href: string };
   /** Beside the photo: a short line and a sentence or two. */
-  statement?: { title?: string; text: string };
+  statement?: {
+    /** A short line above the text: a greeting, say. */
+    title?: string;
+    /** A waving hand after the title. */
+    wave?: boolean;
+    text: string;
+  };
   actions?: { label: string; href: string }[];
   className?: string;
 };
@@ -262,7 +269,12 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
             ) : null}
             {statement && (
               <div className={fan ? 'lg:col-span-5' : 'md:col-span-6 md:col-start-7 lg:col-span-5 lg:col-start-8'}>
-                {statement.title && <p className={cn(LEAD, 'm-0 font-medium')}>{statement.title}</p>}
+                {statement.title && (
+                  <p className="m-0 font-heading text-[clamp(26px,2.6vw,40px)] leading-[1.1] font-medium tracking-[-0.02em]">
+                    {statement.title}
+                    {statement.wave ? <WavingHand className="ml-[0.3em]" /> : null}
+                  </p>
+                )}
                 <p className={cn(BODY_LARGE, 'm-0 text-muted-foreground', statement.title && 'mt-4')}>
                   {statement.text}
                   {more && (

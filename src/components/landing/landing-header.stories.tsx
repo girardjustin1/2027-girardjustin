@@ -187,21 +187,31 @@ export const RoomForTheBar = meta.story({
   },
 });
 
-/**
- * Under the headline: one photo with its caption, and at the end of the statement a link to the
- * About page, before the two buttons.
- */
-export const PhotoAndAboutLink = meta.story({
+/** Under the headline: one photo with its caption, a greeting with a waving hand, a short statement, and two buttons: to the work and to About. */
+export const PhotoStatementAndButtons = meta.story({
   play: async ({ canvas, canvasElement, args }) => {
     await expect(canvasElement.querySelector('[data-photo-fan]')).toBeNull();
     await expect(canvas.getByRole('img', { name: args.photo!.alt })).toBeVisible();
     await expect(canvas.getByText(args.caption!)).toBeVisible();
+    await expect(canvas.getByText(args.statement!.text)).toBeVisible();
+    // A greeting above the statement, with a hand that waves (an animation; the words carry the meaning).
+    const greeting = canvas.getByText("Hey, I'm Justin");
+    const hand = greeting.querySelector<SVGElement>('[data-waving-hand]')!;
+    await expect(hand).toHaveAttribute('aria-hidden', 'true');
+    await expect(getComputedStyle(hand).animationName).toBe('wave');
+    await expect(canvas.getByRole('link', { name: 'View Work' })).toHaveAttribute('href', '#/work');
+    await expect(canvas.getByRole('link', { name: 'About Me' })).toHaveAttribute('href', '#/showcase/about');
+    await expect(canvas.queryByRole('link', { name: 'More about me' })).toBeNull();
+  },
+});
+
+/** A link can follow the statement, as part of its paragraph (`more`; not on the page now). */
+export const WithALinkAfterTheStatement = meta.story({
+  args: { more: { label: 'More about me', href: '#/showcase/about' } },
+  play: async ({ canvas, args }) => {
     const more = canvas.getByRole('link', { name: 'More about me' });
     await expect(more).toHaveAttribute('href', '#/showcase/about');
-    // The link is part of the statement's paragraph.
     await expect(more.closest('p')).toHaveTextContent(args.statement!.text);
-    await expect(canvas.getByRole('link', { name: 'See the work' })).toBeVisible();
-    await expect(canvas.getByRole('link', { name: 'View resume' })).toBeVisible();
   },
 });
 
