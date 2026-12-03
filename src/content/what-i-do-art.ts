@@ -1,9 +1,9 @@
 import type { ComponentType } from 'react';
 
+import { CtaButtonClick } from '@/components/what-i-do-art/cta-button-click';
 import { DesignSystemComponents } from '@/components/what-i-do-art/design-system-components';
 import { FunnelConversionStages } from '@/components/what-i-do-art/funnel-conversion-stages';
 import { GoalProgressLadder } from '@/components/what-i-do-art/goal-progress-ladder';
-import { LandingPageWireframe } from '@/components/what-i-do-art/landing-page-wireframe';
 import { MobileAppBuilderLayers } from '@/components/what-i-do-art/mobile-app-builder-layers';
 import { ResponsiveBreakpoints } from '@/components/what-i-do-art/responsive-breakpoints';
 // The float loop for every picture (and its pause and reduced-motion rules).
@@ -26,7 +26,9 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  *                            trying phone-app)
  *   4 Marketing              funnel-conversion-stages  (Analytics & Charts, free; Justin asked for a funnel with
  *                            dots going into it: the dots are drawn and animated here, not Liniqo's)
- *   5 Brand and websites     landing-page-wireframe    (Marketing & SEO)
+ *   5 SEO and conversion     cta-button-click          (Marketing & SEO; Justin's pick when he asked to turn
+ *                            "Brand and websites" into an SEO and conversion card; title and text from
+ *                            the GJ Copywriter Agent)
  *
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
  * plan, no attribution needed. Five are from the paid library and rely on Justin's paid
@@ -41,5 +43,5 @@ export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
   MobileAppBuilderLayers,
   ResponsiveBreakpoints,
   FunnelConversionStages,
-  LandingPageWireframe,
+  CtaButtonClick,
 ];
