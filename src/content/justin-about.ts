@@ -37,3 +37,23 @@ export const JUSTIN_ABOUT_PHOTO_BW: AboutContent['photo'] = {
   alt: 'Justin Girard sitting in the sand at the beach with his daughter, in black and white.',
   focus: '50% 78%',
 };
+
+/**
+ * The three family photos Justin gave on Dec 3 2026 (references/120226). They show his wife and
+ * children, and this repository is public, so the files stay out of git until he says they can go
+ * in (.gitignore). Looked up, not imported, so the site still builds where they are missing.
+ */
+const FAMILY = import.meta.glob<string>('../assets/about/family-*.jpg', { eager: true, import: 'default' });
+const family = (name: string) => FAMILY[`../assets/about/family-${name}.jpg`];
+
+/**
+ * The photos for the home page's header: the two Justin gave first and, where the files are
+ * present, the three family photos. Shown as a fan of prints.
+ */
+export const JUSTIN_FAMILY_PHOTOS: { src: string; alt: string; position?: string }[] = [
+  { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus },
+  { src: family('sunset'), alt: 'Justin lifting one daughter into the air on a beach at sunset, beside his wife and their other daughter.', position: '45% 60%' },
+  { src: photo, alt: JUSTIN_ABOUT.photo!.alt, position: '45% 50%' },
+  { src: family('shore'), alt: "Justin's two daughters seen from behind at the water's edge, framed by their parents' joined hands.", position: '50% 50%' },
+  { src: family('studio'), alt: 'Justin, his wife and their two daughters, smiling in a studio portrait.', position: '50% 30%' },
+].filter((item) => Boolean(item.src));

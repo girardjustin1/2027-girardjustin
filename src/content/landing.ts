@@ -6,7 +6,7 @@ import type { LandingPageProps } from '@/components/landing/landing-page';
 
 import { HAIRLINE_OPTIONS } from './about-summary';
 import { HOME_DRAFT } from './home-draft';
-import { JUSTIN_ABOUT_PHOTO_BW } from './justin-about';
+import { JUSTIN_ABOUT_PHOTO_BW, JUSTIN_FAMILY_PHOTOS } from './justin-about';
 import { LOGOS } from './logos';
 
 /**
@@ -197,7 +197,8 @@ export const LANDING: LandingPageProps = {
   header: {
     name: 'Justin Girard',
     links: NAV_LINKS,
-    meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
+    // The first fact is Justin's wording (Dec 3 2026).
+    meta: ['Portfolio — 2027', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
     headline: 'Product Designer',
     // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
     reveal: 'cipher',
@@ -209,10 +210,16 @@ export const LANDING: LandingPageProps = {
     // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
     stopDrop: 0.05,
     photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
-    caption: 'Justin Girard, product designer',
+    // More photos, as a fan of prints, and a link to About at the end of the statement (Justin, Dec 3
+    // 2026). The caption is his wording ("Girard Family 2026"); the Copywriter Agent's alternative is
+    // "The Girard family". The link's label is the Copywriter Agent's.
+    photos: JUSTIN_FAMILY_PHOTOS,
+    caption: 'Girard Family 2026',
+    more: { label: 'More about me', href: '#/showcase/about' },
+    // The GJ Copywriter Agent's copy, pasted as written from section 11 of its file (Justin as a person).
     statement: {
-      title: 'Design systems, built as working code.',
-      text: 'I love making things. At work that means design systems and prototypes in code. At home it means apps for whatever comes to mind, often about golf.',
+      title: "I'm always building something.",
+      text: "I'm a husband and a dad of two, and they come first. I've been making things with technology since high school. I love it, so if I get an idea for an app I build it to try it out. Lately that's also where I experiment with AI tools.",
     },
     actions: [
       { label: 'See the work', href: '#/work' },

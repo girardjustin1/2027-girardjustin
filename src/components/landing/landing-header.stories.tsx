@@ -185,3 +185,29 @@ export const RoomForTheBar = meta.story({
     await expect(canvas.getByRole('heading', { level: 1, name: 'Product Designer' })).toBeInTheDocument();
   },
 });
+
+/**
+ * Under the headline: the photos as a fan of prints with one caption, and at the end of the
+ * statement a link to the About page, before the two buttons.
+ */
+export const PhotosAndAboutLink = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelectorAll('[data-photo-fan] img')).toHaveLength(LANDING.header.photos!.length);
+    await expect(canvas.getByText('Girard Family 2026')).toBeVisible();
+    const more = canvas.getByRole('link', { name: 'More about me' });
+    await expect(more).toHaveAttribute('href', '#/showcase/about');
+    // The link is part of the statement's paragraph.
+    await expect(more.closest('p')).toHaveTextContent(/I'm a husband and a dad of two/);
+    await expect(canvas.getByRole('link', { name: 'See the work' })).toBeVisible();
+    await expect(canvas.getByRole('link', { name: 'View resume' })).toBeVisible();
+  },
+});
+
+/** One photo only: it stands on its own with its caption, as before. */
+export const OnePhoto = meta.story({
+  args: { photos: undefined, more: undefined, caption: 'Justin Girard, product designer' },
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvasElement.querySelector('[data-photo-fan]')).toBeNull();
+    await expect(canvas.getAllByRole('img', { name: /Justin Girard/ })).toHaveLength(1);
+  },
+});

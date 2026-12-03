@@ -1,8 +1,10 @@
+import { ArrowRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import CipherReveal from '@/components/react-bits/cipher-reveal';
 import { cn } from '@/lib/utils';
 
+import { PhotoFan, type FanPhoto } from './photo-fan';
 import { PillButton } from './pill-button';
 import { BODY_LARGE, CONTAINER, LABEL, LEAD } from './tokens';
 
@@ -38,7 +40,11 @@ export type LandingHeaderProps = {
    */
   reveal?: 'rise' | 'cipher';
   photo?: { src: string; alt: string; position?: string };
+  /** More than one photo: they are laid out as a fan of prints (`PhotoFan`) in place of the single `photo`. */
+  photos?: FanPhoto[];
   caption?: string;
+  /** A link at the end of the statement's text (to the About page, say). */
+  more?: { label: string; href: string };
   /** Beside the photo: a short line and a sentence or two. */
   statement?: { title?: string; text: string };
   actions?: { label: string; href: string }[];
@@ -52,14 +58,16 @@ const CIPHER_GAP = 420;
 /**
  * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
  * condensed face filling the width (one word per line, a black full stop at the end), then a small
- * photo with a caption and a statement beside it. The headline rises into place on load, or
+ * photo with a caption (or several photos as a fan of prints) and a statement beside it, with a link at its end. The headline rises into place on load, or
  * deciphers itself (`reveal`); the full stop waits for it (the cursor follower holds an avatar back
  * while the stop is marked `data-cursor-wait`).
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, photos, caption, statement, more, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
+  /** Several photos are laid out as a fan; one is shown on its own. */
+  const fan = photos && photos.length > 1 ? photos : null;
   const box = useRef<HTMLHeadingElement>(null);
   const [size, setSize] = useState(0);
   const cipher = reveal === 'cipher';
@@ -233,9 +241,14 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
           </span>
         </h1>
 
-        {(photo || statement) && (
-          <div className="mt-[clamp(32px,5vw,80px)] grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-12">
-            {photo && (
+        {(photo || fan || statement) && (
+          <div className={cn('mt-[clamp(32px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10', fan ? 'items-center lg:grid-cols-12' : 'items-end md:grid-cols-12')}>
+            {fan ? (
+              <figure className="m-0 min-w-0 lg:col-span-7">
+                <PhotoFan photos={fan} />
+                {caption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] tracking-[0.08em]')}>{caption}</figcaption>}
+              </figure>
+            ) : photo ? (
               <figure className="m-0 md:col-span-4 lg:col-span-3">
                 <img
                   src={photo.src}
@@ -246,11 +259,22 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
                 />
                 {caption && <figcaption className={cn(LABEL, 'mt-4 tracking-[0.08em]')}>{caption}</figcaption>}
               </figure>
-            )}
+            ) : null}
             {statement && (
-              <div className="md:col-span-7 md:col-start-6 lg:col-span-5 lg:col-start-8">
+              <div className={fan ? 'lg:col-span-5' : 'md:col-span-7 md:col-start-6 lg:col-span-5 lg:col-start-8'}>
                 {statement.title && <p className={cn(LEAD, 'm-0 font-medium')}>{statement.title}</p>}
-                <p className={cn(BODY_LARGE, 'm-0 text-muted-foreground', statement.title && 'mt-4')}>{statement.text}</p>
+                <p className={cn(BODY_LARGE, 'm-0 text-muted-foreground', statement.title && 'mt-4')}>
+                  {statement.text}
+                  {more && (
+                    <>
+                      {' '}
+                      <a href={more.href} className="group/more inline-flex items-baseline gap-[0.3em] rounded-sm font-medium whitespace-nowrap text-foreground underline decoration-foreground/30 underline-offset-[0.3em] outline-offset-4 transition-colors hover:decoration-foreground">
+                        {more.label}
+                        <ArrowRight aria-hidden="true" className="size-[0.9em] self-center transition-transform duration-300 group-hover/more:translate-x-1 motion-reduce:transition-none" />
+                      </a>
+                    </>
+                  )}
+                </p>
                 {actions.length > 0 && (
                   <ul className="m-0 mt-[clamp(24px,3vw,40px)] flex list-none flex-wrap gap-3 p-0">
                     {actions.map((action, i) => (
