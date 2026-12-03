@@ -56,6 +56,26 @@ export const CoverGrowsOnHover = meta.story({
 });
 
 /**
+ * A pointer that only passes over the covers moves nothing: a cover grows once the pointer has
+ * stayed on it for a moment, and the row waits a moment before it relaxes.
+ */
+export const PointerPassingThrough = meta.story({
+  play: async ({ canvas }) => {
+    const covers = [/Angled collage of Fusion Worldwide/, /Printed mailer box/].map(
+      (name) => canvas.getByRole('img', { name }).closest('button')!,
+    );
+    await waitFor(() => expect(getComputedStyle(covers[0]).opacity).toBe('1'));
+    const before = covers.map((el) => el.getBoundingClientRect().width);
+    // Across two covers and off again, well inside the wait.
+    await userEvent.hover(covers[0]);
+    await userEvent.hover(covers[1]);
+    await userEvent.unhover(covers[1]);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    covers.forEach((el, i) => expect(Math.abs(el.getBoundingClientRect().width - before[i])).toBeLessThan(1));
+  },
+});
+
+/**
  * With more covers than fit, the row runs off the right edge and the next cover peeks in. The wheel
  * moves the row along, up-and-down wheels included.
  */

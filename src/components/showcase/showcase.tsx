@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type PointerEvent,
   type ReactNode,
   type TouchEvent,
 } from 'react';
@@ -106,6 +107,13 @@ export type ShowcaseProps = {
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 /** Spring rates (1/s): a slow one for settling and stepping, a quick one for following the hand. */
+/** How a cover grows and narrows: a gentle start, so a row that changes its mind does not twitch. */
+const COVER_EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
+/** How long the pointer has to stay on a cover before it grows, and how long the row waits before it relaxes. */
+const HOVER_WAIT = 110;
+const LEAVE_WAIT = 180;
+/** A pointer moving faster than this (px per ms) is passing through, not arriving. */
+const HOVER_RUSH = 0.45;
 const SOFT = 6;
 const FOLLOW = 9;
 /**
@@ -454,6 +462,47 @@ export function Showcase({
   const [hovered, setHovered] = useState<number | null>(null);
   /** False while a closed project's pictures are still gathering on their cover: the covers hold still until then. */
   const [settled, setSettled] = useState(start.project == null);
+  /**
+   * Hover with intent. A cover grows only once the pointer has stayed on it for a moment and slowed
+   * down, and the row relaxes a moment after the pointer leaves, so a pointer rushing across the row,
+   * or crossing the gap between two covers, moves nothing.
+   */
+  const intent = useRef({ timer: 0 as ReturnType<typeof setTimeout> | 0, target: null as number | null, x: 0, y: 0, at: 0, speed: 0 });
+  const dropAim = useCallback(() => {
+    clearTimeout(intent.current.timer);
+    intent.current.timer = 0;
+  }, []);
+  const aim = useCallback((index: number | null, wait: number) => {
+    const it = intent.current;
+    if (it.timer && it.target === index) return;
+    clearTimeout(it.timer);
+    it.target = index;
+    const fire = () => {
+      // Still moving fast over a cover: look again shortly.
+      if (index != null && performance.now() - it.at < 60 && it.speed > HOVER_RUSH) {
+        it.timer = setTimeout(fire, 70);
+        return;
+      }
+      it.timer = 0;
+      setHovered(index);
+    };
+    it.timer = setTimeout(fire, wait);
+  }, []);
+  useEffect(() => dropAim, [dropAim]);
+  /** Notes how fast the pointer is going, then asks for this cover (or keeps it, if it already has the row). */
+  const overCover = (index: number, e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
+    const it = intent.current;
+    const now = performance.now();
+    const dt = now - it.at;
+    if (dt > 0 && dt < 120) it.speed = Math.hypot(e.clientX - it.x, e.clientY - it.y) / dt;
+    else it.speed = 0;
+    it.x = e.clientX;
+    it.y = e.clientY;
+    it.at = now;
+    if (hovered === index) dropAim();
+    else aim(index, HOVER_WAIT);
+  };
   /** A cover's place at the moment it was clicked, which may be part-way through growing. */
   const [launch, setLaunch] = useState<{ index: number; rect: Rect } | null>(null);
 
@@ -531,6 +580,7 @@ export function Showcase({
         void root.offsetWidth;
       }
       setLaunch(null);
+      dropAim();
       setHovered(null);
       setOverlay(null);
       setDetails(false);
@@ -538,7 +588,7 @@ export function Showcase({
       setProject(index);
       setShot(narrow ? 0 : null);
     },
-    [narrow, settled],
+    [narrow, settled, dropAim],
   );
 
   const goHome = useCallback(() => {
@@ -1069,7 +1119,7 @@ export function Showcase({
   /** On the way back the other covers wait until the pictures have mostly gathered. */
   const coverWait = tileFade ? 260 : 0;
   /** How long a cover takes to grow or narrow. */
-  const coverMs = reduced || !ready ? 0 : 600;
+  const coverMs = reduced || !ready ? 0 : 640;
 
   return (
     <div
@@ -1175,11 +1225,11 @@ export function Showcase({
                 style={{
                   transform: `translate3d(${r.x}px, ${r.y}px, 0)`,
                   width: r.w,
-                  transition: coverMs ? `transform ${coverMs}ms ${EASE}, width ${coverMs}ms ${EASE}` : 'none',
+                  transition: coverMs ? `transform ${coverMs}ms ${COVER_EASE}, width ${coverMs}ms ${COVER_EASE}` : 'none',
                 }}
-                onPointerEnter={(e) => e.pointerType !== 'touch' && setHovered(i)}
-                onPointerMove={(e) => e.pointerType !== 'touch' && hovered !== i && setHovered(i)}
-                onPointerLeave={() => setHovered((now) => (now === i ? null : now))}
+                onPointerEnter={(e) => overCover(i, e)}
+                onPointerMove={(e) => overCover(i, e)}
+                onPointerLeave={(e) => e.pointerType !== 'touch' && aim(null, LEAVE_WAIT)}
               >
                 <button
                   ref={(el) => {
@@ -1188,7 +1238,11 @@ export function Showcase({
                   type="button"
                   tabIndex={inProject || overlayOpen ? -1 : 0}
                   onClick={() => open(i)}
-                  onFocus={(e) => e.currentTarget.matches(':focus-visible') && setHovered(i)}
+                  onFocus={(e) => {
+                    if (!e.currentTarget.matches(':focus-visible')) return;
+                    dropAim();
+                    setHovered(i);
+                  }}
                   onBlur={() => setHovered((now) => (now === i ? null : now))}
                   className={cn('group block w-full cursor-zoom-in text-center outline-none', entrance && 'showcase-cover-in')}
                   style={{ '--cover-i': i } as CSSProperties}
@@ -1221,7 +1275,10 @@ export function Showcase({
                       className={cn(
                         'pointer-events-none absolute inset-x-0 bottom-[7%] flex justify-center px-3 transition-[opacity,transform] duration-300 ease-out',
                         !narrow &&
-                          'translate-y-1.5 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
+                          'translate-y-1.5 opacity-0 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
+                        // Where covers grow, the pill waits for the same settled hover, so labels do not flash
+                        // as the pointer passes. Without the growing (reduced motion) plain hover shows it.
+                        !narrow && (reduced ? 'group-hover:translate-y-0 group-hover:opacity-100' : hovered === i && 'translate-y-0 opacity-100'),
                       )}
                     >
                       <span
