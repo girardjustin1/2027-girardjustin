@@ -141,6 +141,27 @@ export const KeyboardFocus = meta.story({
   },
 });
 
+/** With `action`, the grown card's pill carries a small dark button beside the name; the other cards do not. */
+export const WithViewProject = meta.story({
+  args: { action: 'View Project' },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const cards = canvas.getAllByRole('link');
+    await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(canvasElement.querySelector('[data-cover-action]')).toBeNull();
+    const box = cards[1].getBoundingClientRect();
+    await userEvent.pointer({ target: cards[1], coords: { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 } });
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-cover-action]')).toHaveLength(1), { timeout: 3000 });
+    const button = canvasElement.querySelector<HTMLElement>('[data-cover-action]')!;
+    await expect(button).toHaveTextContent('View Project');
+    await expect(cards[1]).toContainElement(button);
+    // It sits inside the pill, to the right of the name, once the card has grown.
+    await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(box.width * 1.4), { timeout: 3000 });
+    const pill = button.parentElement!.getBoundingClientRect();
+    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(pill.right);
+    await expect(button.getBoundingClientRect().left).toBeGreaterThan(pill.left + 40);
+  },
+});
+
 /**
  * In a window narrower than `growFrom` (993px on the site) the cards are a fixed grid: nothing grows
  * under the pointer, and every card shows its name. (Here `growFrom` is set high, to show it at any width.)

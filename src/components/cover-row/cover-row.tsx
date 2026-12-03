@@ -37,6 +37,11 @@ export type CoverRowProps = {
    * window they are a fixed grid, every card showing its name. Default 993.
    */
   growFrom?: number;
+  /**
+   * Words for a small dark button beside the name on the grown card, e.g. "View Project". The whole
+   * card is the link: the button only says so, and is not a second thing to reach.
+   */
+  action?: string;
   className?: string;
 };
 
@@ -51,14 +56,15 @@ const EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
  * Tall round cards in rows, each a link: seven cards sit as four and three, the short row centred
  * under the full one. The card under the
  * pointer (or reached with the keyboard) grows wide and shows more of its picture while the others
- * in its row narrow, so the row keeps its length; its name sits on a pill at the foot. That is for
+ * in its row narrow, so the row keeps its length; its name sits on a pill at the foot, with a small
+ * button beside it when `action` is given ("View Project"). That is for
  * a window from `growFrom` wide (993px): in a narrower one the cards are a fixed grid, three across
  * or two, nothing grows, and every card shows its name.
  * The gaps between the cards belong to the nearest card: the pointer crossing one keeps that card
  * hovered and the cursor follower's arrow at one size, and a click there opens that card.
  * The same cards as the Showcase covers. Layout reference: a card row on klarna.com/us (Dec 3 2026).
  */
-export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, grownOnArrival, growFrom = 993, className }: CoverRowProps) {
+export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, grownOnArrival, growFrom = 993, action, className }: CoverRowProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [width, setWidth] = useState(0);
   const [reduced, setReduced] = useState(false);
@@ -212,12 +218,19 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
               >
                 <span
                   className={cn(
-                    'max-w-full truncate rounded-full bg-[rgb(96_96_96/0.55)] py-2 leading-5 font-semibold text-white backdrop-blur-md',
-                    width >= 600 ? 'px-5 text-[13px]' : 'px-3.5 text-[12px]',
+                    'max-w-full truncate rounded-full bg-[rgb(96_96_96/0.55)] leading-5 font-semibold text-white backdrop-blur-md',
+                    width >= 600 ? 'text-[13px]' : 'text-[12px]',
+                    // With the button, the pill is a row and the button sits close inside its right end.
+                    action && grown === i ? 'inline-flex items-center py-1.5 pr-1.5 pl-5' : width >= 600 ? 'px-5 py-2' : 'px-3.5 py-2',
                   )}
                 >
                   {item.name}
                   {grown === i && item.category ? <span className="ml-2.5 font-normal text-white/75">{item.category}</span> : null}
+                  {grown === i && action ? (
+                    <span data-cover-action="" aria-hidden="true" className="ml-3.5 shrink-0 rounded-full bg-black px-4 py-2 font-medium text-white">
+                      {action}
+                    </span>
+                  ) : null}
                 </span>
               </span>
             </a>

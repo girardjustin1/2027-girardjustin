@@ -245,6 +245,8 @@ export const LANDING: LandingPageProps = {
     // [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }]
     items: HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder').map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
     perRow: 3,
+    // A small button beside the name on the grown card (Justin, Dec 3 2026: "make sure to add in a View Project").
+    action: 'View Project',
     filters: undefined,
     // No links under the cards (Justin, Dec 3 2026: "remove these links", of the design system case studies).
     more: undefined,
@@ -380,7 +382,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'Do you do brand work too?',
         answer:
-          'Yes. Through an agency I made brand identities, style guides and component libraries for enterprise clients. For TowerIQ, a commercial insurance startup, I created a new brand identity, marketing website and pitch decks. At Tablelist I set the brand identity for the platform and its Membership Program.',
+          'Yes. Through an agency I made brand identities, style guides and component libraries for enterprise clients. For TowerIQ, a commercial insurance startup, I created a new brand identity, marketing website and pitch decks.',
       },
     ],
   },
