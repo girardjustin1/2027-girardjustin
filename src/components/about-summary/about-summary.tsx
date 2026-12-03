@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 import { HairlineFigure, type HairlineName } from './hairline-figure';
 import { LineArt } from './line-art';
+import { ScrollSteps } from './scroll-steps';
 
 /**
  * A picture for a card or a step. Decorative.
@@ -37,6 +38,11 @@ export type AboutSummaryProps = {
   logos?: { title: string; logos: LogoEntry[] };
   /** "How I work": numbered steps with a picture. */
   process: { title: string; steps: AboutItem[] };
+  /**
+   * How the steps are told. 'list' (default): one under another. 'scroll': the section pins while
+   * the pictures stack and the step headings light up one at a time (wide screens; a list on phones).
+   */
+  processLayout?: 'list' | 'scroll';
   /** "Who I work with": short columns, no pictures. */
   audiences: { title: string; items: { title: string; text: string }[] };
   /** One large figure with a few plain facts beside it. */
@@ -64,18 +70,24 @@ const SECTION = 'py-[clamp(56px,8vw,128px)]';
 /* A hairline above a section, kept inside the page margins. */
 const DIVIDER = 'relative before:absolute before:inset-x-[clamp(20px,5vw,80px)] before:top-0 before:h-px before:bg-border';
 
+/** A picture filling whatever box it is put in. `play` (when given) says whether it may move by itself. */
+function ArtFill({ art, play }: { art?: AboutArt; play?: boolean }) {
+  if (!art) return null;
+  if (art.kind === 'image') return <img src={art.src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />;
+  if (art.kind === 'line') return <LineArt svg={art.svg} play={play} className="[--line-art-surface:var(--card)]" />;
+  return (
+    // Figures are 5:4: fit the height and centre, so nothing is cropped.
+    <div className="flex size-full items-center justify-center p-[3%]">
+      <HairlineFigure figure={art.figure} accent={art.accent} play={play ?? true} className="h-full w-auto" />
+    </div>
+  );
+}
+
 function Art({ art, className }: { art?: AboutArt; className?: string }) {
   if (!art) return null;
   return (
     <div className={cn('aspect-[1024/688] overflow-hidden rounded-[clamp(18px,2.2vw,32px)] bg-muted', className)}>
-      {art.kind === 'image' && <img src={art.src} alt="" loading="lazy" decoding="async" className="size-full object-cover" />}
-      {art.kind === 'line' && <LineArt svg={art.svg} className="[--line-art-surface:var(--card)]" />}
-      {art.kind === 'figure' && (
-        // Figures are 5:4: fit the height and centre, so nothing is cropped.
-        <div className="flex size-full items-center justify-center p-[3%]">
-          <HairlineFigure figure={art.figure} accent={art.accent} className="h-full w-auto" />
-        </div>
-      )}
+      <ArtFill art={art} />
     </div>
   );
 }
@@ -105,6 +117,7 @@ export function AboutSummary({
   design,
   logos,
   process,
+  processLayout = 'list',
   audiences,
   facts,
   quotes,
@@ -177,26 +190,38 @@ export function AboutSummary({
           </section>
         )}
 
-        <section aria-labelledby="about-process" className={cn(CONTAINER, SECTION, DIVIDER)}>
-          <SectionHeading id="about-process">{process.title}</SectionHeading>
-          <ol className="m-0 mt-[clamp(32px,5vw,72px)] list-none p-0">
-            {process.steps.map((step, i) => (
-              <li
-                key={step.title}
-                className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-6 border-t border-border py-[clamp(28px,4vw,56px)] md:grid-cols-12"
-              >
-                <Art art={step.art} className="md:col-span-5" />
-                <div className="md:col-span-6 md:col-start-7">
-                  <p aria-hidden="true" className={LABEL}>
-                    {String(i + 1).padStart(2, '0')}
-                  </p>
-                  <h3 className={cn(H3, 'mt-4')}>{step.title}</h3>
-                  <p className={cn(BODY_LARGE, 'mt-4 max-w-[40ch] text-muted-foreground')}>{step.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+        {processLayout === 'scroll' ? (
+          <section aria-labelledby="about-process" className={DIVIDER}>
+            <ScrollSteps
+              label={process.title}
+              labelId="about-process"
+              steps={process.steps}
+              renderArt={(i, active) => <ArtFill art={process.steps[i].art} play={active} />}
+              className={CONTAINER}
+            />
+          </section>
+        ) : (
+          <section aria-labelledby="about-process" className={cn(CONTAINER, SECTION, DIVIDER)}>
+            <SectionHeading id="about-process">{process.title}</SectionHeading>
+            <ol className="m-0 mt-[clamp(32px,5vw,72px)] list-none p-0">
+              {process.steps.map((step, i) => (
+                <li
+                  key={step.title}
+                  className="grid items-center gap-x-[clamp(24px,4vw,64px)] gap-y-6 border-t border-border py-[clamp(28px,4vw,56px)] md:grid-cols-12"
+                >
+                  <Art art={step.art} className="md:col-span-5" />
+                  <div className="md:col-span-6 md:col-start-7">
+                    <p aria-hidden="true" className={LABEL}>
+                      {String(i + 1).padStart(2, '0')}
+                    </p>
+                    <h3 className={cn(H3, 'mt-4')}>{step.title}</h3>
+                    <p className={cn(BODY_LARGE, 'mt-4 max-w-[40ch] text-muted-foreground')}>{step.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
 
         <section aria-labelledby="about-audiences" className={cn(CONTAINER, SECTION, DIVIDER)}>
           <SectionHeading id="about-audiences">{audiences.title}</SectionHeading>

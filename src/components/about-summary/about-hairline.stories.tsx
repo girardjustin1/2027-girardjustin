@@ -41,6 +41,23 @@ export const EveryPicture = meta.story({
   },
 });
 
+/**
+ * "How I work" told by scrolling: the section pins, the figures stack on the left and the five step
+ * headings light up one at a time (only the figure in front moves). Scroll down to it, or click a
+ * heading. At phone width it is a plain list.
+ */
+export const ProcessOnScroll = meta.story({
+  args: { ...aboutSummary({ hero: 'paper', design: 'paper', process: 'hairline' }), processLayout: 'scroll' },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    await waitFor(() => expect(canvasElement.querySelectorAll('[data-hairline] svg')).toHaveLength(5));
+    await expect(canvas.getByRole('button', { name: 'Understand' })).toHaveAttribute('aria-current', 'step');
+    const third = canvas.getByRole('button', { name: 'Build the system' });
+    await userEvent.click(third);
+    await waitFor(() => expect(third).toHaveAttribute('aria-current', 'step'), { timeout: 5000 });
+    await expect(canvas.getByRole('button', { name: 'Understand' })).not.toHaveAttribute('aria-current');
+  },
+});
+
 /** Mounts the page again on demand, so the first moments after load can be watched more than once. */
 function ReplayOnLoad({ children }: { children: ReactNode }) {
   const [run, setRun] = useState(0);
