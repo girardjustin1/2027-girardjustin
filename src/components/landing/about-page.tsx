@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type SVGProps } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from 'react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
 
@@ -9,6 +9,7 @@ import { BookingFooter, type BookingFooterProps } from './booking-footer';
 import { ExperienceTimeline, type ExperienceRole } from './experience-timeline';
 import { LandingNav, type LandingNavProps } from './landing-nav';
 import { PhotoFan, type FanPhoto } from './photo-fan';
+import { PhotoTable, type TableObject } from './photo-table';
 import { PillButton } from './pill-button';
 import { BODY, BODY_LARGE, CONTAINER, H2, H3, LABEL, ROUND, SECTION } from './tokens';
 
@@ -19,11 +20,13 @@ export type AboutPageProps = {
   nav?: LandingNavProps;
   /** The bar is drawn outside the page by whoever holds it (see `LandingPage`); the page only keeps its room. */
   navOutside?: boolean;
-  /** A headline set very large, and a sentence under it. */
-  hero: { title: string; text?: string };
+  /** A headline set very large, and a sentence under it. `mark` is something small above the headline (a row of avatars, say). */
+  hero: { title: string; text?: string; mark?: ReactNode };
   /** Photos under the headline, as a large fan of prints that can be dragged into another order, with a caption. */
   photos?: FanPhoto[];
   photosCaption?: string;
+  /** Small things scattered on the page round the prints, as on a table seen from above (see `PhotoTable`). */
+  objects?: TableObject[];
   /** A small label and a paragraph or two. */
   intro: { label: string; paragraphs: string[] };
   /** What he holds to in the work, on a dark sheet: a short list, each with a drawing, a name and a sentence or two. */
@@ -67,7 +70,7 @@ export type AboutPageProps = {
  * Section order reference: the About page on cuberto.com (seen Dec 3 2026): a statement, photos,
  * a labelled paragraph, a dark list of what you get, a closing call. Nothing of theirs is used.
  */
-export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCaption, intro, values, readers = [], experience, projects, outside, booking, onSection, className }: AboutPageProps) {
+export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCaption, objects = [], intro, values, readers = [], experience, projects, outside, booking, onSection, className }: AboutPageProps) {
   const root = useRef<HTMLDivElement>(null);
   useAboutSection(root, onSection);
   // The values' icons draw themselves in when their sheet comes into view.
@@ -95,7 +98,8 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
       {nav && !navOutside ? <LandingNav {...nav} /> : null}
 
       <main>
-        <header className={cn(CONTAINER, 'pt-[clamp(120px,15vw,240px)] pb-[clamp(40px,6vw,96px)] text-center')}>
+        <header className={cn(CONTAINER, 'pt-[clamp(104px,11vw,180px)] pb-[clamp(40px,6vw,96px)] text-center')}>
+          {hero.mark ? <div className="mb-[clamp(20px,3vw,44px)]">{hero.mark}</div> : null}
           <h1 className="m-0 mx-auto max-w-[14ch] font-heading text-[clamp(44px,8.4vw,136px)] leading-[0.96] font-medium tracking-[-0.04em] text-balance">{hero.title}</h1>
           {hero.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] mb-0 max-w-[44ch] text-balance text-muted-foreground')}>{hero.text}</p>}
         </header>
@@ -103,7 +107,7 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
         {photos.length > 0 && (
           <figure data-about-photos="" className={cn(CONTAINER, 'm-0')}>
             {/* Large prints, a third of each lying over the one before; they can be dragged into another order. */}
-            <PhotoFan photos={photos} lap={0.3} sortable />
+            {objects.length > 0 ? <PhotoTable photos={photos} objects={objects} lap={0.3} /> : <PhotoFan photos={photos} lap={0.3} sortable />}
             {photosCaption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] text-center tracking-[0.08em]')}>{photosCaption}</figcaption>}
           </figure>
         )}

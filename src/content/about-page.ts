@@ -1,9 +1,12 @@
+import { createElement } from 'react';
+
 import type { AboutPageProps } from '@/components/landing/about-page';
+import { AvatarCrew } from '@/components/landing/avatar-crew';
 import { drawnIcon } from '@/components/landing/why-icons';
 
-import { justinPhotos } from './justin-about';
+import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
 import { JUSTIN_RESUME } from './justin-resume';
-import { LANDING } from './landing';
+import { AVATAR, LANDING } from './landing';
 
 /** The words of one angle on the page's opening: its headline, the sentence under it and the introduction. */
 export type AboutAngle = { name: string; hero: AboutPageProps['hero']; intro: AboutPageProps['intro'] };
@@ -88,11 +91,16 @@ const ROLES = ON_THE_PAGE.map((role) => ({
  */
 export const ABOUT_PAGE: AboutPageProps = {
   nav: LANDING.nav,
-  hero: ABOUT_ANGLES[0].hero,
+  // Above the headline: his avatar, and four friends who pop out round it, different on every visit
+  // (Justin, Dec 3 2026: "add this guy at the top of the headline ... cutely animate in 4 other
+  // characters ... randomize the looks however you like but just colors and shapes in the same style").
+  hero: { ...ABOUT_ANGLES[0].hero, mark: createElement(AvatarCrew, { lead: AVATAR }) },
   // Six prints at the top, large, and draggable into another order (Justin, Dec 3 2026: "put this card
   // style at top to be bigger and drag and sortable"). The caption is the deck's, from section F.
   photos: justinPhotos('beach', 'canopy', 'sunset', 'kiss', 'studio', 'shore'),
   photosCaption: "The Girard family",
+  // Things that say who he is, cut out and scattered on the page round the prints; each can be moved.
+  objects: JUSTIN_TABLE_OBJECTS,
   intro: ABOUT_ANGLES[0].intro,
   // Convictions (Justin, Dec 3 2026: "can we change What you get working with me to convictions"):
   // the deck's section C2, which replaced C. Each has a drawing made with Higgsfield from the picture the
@@ -126,7 +134,8 @@ export const ABOUT_PAGE: AboutPageProps = {
   // Side projects (Justin, Dec 3 2026: "can we do some side projects listings ... with descriptions related
   // to those personal design and dev projects"). The Copywriter Agent's copy, pasted as written from
   // section S of the deck. ROAR and SEA Cup 2026 have no "View code": those two repositories are private,
-  // so the links he gave lead nowhere for a visitor.
+  // so the links he gave lead nowhere for a visitor. The third project's name is Justin's ("Lets call this
+  // MA Ticket Winners"); the deck and the site itself call it MA Scratch Claims Explorer.
   projects: {
     title: "Side projects",
     text: "Apps I designed and built on my own time, with AI assistance, to try an idea out.",
@@ -146,7 +155,7 @@ export const ABOUT_PAGE: AboutPageProps = {
         links: [{ label: "Visit site", href: "https://www.roarbet.app/" }],
       },
       {
-        name: "MA Scratch Claims Explorer",
+        name: "MA Ticket Winners",
         text: "I wanted to see how Massachusetts scratch-ticket claims line up with Census tract income, geography, game and date, so I built a dashboard. It describes and never predicts, and the public demo uses made-up data.",
         stack: "Built with: React, TypeScript, Tailwind CSS, Python, Storybook",
         links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: "View code", href: "https://github.com/girardjustin1/ma-scratch-2026" }],

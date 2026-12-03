@@ -35,8 +35,14 @@ export const Default = meta.story({
     await expect(sheet.getByRole('heading', { level: 2, name: 'Convictions' })).toBeInTheDocument();
     await expect(sheet.getAllByRole('heading', { level: 3 })).toHaveLength(5);
     await expect(canvasElement.querySelectorAll('section[aria-labelledby="about-values"] li svg')).toHaveLength(5);
-    // At the top: the photos as a fan of prints that can be dragged into another order.
+    // Above the headline: his avatar with four friends, as one picture for a screen reader.
+    await expect(canvas.getByRole('img', { name: /avatar with four friends/ })).toBeInTheDocument();
+    // At the top: the photos as a fan of prints that can be dragged into another order, with small
+    // things scattered round them on the page (decoration: hidden from screen readers).
     await expect(canvasElement.querySelector('[data-about-photos] [data-photo-fan]')).toHaveAttribute('data-sortable');
+    const things = canvasElement.querySelectorAll('[data-about-photos] [data-table-object]');
+    await expect(things.length).toBeGreaterThanOrEqual(10);
+    for (const thing of things) await expect(thing).toHaveAttribute('aria-hidden', 'true');
     // The bar stays at the top, with About among its links.
     const bar = canvasElement.querySelector<HTMLElement>('[data-landing-nav]')!;
     await expect(within(bar).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#/about');
@@ -52,12 +58,12 @@ export const Default = meta.story({
     await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
     // Side projects: a card each, with links that open in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
-    await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Scratch Claims Explorer']);
+    await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);
     // No link to a private repository: only the one public code link is offered.
     await expect(projects.getAllByRole('link', { name: 'View code' })).toHaveLength(1);
     for (const link of projects.getAllByRole('link')) await expect(link).toHaveAttribute('target', '_blank');
     // Every photo is described.
-    for (const image of canvas.getAllByRole('img')) if (image.tagName === 'IMG') await expect(image.getAttribute('alt')!.length).toBeGreaterThan(10);
+    for (const image of canvasElement.querySelectorAll('[data-photo-fan] img')) await expect(image.getAttribute('alt')!.length).toBeGreaterThan(10);
   },
 });
 

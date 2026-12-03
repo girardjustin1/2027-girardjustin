@@ -146,7 +146,7 @@ export const WHAT_I_DO_TEN = {
 };
 
 /** The avatar Justin made with bot-avatars (MIT), with his settings as given on Dec 3 2026. It fills the box it is put in. */
-const AVATAR = {
+export const AVATAR = {
   type: 'circle',
   state: 'working',
   size: '100%',

@@ -90,3 +90,64 @@ export const JUSTIN_PHOTOS = {
 /** The ones among `names` whose files are present, in that order. */
 export const justinPhotos = (...names: (keyof typeof JUSTIN_PHOTOS)[]) =>
   names.map((name) => JUSTIN_PHOTOS[name]).filter((item): item is { src: string; alt: string; position: string } => Boolean(item.src));
+
+/**
+ * Small things seen from above, cut out, for the About page's table of photos (Justin, Dec 3 2026:
+ * "objects ... isolated on the white background and composed with the existing photo style ... just
+ * objects top down ... laid out in the page"). Made for him with Higgsfield (GPT Image 2.6, then its
+ * background remover): pictures of things, not photographs of his own. What they are comes from
+ * what he has said of himself: design and code, golf, a dad of two who draws up app ideas, and a
+ * slice of pizza for the pizza review app.
+ */
+const OBJECTS = import.meta.glob<string>('../assets/about/objects/*.webp', { eager: true, import: 'default' });
+const thing = (name: string) => OBJECTS[`../assets/about/objects/${name}.webp`];
+
+/**
+ * How wide each thing's picture is in life, in centimetres (the whole picture: a pen lying across a
+ * pad, a cup with its handle), so they keep their true proportions to one another (Justin, Dec 3
+ * 2026: "make sure the objects have realistic proportions"). A golf ball is a seventh of a keyboard.
+ */
+const LIFE_SIZE: Record<string, number> = {
+  keyboard: 30,
+  sketchbook: 28,
+  pizza: 20,
+  cap: 19,
+  drawing: 17,
+  swatches: 14,
+  bunny: 14,
+  latte: 12,
+  notes: 12,
+  glove: 11,
+  crayons: 9,
+  bows: 8,
+  phone: 7.2,
+  pencil: 7,
+  tees: 6.5,
+  ball: 4.3,
+};
+/** The table's width a centimetre takes, in hundredths of that width: the keyboard is a fifth of the table. */
+const PER_CM = 0.64;
+
+/** Where each thing lies round the fan of prints: `x`, `y` as shares of the table, `turn` in degrees. Its width follows its size in life. */
+export const JUSTIN_TABLE_OBJECTS = [
+  // Above the prints.
+  { name: 'sketchbook', x: 13, y: 9.5, turn: -8 },
+  { name: 'swatches', x: 29, y: 9, turn: 14 },
+  { name: 'ball', x: 37.5, y: 13, turn: 0 },
+  { name: 'tees', x: 43.5, y: 9, turn: 22 },
+  { name: 'latte', x: 52.5, y: 9, turn: -12 },
+  { name: 'drawing', x: 65, y: 9, turn: 6 },
+  { name: 'crayons', x: 76.5, y: 10.5, turn: -18 },
+  { name: 'bows', x: 85, y: 9, turn: 10 },
+  { name: 'pencil', x: 92.5, y: 12, turn: 18 },
+  // Below them.
+  { name: 'glove', x: 5.5, y: 88, turn: -14 },
+  { name: 'keyboard', x: 21.5, y: 91.5, turn: 4 },
+  { name: 'phone', x: 36, y: 90, turn: -7 },
+  { name: 'notes', x: 45, y: 91.5, turn: 9 },
+  { name: 'pizza', x: 58, y: 91, turn: -10 },
+  { name: 'cap', x: 73.5, y: 90, turn: 12 },
+  { name: 'bunny', x: 88, y: 90, turn: -9 },
+]
+  .map((object) => ({ ...object, w: +(LIFE_SIZE[object.name] * PER_CM).toFixed(2), src: thing(object.name) }))
+  .filter((object): object is typeof object & { src: string } => Boolean(object.src));
