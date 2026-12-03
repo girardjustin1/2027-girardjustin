@@ -1142,16 +1142,15 @@ export function Showcase({
   const panelTopClosed = H - reserve;
   const panelTop = panelTopClosed;
   const inProject = project != null;
-  /** On a wide screen with one picture in view: the band the row of pictures takes, and the margin either side of that picture. */
+  /** On a wide screen with one picture in view: the band the row of pictures takes, top to bottom. */
   const strip = useMemo(() => {
     if (project == null || shot == null || narrow) return null;
     const { rects } = strips[project];
-    const rect = rects[shot];
-    if (!rect) return null;
+    if (!rects[shot]) return null;
     const top = Math.min(...rects.map((r) => r.y));
     const bottom = Math.max(...rects.map((r) => r.y + r.h));
-    return { top, height: bottom - top, side: Math.max(0, (W - rect.w) / 2) };
-  }, [project, shot, narrow, strips, W]);
+    return { top, height: bottom - top };
+  }, [project, shot, narrow, strips]);
   const leftIsClose = narrow && inProject;
   const tileFade = reduced || !ready ? 0 : 360;
   const sheetMs = reduced || !ready ? 0 : 700;
@@ -1384,27 +1383,6 @@ export function Showcase({
         <button type="button" aria-label="Back" tabIndex={-1} onClick={back} data-cursor={strip ? 'back' : 'close'} className="absolute inset-0 z-10 cursor-zoom-out" />
       ) : null}
 
-      {/* Beside the picture in view: the whole margin steps to the one before or after it. At either end
-          of the row the margin does nothing, so quick clicks through the pictures never fall out of the row. */}
-      {strip && !details && strip.side > 0
-        ? ([-1, 1] as const).map((dir) => {
-            const more = dir < 0 ? shot! > 0 : shot! < current.shots.length - 1;
-            return (
-              <button
-                key={dir}
-                type="button"
-                aria-label={dir < 0 ? 'Previous picture' : 'Next picture'}
-                aria-disabled={!more}
-                tabIndex={-1}
-                data-cursor={more ? (dir < 0 ? 'left' : 'right') : 'dot'}
-                onClick={() => more && stepShot(dir)}
-                className={cn('absolute z-[11]', dir < 0 ? 'left-0' : 'right-0', more ? 'cursor-pointer' : 'cursor-default')}
-                style={{ top: strip.top, height: strip.height, width: strip.side }}
-              />
-            );
-          })
-        : null}
-
       {/* Pictures: every one is mounted once and only its transform changes */}
       <div
         className="pointer-events-none absolute inset-0 z-20"
@@ -1436,8 +1414,7 @@ export function Showcase({
                     aria-hidden={!active}
                     aria-label={`${p.name}, picture ${si + 1} of ${p.shots.length}: ${s.alt}`}
                     aria-current={selected ? 'true' : undefined}
-                    // In the row, the pictures either side of the one in view lead to it: an arrow that way.
-                    data-cursor={strip && project === pi && shot !== si ? (si < shot! ? 'left' : 'right') : 'dot'}
+                    data-cursor="dot"
                     onClick={() => {
                       motion.current.want = null;
                       setShot(selected && !narrow ? null : si);
@@ -1477,6 +1454,30 @@ export function Showcase({
             ))
           : null}
       </div>
+
+      {/* One picture in view: the row's whole band, edge to edge, is two halves. Left of the middle of
+          the screen steps to the picture before, right of it to the one after, the picture itself
+          included. At either end of the row that half does nothing, so quick clicks through the
+          pictures never fall out of the row. Above and below the band a click steps back. */}
+      {strip && !details
+        ? ([-1, 1] as const).map((dir) => {
+            const more = dir < 0 ? shot! > 0 : shot! < current.shots.length - 1;
+            return (
+              <button
+                key={dir}
+                type="button"
+                aria-label={dir < 0 ? 'Previous picture' : 'Next picture'}
+                aria-disabled={!more}
+                tabIndex={-1}
+                data-cursor={more ? (dir < 0 ? 'left' : 'right') : 'dot'}
+                data-cursor-solid=""
+                onClick={() => more && stepShot(dir)}
+                className={cn('absolute z-[25] w-1/2', dir < 0 ? 'left-0' : 'left-1/2', more ? 'cursor-pointer' : 'cursor-default')}
+                style={{ top: strip.top, height: strip.height }}
+              />
+            );
+          })
+        : null}
 
       {/* Under a project's pictures: one large button that opens its details */}
       <div
