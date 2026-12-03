@@ -18,6 +18,12 @@ export type LandingHeaderProps = {
   stop?: ReactNode;
   /** Width of the full stop, in ems of the headline. Default 0.19 for the dot. */
   stopSize?: number;
+  /**
+   * How far below the baseline the full stop's box hangs, as a share of its size. The box stands on
+   * the baseline; a drawing that leaves room under its figure (an avatar with space to land in)
+   * needs a little drop for the figure itself to stand on the line. Default 0.
+   */
+  stopDrop?: number;
   photo?: { src: string; alt: string; position?: string };
   caption?: string;
   /** Beside the photo: a short line and a sentence or two. */
@@ -33,7 +39,7 @@ export type LandingHeaderProps = {
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, photo, caption, statement, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   const box = useRef<HTMLHeadingElement>(null);
   const [size, setSize] = useState(0);
@@ -117,12 +123,13 @@ export function LandingHeader({ name, links = [], meta = [], headline, stop, sto
                     draws it (the dot, or the avatar it was given) and takes it along when the page scrolls
                     on, so this one steps aside. Without a follower this is what shows. */}
                 {i === words.length - 1 ? (
+                  // An inline block with nothing in the flow stands with its bottom edge on the baseline.
                   <span
                     data-cursor-home={stop ? 'avatar' : ''}
-                    className={cn('ml-[0.03em] inline-flex items-center justify-center align-baseline data-[cursor-taken]:invisible', !stop && 'rounded-full bg-foreground')}
-                    style={{ width: `${stopSize}em`, height: `${stopSize}em` }}
+                    className={cn('relative ml-[0.03em] inline-block align-baseline data-[cursor-taken]:invisible', !stop && 'rounded-full bg-foreground')}
+                    style={{ width: `${stopSize}em`, height: `${stopSize}em`, top: stopDrop ? `${stopSize * stopDrop}em` : undefined }}
                   >
-                    {stop}
+                    {stop ? <span className="absolute inset-0 flex items-center justify-center">{stop}</span> : null}
                   </span>
                 ) : null}
               </span>

@@ -6,7 +6,6 @@
 @import "@fontsource-variable/plus-jakarta-sans";
 @import "@fontsource-variable/dm-sans";
 @import "@fontsource/anton/latin-400.css";
-@import "@fontsource-variable/bricolage-grotesque/wdth.css";
 /* Mono for labels, meta and tags (resume template) */
 @import "@fontsource/dm-mono/300.css";
 @import "@fontsource/dm-mono/400.css";
@@ -53,10 +52,6 @@
 @theme inline {
     /* The landing header's giant headline: a heavy condensed face (Anton, open source). */
     --font-display: 'Anton', 'DM Sans Variable', sans-serif;
-    /* Section titles that want weight: a heavy condensed grotesque (Bricolage Grotesque, open source),
-       the closest embeddable face to the display type on Justin's reference site. Use with font-extrabold
-       and [font-stretch:75%]. */
-    --font-title: 'Bricolage Grotesque Variable', 'DM Sans Variable', sans-serif;
     --font-heading: var(--app-font-heading);
     --font-sans: var(--app-font-sans);
     --font-mono: var(--app-font-mono);

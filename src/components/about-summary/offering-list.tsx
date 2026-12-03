@@ -23,7 +23,7 @@ const REACH = 170;
 const GROW = 0.62;
 
 /**
- * A centred list of headings in a heavy condensed face. The heading at the middle of the window is
+ * A centred list of headings in the site's own typeface. The heading at the middle of the window is
  * picked out: it grows and turns dark, the ones beside it a little, the rest stay small and grey.
  * It is also the open one, with its sentence and a pill link under it. So scrolling the page walks
  * down the list, one item in focus at a time. A heading is a button too: clicking or tabbing to it
@@ -100,7 +100,7 @@ export function OfferingList({ title, titleId, items, className }: OfferingListP
 
   return (
     <div className={cn('text-center', className)}>
-      <h2 id={titleId} className="m-0 font-title text-[clamp(40px,6vw,92px)] leading-[0.95] font-extrabold tracking-[-0.02em] text-balance [font-stretch:75%]">
+      <h2 id={titleId} className="m-0 font-heading text-[clamp(36px,5vw,72px)] leading-none font-medium tracking-[-0.02em] text-balance">
         {title}
       </h2>
       <ol ref={ref} className="m-0 mt-[clamp(40px,6vw,88px)] list-none p-0">
@@ -118,7 +118,7 @@ export function OfferingList({ title, titleId, items, className }: OfferingListP
                     if (e.currentTarget.matches(':focus-visible')) bring(e.currentTarget, i);
                   }}
                   className={cn(
-                    'cursor-pointer rounded-sm px-3 py-[0.34em] font-title text-[clamp(30px,4vw,60px)] leading-[1.02] font-extrabold tracking-[-0.015em] outline-offset-4 [font-stretch:75%]',
+                    'cursor-pointer rounded-sm px-3 py-[0.34em] font-heading text-[clamp(30px,4vw,60px)] leading-[1.05] font-medium tracking-[-0.02em] outline-offset-4',
                     // `--e` runs from 0 (far from the middle) to 1 (at it): size and ink follow it.
                     'origin-center scale-[calc(1+var(--e,0)*var(--grow))] text-foreground opacity-[calc(0.34+var(--e,0)*0.66)] transition-[scale,opacity] duration-150 ease-linear motion-reduce:transition-none',
                     on && 'motion-reduce:opacity-100',

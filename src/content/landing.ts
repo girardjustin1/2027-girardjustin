@@ -81,6 +81,8 @@ export const LANDING: LandingPageProps = {
       jumpEvery: 0,
     }),
     stopSize: 0.3,
+    // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
+    stopDrop: 0.05,
     photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
     caption: 'Justin Girard, product designer',
     statement: {

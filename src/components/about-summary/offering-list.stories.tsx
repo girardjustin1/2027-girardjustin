@@ -6,10 +6,14 @@ import { LANDING } from '@/content/landing';
 
 import { OfferingList } from './offering-list';
 
-const grown = (el: Element) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a;
+/** How large a heading is drawn: the `scale` it has been given (1 at rest). */
+const grown = (el: Element) => {
+  const scale = getComputedStyle(el).scale;
+  return scale === 'none' ? 1 : parseFloat(scale);
+};
 
 /**
- * "What I do" as a centred list in a heavy condensed face (layout reference: "Explore our offering"
+ * "What I do" as a centred list in the site's typeface (layout reference: "Explore our offering"
  * on klarna.com/us). The heading at the middle of the window grows and turns dark and is the open
  * one, with its sentence and a pill link to a project that shows that kind of work.
  */

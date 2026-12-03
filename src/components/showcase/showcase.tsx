@@ -10,7 +10,7 @@ import {
   type TouchEvent,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 
 import { useHoverIntent } from '@/lib/use-hover-intent';
 import { cn } from '@/lib/utils';
@@ -92,6 +92,8 @@ export type ShowcaseProps = {
   resume?: ShowcaseAboutBlock[];
   resumeLabel?: string;
   aboutLabel?: string;
+  /** The large button under a project's pictures that opens its details sheet. */
+  detailsLabel?: string;
   /**
    * How About and Resume arrive. 'blur' (default): the text fades in over the blurred covers.
    * 'wipe' (draft): a sheet rises over the covers, then a large heading and the text come up in turn.
@@ -170,29 +172,6 @@ function Pills({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
-  );
-}
-
-function SectionBody({ section }: { section: ShowcaseSection }) {
-  if (section.kind === 'pills') return <Pills items={section.items} />;
-  if (section.kind === 'list') {
-    return (
-      <ol className={cn(body, 'list-none')}>
-        {section.items.map((item, i) => (
-          <li key={item} className="flex gap-1.5">
-            <span aria-hidden="true" className="tabular-nums">{i + 1}.</span>
-            <span className="text-balance">{item}</span>
-          </li>
-        ))}
-      </ol>
-    );
-  }
-  return (
-    <div className={cn(body, 'flex flex-col gap-2')}>
-      {section.items.map((item) => (
-        <p key={item}>{item}</p>
-      ))}
-    </div>
   );
 }
 
@@ -389,6 +368,7 @@ export function Showcase({
   resume,
   resumeLabel = 'Resume',
   aboutLabel = 'About',
+  detailsLabel = 'Project Details',
   overlayMotion = 'blur',
   projects,
   about,
@@ -402,7 +382,7 @@ export function Showcase({
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const firstSectionRef = useRef<HTMLDivElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const coverRefs = useRef<(HTMLButtonElement | null)[]>([]);
   /** The covers' own scroller (phones only), so pictures can be stacked on a cover that has been scrolled. */
   const coversRef = useRef<HTMLDivElement>(null);
@@ -442,13 +422,13 @@ export function Showcase({
   /** A location in the component's own terms: indexes, with unknown ids and out-of-range numbers made safe. */
   const resolve = useCallback(
     (loc: ShowcaseLocation) => {
-      const none = { project: null as number | null, shot: null as number | null, overlay: null as ShowcaseOverlay | null };
+      const none = { project: null as number | null, shot: null as number | null, overlay: null as ShowcaseOverlay | null, details: false };
       if (loc.overlay === 'about' || (loc.overlay === 'resume' && hasResume)) return { ...none, overlay: loc.overlay };
       const pi = loc.project == null ? -1 : projects.findIndex((p) => p.id === loc.project);
       if (pi < 0) return none;
       const total = projects[pi].shots.length;
       const si = loc.shot == null || total === 0 ? null : Math.min(total, Math.max(1, Math.round(loc.shot))) - 1;
-      return { ...none, project: pi, shot: si };
+      return { ...none, project: pi, shot: loc.details ? null : si, details: Boolean(loc.details) };
     },
     [projects, hasResume],
   );
@@ -459,11 +439,12 @@ export function Showcase({
           project: initial?.project ?? null,
           shot: initial?.project != null ? (initial?.shot ?? null) : null,
           overlay: (initial?.about ? 'about' : initial?.resume && hasResume ? 'resume' : null) as ShowcaseOverlay | null,
+          details: Boolean(initial?.details),
         },
   );
   /** Over a page, a project can start folded on its cover there and fly out once this has been laid out. */
   const [takeoff] = useState(() => (outside?.animateIn && target.project != null && target.shot == null ? target.project : null));
-  const [start] = useState(() => (takeoff != null ? { project: null, shot: null, overlay: null } : target));
+  const [start] = useState(() => (takeoff != null ? { project: null, shot: null, overlay: null, details: false } : target));
   const external = outside != null;
   const outsideRef = useRef(outside);
   useEffect(() => {
@@ -475,12 +456,11 @@ export function Showcase({
   const [{ W, H }, setSize] = useState({ W: 0, H: 0 });
   const [project, setProject] = useState<number | null>(start.project);
   const [shot, setShot] = useState<number | null>(start.shot);
-  const [details, setDetails] = useState(Boolean(initial?.details && start.project != null));
+  const [details, setDetails] = useState(Boolean(start.details && start.project != null));
   const [overlay, setOverlay] = useState<ShowcaseOverlay | null>(start.overlay);
   const overlayOpen = overlay != null;
   /** Last opened project, so the panel keeps its content while it fades out. */
   const [shown, setShown] = useState(start.project ?? takeoff ?? 0);
-  const [panelH, setPanelH] = useState(0);
   /** Height of the part of the panel that shows before it is opened: name plus the first section. */
   const [closedH, setClosedH] = useState(112);
   /** Skip the first transition so a story or deep link starts in place. */
@@ -641,10 +621,11 @@ export function Showcase({
   const locProject = location?.project ?? null;
   const locShot = location?.shot ?? null;
   const locOverlay = location?.overlay ?? null;
+  const locDetails = Boolean(location?.details);
   const hasLocation = location != null;
   // The location last acted on. Comparing with it (and not counting runs) keeps this correct when
   // React runs an effect twice in development.
-  const locKey = `${locProject}/${locShot}/${locOverlay}`;
+  const locKey = `${locProject}/${locShot}/${locOverlay}/${locDetails}`;
   const followed = useRef(locKey);
   useEffect(() => {
     if (followed.current === locKey) return;
@@ -656,18 +637,19 @@ export function Showcase({
       return;
     }
     echoes.current = [];
-    const next = resolve({ project: locProject, shot: locShot, overlay: locOverlay });
-    if (next.project === project && next.shot === shot && next.overlay === overlay) return;
+    const next = resolve({ project: locProject, shot: locShot, overlay: locOverlay, details: locDetails });
+    if (next.project === project && (next.details || next.shot === shot) && next.overlay === overlay && next.details === details) return;
     quiet.current = true;
     motion.current.want = null;
-    setDetails(false);
+    setDetails(next.details);
     setOverlay(next.overlay);
     setProject(next.project);
-    setShot(next.shot);
+    // The sheet lies over whatever was open: opening or closing it leaves the picture where it was.
+    if (!next.details && !(details && next.project === project)) setShot(next.shot);
     if (next.project != null) setShown(next.project);
     // Only a change of location should run this; the current state is read, not watched.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasLocation, locKey, locProject, locShot, locOverlay, resolve]);
+  }, [hasLocation, locKey, locProject, locShot, locOverlay, locDetails, resolve]);
 
   // On a phone a project has no mosaic: it is always on a picture.
   useEffect(() => {
@@ -677,12 +659,14 @@ export function Showcase({
   }, [W, narrow, project, shot]);
 
   // Tell the outside where the visitor is now.
-  const reported = useRef({ project, shot, overlay });
+  const reported = useRef({ project, shot, overlay, details });
   useEffect(() => {
     const prev = reported.current;
-    if (prev.project === project && prev.shot === shot && prev.overlay === overlay) return;
-    reported.current = { project, shot, overlay };
+    if (prev.project === project && prev.shot === shot && prev.overlay === overlay && prev.details === details) return;
+    reported.current = { project, shot, overlay, details };
+    // The details sheet is a step in and out, never sideways.
     const sideways =
+      prev.details === details &&
       prev.overlay === overlay &&
       prev.project != null &&
       project != null &&
@@ -690,11 +674,12 @@ export function Showcase({
     const mode = quiet.current || sideways ? 'replace' : 'push';
     quiet.current = false;
     if (!onLocationChange) return;
-    const next = { project: project == null ? null : projects[project].id, shot: shot == null ? null : shot + 1, overlay };
-    echoes.current.push(`${next.project}/${next.shot}/${next.overlay}`);
+    const open = details && project != null;
+    const next = { project: project == null ? null : projects[project].id, shot: shot == null || open ? null : shot + 1, overlay, details: open };
+    echoes.current.push(`${next.project}/${next.shot}/${next.overlay}/${next.details}`);
     if (echoes.current.length > 24) echoes.current.shift();
     onLocationChange(next, mode);
-  }, [project, shot, overlay, projects, onLocationChange]);
+  }, [project, shot, overlay, details, projects, onLocationChange]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -731,14 +716,21 @@ export function Showcase({
     lastProject.current = project;
   }, [project, ready]);
 
+  // The details sheet takes the keyboard when it opens and gives it back to its button when it closes.
+  const sheetWas = useRef(details);
+  useEffect(() => {
+    if (!ready || sheetWas.current === details) return;
+    sheetWas.current = details;
+    if (details) {
+      sheetRef.current?.scrollTo(0, 0);
+      sheetRef.current?.focus({ preventScroll: true });
+    } else if (project != null) toggleRef.current?.focus({ preventScroll: true });
+  }, [details, ready, project]);
+
   useLayoutEffect(() => {
     const el = panelRef.current;
     if (!el) return;
-    const measure = () => {
-      setPanelH(el.scrollHeight);
-      const first = firstSectionRef.current;
-      if (first) setClosedH(first.offsetTop + first.offsetHeight);
-    };
+    const measure = () => setClosedH(el.scrollHeight);
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
@@ -764,7 +756,8 @@ export function Showcase({
     setShown(takeoff);
     setProject(takeoff);
     setShot(narrow ? 0 : null);
-  }, [takeoff, ready, narrow]);
+    if (target.details) setDetails(true);
+  }, [takeoff, ready, narrow, target.details]);
 
   // Over a page: when a project closes, find its cover again (the page may bring it into view) so the
   // pictures fold onto where it is now. Runs before the screen is drawn, so they never aim at the old place.
@@ -1159,9 +1152,18 @@ export function Showcase({
 
   const current = projects[shown];
   const panelTopClosed = H - reserve;
-  const panelTopOpen = Math.max(96, Math.min(H * 0.41, H - panelH - 32));
-  const panelTop = details ? panelTopOpen : panelTopClosed;
+  const panelTop = panelTopClosed;
   const inProject = project != null;
+  /** On a wide screen with one picture in view: the band the row of pictures takes, and the margin either side of that picture. */
+  const strip = useMemo(() => {
+    if (project == null || shot == null || narrow) return null;
+    const { rects } = strips[project];
+    const rect = rects[shot];
+    if (!rect) return null;
+    const top = Math.min(...rects.map((r) => r.y));
+    const bottom = Math.max(...rects.map((r) => r.y + r.h));
+    return { top, height: bottom - top, side: Math.max(0, (W - rect.w) / 2) };
+  }, [project, shot, narrow, strips, W]);
   const leftIsClose = narrow && inProject;
   const tileFade = reduced || !ready ? 0 : 360;
   const sheetMs = reduced || !ready ? 0 : 700;
@@ -1254,15 +1256,25 @@ export function Showcase({
         </button>
       </nav>
 
-      {/* Over a page, a project has no top bar: one small button closes it and returns to the page */}
-      {external ? (
+      {/*
+        Closing. With a mouse the cursor follower says it (the dot becomes a cross over anywhere a
+        click steps back), so this button is for touch, where there is no cursor, and for the
+        keyboard, where it shows when it has focus. It closes the details sheet if that is open,
+        otherwise the project.
+      */}
+      {external || details ? (
         <button
           type="button"
-          aria-label={`Close ${current.name}`}
+          aria-label={details ? `Close ${current.name} details` : `Close ${current.name}`}
           tabIndex={inProject ? 0 : -1}
-          onClick={goHome}
-          className="absolute top-4 right-4 z-40 flex size-11 cursor-pointer items-center justify-center rounded-full bg-foreground/5 text-foreground/70 outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color] hover:bg-foreground/10 hover:text-foreground"
-          style={{ opacity: inProject ? 1 : 0, visibility: inProject ? 'visible' : 'hidden', transitionDuration: `${fade}ms` }}
+          onClick={() => (details ? setDetails(false) : goHome())}
+          className={cn(
+            'absolute top-4 right-4 z-[46] flex size-11 cursor-pointer items-center justify-center rounded-full bg-foreground/5 text-foreground/70 outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color] hover:bg-foreground/10 hover:text-foreground',
+            details && 'dark bg-white/10 text-white',
+            !inProject && 'invisible',
+            // No cursor on a touch screen or a phone: always there. Otherwise only on keyboard focus.
+            !narrow && 'pointer-events-none opacity-0 focus-visible:pointer-events-auto focus-visible:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100',
+          )}
         >
           <X aria-hidden="true" className="size-5" strokeWidth={1.75} />
         </button>
@@ -1380,10 +1392,32 @@ export function Showcase({
         </ul>
       </div>
 
-      {/* Click anywhere empty to step back */}
+      {/* Click anywhere empty to step back: out of the project (the cursor shows a cross), or from one
+          picture back to all of them (a returning arrow). */}
       {inProject ? (
-        <button type="button" aria-label="Back" tabIndex={-1} onClick={back} data-cursor="dot" className="absolute inset-0 z-10 cursor-zoom-out" />
+        <button type="button" aria-label="Back" tabIndex={-1} onClick={back} data-cursor={strip ? 'back' : 'close'} className="absolute inset-0 z-10 cursor-zoom-out" />
       ) : null}
+
+      {/* Beside the picture in view: the whole margin steps to the one before or after it. At either end
+          of the row the margin does nothing, so quick clicks through the pictures never fall out of the row. */}
+      {strip && !details && strip.side > 0
+        ? ([-1, 1] as const).map((dir) => {
+            const more = dir < 0 ? shot! > 0 : shot! < current.shots.length - 1;
+            return (
+              <button
+                key={dir}
+                type="button"
+                aria-label={dir < 0 ? 'Previous picture' : 'Next picture'}
+                aria-disabled={!more}
+                tabIndex={-1}
+                data-cursor={more ? (dir < 0 ? 'left' : 'right') : 'dot'}
+                onClick={() => more && stepShot(dir)}
+                className={cn('absolute z-[11]', dir < 0 ? 'left-0' : 'right-0', more ? 'cursor-pointer' : 'cursor-default')}
+                style={{ top: strip.top, height: strip.height, width: strip.side }}
+              />
+            );
+          })
+        : null}
 
       {/* Pictures: every one is mounted once and only its transform changes */}
       <div
@@ -1416,7 +1450,8 @@ export function Showcase({
                     aria-hidden={!active}
                     aria-label={`${p.name}, picture ${si + 1} of ${p.shots.length}: ${s.alt}`}
                     aria-current={selected ? 'true' : undefined}
-                    data-cursor="dot"
+                    // In the row, the pictures either side of the one in view lead to it: an arrow that way.
+                    data-cursor={strip && project === pi && shot !== si ? (si < shot! ? 'left' : 'right') : 'dot'}
                     onClick={() => {
                       motion.current.want = null;
                       setShot(selected && !narrow ? null : si);
@@ -1457,59 +1492,30 @@ export function Showcase({
           : null}
       </div>
 
-      {/* Project panel */}
+      {/* Under a project's pictures: one large button that opens its details */}
       <div
-        className={cn('absolute left-1/2 z-30 w-[min(398px,calc(100%-32px))]', !inProject && 'pointer-events-none')}
+        className={cn('absolute left-1/2 z-30 w-max max-w-[calc(100%-32px)]', (!inProject || details) && 'pointer-events-none')}
         style={{
           top: 0,
           transform: `translate3d(-50%, ${inProject ? panelTop : panelTopClosed + 24}px, 0)`,
-          opacity: inProject ? 1 : 0,
-          transition: `transform ${dur}ms ${EASE}, opacity ${fade}ms ease ${inProject && !reduced && ready ? 250 : 0}ms`,
-          maxHeight: details ? H - panelTopOpen - 16 : undefined,
-          overflowY: details ? 'auto' : 'visible',
+          opacity: inProject && !details ? 1 : 0,
+          transition: `transform ${dur}ms ${EASE}, opacity ${fade}ms ease ${inProject && !details && !reduced && ready ? 250 : 0}ms`,
         }}
       >
         {current ? (
-          <section ref={panelRef} aria-label={`${current.name} details`} aria-hidden={!inProject} className="relative select-text pb-2">
-            <h2 className="text-[15px] leading-[21px] font-extrabold text-foreground/70">
-              {current.name}
-              {current.years ? <sup className="ml-1 align-super text-[9px] font-normal text-foreground/50">{current.years}</sup> : null}
-            </h2>
-            <div className="mt-5 flex flex-col gap-5">
-              {current.sections.map((section, i) => (
-                <div
-                  key={section.label}
-                  ref={i === 0 ? firstSectionRef : undefined}
-                  aria-hidden={i > 0 && !details}
-                  style={
-                    i === 0
-                      ? undefined
-                      : {
-                          opacity: details ? 1 : 0,
-                          visibility: details ? 'visible' : 'hidden',
-                          transition: `opacity ${fade}ms ease ${details ? 120 : 0}ms, visibility 0s linear ${details ? 0 : fade}ms`,
-                        }
-                  }
-                >
-                  {i === 0 ? (
-                    <button
-                      ref={toggleRef}
-                      type="button"
-                      tabIndex={inProject ? 0 : -1}
-                      aria-expanded={details}
-                      onClick={() => setDetails((d) => !d)}
-                      className={cn(label, 'mb-1 flex items-center gap-0.5 outline-none hover:text-foreground focus-visible:underline')}
-                    >
-                      {section.label}
-                      <ChevronDown aria-hidden="true" className={cn('size-2.5 transition-transform duration-300', details && 'rotate-180')} />
-                    </button>
-                  ) : (
-                    <h3 className={cn(label, 'mb-1')}>{section.label}</h3>
-                  )}
-                  <SectionBody section={section} />
-                </div>
-              ))}
-            </div>
+          <section ref={panelRef} aria-label={`${current.name} details`} aria-hidden={!inProject} className="relative">
+            <h2 className="sr-only">{current.name}</h2>
+            <button
+              ref={toggleRef}
+              type="button"
+              tabIndex={inProject && !details ? 0 : -1}
+              aria-haspopup="dialog"
+              aria-expanded={details}
+              onClick={() => setDetails(true)}
+              className="flex h-[clamp(68px,9.5vh,108px)] cursor-pointer items-center rounded-full bg-foreground px-[clamp(40px,5.5vw,96px)] text-[clamp(20px,2.1vw,34px)] font-medium tracking-[-0.01em] text-background outline-offset-4 transition-[scale,background-color] duration-300 hover:scale-[1.03] hover:bg-foreground/90 active:scale-[0.98]"
+            >
+              {detailsLabel}
+            </button>
           </section>
         ) : null}
       </div>
@@ -1537,6 +1543,88 @@ export function Showcase({
           </button>
         ))}
       </div>
+
+      {/* A project's details: a dark sheet over everything, with its own address */}
+      {current ? (
+        <div
+          ref={sheetRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${current.name}: ${detailsLabel}`}
+          aria-hidden={!details}
+          inert={!details}
+          tabIndex={-1}
+          data-cursor="close"
+          onClick={(e) => {
+            // The dark ground round the panel steps back; the panel itself does not.
+            if (e.target === e.currentTarget || (e.target as HTMLElement).dataset.sheetGround != null) setDetails(false);
+          }}
+          className="dark absolute inset-0 z-[45] overflow-y-auto overscroll-contain bg-black text-foreground outline-none select-text"
+          style={{
+            opacity: details ? 1 : 0,
+            visibility: details ? 'visible' : 'hidden',
+            transition: `opacity ${fade}ms ease, visibility 0s linear ${details ? 0 : fade}ms`,
+          }}
+        >
+          <div data-sheet-ground="" className="min-h-full px-4 py-[clamp(56px,9vh,112px)]">
+            <article
+              data-cursor="dot"
+              className="mx-auto w-full max-w-[1100px] cursor-auto rounded-[clamp(20px,2.2vw,32px)] border border-white/15 p-[clamp(24px,4.5vw,64px)]"
+              style={{
+                transform: details ? 'none' : 'translate3d(0, 32px, 0)',
+                transition: `transform ${dur}ms ${EASE}`,
+              }}
+            >
+              <h2 className="m-0 font-heading text-[clamp(44px,7vw,104px)] leading-[0.98] font-medium tracking-[-0.03em]">{current.name}</h2>
+              <dl className="m-0 mt-[clamp(16px,2vw,28px)] text-[clamp(17px,1.6vw,24px)] leading-[1.45] text-foreground/60">
+                <div className="flex gap-2">
+                  <dt>Area:</dt>
+                  <dd className="m-0">{current.category}</dd>
+                </div>
+                {current.years ? (
+                  <div className="flex gap-2">
+                    <dt>When:</dt>
+                    <dd className="m-0">{current.years}</dd>
+                  </div>
+                ) : null}
+              </dl>
+              <img
+                src={current.cover.src}
+                alt={current.cover.alt}
+                loading="lazy"
+                decoding="async"
+                className="mt-[clamp(28px,4vw,56px)] block aspect-[16/10] w-full rounded-[clamp(14px,1.6vw,24px)] bg-white/5 object-cover"
+                style={{ objectPosition: current.cover.position ?? '50% 50%' }}
+              />
+              {current.sections.map((section) => (
+                <section key={section.label} className="mt-[clamp(36px,5vw,72px)] border-t border-white/15 pt-[clamp(28px,4vw,56px)]">
+                  <h3 className="m-0 font-heading text-[clamp(30px,4vw,56px)] leading-none font-medium tracking-[-0.02em]">{section.label}</h3>
+                  {section.kind === 'list' ? (
+                    <ol className="m-0 mt-[clamp(16px,2vw,28px)] list-none p-0 text-[clamp(18px,1.7vw,26px)] leading-[1.4] text-foreground/75">
+                      {section.items.map((item, i) => (
+                        <li key={item} className="flex gap-4 border-b border-white/10 py-3 last:border-b-0">
+                          <span aria-hidden="true" className="text-foreground/40 tabular-nums">
+                            {i + 1}.
+                          </span>
+                          {item}
+                        </li>
+                      ))}
+                    </ol>
+                  ) : section.kind === 'pills' ? (
+                    <p className="m-0 mt-[clamp(16px,2vw,28px)] text-[clamp(18px,1.7vw,26px)] leading-[1.5] text-foreground/75">{section.items.join(' · ')}</p>
+                  ) : (
+                    section.items.map((item) => (
+                      <p key={item} className="m-0 mt-[clamp(16px,2vw,28px)] max-w-[60ch] text-[clamp(18px,1.7vw,26px)] leading-[1.4] text-foreground/75">
+                        {item}
+                      </p>
+                    ))
+                  )}
+                </section>
+              ))}
+            </article>
+          </div>
+        </div>
+      ) : null}
 
       {/* The sheet that rises over the covers (wipe only) */}
       {overlayMotion === 'wipe' ? (

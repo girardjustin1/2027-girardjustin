@@ -3,6 +3,7 @@
  *   /showcase                 the covers
  *   /showcase/<project>       a project's mosaic
  *   /showcase/<project>/<n>   picture n of that project, counted from 1
+ *   /showcase/<project>/details   that project's details sheet
  *   /showcase/about           the About overlay
  *   /showcase/resume          the Resume overlay
  */
@@ -15,6 +16,8 @@ export type ShowcaseLocation = {
   shot: number | null;
   /** The overlay that is open over the covers, if any. */
   overlay: ShowcaseOverlay | null;
+  /** The project's details sheet is open. */
+  details?: boolean;
 };
 
 export const SHOWCASE_HOME: ShowcaseLocation = { project: null, shot: null, overlay: null };
@@ -24,6 +27,7 @@ export function showcasePath(location: ShowcaseLocation, base = '/showcase'): st
   if (location.overlay) return `${base}/${location.overlay}`;
   if (location.project == null) return base;
   const project = `${base}/${encodeURIComponent(location.project)}`;
+  if (location.details) return `${project}/details`;
   return location.shot == null ? project : `${project}/${location.shot}`;
 }
 
@@ -39,6 +43,7 @@ export function parseShowcasePath(path: string, base = '/showcase'): ShowcaseLoc
   } catch {
     // A badly encoded id simply will not match a project.
   }
+  if (second === 'details') return { project, shot: null, overlay: null, details: true };
   const shot = second && /^\d+$/.test(second) && Number(second) >= 1 ? Number(second) : null;
   return { project, shot, overlay: null };
 }
