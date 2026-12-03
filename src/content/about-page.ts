@@ -134,11 +134,11 @@ export const ABOUT_PAGE: AboutPageProps = {
   },
   // Side projects (Justin, Dec 3 2026: "can we do some side projects listings ... with descriptions related
   // to those personal design and dev projects"). The Copywriter Agent's copy, pasted as written from
-  // section S of the deck. ROAR and SEA Cup 2026 have no "View code": those two repositories are private,
-  // so the links he gave lead nowhere for a visitor. Storybooks are linked where one is public (Justin:
-  // "make sure we're showing the public accessible storybooks"): on Dec 3 2026 only this third project's
-  // was reachable; ROAR's and SEA Cup 2026's were not found at their sites or on GitHub Pages. The third project's name is Justin's ("Lets call this
-  // MA Ticket Winners"); the deck and the site itself call it MA Scratch Claims Explorer.
+  // section S of the deck. The third project's name is Justin's ("Lets call this MA Ticket Winners");
+  // the deck and the site itself call it MA Scratch Claims Explorer.
+  // Links, as he then asked ("no code links, and please always include the storybook links"): each
+  // card has its site and its Storybook, and none links to code. The Storybook addresses come from the
+  // projects' own deployments: SEA Cup 2026's and MA Ticket Winners' are public, ROAR's is behind a login.
   projects: {
     title: "Side projects",
     text: "Apps I designed and built on my own time, with AI assistance, to try an idea out.",
@@ -149,7 +149,7 @@ export const ABOUT_PAGE: AboutPageProps = {
         stack: "Built with: Next.js, Clerk, Supabase, Resend, Storybook",
         // The event's own badge, from its site (Justin gave the address of the file).
         logo: { src: seaCupBadge, alt: 'SEA Cup 2026 logo: a gold trophy in a red, white and blue ring' },
-        links: [{ label: "Visit site", href: "https://seacup2026.com/" }],
+        links: [{ label: "Visit site", href: "https://seacup2026.com/" }, { label: 'View Storybook', href: 'https://seacup-storybook.vercel.app/' }],
       },
       {
         name: "ROAR",
@@ -158,7 +158,8 @@ export const ABOUT_PAGE: AboutPageProps = {
         logoId: "roar",
         // ROAR's own blue (the app's primary colour, read from roarbet.app), as Justin asked.
         logoColor: '#2F4BFF',
-        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }],
+        // This Storybook asks for a Vercel login (Dec 3 2026): a visitor cannot open it until Justin turns that off.
+        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }, { label: 'View Storybook', href: 'https://roar-storybook.vercel.app/' }],
       },
       {
         name: "MA Ticket Winners",
@@ -166,7 +167,7 @@ export const ABOUT_PAGE: AboutPageProps = {
         logoId: 'ma-ticket-winners',
         text: "I wanted to see how Massachusetts scratch-ticket claims line up with Census tract income, geography, game and date, so I built a dashboard. It describes and never predicts, and the public demo uses made-up data.",
         stack: "Built with: React, TypeScript, Tailwind CSS, Python, Storybook",
-        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: "View code", href: "https://github.com/girardjustin1/ma-scratch-2026" }, { label: 'View Storybook', href: 'https://girardjustin1.github.io/ma-scratch-2026/storybook/' }],
+        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: 'View Storybook', href: 'https://girardjustin1.github.io/ma-scratch-2026/storybook/' }],
       },
     ],
   },
