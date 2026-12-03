@@ -7,7 +7,7 @@ import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { SAMPLE_RESUME } from './sample-resume';
 
 const meta = preview.meta({
-  title: 'Pages/Resume',
+  title: 'Scrolling Site (first build)/Resume',
   component: ResumePage,
   parameters: { layout: 'fullscreen' },
   args: {

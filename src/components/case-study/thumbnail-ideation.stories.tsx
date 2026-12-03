@@ -51,7 +51,7 @@ function ThumbnailBoard({ sets }: { sets: ThumbnailSet[] }) {
  * them); the devices are ls.graphics renders of the real screens, layered in code.
  */
 const meta = preview.meta({
-  title: 'Case Studies/Thumbnail Ideation',
+  title: 'Scrolling Site (first build)/Home/Cover Images',
   component: ThumbnailBoard,
   parameters: { layout: 'fullscreen' },
   args: { sets: THUMBNAIL_SETS },

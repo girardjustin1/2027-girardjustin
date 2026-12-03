@@ -9,7 +9,7 @@ import {
   EVENTPIPE_SYSTEM,
 } from '@/content/case-studies/eventpipe';
 
-import { CASE_STUDY_BAR, StoryNav } from '@/components/site/story-nav';
+import { CASE_STUDY_BAR, STORY_LINKS, StoryNav } from '@/components/site/story-nav';
 
 import { CaseStudyPage } from './case-study';
 import { LiveCarousel } from './live-carousel';
@@ -19,10 +19,10 @@ import { LiveCarousel } from './live-carousel';
  * (Profile and Team/eventpipe-case-study-copy-2026-12-01.md); pick one, or mix sections.
  */
 const meta = preview.meta({
-  title: 'Case Studies/EventPipe',
+  title: 'Scrolling Site (first build)/Case Studies/EventPipe',
   component: CaseStudyPage,
   parameters: { layout: 'fullscreen' },
-  args: { study: EVENTPIPE_SPEED, workHref: '/?path=/story/pages-home--default', topBar: <StoryNav active="work" className={CASE_STUDY_BAR} /> },
+  args: { study: EVENTPIPE_SPEED, workHref: STORY_LINKS.work, topBar: <StoryNav active="work" className={CASE_STUDY_BAR} /> },
 });
 
 /** A · Speed-led: five timed requests, 43 minutes to about 24 hours. The copywriter's pick. */

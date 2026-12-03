@@ -11,7 +11,7 @@ import { PhoneBrowser, PhoneRow } from './phone-browser';
  * bottom), drawn in code. The page inside is live.
  */
 const meta = preview.meta({
-  title: 'Media/Phone Browser',
+  title: 'Shared Parts/Media/Phone Browser',
   component: PhoneBrowser,
   parameters: { layout: 'fullscreen' },
   args: { screen: EP_MOBILE_SCREENS[0] },

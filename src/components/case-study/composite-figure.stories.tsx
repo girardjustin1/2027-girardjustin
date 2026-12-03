@@ -18,7 +18,7 @@ import { CompositeFigure } from './composite-figure';
  * devices are ls.graphics renders of the real screens, so the UI stays pixel-accurate.
  */
 const meta = preview.meta({
-  title: 'Media/Composite Figure',
+  title: 'Shared Parts/Media/Composite Figure',
   component: CompositeFigure,
   parameters: { layout: 'fullscreen' },
   decorators: [

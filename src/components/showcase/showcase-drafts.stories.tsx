@@ -13,7 +13,7 @@ import { Showcase } from './showcase';
  * Inter (already in the project) and Switzer (free, loaded from Fontshare for this page only).
  */
 const meta = preview.meta({
-  title: 'Lab/Type and Transition Drafts',
+  title: 'Showcase (new base)/Drafts/Type and Wipe Transition',
   component: Showcase,
   parameters: { layout: 'fullscreen' },
   args: { ...LEGACY_SHOWCASE, overlayMotion: 'wipe' },

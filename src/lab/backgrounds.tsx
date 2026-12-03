@@ -79,7 +79,7 @@ function usePreset<P extends object>(light: P, darkDiff: Partial<P>, overrides: 
 /* Presets (light first, dark as a diff)                               */
 /* ------------------------------------------------------------------ */
 
-/** Same look as TideBackdrop on Pages/Home → With Contour Tide, with fixed (non-random) waves. */
+/** Same look as TideBackdrop on Scrolling Site / Home / Layouts → With Contour Tide, with fixed (non-random) waves. */
 export const CONTOUR_TIDE_LIGHT: ContourTideProps = {
   backgroundColor: PAGE_LIGHT,
   colors: ['#b4bbc9', '#3f4756'],

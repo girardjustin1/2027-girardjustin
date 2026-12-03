@@ -54,7 +54,7 @@ function Palette() {
 }
 
 const meta = preview.meta({
-  title: 'Lab/Surfaces',
+  title: 'Effects Lab/Surfaces',
   component: Palette,
   parameters: { layout: 'fullscreen' },
 });

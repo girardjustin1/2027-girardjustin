@@ -8,7 +8,7 @@ import { LogoMark } from './logo-mark';
 import { LogoRoll } from './logo-roll';
 
 const meta = preview.meta({
-  title: 'Sections/Logo Roll',
+  title: 'Shared Parts/Logo Roll',
   component: LogoRoll,
   parameters: { layout: 'fullscreen' },
   args: {

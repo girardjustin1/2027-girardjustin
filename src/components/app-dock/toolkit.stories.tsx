@@ -3,7 +3,7 @@ import preview from '../../../.storybook/preview';
 import { Toolkit } from './toolkit';
 
 const meta = preview.meta({
-  title: 'Sections/Toolkit',
+  title: 'Shared Parts/Toolkit',
   component: Toolkit,
   parameters: { layout: 'fullscreen' },
   decorators: [

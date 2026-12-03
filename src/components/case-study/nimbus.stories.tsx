@@ -2,16 +2,16 @@ import preview from '../../../.storybook/preview';
 
 import { DAS_MOTION_TABS, DAS_ROUND_TABS, NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 
-import { CASE_STUDY_BAR, StoryNav } from '@/components/site/story-nav';
+import { CASE_STUDY_BAR, STORY_LINKS, StoryNav } from '@/components/site/story-nav';
 
 import { CaseStudyPage } from './case-study';
 import { LiveCarousel } from './live-carousel';
 
 const meta = preview.meta({
-  title: 'Case Studies/Nimbus',
+  title: 'Scrolling Site (first build)/Case Studies/Nimbus',
   component: CaseStudyPage,
   parameters: { layout: 'fullscreen' },
-  args: { study: NIMBUS_CASE_STUDY, workHref: '/?path=/story/pages-home--default', topBar: <StoryNav active="work" className={CASE_STUDY_BAR} /> },
+  args: { study: NIMBUS_CASE_STUDY, workHref: STORY_LINKS.work, topBar: <StoryNav active="work" className={CASE_STUDY_BAR} /> },
 });
 
 /** Nimbus: design system + DAS and Performance Insights (draft; new numbers pending Justin's OK). */

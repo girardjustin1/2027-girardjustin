@@ -3,7 +3,7 @@ import preview from '../../../.storybook/preview';
 import { Button } from './button';
 
 const meta = preview.meta({
-  title: 'UI/Button',
+  title: 'Shared Parts/UI/Button',
   component: Button,
   args: {
     children: 'Button',

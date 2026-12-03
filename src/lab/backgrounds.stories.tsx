@@ -32,7 +32,7 @@ import {
  * In dark theme the colour controls still show the light values; change one to override the dark preset.
  */
 const meta = preview.meta({
-  title: 'Lab/Backgrounds',
+  title: 'Effects Lab/Backgrounds',
   parameters: { layout: 'fullscreen' },
 });
 

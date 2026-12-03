@@ -7,8 +7,8 @@ import tenfore from '@/assets/scenes/tenfore/counter-payment.jpg';
 import type { Project } from './projects';
 
 /**
- * Suggested covers (Dec 1 2026), baked from the "Suggested" options in Case Studies / Thumbnail
- * Ideation: four are built from real components of each design system, TenFore is a clubhouse
+ * Suggested covers (Dec 1 2026), baked from the "Suggested" options in Scrolling Site / Home /
+ * Cover Images: four are built from real components of each design system, TenFore is a clubhouse
  * scene with a real Birdie v2 screen. Not final: Justin picks, then projects.ts takes the winners.
  */
 export const SUGGESTED_COVERS: Record<string, string> = {

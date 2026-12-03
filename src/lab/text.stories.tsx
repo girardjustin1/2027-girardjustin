@@ -8,11 +8,11 @@ import TextMorph from '@/components/react-bits/text-morph';
 import { HOME_STATEMENT } from '@/content/home-props';
 
 /**
- * Text effect playgrounds. Headline effects on the real home page are handled in Pages/Home;
+ * Text effect playgrounds. Headline effects on the real home page are handled in Scrolling Site / Home / Intro Effects;
  * these are standalone so each effect can be judged on its own.
  */
 const meta = preview.meta({
-  title: 'Lab/Text',
+  title: 'Effects Lab/Text',
   parameters: { layout: 'fullscreen' },
 });
 

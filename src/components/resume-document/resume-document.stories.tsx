@@ -16,7 +16,7 @@ const JUSTIN_CONTACTS: DocContact[] = [
 ];
 
 const meta = preview.meta({
-  title: 'Pages/Resume PDF (Letter)',
+  title: 'Shared Parts/Resume PDF (Letter)',
   component: ResumeDocument,
   parameters: { layout: 'fullscreen' },
   args: {

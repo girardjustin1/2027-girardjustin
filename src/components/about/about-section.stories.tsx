@@ -1,15 +1,14 @@
 import preview from '../../../.storybook/preview';
 
-import { pageContainer, SiteFooter } from '@/components/site/site-shell';
-import { StoryNav } from '@/components/site/story-nav';
+import { pageContainer } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
 import { JUSTIN_ABOUT, JUSTIN_ABOUT_PHOTO_BW } from '@/content/justin-about';
 
-import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from './about-page-backdrop';
 import { AboutSection } from './about-section';
 
+/** The About section on its own, with each copy option from the GJ Copywriter Agent. */
 const meta = preview.meta({
-  title: 'Pages/About',
+  title: 'Scrolling Site (first build)/About/Section and Copy Options',
   component: AboutSection,
   parameters: { layout: 'fullscreen' },
   // Default: Option B (copywriter's recommendation). Justin picks the live option.
@@ -50,51 +49,4 @@ export const BlackAndWhitePhoto = meta.story({
 export const WithoutHighlights = meta.story({
   args: { content: { ...JUSTIN_ABOUT, highlights: [], outro: [] } }, // layout check: intro only
   decorators: [contained],
-});
-
-const pageNav = <StoryNav active="about" />;
-const pageFooter = (
-  <SiteFooter
-    note="© 2026 Justin Girard"
-    links={[{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' }]}
-  />
-);
-
-const pageWithTide = (Story: () => React.ReactNode) => (
-  <div className="flex min-h-svh flex-col bg-background text-foreground">
-    {pageNav}
-    <AboutPageBackdrop>
-      <main className={`${pageContainer} flex-1 pt-16 sm:pt-20 ${ABOUT_BACKDROP_CLEARANCE}`}>
-        <Story />
-      </main>
-    </AboutPageBackdrop>
-    {pageFooter}
-  </div>
-);
-
-/**
- * The section inside the site shell, as the About page would render, with the Contour Tide waves
- * (soft tone) sitting low on the page: pinned above the footer, below the copy.
- */
-export const AsPage = meta.story({ decorators: [pageWithTide] });
-
-/** Same page with Option E (the longest copy), to check the text stays clear of the waves. */
-export const AsPageOptionE = meta.story({
-  args: { content: aboutWithOption('E') },
-  decorators: [pageWithTide],
-});
-
-/** The page without the backdrop, for comparison. */
-export const AsPagePlain = meta.story({
-  decorators: [
-    (Story) => (
-      <div className="flex min-h-svh flex-col bg-background text-foreground">
-        {pageNav}
-        <main className={`${pageContainer} flex-1 pt-16 pb-24 sm:pt-20`}>
-          <Story />
-        </main>
-        {pageFooter}
-      </div>
-    ),
-  ],
 });

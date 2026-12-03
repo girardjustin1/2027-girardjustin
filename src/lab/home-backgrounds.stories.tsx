@@ -14,7 +14,7 @@ import { LAB_BACKGROUNDS_BY_ID, type LabBackgroundId } from './backgrounds';
  * `Gallery` shows all ten side by side, two live at a time.
  */
 const meta = preview.meta({
-  title: 'Lab/Home Backgrounds',
+  title: 'Scrolling Site (first build)/Home/Backgrounds',
   component: HomePage,
   parameters: { layout: 'fullscreen' },
   args: { ...HOME_PROPS },
@@ -54,7 +54,7 @@ export const GallerySwapsPreviews = meta.story({
   },
 });
 
-/** The current pick, for comparison (fixed waves; Pages/Home → With Contour Tide randomises them). */
+/** The current pick, for comparison (fixed waves; Home / Layouts → With Contour Tide randomises them). */
 export const ContourTide = meta.story(composed('contour-tide'));
 export const DottedWaves = meta.story(composed('dotted-waves'));
 export const PixelRain = meta.story(composed('pixel-rain'));

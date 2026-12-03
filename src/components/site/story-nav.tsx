@@ -2,10 +2,13 @@ import { SiteNav, type NavLink } from './site-shell';
 
 /** Where the global nav points inside Storybook, so the pages can be clicked through. */
 export const STORY_LINKS = {
-  work: '/?path=/story/pages-home--default',
-  about: '/?path=/story/pages-about--as-page',
-  resume: '/?path=/story/pages-resume--default',
+  work: '/?path=/story/scrolling-site-first-build-home-layouts--default',
+  about: '/?path=/story/scrolling-site-first-build-about-page--default',
+  resume: '/?path=/story/scrolling-site-first-build-resume--default',
 } as const;
+
+/** The Nimbus case study story: where the first home card goes. */
+export const CASE_STUDY_STORY = '/?path=/story/scrolling-site-first-build-case-studies-nimbus--case-study';
 
 export function storyNavLinks(active: keyof typeof STORY_LINKS): NavLink[] {
   return [

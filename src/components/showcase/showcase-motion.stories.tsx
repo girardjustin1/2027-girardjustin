@@ -1,0 +1,121 @@
+import { expect, fireEvent, userEvent, waitFor } from 'storybook/test';
+
+import preview from '../../../.storybook/preview';
+
+import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
+
+import { Showcase } from './showcase';
+
+/** How the Showcase moves: opening and closing a project, the wheel, the keyboard. Each story plays the interaction and checks it. */
+const meta = preview.meta({
+  title: 'Showcase (new base)/Motion and Scrolling',
+  component: Showcase,
+  parameters: { layout: 'fullscreen' },
+  args: LEGACY_SHOWCASE,
+});
+
+/** Opening a cover sends its pictures out into the mosaic, with the outcomes underneath. */
+export const ProjectOpens = meta.story({
+  play: async ({ canvas }) => {
+    const cover = canvas.getByRole('img', { name: /Pawlicy Advisor comparison|Printed mailer box/ });
+    await userEvent.click(cover);
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible());
+    await expect(canvas.getByText('Raised conversion from 9% to 22%')).toBeVisible();
+    await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
+  },
+});
+
+/**
+ * Closing a project stacks its pictures back under the cover they came from. They stay solid the whole
+ * way (no fade), the cover's own picture travels on top, and the cover is back when they have landed.
+ */
+export const ClosesBackUnderTheCover = meta.story({
+  args: { initial: { project: 1 } },
+  play: async ({ canvas }) => {
+    // Pawlicy Advisor's cover is its eighth picture.
+    const coverPicture = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 8 of 13/ });
+    const another = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 2 of 13/ });
+    await userEvent.keyboard('{Escape}');
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(getComputedStyle(coverPicture).opacity).toBe('1');
+    await expect(getComputedStyle(another).opacity).toBe('1');
+    await expect(Number(getComputedStyle(coverPicture).zIndex)).toBeGreaterThan(Number(getComputedStyle(another).zIndex));
+    await waitFor(() => expect(canvas.getByRole('img', { name: /Printed mailer box/ })).toBeVisible(), { timeout: 3000 });
+    await waitFor(() => expect(getComputedStyle(coverPicture).opacity).toBe('0'), { timeout: 3000 });
+  },
+});
+
+/**
+ * A project's video sits in the exact middle of its mosaic, with the still pictures around it.
+ * It keeps its place in the order: in the filmstrip it is still the last picture.
+ */
+export const VideoInTheMiddle = meta.story({
+  args: { initial: { project: 5 } },
+  play: async ({ canvas }) => {
+    const video = canvas.getByRole('button', { name: /^Tablelist, picture 12 of 12/ });
+    const all = canvas.getAllByRole('button', { name: /^Tablelist, picture/ });
+    await waitFor(
+      () => {
+        const boxes = all.map((el) => el.getBoundingClientRect());
+        const left = Math.min(...boxes.map((b) => b.left));
+        const right = Math.max(...boxes.map((b) => b.right));
+        const top = Math.min(...boxes.map((b) => b.top));
+        const bottom = Math.max(...boxes.map((b) => b.bottom));
+        const box = video.getBoundingClientRect();
+        expect(Math.abs((box.left + box.right) / 2 - (left + right) / 2)).toBeLessThan(2);
+        expect(Math.abs((box.top + box.bottom) / 2 - (top + bottom) / 2)).toBeLessThan(2);
+      },
+      { timeout: 3000 },
+    );
+  },
+});
+
+/**
+ * The filmstrip follows the wheel and comes to rest on a picture. A light touch falls back to the
+ * picture it started on; a push carries on to the next one.
+ */
+export const FilmstripFollowsTheWheel = meta.story({
+  args: { initial: { project: 0, shot: 4 } },
+  play: async ({ canvas }) => {
+    const fifth = canvas.getByRole('button', { name: /picture 5 of 12/ });
+    await expect(fifth).toHaveAttribute('aria-current', 'true');
+    await fireEvent.wheel(fifth, { deltaY: 20 });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(fifth).toHaveAttribute('aria-current', 'true');
+    for (let i = 0; i < 6; i++) await fireEvent.wheel(fifth, { deltaY: 40 });
+    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
+  },
+});
+
+/** In the mosaic one scroll gesture moves one project, however long the gesture runs on. */
+export const OneProjectPerScroll = meta.story({
+  args: { initial: { project: 1 } },
+  play: async ({ canvas }) => {
+    const panel = canvas.getByRole('region', { name: 'Pawlicy Advisor details' });
+    for (let i = 0; i < 12; i++) await fireEvent.wheel(panel, { deltaY: 60 });
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible());
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    await expect(canvas.getByRole('region', { name: 'Cheers Cash details' })).toBeVisible();
+  },
+});
+
+/** Escape steps back out one level at a time: filmstrip, project, home. */
+export const EscapeStepsBack = meta.story({
+  args: { initial: { project: 1, shot: 2 } },
+  play: async ({ canvas }) => {
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.queryByRole('button', { name: /picture 3 of 13/ })).not.toHaveAttribute('aria-current'));
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).not.toBeInTheDocument());
+  },
+});
+
+/** Escape closes the Resume overlay, the same step back as About. */
+export const ResumeClosesOnEscape = meta.story({
+  args: { initial: { resume: true } },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Resume' })).toBeVisible();
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Resume' })).toHaveAttribute('aria-pressed', 'false'));
+  },
+});

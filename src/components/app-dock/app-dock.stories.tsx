@@ -3,7 +3,7 @@ import preview from '../../../.storybook/preview';
 import { AppDock } from './app-dock';
 
 const meta = preview.meta({
-  title: 'Sections/App Dock',
+  title: 'Shared Parts/App Dock',
   component: AppDock,
   parameters: { layout: 'fullscreen' },
   args: {

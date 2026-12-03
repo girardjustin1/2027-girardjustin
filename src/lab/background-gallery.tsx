@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { LAB_BACKGROUNDS, type LabBackground, type LabBackgroundId } from './backgrounds';
 
 /** Storybook link to the background composed on the real home page. */
-const homeStoryHref = (id: LabBackgroundId) => `/?path=/story/lab-home-backgrounds--${id}`;
+const homeStoryHref = (id: LabBackgroundId) => `/?path=/story/scrolling-site-first-build-home-backgrounds--${id}`;
 
 type PanelProps = {
   background: LabBackground;

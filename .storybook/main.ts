@@ -5,6 +5,32 @@ export default defineMain({
     "../src/**/*.mdx",
     "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)"
   ],
+  // Sidebar order. The sidebar is grouped by concept: the two site concepts first, then what they
+  // share. Add a new group here when you add one, or it lands at the bottom of its level.
+  // Map for people: src/start-here/overview.mdx. Restart Storybook after changing this.
+  "storySorts": [
+    {
+      order: [
+        'Start Here',
+        'Showcase (new base)',
+        ['Screens', 'Motion and Scrolling', 'Links and Addresses', 'Phone', 'Drafts'],
+        'Scrolling Site (first build)',
+        [
+          'Home',
+          ['Layouts', 'Intro Copy', 'Intro Effects', 'Card Reveals', 'Backgrounds', 'Cover Images'],
+          'About',
+          ['Page', 'Section and Copy Options'],
+          'Resume',
+          'Case Studies',
+          ['Template', 'Nimbus', 'EventPipe', 'TenFore'],
+        ],
+        'Shared Parts',
+        ['Site Shell', 'Logo Roll', 'App Dock', 'Toolkit', 'Resume Parts', 'Resume PDF (Letter)', 'Media', 'UI'],
+        'Effects Lab',
+        'Archive',
+      ],
+    },
+  ],
   "addons": [
     "@storybook/addon-a11y",
     "@storybook/addon-docs"

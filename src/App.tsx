@@ -64,7 +64,7 @@ function Home() {
     <HomePage
       {...HOME_PROPS}
       {...HOME_MOTION}
-      // Suggested covers from Case Studies / Thumbnail Ideation (not final until Justin picks).
+      // Suggested covers from Scrolling Site / Home / Cover Images (not final until Justin picks).
       projects={withSuggestedCovers(FEATURED_PROJECTS).map((p) => ({ ...p, href: `#/work/${p.id}` }))}
       nav={topNav('work')}
       homeHref="#/"

@@ -15,7 +15,7 @@ import { useIsDark } from './backgrounds';
  * Instrument Dial is a 2D canvas (no dependencies); Stardust Cursor is WebGL and desktop-pointer only.
  */
 const meta = preview.meta({
-  title: 'Lab/Stats & Cursor',
+  title: 'Effects Lab/Stats & Cursor',
   parameters: { layout: 'fullscreen' },
 });
 

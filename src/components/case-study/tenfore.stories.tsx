@@ -2,7 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { CASE_STUDY_BAR, StoryNav } from '@/components/site/story-nav';
+import { CASE_STUDY_BAR, STORY_LINKS, StoryNav } from '@/components/site/story-nav';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 
 import { CaseStudyPage } from './case-study';
@@ -13,12 +13,12 @@ import { CaseStudyPage } from './case-study';
  * generated people and rooms, with real Birdie v2 screens composited onto the displays.
  */
 const meta = preview.meta({
-  title: 'Case Studies/TenFore',
+  title: 'Scrolling Site (first build)/Case Studies/TenFore',
   component: CaseStudyPage,
   parameters: { layout: 'fullscreen' },
   args: {
     study: TENFORE_CASE_STUDY,
-    workHref: '/?path=/story/pages-home--default',
+    workHref: STORY_LINKS.work,
     topBar: <StoryNav active="work" className={CASE_STUDY_BAR} />,
   },
 });

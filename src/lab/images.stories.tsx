@@ -28,7 +28,7 @@ import { usePrefersReducedMotion } from './backgrounds';
  * Names, kinds and years come from src/content/projects.ts.
  */
 const meta = preview.meta({
-  title: 'Lab/Images & Cards',
+  title: 'Effects Lab/Images & Cards',
   parameters: { layout: 'fullscreen' },
 });
 
@@ -308,7 +308,7 @@ export const DepthCards = meta.story({
   },
 });
 
-/** All five home page covers as depth cards, to compare with the flat grid on Pages/Home. */
+/** All five home page covers as depth cards, to compare with the flat grid on Scrolling Site / Home / Layouts. */
 export const ProjectGridIdeas = meta.story({
   args: { ...depthArgs, width: 480, height: 360, maxRotation: 6, maxTranslation: 8 },
   argTypes: depthArgTypes,
