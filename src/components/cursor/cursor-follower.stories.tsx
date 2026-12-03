@@ -5,42 +5,53 @@ import preview from '../../../.storybook/preview';
 import { CursorFollower } from './cursor-follower';
 
 const follower = (root: HTMLElement) => root.ownerDocument.querySelector<HTMLElement>('[data-cursor-follower]')!;
-const moveOver = (el: Element) => {
+const centre = (el: Element) => {
   const box = el.getBoundingClientRect();
-  return fireEvent.pointerMove(el, { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2, pointerType: 'mouse' });
+  return { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
 };
+const moveOver = (el: Element) => fireEvent.pointerMove(el, { ...centre(el), pointerType: 'mouse' });
+const at = (dot: HTMLElement) => {
+  const m = new DOMMatrixReadOnly(getComputedStyle(dot).transform);
+  return { x: m.m41, y: m.m42 };
+};
+
+const page = (home: boolean) => (Story: () => React.ReactNode) => (
+  <div className="min-h-[220svh] bg-background p-16 font-sans text-foreground">
+    {home ? (
+      <p className="m-0 font-display text-[160px] leading-none uppercase">
+        Home
+        <span data-cursor-home="" data-testid="home" className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible" />
+      </p>
+    ) : null}
+    <p className="mt-10 max-w-[40ch] text-lg text-muted-foreground">Plain page: the small dot. Move fast and it stretches along its path.</p>
+    <p className="mt-10 text-[40px] leading-none font-medium">
+      <a href="#link">A text link</a>
+    </p>
+    <button type="button" className="mt-8 rounded-full border border-foreground/25 px-6 py-3">
+      A button
+    </button>
+    <a href="#card" data-testid="card" className="mt-10 block h-64 w-80 rounded-[48px] bg-[color-mix(in_oklab,var(--color-brand)_30%,var(--background))] p-8">
+      A project card
+    </a>
+    <div data-cursor="none" data-testid="quiet" className="mt-10 h-32 w-80 rounded-3xl bg-muted p-8">
+      Hidden here
+    </div>
+    <div className="dark mt-10 h-48 w-80 rounded-3xl bg-background p-8 text-foreground">On a dark ground the dot turns white.</div>
+    <Story />
+  </div>
+);
 
 /**
  * A dot that follows the pointer (interaction reference: cuberto.com). It trails and stretches with
- * speed, grows and inverts over links and buttons, and becomes a circle with an arrow over anything
- * marked `data-cursor="arrow"`. Move the pointer over the page below. Mouse and trackpad only; off
- * with reduced motion. In the prototype it is mounted once, over every page.
+ * speed, and over a link it becomes a circle with an arrow pointing up and to the right: large and
+ * solid over a card or picture, smaller over a text link. Buttons leave it a dot. Mouse and trackpad
+ * only; off with reduced motion. In the prototype it is mounted once, over every page.
  */
 const meta = preview.meta({
   title: 'Shared Parts/Cursor Follower',
   component: CursorFollower,
   parameters: { layout: 'fullscreen' },
-  decorators: [
-    (Story) => (
-      <div className="min-h-svh bg-background p-16 font-sans text-foreground">
-        <p className="m-0 max-w-[40ch] text-lg text-muted-foreground">Plain page: the small dot. Move fast and it stretches along its path.</p>
-        <p className="mt-10 font-heading text-[72px] leading-none font-medium tracking-[-0.02em]">
-          <a href="#link">A large link</a>
-        </p>
-        <button type="button" className="mt-8 rounded-full border border-foreground/25 px-6 py-3">
-          A button
-        </button>
-        <div data-cursor="arrow" data-testid="card" className="mt-10 h-64 w-80 rounded-[48px] bg-[color-mix(in_oklab,var(--color-brand)_30%,var(--background))] p-8">
-          A project card
-        </div>
-        <div data-cursor="none" data-testid="quiet" className="mt-10 h-32 w-80 rounded-3xl bg-muted p-8">
-          Hidden here
-        </div>
-        <div className="dark mt-10 h-48 w-80 rounded-3xl bg-background p-8 text-foreground">On a dark ground the dot turns white.</div>
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [page(false)],
 });
 
 /** Each kind of element sets the follower's state as the pointer crosses it. */
@@ -50,14 +61,17 @@ export const Default = meta.story({
     await moveOver(canvas.getByText(/Plain page/));
     await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'dot'));
     await expect(dot).toHaveAttribute('data-on');
-    await moveOver(canvas.getByRole('link', { name: 'A large link' }));
-    await expect(dot).toHaveAttribute('data-mode', 'link');
     await moveOver(canvas.getByRole('button', { name: 'A button' }));
-    await expect(dot).toHaveAttribute('data-mode', 'link');
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'dot'));
+    // A link takes you somewhere: the arrow. Small and inverting over text, large and solid over a card.
+    await moveOver(canvas.getByRole('link', { name: 'A text link' }));
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'arrow'));
+    await expect(dot).not.toHaveAttribute('data-solid');
     await moveOver(canvas.getByTestId('card'));
-    await expect(dot).toHaveAttribute('data-mode', 'arrow');
+    await waitFor(() => expect(dot).toHaveAttribute('data-solid'));
+    await expect(dot.firstElementChild).toHaveStyle({ width: '112px' });
     await moveOver(canvas.getByTestId('quiet'));
-    await expect(dot).toHaveAttribute('data-mode', 'none');
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'none'));
   },
 });
 
@@ -68,11 +82,10 @@ export const FollowsThePointer = meta.story({
     const card = canvas.getByTestId('card');
     await moveOver(canvas.getByText(/Plain page/));
     await moveOver(card);
-    const box = card.getBoundingClientRect();
+    const want = centre(card);
     await waitFor(() => {
-      const at = new DOMMatrixReadOnly(getComputedStyle(dot).transform);
-      expect(Math.abs(at.m41 - (box.left + box.width / 2))).toBeLessThan(2);
-      expect(Math.abs(at.m42 - (box.top + box.height / 2))).toBeLessThan(2);
+      expect(Math.abs(at(dot).x - want.clientX)).toBeLessThan(2);
+      expect(Math.abs(at(dot).y - want.clientY)).toBeLessThan(2);
     });
   },
 });
@@ -83,7 +96,40 @@ export const IgnoresTouch = meta.story({
     const dot = follower(canvasElement);
     const text = canvas.getByText(/Plain page/);
     await fireEvent.pointerMove(text, { clientX: 100, clientY: 100, pointerType: 'touch' });
+    await new Promise((resolve) => setTimeout(resolve, 200));
     await expect(dot).not.toHaveAttribute('data-on');
+  },
+});
+
+/**
+ * With a home (here the full stop of a headline, as on the landing page) the dot starts as part of
+ * the page: it sits on its home at the home's size, and the home's own dot steps aside. When the
+ * page scrolls past, it flies to the pointer and follows it; scrolled back, it returns.
+ */
+export const HomeAndAway = meta.story({
+  decorators: [page(true)],
+  play: async ({ canvas, canvasElement }) => {
+    const dot = follower(canvasElement);
+    const home = canvas.getByTestId('home');
+    // At home: on the full stop, at its size, and the page's own dot hidden.
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'home'));
+    await waitFor(() => expect(Math.abs(at(dot).x - centre(home).clientX)).toBeLessThan(2));
+    await expect(home).toHaveAttribute('data-cursor-taken');
+    await expect(getComputedStyle(home).visibility).toBe('hidden');
+    await expect(Math.abs(parseFloat((dot.firstElementChild as HTMLElement).style.width) - home.getBoundingClientRect().width)).toBeLessThan(1);
+    // A pointer elsewhere does not pull it off while its home is on screen.
+    await moveOver(canvas.getByText(/Plain page/));
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await expect(dot).toHaveAttribute('data-mode', 'home');
+    // Scrolled past: it leaves for the pointer and becomes the small dot.
+    window.scrollTo({ top: window.innerHeight * 1.1 });
+    await fireEvent.pointerMove(document.body, { clientX: 300, clientY: 240, pointerType: 'mouse' });
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'dot'));
+    await waitFor(() => expect(Math.abs(at(dot).x - 300) + Math.abs(at(dot).y - 240)).toBeLessThan(3), { timeout: 3000 });
+    // Back at the top: it returns to its home.
+    window.scrollTo({ top: 0 });
+    await waitFor(() => expect(dot).toHaveAttribute('data-mode', 'home'));
+    await waitFor(() => expect(Math.abs(at(dot).x - centre(home).clientX) + Math.abs(at(dot).y - centre(home).clientY)).toBeLessThan(3), { timeout: 3000 });
   },
 });
 

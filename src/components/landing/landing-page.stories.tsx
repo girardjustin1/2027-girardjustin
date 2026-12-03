@@ -8,7 +8,7 @@ import { LandingPage } from './landing-page';
 
 /**
  * The landing page, as it runs at the prototype's `#/`. Header with a headline as wide as the page;
- * project cards; "How I work" as cards that turn dark; twelve logos; "What I design"; "Why Justin";
+ * project cards; "How I work" as cards that turn dark; twelve logos; "What I do"; "Why Justin";
  * client quotes (placeholders until Justin sends the real ones); then a dark close with the FAQs
  * and his booking calendar. Copy by the GJ Copywriter Agent and the GJ Resume Agent.
  */

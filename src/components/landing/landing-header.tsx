@@ -21,7 +21,7 @@ export type LandingHeaderProps = {
 
 /**
  * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
- * condensed face filling the width (one word per line, a green full stop at the end), then a small
+ * condensed face filling the width (one word per line, a black full stop at the end), then a small
  * photo with a caption and a statement beside it. The headline rises into place on load.
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
@@ -45,6 +45,9 @@ export function LandingHeader({ name, links = [], meta = [], headline, photo, ca
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(el);
+    // The measuring copy changes width when the headline's font arrives: fit again then.
+    const probe = el.querySelector('[data-probes]');
+    if (probe) observer.observe(probe);
     document.fonts?.ready.then(fit).catch(() => {});
     return () => observer.disconnect();
   }, [headline]);
@@ -97,13 +100,17 @@ export function LandingHeader({ name, links = [], meta = [], headline, photo, ca
                 style={{ transform: risen ? 'none' : 'translate3d(0, 105%, 0)', transitionDelay: `${i * 110}ms` }}
               >
                 {word}
-                {/* The full stop, drawn as a round dot in the brand green. */}
-                {i === words.length - 1 ? <span className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-[var(--color-brand)]" /> : null}
+                {/* The full stop, drawn as a round black dot. It is the cursor dot's home: where a pointer
+                    is in use the cursor follower draws it (and takes it along when the page scrolls on),
+                    so this one steps aside. */}
+                {i === words.length - 1 ? (
+                  <span data-cursor-home="" className="ml-[0.03em] inline-block size-[0.19em] rounded-full bg-foreground data-[cursor-taken]:invisible" />
+                ) : null}
               </span>
             </span>
           ))}
           {/* The same words at a fixed size, out of sight, to measure against. */}
-          <span aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0 block text-[100px] whitespace-nowrap">
+          <span aria-hidden="true" data-probes="" className="pointer-events-none invisible absolute top-0 left-0 block w-fit text-[100px] tracking-[-0.005em] whitespace-nowrap">
             {words.map((word, i) => (
               <span key={word + i} data-probe="" className="block w-fit whitespace-nowrap">
                 {word}

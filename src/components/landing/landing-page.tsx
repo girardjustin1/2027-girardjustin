@@ -27,7 +27,7 @@ export type LandingPageProps = {
   /** "How I work": cards that open dark as they scroll in, each with an isometric figure. */
   steps: { title: string; intro?: string; items: (StepCard & { figure?: HairlineName })[] };
   logos: { title: string; logos: LogoEntry[] };
-  /** "What I design": a centred list, one item open at a time with a case study link. */
+  /** "What I do": a centred list where the heading at the middle of the window is picked out and open. */
   design: { title: string; items: OfferingItem[] };
   why: { label: string; text: string; cards: WhyCard[] };
   /** Client quotes. Leave out to hide the section. */
@@ -39,7 +39,7 @@ export type LandingPageProps = {
 
 /**
  * The landing page. A header with a headline as wide as the page; project cards; "How I work" as
- * cards that turn dark; a grid of logos; "What I design"; reasons to work with Justin; client
+ * cards that turn dark; a grid of logos; "What I do"; reasons to work with Justin; client
  * quotes; and a dark close with questions and answers and a booking calendar.
  * Layout references Justin picked on Dec 3 2026: klarna.com/us (project cards, design list),
  * cuberto.com (step cards, logos, reasons, quotes, FAQ, dark close) and a designer's portfolio

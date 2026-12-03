@@ -11,7 +11,7 @@ import { LOGOS } from './logos';
  * The landing page's content (the prototype's `#/`), Dec 3 2026.
  *
  * Copy, pasted as written:
- * - Project cards, "How I work" steps, "What I design", footer line: the GJ Copywriter Agent
+ * - Project cards, "How I work" steps, "What I do" (ten items), footer line: the GJ Copywriter Agent
  *   (`Profile and Team/portfolio-home-copy-2026-12-03.md`), as in home-draft.ts.
  * - Header row, statement and caption, "Why Justin", the FAQs and the closing section: the GJ Resume
  *   Agent (`Profile and Team/portfolio-home-sections-copy-2026-12-03.md`, Walter detect 17/100).
@@ -84,7 +84,62 @@ export const LANDING: LandingPageProps = {
     logos: LOGO_IDS.map((id) => LOGOS.find((logo) => logo.id === id)!),
   },
 
-  design: { title: HOME_DRAFT.design.title, items: HOME_DRAFT.design.items },
+  // The GJ Copywriter Agent's expanded list (section 4b of its file), pasted as written. Item 7 has no
+  // project on the site yet, so it carries no link. SEO is left out: the master profile has no SEO work.
+  design: {
+    title: 'What I do',
+    items: [
+      {
+        title: 'Product design',
+        text: 'End-to-end user experience: user flows, information architecture, wireframes and visual design.',
+        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+      },
+      {
+        title: 'Design systems',
+        text: 'I build these as working code in Storybook: tokens, components, full screens.',
+        link: { label: 'See TenFore Golf', href: '#/work/tenfore-golf' },
+      },
+      {
+        title: 'Prototyping',
+        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot.',
+        link: { label: 'See EventPipe', href: '#/work/eventpipe' },
+      },
+      {
+        title: 'Web platforms',
+        text: 'Booking flows, point of sale, a pet insurance marketplace and a publisher ad platform.',
+        link: { label: 'See Nimbus', href: '#/work/nimbus' },
+      },
+      {
+        title: 'Mobile apps',
+        text: 'iOS and Android apps, from a first release to the component library behind one.',
+        link: { label: 'See One Bite', href: '#/showcase/one-bite' },
+      },
+      {
+        title: 'New products',
+        text: 'Minimum viable products and first releases, from concept to launch.',
+        link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
+      },
+      {
+        title: 'Full applications',
+        text: 'Working apps I build myself with AI assistance, like the live-scoring platform for a golf tournament I helped organize.',
+      },
+      {
+        title: 'Branding',
+        text: 'Brand identities, style guides and rebrands, for startups and for enterprise and agency clients.',
+        link: { label: 'See TowerIQ', href: '#/showcase/toweriq' },
+      },
+      {
+        title: 'Websites',
+        text: 'Marketing websites and e-commerce sites, plus article templates and embeds for Webflow.',
+        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
+      },
+      {
+        title: 'Marketing design',
+        text: 'Ad creative, email templates, marketing materials and an educational YouTube series.',
+        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+      },
+    ],
+  },
 
   why: {
     label: 'Why Justin',

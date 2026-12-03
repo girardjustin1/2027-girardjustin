@@ -2,56 +2,80 @@ import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { HOME_DRAFT } from '@/content/home-draft';
+import { LANDING } from '@/content/landing';
 
 import { OfferingList } from './offering-list';
 
+const grown = (el: Element) => new DOMMatrixReadOnly(getComputedStyle(el).transform).a;
+
 /**
- * "What I design" as a centred list (layout reference: klarna.com/us). One heading is open at a
- * time, with its sentence and a pill link to a case study that shows that kind of work.
+ * "What I do" as a centred list in a heavy condensed face (layout reference: "Explore our offering"
+ * on klarna.com/us). The heading at the middle of the window grows and turns dark and is the open
+ * one, with its sentence and a pill link to a project that shows that kind of work.
  */
 const meta = preview.meta({
   title: 'Showcase (new base)/Drafts/Offering List',
   component: OfferingList,
   parameters: { layout: 'fullscreen' },
-  args: { title: HOME_DRAFT.design.title, items: HOME_DRAFT.design.items },
+  args: { title: LANDING.design.title, items: LANDING.design.items },
   decorators: [
     (Story) => (
-      <div className="bg-background px-[clamp(20px,5vw,80px)] py-[30svh] font-sans text-foreground">
+      <div className="bg-background px-[clamp(20px,5vw,80px)] py-[60svh] font-sans text-foreground">
         <Story />
       </div>
     ),
   ],
 });
 
-/** The first item is open. Scroll, and the heading nearest the middle of the window opens. */
+/** Before the list reaches the middle of the window, its first item is the one picked out and open. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: 'Design systems' })).toHaveAttribute('aria-expanded', 'true');
-    await expect(canvas.getByRole('link', { name: 'See TenFore Golf' })).toBeVisible();
-    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(3);
+    const first = canvas.getByRole('button', { name: 'Product design' });
+    await expect(first).toHaveAttribute('aria-expanded', 'true');
+    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(9);
+    await waitFor(() => expect(grown(first)).toBeGreaterThan(1.4));
+    await expect(grown(canvas.getByRole('button', { name: 'Branding' }))).toBeLessThan(1.01);
   },
 });
 
-/** Clicking a heading opens it and closes the one that was open. */
-export const ClickAHeading = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    const mobile = canvas.getByRole('button', { name: 'Mobile apps' });
-    await userEvent.click(mobile);
-    await expect(mobile).toHaveAttribute('aria-expanded', 'true');
-    await expect(canvas.getByRole('button', { name: 'Design systems' })).toHaveAttribute('aria-expanded', 'false');
-    await waitFor(() => expect(canvas.getByRole('link', { name: 'See One Bite' })).toBeVisible());
-    await expect(canvas.getByRole('link', { name: 'See One Bite' })).toHaveAttribute('href', '#/showcase/one-bite');
-  },
-});
-
-/** Scrolled so the last heading is nearest the middle: it opens by itself. */
+/** Scrolling walks down the list: the heading at the middle of the window is the large, open one. */
 export const FollowsTheScroll = meta.story({
   play: async ({ canvas }) => {
-    const last = canvas.getByRole('button', { name: 'New products' });
-    const box = last.getBoundingClientRect();
+    const item = canvas.getByRole('button', { name: 'Mobile apps' });
+    const box = item.getBoundingClientRect();
     window.scrollTo({ top: window.scrollY + box.top + box.height / 2 - window.innerHeight / 2 });
-    await waitFor(() => expect(last).toHaveAttribute('aria-expanded', 'true'));
+    await waitFor(() => expect(item).toHaveAttribute('aria-expanded', 'true'));
+    await waitFor(() => expect(grown(item)).toBeGreaterThan(1.3));
+    await waitFor(() => expect(canvas.getByRole('link', { name: 'See One Bite' })).toBeVisible());
+    await expect(grown(canvas.getByRole('button', { name: 'Product design' }))).toBeLessThan(1.01);
+  },
+});
+
+/** Clicking a heading brings it to the middle, which opens it and closes the one that was open. */
+export const ClickAHeading = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const branding = canvas.getByRole('button', { name: 'Branding' });
+    await userEvent.click(branding);
+    await waitFor(() => expect(branding).toHaveAttribute('aria-expanded', 'true'), { timeout: 4000 });
+    await waitFor(
+      () => {
+        const box = branding.getBoundingClientRect();
+        expect(Math.abs((box.top + box.bottom) / 2 - window.innerHeight / 2)).toBeLessThan(60);
+      },
+      { timeout: 4000 },
+    );
+    await expect(canvas.getByRole('link', { name: 'See TowerIQ' })).toHaveAttribute('href', '#/showcase/toweriq');
+  },
+});
+
+/** An item with no project to point at shows its sentence without a pill. */
+export const ItemWithoutALink = meta.story({
+  play: async ({ canvas }) => {
+    const item = canvas.getByRole('button', { name: 'Full applications' });
+    const box = item.getBoundingClientRect();
+    window.scrollTo({ top: window.scrollY + box.top + box.height / 2 - window.innerHeight / 2 });
+    await waitFor(() => expect(item).toHaveAttribute('aria-expanded', 'true'));
+    await waitFor(() => expect(canvas.getByText(/Working apps I build myself with AI assistance/)).toBeVisible());
   },
 });
 
