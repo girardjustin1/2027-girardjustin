@@ -149,7 +149,7 @@ export const OutlinedDarkOnHoverAndLinked = meta.story({
     const cards = canvas.getAllByRole('link');
     await expect(cards).toHaveLength(5);
     for (const card of cards) {
-      await expect(card).toHaveAttribute('href', '#/showcase/about');
+      await expect(card).toHaveAttribute('href', '#/about');
       await expect(getComputedStyle(card).backgroundColor).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
       await expect(parseFloat(getComputedStyle(card).borderTopWidth)).toBeGreaterThan(0);
       // Hover styles cannot be set off from a test, so this checks what the card is given to do under a pointer.

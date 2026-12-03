@@ -200,17 +200,17 @@ export const PhotoStatementAndButtons = meta.story({
     await expect(hand).toHaveAttribute('aria-hidden', 'true');
     await expect(getComputedStyle(hand).animationName).toBe('wave');
     await expect(canvas.getByRole('link', { name: 'View Work' })).toHaveAttribute('href', '#/work');
-    await expect(canvas.getByRole('link', { name: 'About Me' })).toHaveAttribute('href', '#/showcase/about');
+    await expect(canvas.getByRole('link', { name: 'About Me' })).toHaveAttribute('href', '#/about');
     await expect(canvas.queryByRole('link', { name: 'More about me' })).toBeNull();
   },
 });
 
 /** A link can follow the statement, as part of its paragraph (`more`; not on the page now). */
 export const WithALinkAfterTheStatement = meta.story({
-  args: { more: { label: 'More about me', href: '#/showcase/about' } },
+  args: { more: { label: 'More about me', href: '#/about' } },
   play: async ({ canvas, args }) => {
     const more = canvas.getByRole('link', { name: 'More about me' });
-    await expect(more).toHaveAttribute('href', '#/showcase/about');
+    await expect(more).toHaveAttribute('href', '#/about');
     await expect(more.closest('p')).toHaveTextContent(args.statement!.text);
   },
 });

@@ -9,6 +9,7 @@ import { Toolkit } from '@/components/app-dock/toolkit';
 import { CaseStudyPage } from '@/components/case-study/case-study';
 import { CursorFollower } from '@/components/cursor/cursor-follower';
 import { HomePage } from '@/components/home/home-page';
+import { AboutPage } from '@/components/landing/about-page';
 import { LandingNav } from '@/components/landing/landing-nav';
 import { LandingPage } from '@/components/landing/landing-page';
 import { isLandingSection, landingSectionElement, type LandingSection } from '@/components/landing/landing-sections';
@@ -19,6 +20,7 @@ import { aboutWithOption } from '@/content/about-options';
 import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
+import { ABOUT_PAGE } from '@/content/about-page';
 import { LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
@@ -33,7 +35,7 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/ (the landing page)  #/work/<id>  #/about  #/resume
+ * Hash routes keep it a single static page: #/ (the landing page)  #/about (the About page)  #/work/<id>  #/first-build/about  #/resume
  * the landing page's sections: #/work  #/process  #/clients  #/what-i-do  #/why  #/quotes  #/faq  #/contact
  * (each leads to its section, and the address follows the page as it scrolls)
  * the first build's home: #/first-build
@@ -48,7 +50,7 @@ const inShowcase = (route: string) => {
   const location = parseShowcasePath(route);
   return location != null && (location.project != null || location.overlay != null);
 };
-const onLanding = (route: string) => !inShowcase(route) && !route.startsWith('/work/') && !['/about', '/resume', '/first-build'].includes(route);
+const onLanding = (route: string) => !inShowcase(route) && !route.startsWith('/work/') && !['/about', '/resume', '/first-build', '/first-build/about'].includes(route);
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -158,7 +160,7 @@ const socials = [
 function topNav(active: 'work' | 'about' | 'resume') {
   return [
     { label: 'Work', href: '#/', active: active === 'work' },
-    { label: 'About', href: '#/about', active: active === 'about' },
+    { label: 'About', href: '#/first-build/about', active: active === 'about' },
     { label: 'Resume', href: '#/resume', active: active === 'resume' },
   ];
 }
@@ -342,6 +344,19 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   return <LandingPage {...LANDING} navOutside work={work} onSection={covered ? null : followSection} />;
 }
 
+/** The About page, with the same bar and the same smoothed scrolling as the landing page. */
+function AboutLanding() {
+  const { nav, ...page } = ABOUT_PAGE;
+  return (
+    <>
+      {nav ? <LandingNav {...nav} onLink={sameAddress} /> : null}
+      <SmoothPage held={false}>
+        <AboutPage {...page} nav={nav} navOutside />
+      </SmoothPage>
+    </>
+  );
+}
+
 function Pages() {
   const { route, nav } = useRoute();
   const inside = inShowcase(route);
@@ -366,7 +381,9 @@ function Pages() {
   }, [landingRoute]);
 
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
-  if (route === '/about') return <About />;
+  // The About page in the landing page's type (Justin, Dec 3 2026). The first build's About keeps an address of its own.
+  if (route === '/about') return <AboutLanding />;
+  if (route === '/first-build/about') return <About />;
   if (route === '/resume') return <Resume />;
   // The first build's scrolling home, kept for comparison.
   if (route === '/first-build') return <Home />;

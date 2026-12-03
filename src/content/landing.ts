@@ -65,7 +65,7 @@ const STEP_FIGURES = [
  */
 const NAV_LINKS = [
   { label: 'Work', href: '#/work' },
-  { label: 'About', href: '#/showcase/about' },
+  { label: 'About', href: '#/about' },
   { label: 'Resume', href: '#/showcase/resume' },
 ];
 
@@ -189,8 +189,8 @@ const WORK_KINDS: Record<string, string[]> = {
  */
 const LINIQO_ART = Object.values(import.meta.glob<{ WHAT_I_DO_ART?: ComponentType<{ className?: string }>[] }>('./what-i-do-art.ts', { eager: true }))[0]?.WHAT_I_DO_ART;
 
-/** The About page, which lies over the landing page. */
-const ABOUT = '#/showcase/about';
+/** The About page. */
+const ABOUT = '#/about';
 
 export const LANDING: LandingPageProps = {
   // The bar that stays at the top of the window (Justin, Dec 3 2026): "GJ", which under the pointer
@@ -231,7 +231,7 @@ export const LANDING: LandingPageProps = {
     // hero". The "More about me" link after the statement is gone; the resume stays in the nav.
     actions: [
       { label: 'View Work', href: '#/work' },
-      { label: 'About Me', href: '#/showcase/about' },
+      { label: 'About Me', href: '#/about' },
     ],
   },
 

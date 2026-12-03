@@ -72,3 +72,21 @@ export const JUSTIN_HEADER_PHOTO: { src: string; alt: string; position?: string;
       caption: 'Merry Xmas 2026',
     }
   : { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus, caption: 'Justin Girard, product designer' };
+
+/**
+ * Every photo Justin has given of himself and his family, by name, for the About page. The family
+ * ones are present only where their files are (they are not in git): look before using one.
+ */
+export const JUSTIN_PHOTOS = {
+  beach: { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus },
+  kiss: { src: photo, alt: JUSTIN_ABOUT.photo!.alt, position: '45% 50%' },
+  sunset: { src: family('sunset'), alt: 'Justin lifting one daughter into the air on a beach at sunset, beside his wife and their other daughter.', position: '45% 60%' },
+  shore: { src: family('shore'), alt: "Justin's two daughters seen from behind at the water's edge, framed by their parents' joined hands.", position: '50% 50%' },
+  studio: { src: family('studio'), alt: 'Justin, his wife and their two daughters, smiling in a studio portrait.', position: '50% 30%' },
+  canopy: { src: family('xmas'), alt: 'Justin, his wife and their two daughters standing in front of a canopy bed dressed with greenery for Christmas.', position: '50% 85%' },
+  sofa: { src: family('sofa'), alt: 'Justin, his wife and their two daughters on a white sofa in front of a brick wall, beside a Christmas tree.', position: '50% 72%' },
+} satisfies Record<string, { src: string | undefined; alt: string; position?: string }>;
+
+/** The ones among `names` whose files are present, in that order. */
+export const justinPhotos = (...names: (keyof typeof JUSTIN_PHOTOS)[]) =>
+  names.map((name) => JUSTIN_PHOTOS[name]).filter((item): item is { src: string; alt: string; position: string } => Boolean(item.src));
