@@ -24,6 +24,7 @@ import {
   mosaicRects,
   nearestShot,
   parsePosition,
+  shotRadius,
   type Rect,
 } from './showcase-layout';
 import type { ShowcaseLocation, ShowcaseOverlay } from './showcase-location';
@@ -966,15 +967,19 @@ export function Showcase({
     const lag = reduced ? 0 : Math.min(220, Math.abs(si - top) * 14);
     let rect: Rect;
     let inset = { top: 0, right: 0, bottom: 0, left: 0 };
-    let folds = false;
+    /** Corner radius as it shows on screen. */
+    let radius: number;
     let opacity = 1;
     let delay = 0;
     let showHide = '0ms'; // how opacity changes
     if (project === pi) {
       // In the filmstrip a picture sits at its place in the row; the layer does the sliding.
-      if (shot != null) rect = strips[pi].rects[si];
-      else {
+      if (shot != null) {
+        rect = strips[pi].rects[si];
+        radius = shotRadius(rect, 'strip');
+      } else {
         rect = base;
+        radius = shotRadius(rect, 'mosaic');
         delay = lag;
       }
       // Out of the cover: there from the first frame. Across from another project: faded in.
@@ -984,20 +989,22 @@ export function Showcase({
       const fit = folded[pi][si];
       rect = fit.rect;
       inset = fit.inset;
-      folds = true;
+      // Folded on its cover a picture takes the cover's round corners.
+      radius = covers.radius;
       delay = lag;
       opacity = 0;
       showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
     } else {
       opacity = 0;
       rect = { ...base, y: base.y + (pi < project ? -1 : 1) * H * 0.22 };
+      radius = shotRadius(base, 'mosaic');
       showHide = `${fade}ms ease`;
     }
     const scale = base.w > 0 ? rect.w / base.w : 1;
     const pct = (n: number) => `${Math.round(n * 10000) / 100}%`;
     const line = 2 / Math.max(scale, 0.01);
-    // Folded on its cover a picture takes the cover's round corners; on the way out they square off.
-    const round = folds ? covers.radius / Math.max(scale, 0.01) : 0;
+    // The corners are cut before the picture is scaled, so the radius is divided by the same factor.
+    const round = Math.round((radius / Math.max(scale, 0.01)) * 100) / 100;
     return {
       width: base.w,
       height: base.h,
@@ -1007,9 +1014,11 @@ export function Showcase({
       outlineOffset: -line,
       opacity,
       zIndex: project === pi && shot === si ? 200 : si === top ? 150 : 100 - si,
-      clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)} round ${Math.round(round * 100) / 100}px)`,
+      // The same radius on the box itself, so the focus outline follows the corners.
+      borderRadius: round,
+      clipPath: `inset(${pct(inset.top)} ${pct(inset.right)} ${pct(inset.bottom)} ${pct(inset.left)} round ${round}px)`,
       transform: `translate3d(${rect.x}px, ${rect.y}px, 0) scale(${scale})`,
-      transition: `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
+      transition: `transform ${dur}ms ${EASE} ${delay}ms, clip-path ${dur}ms ${EASE} ${delay}ms, border-radius ${dur}ms ${EASE} ${delay}ms, opacity ${showHide}`,
     };
   }
 

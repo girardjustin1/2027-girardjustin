@@ -28,8 +28,15 @@ export const Home = meta.story({
   },
 });
 
-/** A project already open. */
-export const Project = meta.story({ args: { initial: { project: 3 } } });
+/** A project already open: its pictures in a mosaic, each with round corners. */
+export const Project = meta.story({
+  args: { initial: { project: 3 } },
+  play: async ({ canvas }) => {
+    const picture = canvas.getAllByRole('button', { name: /^TowerIQ, picture/ })[0];
+    await expect(parseFloat(getComputedStyle(picture).borderTopLeftRadius)).toBeGreaterThan(0);
+    await expect(getComputedStyle(picture).clipPath).toContain('round');
+  },
+});
 
 /** "Outcomes" opens the rest of the panel over the blurred mosaic. */
 export const ProjectDetails = meta.story({
@@ -43,11 +50,15 @@ export const ProjectDetails = meta.story({
   },
 });
 
-/** A picture opens into a filmstrip. Arrow keys glide to the next picture. */
+/** A picture opens into a filmstrip, with round corners. Arrow keys glide to the next picture. */
 export const Filmstrip = meta.story({
   args: { initial: { project: 0, shot: 4 } },
   play: async ({ canvas }) => {
-    await expect(canvas.getByRole('button', { name: /picture 5 of 12/ })).toHaveAttribute('aria-current', 'true');
+    const picture = canvas.getByRole('button', { name: /picture 5 of 12/ });
+    await expect(picture).toHaveAttribute('aria-current', 'true');
+    // Round corners here too, larger than in the mosaic: on screen they are at least 14px.
+    const scale = new DOMMatrixReadOnly(getComputedStyle(picture).transform).a;
+    await expect(parseFloat(getComputedStyle(picture).borderTopLeftRadius) * scale).toBeGreaterThanOrEqual(13.9);
     await userEvent.keyboard('{ArrowRight}');
     await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
   },

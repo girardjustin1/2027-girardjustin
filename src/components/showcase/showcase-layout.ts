@@ -6,7 +6,8 @@ export type Rect = { x: number; y: number; w: number; h: number };
 
 export const NARROW = 768;
 const PAD = 16;
-const GAP = 2;
+/** Space between the pictures of a mosaic: enough for their round corners to read. */
+const GAP = 6;
 
 /** A cover is a tall card: its width over its height. */
 const COVER_ASPECT = 0.72;
@@ -209,6 +210,15 @@ export function filmstripLayout(aspects: number[], W: number, H: number, reserve
     x += w + gap;
   }
   return { rects, centres };
+}
+
+/**
+ * Corner radius of a project's picture, on screen. Small in the mosaic, where the pictures are small
+ * and share one row height; larger in the filmstrip, where one picture fills most of the screen.
+ */
+export function shotRadius(rect: Rect, place: 'mosaic' | 'strip'): number {
+  const side = Math.min(rect.w, rect.h);
+  return place === 'strip' ? Math.min(36, Math.max(14, side * 0.05)) : Math.min(22, Math.max(6, rect.h * 0.12));
 }
 
 /** The picture whose middle is closest to a strip position. */
