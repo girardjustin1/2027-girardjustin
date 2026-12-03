@@ -56,6 +56,40 @@ export const ShortRowGrows = meta.story({
   },
 });
 
+/**
+ * The gaps between the cards belong to the nearest card: the list itself asks the cursor follower
+ * for its arrow (so the arrow keeps one size across the row), the pointer resting in a gap holds
+ * that card wide, and a click there opens it.
+ */
+export const GapsBelongToTheNearestCard = meta.story({
+  play: async ({ canvas, userEvent }) => {
+    const list = canvas.getByRole('list', { name: 'Selected work' });
+    const cards = canvas.getAllByRole('link');
+    await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(list).toHaveAttribute('data-cursor', 'arrow');
+    const before = cards[1].getBoundingClientRect().width;
+    // A point in the gap between the second and third cards, nearer the second.
+    const gapAt = () => {
+      const second = cards[1].getBoundingClientRect();
+      const third = cards[2].getBoundingClientRect();
+      return { clientX: second.right + (third.left - second.right) * 0.25, clientY: second.top + second.height / 2 };
+    };
+    await expect(document.elementFromPoint(gapAt().clientX, gapAt().clientY)).toBe(list);
+    await userEvent.pointer({ target: list, coords: gapAt() });
+    await waitFor(() => expect(cards[1].getBoundingClientRect().width).toBeGreaterThan(before * 1.4), { timeout: 3000 });
+    // A click in the gap goes to the nearest card's link. The story only notes it, and stays put.
+    let opened: string | null = null;
+    const note = (event: MouseEvent) => {
+      opened = (event.currentTarget as HTMLAnchorElement).getAttribute('href');
+      event.preventDefault();
+    };
+    cards.forEach((card) => card.addEventListener('click', note));
+    await userEvent.pointer({ keys: '[MouseLeft]', target: list, coords: gapAt() });
+    cards.forEach((card) => card.removeEventListener('click', note));
+    await expect(opened).toBe(cards[1].getAttribute('href'));
+  },
+});
+
 /** Four projects fill one row exactly. */
 export const FourProjects = meta.story({
   args: { items: ITEMS.slice(0, 4) },

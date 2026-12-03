@@ -52,8 +52,9 @@ const meta = preview.meta({
 });
 
 /**
- * The headline fills the width whatever the window's size, one word per line, and rises in on load.
- * Its full stop is the avatar Justin made with bot-avatars: a black circle with a face, at work.
+ * The headline fills the width whatever the window's size, one word per line, and deciphers itself
+ * on load (the landing page's setting). Its full stop is the avatar Justin made with bot-avatars: a
+ * black circle with a face, at work.
  */
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
@@ -77,6 +78,45 @@ export const Default = meta.story({
     await expect(stop.querySelector('canvas')).toHaveAttribute('aria-label', 'Circle bot, working');
     await expect(stop).toHaveAttribute('data-cursor-home', 'avatar');
     await expect(stop.getBoundingClientRect().right).toBeLessThanOrEqual(title.getBoundingClientRect().right + 1);
+  },
+});
+
+/**
+ * Deciphering (`reveal: 'cipher'`): the words come in one after the other as a flicker of letters
+ * that settles, and the full stop holds back (`data-cursor-wait`) until the last word is in.
+ */
+export const Deciphers = meta.story({
+  args: { reveal: 'cipher' },
+  play: async ({ canvas, canvasElement }) => {
+    const title = canvas.getByRole('heading', { level: 1, name: 'Product Designer' });
+    const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
+    // While the headline is arriving the full stop waits, unseen.
+    await expect(stop).toHaveAttribute('data-cursor-wait');
+    await expect(getComputedStyle(stop).opacity).toBe('0');
+    await waitFor(() => expect(stop).not.toHaveAttribute('data-cursor-wait'), { timeout: 8000 });
+    // Every letter has settled into the word it belongs to, and none is still hidden.
+    const faces = [...title.querySelectorAll<HTMLElement>('[data-cipher] [data-face]')];
+    await expect(faces.map((face) => face.textContent).join('')).toBe('PRODUCTDESIGNER');
+    await waitFor(() => expect(faces.every((face) => getComputedStyle(face).opacity === '1')).toBe(true));
+    await waitFor(() => expect(Number(getComputedStyle(stop).opacity)).toBeGreaterThan(0.99));
+  },
+});
+
+/** Rising (`reveal: 'rise'`, the default): each word rises out of a mask, one after the other. */
+export const Rises = meta.story({
+  args: { reveal: 'rise' },
+  play: async ({ canvas, canvasElement }) => {
+    const title = canvas.getByRole('heading', { level: 1, name: 'Product Designer' });
+    const stop = canvasElement.querySelector<HTMLElement>('[data-cursor-home]')!;
+    // No letter is set up for deciphering.
+    await expect(title.querySelector('[data-cipher]')).toBeNull();
+    await waitFor(
+      () => {
+        expect(getComputedStyle(stop.parentElement!).transform).toBe('none');
+        expect(stop).not.toHaveAttribute('data-cursor-wait');
+      },
+      { timeout: 8000 },
+    );
   },
 });
 
