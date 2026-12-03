@@ -927,7 +927,9 @@ export function Showcase({
     const glide = `transform ${dur}ms ${EASE}`;
     const scroller = coversRef.current;
     // Back on the covers: scroll to the project that was open, so its pictures fold onto a cover in view.
-    const home = project == null && before.project != null ? covers.rects[before.project] : null;
+    // Not over a page: there the covers are the page's own cards, and the pictures fold onto those
+    // where they are; scrolling this (unseen) row would carry the folding pictures off their card.
+    const home = !external && project == null && before.project != null ? covers.rects[before.project] : null;
     if (scroller && home) {
       const fit = (start: number, size: number, at: number, view: number, room: number, lead: number) => {
         if (room <= 1) return at;

@@ -396,6 +396,60 @@ export const OpensOverAPage = meta.story({
   },
 });
 
+/** A page whose card for one project lies below the bottom edge of the window, with that project open over it. */
+function PageWithACardBelowTheWindow() {
+  const [location, setLocation] = useState<ShowcaseLocation>({ project: 'tablelist', shot: null, overlay: null });
+  const [up, setUp] = useState(true);
+  return (
+    <div className="relative min-h-[200svh] bg-background">
+      <div data-cover-id="tablelist" data-testid="card" className="absolute top-[105svh] left-[60%] h-[420px] w-[300px] rounded-[48px] bg-muted" style={{ visibility: up ? 'hidden' : 'visible' }} />
+      {up ? (
+        <Showcase
+          {...LEGACY_SHOWCASE}
+          fill="fixed"
+          location={location}
+          onLocationChange={setLocation}
+          outside={{
+            animateIn: false,
+            onClosed: () => setUp(false),
+            coverRect: (id) => {
+              const card = document.querySelector<HTMLElement>(`[data-cover-id="${id}"]`);
+              if (!card) return null;
+              const box = card.getBoundingClientRect();
+              return { x: box.left, y: box.top, w: box.width, h: box.height, radius: 48 };
+            },
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+/**
+ * Over a page, a project folds back onto its card where the card is, even when that is below the
+ * bottom edge of the window. (The Showcase's own row of covers, unseen here, has this project on
+ * its second row; it once scrolled itself to bring that cover into view, which carried the folding
+ * pictures well above the card. Found with Tablelist and One Bite, Dec 3 2026.)
+ */
+export const FoldsBackOntoACardBelowTheWindow = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <PageWithACardBelowTheWindow />,
+  play: async ({ canvas, canvasElement }) => {
+    const card = canvas.getByTestId('card');
+    const first = await canvas.findByRole('button', { name: /^Tablelist, picture 1 of 12/ }, { timeout: 4000 });
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Tablelist details' })).toBeVisible(), { timeout: 4000 });
+    const target = card.getBoundingClientRect();
+    await expect(target.top).toBeGreaterThan(window.innerHeight);
+    await pause(600);
+    await userEvent.keyboard('{Escape}');
+    // Folded: the cover's picture stands on the card, and nothing inside the Showcase has scrolled.
+    await waitFor(() => expect(Math.abs(first.getBoundingClientRect().top - target.top)).toBeLessThan(3), { timeout: 4000 });
+    const showcase = canvasElement.querySelector('.fixed.inset-0')!;
+    await expect([showcase, ...showcase.querySelectorAll('*')].every((el) => el.scrollTop === 0)).toBe(true);
+    await waitFor(() => expect(getComputedStyle(card).visibility).toBe('visible'), { timeout: 5000 });
+  },
+});
+
 /**
  * In a project's mosaic the empty ground is one large "Back" button. The cursor follower reads its
  * hint and shows a cross there: a click closes the project.
