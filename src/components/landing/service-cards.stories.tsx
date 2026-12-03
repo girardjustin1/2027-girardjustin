@@ -81,13 +81,18 @@ export const Default = meta.story({
   },
 });
 
-/** A card fades up once when it comes into view and its picture draws itself in, once; it takes up the same room before and after. */
+/**
+ * A card fades up once when it comes into view and takes up the same room before and after. Its
+ * picture is drawn by the scroll: nothing of it shows below the window, it is part drawn on the way
+ * up, whole near the top, and taken apart again when the page scrolls back.
+ */
 export const CardsFadeUp = meta.story({
   decorators: [
     (Story) => (
       <div>
         <div className="h-[120vh]" />
         <Story />
+        <div className="h-[60vh]" />
       </div>
     ),
   ],
@@ -99,19 +104,41 @@ export const CardsFadeUp = meta.story({
     await document.fonts.ready;
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const height = cards[0].offsetHeight;
-    cards[0].scrollIntoView({ block: 'center' });
+    const art = cards[0].querySelector<HTMLElement>('[data-art]')!;
+    const lines = () => [...art.querySelectorAll<SVGGeometryElement>('[data-draw="trace"]')];
+    /** How many of the picture's lines are not begun, part drawn, and done. */
+    const drawn = () => {
+      const all = lines();
+      return {
+        hidden: all.filter((line) => line.style.visibility === 'hidden').length,
+        part: all.filter((line) => line.style.visibility !== 'hidden' && line.style.strokeDasharray === '1').length,
+        done: all.filter((line) => line.style.strokeDasharray === '').length,
+        all: all.length,
+      };
+    };
+    // Below the window: nothing of the picture is drawn.
+    await waitFor(() => expect(lines().length).toBeGreaterThan(5));
+    await expect(drawn().hidden).toBe(drawn().all);
+    // On its way up the window: the card has arrived, and the picture is under way but not finished.
+    window.scrollTo(0, window.scrollY + art.getBoundingClientRect().top - window.innerHeight * 0.7);
     await waitFor(() => expect(cards[0]).toHaveAttribute('data-in'));
-    // Its picture is being drawn in, line by line.
-    await waitFor(() => expect(cards[0].querySelector('[data-art] svg')!.getAnimations({ subtree: true }).length).toBeGreaterThan(0));
+    await waitFor(() => {
+      const now = drawn();
+      expect(now.part + now.done).toBeGreaterThan(0);
+      expect(now.done).toBeLessThan(now.all);
+    });
+    // Well up the window: every line is drawn, and the picture is left as it was given.
+    window.scrollTo(0, window.scrollY + art.getBoundingClientRect().top - window.innerHeight * 0.3);
+    await waitFor(() => expect(drawn().done).toBe(drawn().all));
     await waitFor(() => expect(Number(getComputedStyle(cards[0]).opacity)).toBeGreaterThan(0.99), { timeout: 3000 });
     // Its size in the layout has not changed: nothing below it moved.
     await expect(cards[0].offsetHeight).toBe(height);
-    // Once the drawing is done it stays done: a pointer coming onto the card does not draw it again.
-    const drawing = () => cards[0].querySelector('[data-art] svg')!.getAnimations({ subtree: true }).filter((animation) => animation.id === 'draw-in' && animation.playState !== 'finished').length;
-    await waitFor(() => expect(drawing()).toBe(0), { timeout: 6000 });
+    // A pointer coming onto the card changes nothing.
     cards[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
-    await new Promise((resolve) => setTimeout(resolve, 300));
-    await expect(drawing()).toBe(0);
+    await expect(drawn().done).toBe(drawn().all);
+    // Scrolled back up: the picture is taken apart again.
+    window.scrollTo(0, 0);
+    await waitFor(() => expect(drawn().hidden).toBe(drawn().all));
   },
 });
 

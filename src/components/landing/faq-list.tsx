@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -16,20 +16,43 @@ export type FaqListProps = {
   /** What the one button under the title says while some answers are closed, and once every answer is open. */
   expandLabel?: string;
   collapseLabel?: string;
+  /**
+   * A question (by its place, from 0) to open by itself the first time the section scrolls into
+   * view, to show that the rows open. Left alone if the visitor has already opened something.
+   */
+  openOnArrival?: number;
   className?: string;
 };
 
 /**
  * Questions and answers as an accordion: a centred title, a line under it and one button that opens
  * every answer (or, once all are open, closes them all), over a ruled list of questions in a centred
- * column, each opening its own answer. More than one can be open. Made for a dark ground, but it takes whatever palette surrounds it.
+ * column, each opening its own answer. More than one can be open. One answer can open by itself
+ * when the section first comes into view (`openOnArrival`). Made for a dark ground, but it takes whatever palette surrounds it.
  * Layout reference: the FAQ on cuberto.com (seen Dec 3 2026).
  */
-export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand all', collapseLabel = 'Collapse all', className }: FaqListProps) {
+export function FaqList({ title, titleId, intro, items, expandLabel = 'Expand all', collapseLabel = 'Collapse all', openOnArrival, className }: FaqListProps) {
   const [open, setOpen] = useState<number[]>([]);
+  const section = useRef<HTMLElement>(null);
+  /** The visitor has opened or closed something: the section no longer opens anything by itself. */
+  const touched = useRef(false);
+  useEffect(() => {
+    const el = section.current;
+    if (!el || openOnArrival == null || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        if (!touched.current) setOpen((now) => (now.length ? now : [openOnArrival]));
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [openOnArrival]);
   const allOpen = items.length > 0 && items.every((_, i) => open.includes(i));
   return (
-    <section aria-labelledby={titleId} className={cn(CONTAINER, SECTION, className)}>
+    <section ref={section} aria-labelledby={titleId} onClickCapture={() => (touched.current = true)} className={cn(CONTAINER, SECTION, className)}>
       <div className="mx-auto max-w-[920px]">
         <h2 id={titleId} className={cn(H2, 'text-center')}>
           {title}

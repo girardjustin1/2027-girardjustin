@@ -171,7 +171,7 @@ const DOT_SIDES = {
 const SEPARATOR = 'flex-none self-center rounded-[1px] [background:var(--dock-separator)]';
 
 const LABEL =
-  'pointer-events-none absolute whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[12px] font-medium leading-none opacity-0 [background:var(--dock-label)] text-[color:var(--dock-label-ink)] [box-shadow:inset_0_0_0_1px_var(--dock-panel-edge),0_8px_20px_-8px_rgba(0,0,0,0.35)] [transition:opacity_0.16s_ease,transform_0.16s_ease] group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[hop]:!opacity-0';
+  'pointer-events-none absolute whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[length:var(--dock-label-size,12px)] font-medium leading-none opacity-0 [background:var(--dock-label)] text-[color:var(--dock-label-ink)] [box-shadow:inset_0_0_0_1px_var(--dock-panel-edge),0_8px_20px_-8px_rgba(0,0,0,0.35)] [transition:opacity_0.16s_ease,transform_0.16s_ease] group-hover:opacity-100 group-focus-visible:opacity-100 group-data-[swell]:opacity-100 group-data-[hop]:!opacity-0';
 
 const LABEL_SIDES = {
   bottom:

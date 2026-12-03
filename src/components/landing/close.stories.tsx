@@ -11,7 +11,8 @@ const meta = preview.meta({
   title: 'Landing Page/FAQ',
   component: FaqList,
   parameters: { layout: 'fullscreen' },
-  args: LANDING.faq,
+  // The landing page also opens the first answer on arrival; these stories start with every row closed.
+  args: { ...LANDING.faq, openOnArrival: undefined },
   decorators: [
     (Story) => (
       <div className="dark min-h-svh bg-background font-sans text-foreground">
@@ -44,6 +45,26 @@ export const RowUnderThePointer = meta.story({
     const row = canvas.getByRole('button', { name: 'Do you design in code?' }).closest('li')!;
     await expect(row).toHaveClass('hover:bg-foreground/10');
     await expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  },
+});
+
+/** With `openOnArrival`, that one answer opens by itself the first time the section comes into view, to show that the rows open. */
+export const OpensOneOnArrival = meta.story({
+  args: { openOnArrival: 0 },
+  decorators: [
+    (Story) => (
+      <div>
+        <div className="h-[120vh]" />
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, canvasElement }) => {
+    // Below the window, nothing is open.
+    await expect(canvas.queryAllByRole('button', { expanded: true })).toHaveLength(0);
+    canvasElement.querySelector('section')!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'What kind of role are you looking for?' })).toHaveAttribute('aria-expanded', 'true'));
+    await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(1);
   },
 });
 

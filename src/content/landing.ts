@@ -269,6 +269,8 @@ export const LANDING: LandingPageProps = {
     title: 'Questions and Answers',
     // The GJ Copywriter Agent's pick, pasted as written (section 4e of its file; two alternates are there).
     intro: 'The questions I get asked most. Sadly, none of them are about my golf game.',
+    // The first answer opens by itself when the section arrives, to show that the rows open (Justin, Dec 3 2026).
+    openOnArrival: 0,
     items: [
       {
         question: 'What kind of role are you looking for?',

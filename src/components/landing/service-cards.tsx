@@ -2,6 +2,8 @@ import { useEffect, useRef, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import { onScrollFrames } from '@/lib/scroll-frames';
+
 import { PluckLine } from './pluck-line';
 import { BODY_LARGE, CONTAINER } from './tokens';
 
@@ -32,36 +34,39 @@ export type ServiceCardsProps = {
 /** The colour of a card, also given to line figures as the surface they sit on. */
 const CARD = '#121214';
 
+/** Where, up the window, a picture starts to be drawn (its top at this share of the window's height), and over how much travel. */
+const DRAW_FROM = 0.95;
+const DRAW_OVER = 0.5;
+
 /**
- * Draws a card's picture in: every line of it is traced from one end to the other, one line after
- * the next. Works on any picture made of drawn lines (an SVG with strokes); other pictures simply
- * arrive with their card. When it is done the picture is as it was given.
+ * Draws a card's picture as far as `done` (0: nothing of it, 1: all of it). Every line is traced
+ * from one end to the other, one line after the next, so going back from 1 to 0 takes the drawing
+ * apart again in reverse. Works on any picture made of drawn lines (an SVG with strokes). A line
+ * that is dashed by design, or a shape with no outline, cannot be traced: it fades instead. At 1
+ * the picture is left exactly as it was given.
  */
-function drawIn(card: Element) {
-  const art = card.querySelector('[data-art]');
-  if (!art || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+function drawTo(art: Element, done: number) {
   const shapes = art.querySelectorAll<SVGGeometryElement>(':is(path, line, polyline, polygon, circle, ellipse, rect)');
+  const count = shapes.length;
   shapes.forEach((shape, i) => {
-    let length = 0;
-    try {
-      length = shape.getTotalLength();
-    } catch {
-      // Not drawn (hidden, or without a shape yet): leave it.
-    }
-    if (!length || typeof shape.animate !== 'function') return;
-    const timing = { id: 'draw-in', duration: 1100, delay: 200 + Math.min(i * 22, 1100), easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'backwards' } as const;
-    // A line that is dashed by design cannot be traced without losing its dashes: it fades in at its turn instead.
-    if (shape.hasAttribute('stroke-dasharray') || getComputedStyle(shape).stroke === 'none') {
-      shape.animate([{ opacity: 0 }, { opacity: getComputedStyle(shape).opacity }], timing);
+    // Each line has its own stretch of the way: they start one after another and overlap.
+    const part = Math.min(1, Math.max(0, (done - (i / count) * 0.6) / 0.4));
+    if (shape.dataset.draw == null) shape.dataset.draw = shape.hasAttribute('stroke-dasharray') || getComputedStyle(shape).stroke === 'none' ? 'fade' : 'trace';
+    if (shape.dataset.draw === 'fade') {
+      shape.style.opacity = part >= 1 ? '' : String(part * (Number(shape.getAttribute('opacity')) || 1));
       return;
     }
-    shape.animate(
-      [
-        { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
-        { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
-      ],
-      timing,
-    );
+    if (part >= 1) {
+      shape.removeAttribute('pathLength');
+      shape.style.strokeDasharray = shape.style.strokeDashoffset = shape.style.visibility = '';
+      return;
+    }
+    // Counted as one unit long, so one rule traces every line whatever its size.
+    shape.setAttribute('pathLength', '1');
+    shape.style.strokeDasharray = '1';
+    shape.style.strokeDashoffset = String(1 - part);
+    // Not begun: hidden outright, so a round line end does not show as a dot.
+    shape.style.visibility = part <= 0 ? 'hidden' : '';
   });
 }
 
@@ -70,9 +75,10 @@ function drawIn(card: Element) {
  * a vertical line that rings like a guitar string when the pointer plucks it, and a statement in
  * large type; then cards two across, each with a centred heading, a sentence or two and a picture
  * in its lower part. The right-hand cards hang a little lower than the left-hand ones. Each card
- * fades up once as it comes into view and its picture draws itself in, line by line, that one time
- * only (a pointer on the card does not draw it again). A picture may go on moving afterwards; it is
- * paused while the sheet is off screen (`data-art-paused` on the section). Nothing changes
+ * fades up once as it comes into view. Its picture is drawn by the scroll, line by line, as the card
+ * comes up the window, and taken apart again in reverse when the page scrolls back (a pointer on the
+ * card draws nothing). A picture may also keep moving by itself; it is paused while the sheet is off
+ * screen (`data-art-paused` on the section). Nothing changes
  * size or place as the page scrolls, so the page moves exactly with the scroll.
  * One across where there is no room for two (it follows its own width, not the window's). Layout reference: the Services section of outcrowd.io (seen Dec 3 2026).
  * Their code, text and pictures are not used.
@@ -93,7 +99,6 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           (entry.target as HTMLElement).dataset.in = '';
-          drawIn(entry.target);
           observer.unobserve(entry.target);
         }
       },
@@ -101,6 +106,25 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
     );
     cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
+  }, [items.length]);
+
+  // The pictures are drawn by the scroll: each as far as its card has come up the window, so
+  // scrolling down draws them and scrolling back up takes them apart again.
+  useEffect(() => {
+    const el = list.current;
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const last = new WeakMap<Element, number>();
+    return onScrollFrames(() => {
+      const view = window.innerHeight;
+      for (const art of el.querySelectorAll('[data-art]')) {
+        const done = Math.min(1, Math.max(0, (view * DRAW_FROM - art.getBoundingClientRect().top) / (view * DRAW_OVER)));
+        // The picture itself can arrive later than its card: draw whenever it or the place changes.
+        const key = done + art.childElementCount / 1000;
+        if (last.get(art) === key) continue;
+        last.set(art, key);
+        drawTo(art, done);
+      }
+    });
   }, [items.length]);
 
   // Pictures that keep moving (a float, say) rest while the sheet is out of sight: they pause on

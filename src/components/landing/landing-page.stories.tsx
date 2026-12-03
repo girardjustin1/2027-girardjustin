@@ -30,6 +30,7 @@ export const Default = meta.story({
     await expect(ids).toEqual([
       'landing-title',
       'about-design',
+      'about-tools',
       'about-work',
       'about-why',
       'about-logos',
@@ -71,6 +72,9 @@ export const ReportsTheSectionInView = meta.story({
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('faq'), { timeout: 4000 });
     landingSectionElement('work', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('work'), { timeout: 4000 });
+    // The dock of tools has an address of its own, inside "What I do".
+    landingSectionElement('tools', canvasElement)!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('tools'), { timeout: 4000 });
     // "What I do" comes first, straight after the header.
     landingSectionElement('what-i-do', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('what-i-do'), { timeout: 4000 });
@@ -84,7 +88,7 @@ export const WithParkedSections = meta.story({
   args: { steps: LANDING_STEPS, quotes: LANDING_QUOTES },
   play: async ({ canvasElement }) => {
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
-    await expect(ids).toEqual(['landing-title', 'about-design', 'about-work', 'about-process', 'about-why', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
+    await expect(ids).toEqual(['landing-title', 'about-design', 'about-tools', 'about-work', 'about-process', 'about-why', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
   },
 });
 

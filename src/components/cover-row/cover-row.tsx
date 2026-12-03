@@ -25,6 +25,11 @@ export type CoverRowProps = {
   hiddenId?: string | null;
   /** Hold every card at rest and ignore the pointer, e.g. while the Showcase lies over the page. */
   still?: boolean;
+  /**
+   * A card (by its place, from 0) to show grown, as if hovered, the first time the row scrolls into
+   * view: it shows that the cards answer the pointer. It stays so until a pointer comes onto the row.
+   */
+  grownOnArrival?: number;
   className?: string;
 };
 
@@ -44,11 +49,12 @@ const EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
  * hovered and the cursor follower's arrow at one size, and a click there opens that card.
  * The same cards as the Showcase covers. Layout reference: a card row on klarna.com/us (Dec 3 2026).
  */
-export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, className }: CoverRowProps) {
+export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, grownOnArrival, className }: CoverRowProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [width, setWidth] = useState(0);
   const [reduced, setReduced] = useState(false);
   const hover = useHoverIntent();
+  const setHover = hover.set;
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -68,13 +74,29 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
     return () => query.removeEventListener('change', read);
   }, []);
 
+  // The first time the row is well in view, one card is shown grown (once, and not after a pointer has been on the row).
+  const met = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || grownOnArrival == null || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        if (!met.current) setHover(grownOnArrival);
+      },
+      { threshold: 0.45 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [grownOnArrival, setHover]);
+
   const across = width >= 900 ? perRow : width >= 600 ? Math.min(perRow, 3) : 2;
   const gap = Math.round(Math.min(28, Math.max(10, width * 0.016)));
   const card = (width - gap * (across - 1)) / across;
   const grows = !reduced && width >= 600;
   const grown = grows && !still ? hover.hovered : null;
   // Held still, the row lets go of whichever card it had.
-  const setHover = hover.set;
   useEffect(() => {
     if (still) setHover(null);
   }, [still, setHover]);
@@ -103,6 +125,7 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, cl
       className={cn('m-0 flex list-none flex-wrap justify-center p-0', !still && 'cursor-pointer', className)}
       style={{ gap, visibility: width ? undefined : 'hidden' }}
       onPointerMove={(e) => {
+        if (e.pointerType !== 'touch') met.current = true;
         const at = still ? null : nearest(e.clientX, e.clientY);
         if (at) hover.over(at.index, e);
       }}

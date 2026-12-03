@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
 import { AboutSection } from '@/components/about/about-section';
@@ -46,28 +49,36 @@ const inShowcase = (route: string) => {
 };
 const onLanding = (route: string) => !inShowcase(route) && !route.startsWith('/work/') && !['/about', '/resume', '/first-build'].includes(route);
 
-/**
- * Set just before the address is changed to follow the page (the visitor scrolled into another
- * section): that change must not, in turn, scroll the page.
- */
-const following = { next: false };
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
 /** The landing page's own address the last time it was in the address bar: where closing the showcase returns to. */
 const landingAt = { route: HOME_ROUTE };
+/** The landing page's smooth scroller (GSAP ScrollSmoother), while that page is up and motion is wanted. */
+const smooth = { current: null as ScrollSmoother | null };
 
+/** Scrolls the page to an element's top, or to the very top: through the smooth scroller when there is one. */
+function scrollPageTo(target: HTMLElement | null, glide: boolean) {
+  if (smooth.current) smooth.current.scrollTo(target ?? 0, glide, 'top top');
+  else if (target) target.scrollIntoView({ block: 'start', behavior: glide ? 'smooth' : 'auto' });
+  else window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'auto' });
+}
+
+/**
+ * Where the visitor is. `nav` counts the moves that came through the address bar, so the same
+ * address reached again still counts as a move (the address may have followed the scroll since).
+ */
 function useRoute() {
   const read = () => window.location.hash.replace(/^#/, '') || '/';
-  const [at, setAt] = useState(() => ({ route: read(), followed: false }));
+  const [at, setAt] = useState(() => ({ route: read(), nav: 0 }));
   useEffect(() => {
     let last = read();
     const on = () => {
       const next = read();
-      const followed = following.next;
-      following.next = false;
       // The showcase lies over the landing page, so moving between the two, or inside either, must not
       // jump the page: the landing page scrolls itself where it needs to.
       const stays = (onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next));
       last = next;
-      setAt({ route: next, followed });
+      setAt((was) => ({ route: next, nav: was.nav + 1 }));
       if (!stays) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
@@ -76,18 +87,48 @@ function useRoute() {
   return at;
 }
 
-/** Puts the section the visitor has scrolled into in the address bar, without a history entry and without moving the page. */
+/**
+ * Puts the section the visitor has scrolled into in the address bar: no history entry, no event and
+ * nothing drawn again. The page is not told, so scrolling across a section's edge costs nothing.
+ */
 function followSection(section: LandingSection | null) {
-  const hash = `#${section ? `/${section}` : HOME_ROUTE}`;
-  if (hash === (window.location.hash || `#${HOME_ROUTE}`)) return;
+  const route = section ? `/${section}` : HOME_ROUTE;
+  if (`#${route}` === (window.location.hash || `#${HOME_ROUTE}`)) return;
   try {
-    window.history.replaceState(null, '', hash);
+    window.history.replaceState(null, '', `#${route}`);
   } catch {
     // Safari refuses more than 100 history changes in 30 seconds; the address catches up on the next section.
     return;
   }
-  following.next = true;
-  window.dispatchEvent(new HashChangeEvent('hashchange'));
+  landingAt.route = route;
+}
+
+/**
+ * Smooths the page's scrolling with GSAP's ScrollSmoother: the page glides to where the wheel has
+ * sent it instead of stepping there. `held` stops it where it is (while the showcase lies over the
+ * page). Without it under reduced motion, and touch screens keep their own scrolling. Anything
+ * fixed to the window (the showcase, the cursor) must stay outside this.
+ */
+function SmoothPage({ held, children }: { held: boolean; children: ReactNode }) {
+  const wrapper = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!wrapper.current || !content.current || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const smoother = ScrollSmoother.create({ wrapper: wrapper.current, content: content.current, smooth: 0.9, smoothTouch: false, effects: false });
+    smooth.current = smoother;
+    return () => {
+      smoother.kill();
+      smooth.current = null;
+    };
+  }, []);
+  useLayoutEffect(() => {
+    smooth.current?.paused(held);
+  }, [held]);
+  return (
+    <div ref={wrapper}>
+      <div ref={content}>{children}</div>
+    </div>
+  );
 }
 
 const toggleTheme = () => document.documentElement.classList.toggle('dark');
@@ -228,23 +269,26 @@ function ShowcaseOverLanding({ route, animateIn, onClosed }: { route: string; an
 
 /**
  * The landing page. At a section's address (`#/work`, `#/faq`, …) it shows that section: at once on
- * arrival, with a glide when already here; `followed` marks an address that only followed the
- * visitor's own scrolling, which moves nothing. While the showcase is over it (`covered`) it holds
+ * arrival, with a glide when already here (`nav` counts those moves; the address also follows the
+ * visitor's own scrolling, which is not a move). While the showcase is over it (`covered`) it holds
  * still, so the card a project folds back onto does not move; `hiddenId` is that card, not drawn
  * while the showcase stands in for it.
  */
-function Landing({ route, followed, covered, hiddenId }: { route: string; followed: boolean; covered: boolean; hiddenId: string | null }) {
+function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number; covered: boolean; hiddenId: string | null }) {
   const arrived = useRef(false);
   useLayoutEffect(() => {
     const first = !arrived.current;
     arrived.current = true;
-    if ((covered || followed) && !first) return;
+    if (covered && !first) return;
     const slug = route.slice(1);
     if (!isLandingSection(slug)) {
-      if (!first) window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (!first) scrollPageTo(null, true);
       return;
     }
-    const go = (behavior: ScrollBehavior) => landingSectionElement(slug)?.scrollIntoView({ block: 'start', behavior });
+    const go = (behavior: ScrollBehavior) => {
+      const section = landingSectionElement(slug);
+      if (section) scrollPageTo(section, behavior === 'smooth');
+    };
     go(first ? 'auto' : 'smooth');
     if (!first) return;
     // On arrival the header is still settling (its headline is sized once the font is in), which moves
@@ -263,7 +307,7 @@ function Landing({ route, followed, covered, hiddenId }: { route: string; follow
     };
     // Only a change of address moves the page; being covered or uncovered does not.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [route]);
+  }, [route, nav]);
   // Fetch the small pictures of every project while the page is idle, so a project opens with them ready.
   useEffect(() => {
     const load = () => {
@@ -272,13 +316,14 @@ function Landing({ route, followed, covered, hiddenId }: { route: string; follow
     const id = window.setTimeout(load, 1200);
     return () => window.clearTimeout(id);
   }, []);
-  const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered }), [hiddenId, covered]);
+  // The first card is shown grown when the row arrives, to show that the cards answer the pointer (Justin, Dec 3 2026).
+  const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered, grownOnArrival: 0 }), [hiddenId, covered]);
   // The address follows the page as it scrolls, except while the showcase holds it still.
   return <LandingPage {...LANDING} work={work} onSection={covered ? null : followSection} />;
 }
 
 function Pages() {
-  const { route, followed } = useRoute();
+  const { route, nav } = useRoute();
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
   const [showcaseUp, setShowcaseUp] = useState(inside);
@@ -309,7 +354,9 @@ function Pages() {
   // is open. `#/work` is its work section; `#/showcase` on its own and `#/home-draft` lead here too.
   return (
     <>
-      <Landing route={landingRoute} followed={followed} covered={showcaseUp} hiddenId={showcaseUp ? flightId : null} />
+      <SmoothPage held={showcaseUp}>
+        <Landing route={landingRoute} nav={nav} covered={showcaseUp} hiddenId={showcaseUp ? flightId : null} />
+      </SmoothPage>
       {showcaseUp ? (
         <ShowcaseOverLanding
           route={route}

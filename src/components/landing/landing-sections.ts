@@ -6,6 +6,8 @@ import { useEffect, useRef } from 'react';
  */
 export const LANDING_SECTIONS = [
   { slug: 'what-i-do', titleId: 'about-design' },
+  // The dock of tools at the foot of "What I do": a section inside that one.
+  { slug: 'tools', titleId: 'about-tools' },
   { slug: 'work', titleId: 'about-work' },
   { slug: 'process', titleId: 'about-process' },
   { slug: 'why', titleId: 'about-why' },

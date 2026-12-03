@@ -1,4 +1,4 @@
-import { useRef, type ComponentType } from 'react';
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
 import { AppDock } from '@/components/app-dock/app-dock';
@@ -26,6 +26,8 @@ export type LandingPageProps = {
     items: CoverRowItem[];
     hiddenId?: string | null;
     still?: boolean;
+    /** A card to show grown the first time the row comes into view (see CoverRow). */
+    grownOnArrival?: number;
     more?: { label: string; links: { label: string; href: string }[] };
   };
   /**
@@ -49,7 +51,7 @@ export type LandingPageProps = {
   why: { label: string; text: string; cards: WhyCard[] };
   /** Client quotes. Leave out to hide the section. */
   quotes?: { title: string; quotes: Quote[]; placeholder?: boolean };
-  faq?: { title: string; intro?: string; items: Faq[] };
+  faq?: { title: string; intro?: string; items: Faq[]; openOnArrival?: number };
   booking: Omit<BookingFooterProps, 'titleId' | 'className'>;
   /**
    * Called as the page scrolls, each time another section comes into view (`null`: the header, above
@@ -60,6 +62,42 @@ export type LandingPageProps = {
 };
 
 /**
+ * The tools Justin works in, as the dock on his own Mac, closing the "What I do" sheet: as large as
+ * the width allows, an icon swells to well over twice its size under the pointer and shows its
+ * name, and a swell runs along the dock as the page scrolls past. It is a section of its own, so it
+ * has an address (`tools`).
+ */
+function ToolsDock({ title }: { title: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => setWidth(el.clientWidth);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  // Ten icons and the swell beside the largest have to fit: the icon's size comes from the width.
+  const base = Math.round(Math.min(112, Math.max(26, width / 13.4)));
+  const swollen = Math.round(base * 2.4);
+  return (
+    <section aria-labelledby="about-tools" className="mt-[clamp(64px,9vw,144px)] text-center">
+      <h3 id="about-tools" className={cn(LABEL, 'text-foreground/60')}>
+        {title}
+      </h3>
+      {/* The room above the dock is for an icon at its largest and its name. */}
+      <div ref={box} role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2" style={{ height: swollen + Math.max(56, base * 0.9) }}>
+        {width > 0 && (
+          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 4} running={false} linkOut scrollWave labelSize={Math.round(Math.max(12, base * 0.2))} />
+        )}
+      </div>
+    </section>
+  );
+}
+
+/**
  * The landing page, in this order: a header with a headline as wide as the page; "What I do" as a
  * dark sheet of cards; project cards ("Selected work"); reasons to work with Justin; logos in cards
  * that grow into a grid; and a dark close with questions and answers and a booking calendar. Two
@@ -68,8 +106,8 @@ export type LandingPageProps = {
  * Layout references Justin picked on Dec 3 2026: klarna.com/us (project cards), cuberto.com (step
  * cards, reasons, quotes, FAQ, dark close), outcrowd.io (logos, "What I do", the foot) and a
  * designer's portfolio header. Nothing of theirs is used.
- * Each section has a name for an address (`LANDING_SECTIONS`: what-i-do, work, process, why, clients,
- * quotes, faq, contact): `landingSectionElement` finds one to scroll to, `onSection` reports the one in view.
+ * Each section has a name for an address (`LANDING_SECTIONS`: what-i-do, tools, work, process, why,
+ * clients, quotes, faq, contact): `landingSectionElement` finds one to scroll to, `onSection` reports the one in view.
  */
 export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
   const root = useRef<HTMLDivElement>(null);
@@ -94,29 +132,18 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
             return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
           }}
         >
-          {design.tools && (
-            // The tools he works in, as the dock on his own Mac: an icon grows under the pointer and shows its name.
-            <div className="mt-[clamp(64px,9vw,144px)] text-center">
-              <h3 id="about-tools" className={cn(LABEL, 'text-foreground/60')}>
-                {design.tools.title}
-              </h3>
-              {/* Large, and it swells a great deal under the pointer: the room above it is for the icon at its largest and its name. */}
-              <div role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2 h-[264px] max-w-[1180px] max-lg:[zoom:0.7] max-sm:[zoom:0.38]">
-                <AppDock theme="dark" position="bottom" baseItemSize={76} magnification={176} distance={300} running={false} linkOut />
-              </div>
-            </div>
-          )}
+          {design.tools && <ToolsDock title={design.tools.title} />}
         </ServiceCards>
 
         <section aria-labelledby="about-work" className={SECTION}>
           <div className={CONTAINER}>
-            <div className="border-t border-foreground pt-[clamp(24px,3vw,48px)]">
+            <div className="border-t border-foreground pt-[clamp(24px,3vw,48px)] text-center">
               <h2 id="about-work" className={H2}>
                 {work.title}
               </h2>
-              {work.text && <p className={cn(BODY_LARGE, 'mt-5 max-w-[46ch] text-muted-foreground')}>{work.text}</p>}
+              {work.text && <p className={cn(BODY_LARGE, 'mx-auto mt-5 max-w-[46ch] text-balance text-muted-foreground')}>{work.text}</p>}
             </div>
-            <CoverRow label={work.title} items={work.items} hiddenId={work.hiddenId} still={work.still} className="mt-[clamp(32px,5vw,72px)]" />
+            <CoverRow label={work.title} items={work.items} hiddenId={work.hiddenId} still={work.still} grownOnArrival={work.grownOnArrival} className="mt-[clamp(32px,5vw,72px)]" />
             {work.more && work.more.links.length > 0 && (
               <div className="mt-[clamp(28px,3.5vw,48px)] flex flex-wrap items-center gap-x-6 gap-y-4">
                 <h3 className={LABEL}>{work.more.label}</h3>
@@ -156,7 +183,7 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
 
       {/* The dark close: its top corners are round, so the light page reads as a sheet lying over it. */}
       <div className="dark rounded-t-[clamp(32px,5vw,72px)] bg-background text-foreground">
-        {faq && faq.items.length > 0 && <FaqList title={faq.title} titleId="about-faq" intro={faq.intro} items={faq.items} />}
+        {faq && faq.items.length > 0 && <FaqList title={faq.title} titleId="about-faq" intro={faq.intro} items={faq.items} openOnArrival={faq.openOnArrival} />}
         <BookingFooter {...booking} titleId="about-booking" />
       </div>
     </div>

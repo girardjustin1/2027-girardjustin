@@ -43,6 +43,13 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, mark, e
     return () => observer.disconnect();
   }, [near]);
 
+  // A frame swallows the wheel, so a page scrolling past would stop dead on the calendar. It takes
+  // the pointer only once the pointer has really moved over it, and gives it back when the pointer
+  // leaves. A pointer that is merely carried over it by the scroll does not count. Touch screens
+  // have no such pointer: there it is always live.
+  const [live, setLive] = useState(() => typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches);
+  const seen = useRef<{ x: number; y: number } | null>(null);
+
   const page = `https://cal.com/${calLink}`;
   return (
     <footer className={className}>
@@ -51,8 +58,31 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, mark, e
           {title}
         </h2>
         {text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] max-w-[44ch] text-foreground/75')}>{text}</p>}
-        <div ref={frame} className="mx-auto mt-[clamp(32px,4vw,64px)] h-[clamp(560px,70svh,760px)] max-w-[1100px] overflow-hidden rounded-[clamp(20px,2.4vw,36px)] bg-foreground/5">
-          {near ? <iframe src={`${page}?embed=true&theme=dark&layout=month_view`} title={calTitle} loading="lazy" className="size-full border-0" /> : null}
+        <div
+          ref={frame}
+          onPointerMove={(e) => {
+            if (e.pointerType === 'touch') return setLive(true);
+            const was = seen.current;
+            if (was && (was.x !== e.clientX || was.y !== e.clientY)) setLive(true);
+            seen.current = { x: e.clientX, y: e.clientY };
+          }}
+          onPointerLeave={() => (seen.current = null)}
+          className="mx-auto mt-[clamp(32px,4vw,64px)] h-[clamp(560px,70svh,760px)] max-w-[1100px] overflow-hidden rounded-[clamp(20px,2.4vw,36px)] bg-foreground/5"
+        >
+          {near ? (
+            <iframe
+              src={`${page}?embed=true&theme=dark&layout=month_view`}
+              title={calTitle}
+              loading="lazy"
+              data-live={live ? '' : undefined}
+              onPointerLeave={() => {
+                seen.current = null;
+                if (!window.matchMedia('(hover: none)').matches) setLive(false);
+              }}
+              className="size-full border-0"
+              style={{ pointerEvents: live ? 'auto' : 'none' }}
+            />
+          ) : null}
         </div>
         {mark && (
           <div aria-hidden="true" data-footer-mark="" className="mx-auto mt-[clamp(56px,8vw,128px)] size-[clamp(72px,8.5vw,132px)]">

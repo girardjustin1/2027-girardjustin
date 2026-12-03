@@ -69,6 +69,31 @@ export const Default = meta.story({
   },
 });
 
+/**
+ * The calendar's frame would swallow the wheel and stop a page that is scrolling past, so it takes
+ * the pointer only once the pointer has really moved over it, and gives it back when the pointer leaves.
+ */
+export const CalendarLetsThePageScroll = meta.story({
+  play: async ({ canvas }) => {
+    const frame = await canvas.findByTitle('Booking calendar for a call with Justin Girard');
+    const box = frame.parentElement!;
+    const at = box.getBoundingClientRect();
+    const move = (dx: number) => box.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', clientX: at.left + 200 + dx, clientY: at.top + 200 }));
+    // Untouched, the pointer passes through it to the page.
+    await expect(getComputedStyle(frame).pointerEvents).toBe('none');
+    // A pointer that turns up over it without moving (the page scrolled under it) changes nothing.
+    move(0);
+    move(0);
+    await expect(getComputedStyle(frame).pointerEvents).toBe('none');
+    // Moved over it: the calendar can be used.
+    move(12);
+    await waitFor(() => expect(getComputedStyle(frame).pointerEvents).toBe('auto'));
+    // And it lets go when the pointer leaves it.
+    frame.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, pointerType: 'mouse' }));
+    await waitFor(() => expect(getComputedStyle(frame).pointerEvents).toBe('none'));
+  },
+});
+
 /** Without an email or profiles, the calendar ends the page. */
 export const CalendarOnly = meta.story({
   args: { mark: undefined, email: undefined, socials: undefined },

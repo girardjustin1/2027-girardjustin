@@ -90,6 +90,36 @@ export const GapsBelongToTheNearestCard = meta.story({
   },
 });
 
+/**
+ * With `grownOnArrival`, that card is shown grown the first time the row comes into view, to show
+ * that the cards answer the pointer; a pointer on the row then takes over.
+ */
+export const GrownOnArrival = meta.story({
+  args: { grownOnArrival: 0 },
+  decorators: [
+    (Story) => (
+      <div>
+        <div className="h-[120vh]" />
+        <Story />
+        <div className="h-[40vh]" />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const list = canvas.getByRole('list', { name: 'Selected work' });
+    const cards = canvas.getAllByRole('link');
+    await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
+    const before = cards.map((card) => card.getBoundingClientRect().width);
+    list.scrollIntoView({ block: 'center' });
+    await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(before[0] * 2), { timeout: 4000 });
+    await expect(cards[1].getBoundingClientRect().width).toBeLessThan(before[1] * 0.9);
+    // A pointer on another card takes over.
+    const box = cards[2].getBoundingClientRect();
+    await userEvent.pointer({ target: cards[2], coords: { clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 } });
+    await waitFor(() => expect(cards[2].getBoundingClientRect().width).toBeGreaterThan(before[2] * 1.4), { timeout: 4000 });
+  },
+});
+
 /** Four projects fill one row exactly. */
 export const FourProjects = meta.story({
   args: { items: ITEMS.slice(0, 4) },
