@@ -32,6 +32,11 @@ export type CoverRowProps = {
    * view: it shows that the cards answer the pointer. It stays so until a pointer comes onto the row.
    */
   grownOnArrival?: number;
+  /**
+   * The window width, in px, from which the cards answer the pointer by growing. In a narrower
+   * window they are a fixed grid, every card showing its name. Default 993.
+   */
+  growFrom?: number;
   className?: string;
 };
 
@@ -46,22 +51,27 @@ const EASE = 'cubic-bezier(0.5, 0, 0.15, 1)';
  * Tall round cards in rows, each a link: seven cards sit as four and three, the short row centred
  * under the full one. The card under the
  * pointer (or reached with the keyboard) grows wide and shows more of its picture while the others
- * in its row narrow, so the row keeps its length; its name sits on a pill at the foot.
+ * in its row narrow, so the row keeps its length; its name sits on a pill at the foot. That is for
+ * a window from `growFrom` wide (993px): in a narrower one the cards are a fixed grid, three across
+ * or two, nothing grows, and every card shows its name.
  * The gaps between the cards belong to the nearest card: the pointer crossing one keeps that card
  * hovered and the cursor follower's arrow at one size, and a click there opens that card.
  * The same cards as the Showcase covers. Layout reference: a card row on klarna.com/us (Dec 3 2026).
  */
-export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, grownOnArrival, className }: CoverRowProps) {
+export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, grownOnArrival, growFrom = 993, className }: CoverRowProps) {
   const ref = useRef<HTMLUListElement>(null);
   const [width, setWidth] = useState(0);
   const [reduced, setReduced] = useState(false);
+  /** The window is wide enough for the cards to grow under the pointer. */
+  const [roomy, setRoomy] = useState(true);
   const hover = useHoverIntent();
   const setHover = hover.set;
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const fit = () => setWidth(el.clientWidth);
+    // The true width, a hair short: a rounded-up width would make a full row a fraction too long, and it would wrap.
+    const fit = () => setWidth(Math.max(0, Math.floor(el.getBoundingClientRect().width * 10) / 10 - 0.2));
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(el);
@@ -75,6 +85,14 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
     query.addEventListener('change', read);
     return () => query.removeEventListener('change', read);
   }, []);
+
+  useEffect(() => {
+    const query = window.matchMedia(`(min-width: ${growFrom}px)`);
+    const read = () => setRoomy(query.matches);
+    read();
+    query.addEventListener('change', read);
+    return () => query.removeEventListener('change', read);
+  }, [growFrom]);
 
   // Other cards (a filter picked above the row): whichever card was grown is let go.
   const ids = items.map((item) => item.id).join(' ');
@@ -105,7 +123,7 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
   const across = width >= 900 ? perRow : width >= 600 ? Math.min(perRow, 3) : 2;
   const gap = Math.round(Math.min(28, Math.max(10, width * 0.016)));
   const card = (width - gap * (across - 1)) / across;
-  const grows = !reduced && width >= 600;
+  const grows = !reduced && roomy && width >= 600;
   const grown = grows && !still ? hover.hovered : null;
   // Held still, the row lets go of whichever card it had.
   useEffect(() => {
@@ -133,6 +151,7 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
       ref={ref}
       aria-label={label}
       data-cursor={still ? undefined : 'arrow'}
+      data-layout={roomy ? 'grow' : 'grid'}
       className={cn('m-0 flex list-none flex-wrap justify-center p-0', !still && 'cursor-pointer', className)}
       style={{ gap, visibility: width ? undefined : 'hidden' }}
       onPointerMove={(e) => {
@@ -187,7 +206,8 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
                 className={cn(
                   'pointer-events-none absolute inset-x-0 bottom-[7%] flex translate-y-1.5 justify-center px-3 opacity-0 transition-[opacity,transform] duration-300 ease-out',
                   'group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:opacity-100',
-                  grows ? grown === i && 'translate-y-0 opacity-100' : 'group-hover:translate-y-0 group-hover:opacity-100',
+                  // In a narrow window the cards are a fixed grid and every name shows.
+                  !roomy ? 'translate-y-0 opacity-100' : grows ? grown === i && 'translate-y-0 opacity-100' : 'group-hover:translate-y-0 group-hover:opacity-100',
                 )}
               >
                 <span

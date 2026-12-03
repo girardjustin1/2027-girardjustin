@@ -141,6 +141,32 @@ export const KeyboardFocus = meta.story({
   },
 });
 
+/**
+ * In a window narrower than `growFrom` (993px on the site) the cards are a fixed grid: nothing grows
+ * under the pointer, and every card shows its name. (Here `growFrom` is set high, to show it at any width.)
+ */
+export const FixedGridWithNames = meta.story({
+  args: { growFrom: 100000 },
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const list = canvasElement.querySelector<HTMLElement>('ul')!;
+    await expect(list).toHaveAttribute('data-layout', 'grid');
+    const cards = canvas.getAllByRole('link');
+    await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
+    // Every card shows its name.
+    for (const card of cards) {
+      const pill = card.querySelector<HTMLElement>('span')!;
+      await waitFor(() => expect(getComputedStyle(pill).opacity).toBe('1'));
+      await expect(pill.textContent!.length).toBeGreaterThan(2);
+    }
+    // A pointer on a card changes no widths.
+    const before = cards.map((card) => Math.round(card.getBoundingClientRect().width));
+    await userEvent.hover(cards[1]);
+    await new Promise((done) => setTimeout(done, 900));
+    await expect(cards.map((card) => Math.round(card.getBoundingClientRect().width))).toEqual(before);
+    await expect(new Set(before).size).toBe(1);
+  },
+});
+
 /** Three per row, for a narrower column. */
 export const ThreePerRow = meta.story({ args: { perRow: 3 } });
 
