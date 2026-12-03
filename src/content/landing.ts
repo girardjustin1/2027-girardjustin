@@ -52,68 +52,34 @@ const STEP_FIGURES = [
   HAIRLINE_OPTIONS['process-5-handoff'][0],
 ];
 
-export const LANDING: LandingPageProps = {
-  header: {
-    name: 'Justin Girard',
-    links: [
-      { label: 'Work', href: '#/work' },
-      { label: 'About', href: '#/showcase/about' },
-      { label: 'Resume', href: '#/showcase/resume' },
-    ],
-    meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
-    headline: 'Product Designer',
-    // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
-    reveal: 'cipher',
-    // The headline's full stop: the avatar Justin made with bot-avatars (MIT), with his settings as
-    // given on Dec 3 2026. Only the size differs: it follows the headline (his was 114px) so it fits
-    // at any window width.
-    stop: createElement(BotAvatar, {
-      type: 'circle',
-      state: 'working',
-      size: '100%',
-      color: '#000000',
-      brightness: 0.5,
-      saturation: 0.5,
-      shading: 'crisp',
-      shadow: 0,
-      highlight: 0,
-      light: 0,
-      rim: 0,
-      depth: 0.2,
-      jumpEvery: 0,
-    }),
-    stopSize: 0.3,
-    // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
-    stopDrop: 0.05,
-    photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
-    caption: 'Justin Girard, product designer',
-    statement: {
-      title: 'Design systems, built as working code.',
-      text: 'I love making things. At work that means design systems and prototypes in code. At home it means apps for whatever comes to mind, often about golf.',
-    },
-    actions: [
-      { label: 'See the work', href: '#/work' },
-      { label: 'View resume', href: '#/showcase/resume' },
-    ],
-  },
+/**
+ * "How I work": the five step cards. Off the landing page since Dec 3 2026 (Justin: "store the design
+ * work on storybook for the time being"); shown in Storybook under Landing Page / Step Cards.
+ */
+export const LANDING_STEPS = {
+  title: HOME_DRAFT.process.title,
+  items: HOME_DRAFT.process.steps.map((step, i) => ({ title: step.title, text: step.text, figure: STEP_FIGURES[i] })),
+};
 
-  work: HOME_DRAFT.work!,
+/**
+ * "What clients say": the pile of quote cards. Off the landing page since Dec 3 2026 (Justin removed
+ * the section); shown in Storybook under Landing Page / Quote Pile. The quotes are PLACEHOLDERS:
+ * Justin has real ones to send, and none may be written for him.
+ */
+export const LANDING_QUOTES = {
+  title: 'What clients say',
+  placeholder: true,
+  quotes: Array.from({ length: 5 }, () => ({ quote: 'A client quote goes here.' })),
+};
 
-  steps: {
-    title: HOME_DRAFT.process.title,
-    items: HOME_DRAFT.process.steps.map((step, i) => ({ title: step.title, text: step.text, figure: STEP_FIGURES[i] })),
-  },
-
-  logos: {
-    title: "Teams I've designed for",
-    logos: LOGO_IDS.map((id) => LOGOS.find((logo) => logo.id === id)!),
-  },
-
-  // The GJ Copywriter Agent's expanded list (section 4b of its file), pasted as written. Item 7 has no
-  // project on the site yet, so it carries no link. SEO is left out: the master profile has no SEO work.
-  design: {
-    title: 'What I do',
-    items: [
+/**
+ * "What I do" as the GJ Copywriter Agent's ten items (section 4b of its file), pasted as written.
+ * The landing page now groups them into six cards; the ten stay here for the Offering List draft.
+ * Item 7 has no project on the site yet, so it carries no link.
+ */
+export const WHAT_I_DO_TEN = {
+  title: 'What I do',
+  items: [
       {
         title: 'Product design',
         text: 'End-to-end user experience: user flows, information architecture, wireframes and visual design.',
@@ -163,6 +129,111 @@ export const LANDING: LandingPageProps = {
         text: 'Ad creative, email templates, marketing materials and an educational YouTube series.',
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
       },
+  ],
+};
+
+/** The avatar Justin made with bot-avatars (MIT), with his settings as given on Dec 3 2026. It fills the box it is put in. */
+const AVATAR = {
+  type: 'circle',
+  state: 'working',
+  size: '100%',
+  color: '#000000',
+  brightness: 0.5,
+  saturation: 0.5,
+  shading: 'crisp',
+  shadow: 0,
+  highlight: 0,
+  light: 0,
+  rim: 0,
+  depth: 0.2,
+  jumpEvery: 0,
+} as const;
+
+export const LANDING: LandingPageProps = {
+  header: {
+    name: 'Justin Girard',
+    links: [
+      { label: 'Work', href: '#/work' },
+      { label: 'About', href: '#/showcase/about' },
+      { label: 'Resume', href: '#/showcase/resume' },
+    ],
+    meta: ['Portfolio', 'Justin Girard', 'Boston area', 'Open to full-time remote roles'],
+    headline: 'Product Designer',
+    // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
+    reveal: 'cipher',
+    // The headline's full stop: the avatar Justin made with bot-avatars (MIT), with his settings as
+    // given on Dec 3 2026. Only the size differs: it follows the headline (his was 114px) so it fits
+    // at any window width.
+    stop: createElement(BotAvatar, AVATAR),
+    stopSize: 0.3,
+    // The avatar leaves a little room under itself to land in: this stands its landed body on the baseline.
+    stopDrop: 0.05,
+    photo: JUSTIN_ABOUT_PHOTO_BW && { src: JUSTIN_ABOUT_PHOTO_BW.src, alt: JUSTIN_ABOUT_PHOTO_BW.alt, position: JUSTIN_ABOUT_PHOTO_BW.focus },
+    caption: 'Justin Girard, product designer',
+    statement: {
+      title: 'Design systems, built as working code.',
+      text: 'I love making things. At work that means design systems and prototypes in code. At home it means apps for whatever comes to mind, often about golf.',
+    },
+    actions: [
+      { label: 'See the work', href: '#/work' },
+      { label: 'View resume', href: '#/showcase/resume' },
+    ],
+  },
+
+  work: HOME_DRAFT.work!,
+
+  logos: {
+    title: "Teams I've designed for",
+    logos: LOGO_IDS.map((id) => LOGOS.find((logo) => logo.id === id)!),
+  },
+
+  // "What I do" as a head and six cards (Justin, Dec 3 2026: "6 general categories that what i do
+  // encapsulates"). The GJ Copywriter Agent's copy, pasted as written from section 4c of its file
+  // (Profile and Team/portfolio-home-copy-2026-12-03.md). The pill is Justin's own phrase. The
+  // pictures are stand-ins (the site's own line figures) until illustrations are chosen.
+  design: {
+    title: 'What I do',
+    intro: "I'm a product designer first. Around that I do the rest of the design work a product needs, from the brand to the code.",
+    label: 'Full stack designer',
+    statement:
+      'For a startup I redesigned the app and made the brand identity, the marketing website and the pitch decks that went with it. These days I also build the design system and the prototypes as working code, with AI assistance.',
+    items: [
+      {
+        title: 'Product design',
+        text: 'End-to-end user experience: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases, from concept to launch.',
+        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+        figure: 'loupe',
+      },
+      {
+        title: 'Design systems',
+        text: 'I build these as working code in Storybook: tokens, components, full screens. What gets designed and what gets built start from the same components.',
+        link: { label: 'See TenFore Golf', href: '#/work/tenfore-golf' },
+        figure: 'exploded',
+      },
+      {
+        title: 'Prototypes and apps',
+        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI assistance.',
+        link: { label: 'See EventPipe', href: '#/work/eventpipe' },
+        figure: 'laptop',
+      },
+      {
+        title: 'Web and mobile',
+        text: 'Booking flows, point of sale, a pet insurance marketplace and a publisher ad platform. On mobile, iOS and Android apps, from a first release to the component library behind one.',
+        link: { label: 'See One Bite', href: '#/showcase/one-bite' },
+        figure: 'phone',
+      },
+      {
+        title: 'Branding',
+        text: 'Brand identities, style guides and rebrands, for startups and for enterprise and agency clients. Pitch decks too, and slide templates that export to editable Google Slides.',
+        link: { label: 'See TowerIQ', href: '#/showcase/toweriq' },
+        figure: 'format',
+      },
+      {
+        title: 'Websites and marketing',
+        text: 'Marketing websites and e-commerce sites, plus article templates and embeds for Webflow. For marketing teams I make ad creative, email templates and marketing materials.',
+        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
+        figure: 'hub',
+      },
     ],
   },
 
@@ -176,12 +247,6 @@ export const LANDING: LandingPageProps = {
       { kind: 'statement', text: 'I build design systems in React and Vue', icon: Code },
       { kind: 'statement', text: 'I prototype in code, with AI assistance', icon: Sparkles },
     ],
-  },
-
-  quotes: {
-    title: 'What clients say',
-    placeholder: true,
-    quotes: Array.from({ length: 5 }, () => ({ quote: 'A client quote goes here.' })),
   },
 
   faq: {
@@ -236,6 +301,9 @@ export const LANDING: LandingPageProps = {
     // The booking page embedded on girardjustin.com.
     calLink: 'girardjustin/30min',
     calTitle: 'Booking calendar for a call with Justin Girard',
+    // The same avatar as the headline's, turned white for the dark ground (the whole drawing is
+    // inverted, so its eyes turn dark), with the same motion.
+    mark: createElement('div', { className: 'size-full invert' }, createElement(BotAvatar, AVATAR)),
     // Justin's public contact address and profiles, as he gave them on Dec 3 2026 for this spot.
     email: 'hello@girardjustin.com',
     socials: [

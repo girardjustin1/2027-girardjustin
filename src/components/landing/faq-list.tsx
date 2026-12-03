@@ -35,7 +35,7 @@ export function FaqList({ title, titleId, items, className }: FaqListProps) {
                     className="flex w-full cursor-pointer items-center justify-between gap-6 py-[clamp(18px,2vw,28px)] text-left text-[clamp(17px,1.5vw,22px)] font-medium outline-offset-4"
                   >
                     {item.question}
-                    <Plus aria-hidden="true" className={cn('size-5 shrink-0 transition-transform duration-300 motion-reduce:transition-none', on && 'rotate-45')} strokeWidth={1.5} />
+                    <Plus aria-hidden="true" className={cn('size-[clamp(24px,2.1vw,32px)] shrink-0 transition-transform duration-300 motion-reduce:transition-none', on && 'rotate-45')} strokeWidth={1.5} />
                   </button>
                 </h3>
                 <div className={cn('grid transition-[grid-template-rows,opacity] duration-400 ease-out motion-reduce:transition-none', on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>

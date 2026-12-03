@@ -1,7 +1,6 @@
 import { useRef } from 'react';
 
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
-import { OfferingList, type OfferingItem } from '@/components/about-summary/offering-list';
 import { CoverRow, type CoverRowItem } from '@/components/cover-row/cover-row';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
@@ -12,6 +11,7 @@ import { LandingHeader, type LandingHeaderProps } from './landing-header';
 import { useLandingSection, type LandingSection } from './landing-sections';
 import { LogoGrid } from './logo-grid';
 import { QuotePile, type Quote } from './quote-pile';
+import { ServiceCards, type ServiceCard } from './service-cards';
 import { StepCards, type StepCard } from './step-cards';
 import { BODY_LARGE, CONTAINER, H2, LABEL, SECTION, pill } from './tokens';
 import { WhyGrid, type WhyCard } from './why-grid';
@@ -27,11 +27,14 @@ export type LandingPageProps = {
     still?: boolean;
     more?: { label: string; links: { label: string; href: string }[] };
   };
-  /** "How I work": cards that open dark as they scroll in, each with an isometric figure. */
-  steps: { title: string; intro?: string; items: (StepCard & { figure?: HairlineName })[] };
+  /**
+   * "How I work": cards that open dark as they scroll in, each with an isometric figure. Leave out to
+   * hide the section (the landing page does, since Dec 3 2026; the cards live on in Storybook).
+   */
+  steps?: { title: string; intro?: string; items: (StepCard & { figure?: HairlineName })[] };
   logos: { title: string; logos: LogoEntry[] };
-  /** "What I do": a centred list where the heading at the middle of the window is picked out and open. */
-  design: { title: string; items: OfferingItem[] };
+  /** "What I do": a dark sheet of cards two across, each with a heading, a sentence or two and a picture. */
+  design: { title: string; intro?: string; label?: string; statement?: string; items: (ServiceCard & { figure?: HairlineName })[] };
   why: { label: string; text: string; cards: WhyCard[] };
   /** Client quotes. Leave out to hide the section. */
   quotes?: { title: string; quotes: Quote[]; placeholder?: boolean };
@@ -46,13 +49,15 @@ export type LandingPageProps = {
 };
 
 /**
- * The landing page. A header with a headline as wide as the page; project cards; "How I work" as
- * cards that turn dark; logos in cards that grow into a grid; "What I do"; reasons to work with Justin; client
- * quotes; and a dark close with questions and answers and a booking calendar.
- * Layout references Justin picked on Dec 3 2026: klarna.com/us (project cards, design list),
- * cuberto.com (step cards, logos, reasons, quotes, FAQ, dark close) and a designer's portfolio
- * header. Nothing of theirs is used.
- * Each section has a name for an address (`LANDING_SECTIONS`: work, process, clients, what-i-do, why,
+ * The landing page, in this order: a header with a headline as wide as the page; "What I do" as a
+ * dark sheet of cards; project cards ("Selected work"); reasons to work with Justin; logos in cards
+ * that grow into a grid; and a dark close with questions and answers and a booking calendar. Two
+ * sections are optional and off the page for now: "How I work" (cards that turn dark, after the
+ * work) and client quotes (after the logos).
+ * Layout references Justin picked on Dec 3 2026: klarna.com/us (project cards), cuberto.com (step
+ * cards, reasons, quotes, FAQ, dark close), outcrowd.io (logos, "What I do", the foot) and a
+ * designer's portfolio header. Nothing of theirs is used.
+ * Each section has a name for an address (`LANDING_SECTIONS`: what-i-do, work, process, why, clients,
  * quotes, faq, contact): `landingSectionElement` finds one to scroll to, `onSection` reports the one in view.
  */
 export function LandingPage({ header, work, steps, logos, design, why, quotes, faq, booking, onSection, className }: LandingPageProps) {
@@ -63,6 +68,19 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
       <LandingHeader {...header} />
 
       <main>
+        <ServiceCards
+          title={design.title}
+          titleId="about-design"
+          intro={design.intro}
+          label={design.label}
+          statement={design.statement}
+          items={design.items}
+          renderArt={(i) => {
+            const figure = design.items[i].figure;
+            return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
+          }}
+        />
+
         <section aria-labelledby="about-work" className={SECTION}>
           <div className={CONTAINER}>
             <div className="border-t border-foreground pt-[clamp(24px,3vw,48px)]">
@@ -89,24 +107,22 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
           </div>
         </section>
 
-        <StepCards
-          title={steps.title}
-          titleId="about-process"
-          intro={steps.intro}
-          steps={steps.items}
-          renderArt={(i, open) => {
-            const figure = steps.items[i].figure;
-            return figure ? <HairlineFigure figure={figure} play={open} accent tone="bright" className="h-full w-auto" /> : null;
-          }}
-        />
-
-        <LogoGrid title={logos.title} titleId="about-logos" logos={logos.logos} />
-
-        <section aria-labelledby="about-design" className={cn(CONTAINER, SECTION)}>
-          <OfferingList title={design.title} titleId="about-design" items={design.items} />
-        </section>
+        {steps && steps.items.length > 0 && (
+          <StepCards
+            title={steps.title}
+            titleId="about-process"
+            intro={steps.intro}
+            steps={steps.items}
+            renderArt={(i, open) => {
+              const figure = steps.items[i].figure;
+              return figure ? <HairlineFigure figure={figure} play={open} accent tone="bright" className="h-full w-auto" /> : null;
+            }}
+          />
+        )}
 
         <WhyGrid label={why.label} labelId="about-why" text={why.text} cards={why.cards} />
+
+        <LogoGrid title={logos.title} titleId="about-logos" logos={logos.logos} />
 
         {quotes && quotes.quotes.length > 0 && <QuotePile title={quotes.title} titleId="about-quotes" quotes={quotes.quotes} placeholder={quotes.placeholder} />}
       </main>

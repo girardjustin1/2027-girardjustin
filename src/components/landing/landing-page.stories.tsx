@@ -2,16 +2,16 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { LANDING } from '@/content/landing';
+import { LANDING, LANDING_QUOTES, LANDING_STEPS } from '@/content/landing';
 
 import { LandingPage } from './landing-page';
 import { LANDING_SECTIONS, landingSectionElement } from './landing-sections';
 
 /**
  * The landing page, as it runs at the prototype's `#/`. Header with a headline as wide as the page;
- * project cards; "How I work" as cards that turn dark; twelve logos; "What I do"; "Why Justin";
- * client quotes (placeholders until Justin sends the real ones); then a dark close with the FAQs
- * and his booking calendar. Copy by the GJ Copywriter Agent and the GJ Resume Agent.
+ * "What I do" as a dark sheet of six cards; project cards; "Why Justin"; twelve logos in cards;
+ * then a dark close with the questions and answers and his booking calendar. Copy by the GJ
+ * Copywriter Agent and the GJ Resume Agent.
  */
 const meta = preview.meta({
   title: 'Landing Page/Page',
@@ -25,16 +25,14 @@ export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { level: 1, name: 'Product Designer' })).toBeVisible();
     await expect(within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link')).toHaveLength(7);
-    // Sections in order, light first, then the dark close.
+    // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
     await expect(ids).toEqual([
       'landing-title',
-      'about-work',
-      'about-process',
-      'about-logos',
       'about-design',
+      'about-work',
       'about-why',
-      'about-quotes',
+      'about-logos',
       'about-faq',
       'about-booking',
     ]);
@@ -42,7 +40,10 @@ export const Default = meta.story({
     // No numbers in the page copy apart from "20 years in technology".
     const text = canvasElement.querySelector('main')!.textContent ?? '';
     await expect(text).not.toMatch(/1,149|employee number|raised funding/);
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Understand' })).toBeVisible());
+    // "How I work" and the client quotes are off the page for now.
+    await expect(canvas.queryByRole('heading', { name: 'How I work' })).toBeNull();
+    await expect(canvas.queryByRole('heading', { name: 'What clients say' })).toBeNull();
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Design systems' })).toBeInTheDocument();
   },
 });
 
@@ -54,24 +55,31 @@ export const Default = meta.story({
 export const ReportsTheSectionInView = meta.story({
   args: { onSection: fn() },
   play: async ({ args, canvasElement }) => {
-    // Every section named is on the page.
-    for (const { slug } of LANDING_SECTIONS) await expect(landingSectionElement(slug, canvasElement)).not.toBeNull();
+    // Every section named is on the page, except the two the page leaves out for now.
+    for (const { slug } of LANDING_SECTIONS) {
+      if (slug === 'process' || slug === 'quotes') await expect(landingSectionElement(slug, canvasElement)).toBeNull();
+      else await expect(landingSectionElement(slug, canvasElement)).not.toBeNull();
+    }
     await waitFor(() => expect(landingSectionElement('faq', canvasElement)!.getBoundingClientRect().height).toBeGreaterThan(0));
     await expect(args.onSection).not.toHaveBeenCalled();
     landingSectionElement('faq', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('faq'), { timeout: 4000 });
     landingSectionElement('work', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('work'), { timeout: 4000 });
+    // "What I do" comes first, straight after the header.
+    landingSectionElement('what-i-do', canvasElement)!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('what-i-do'), { timeout: 4000 });
     window.scrollTo(0, 0);
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith(null), { timeout: 4000 });
   },
 });
 
-/** Without client quotes the section is simply absent. */
-export const WithoutQuotes = meta.story({
-  args: { quotes: undefined },
-  play: async ({ canvas }) => {
-    await expect(canvas.queryByRole('heading', { name: 'What clients say' })).toBeNull();
+/** The two parked sections put back: "How I work" after the work, the client quotes after the logos. */
+export const WithParkedSections = meta.story({
+  args: { steps: LANDING_STEPS, quotes: LANDING_QUOTES },
+  play: async ({ canvasElement }) => {
+    const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
+    await expect(ids).toEqual(['landing-title', 'about-design', 'about-work', 'about-process', 'about-why', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
   },
 });
 

@@ -2,14 +2,14 @@ import { useEffect, useRef } from 'react';
 
 /**
  * The landing page's sections, top to bottom: the word each one has in an address (`#/work`,
- * `#/faq`, …) and the id of its heading.
+ * `#/faq`, …) and the id of its heading. The page may leave some out (process and quotes, for now).
  */
 export const LANDING_SECTIONS = [
+  { slug: 'what-i-do', titleId: 'about-design' },
   { slug: 'work', titleId: 'about-work' },
   { slug: 'process', titleId: 'about-process' },
-  { slug: 'clients', titleId: 'about-logos' },
-  { slug: 'what-i-do', titleId: 'about-design' },
   { slug: 'why', titleId: 'about-why' },
+  { slug: 'clients', titleId: 'about-logos' },
   { slug: 'quotes', titleId: 'about-quotes' },
   { slug: 'faq', titleId: 'about-faq' },
   { slug: 'contact', titleId: 'about-booking' },

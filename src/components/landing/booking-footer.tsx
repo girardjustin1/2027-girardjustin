@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { SocialMark, type SocialName } from '@/components/logos/social-mark';
 import { cn } from '@/lib/utils';
@@ -13,7 +13,9 @@ export type BookingFooterProps = {
   calLink: string;
   /** Name for the embedded calendar, read by screen readers. */
   calTitle: string;
-  /** An address to write to, set very large under the calendar (a `mailto:` link). */
+  /** A small figure of one's own above the email (an avatar, say), centred in a square box. Make it fill that box. */
+  mark?: ReactNode;
+  /** An address to write to, set large under the calendar (a `mailto:` link). */
   email?: string;
   /** Profiles elsewhere, as a row of large round buttons under the email. `icon` picks the mark; without one the label's first letter stands in. They open in a new tab. */
   socials?: { label: string; href: string; icon?: SocialName }[];
@@ -21,13 +23,14 @@ export type BookingFooterProps = {
 };
 
 /**
- * The page's last section, and its foot: a heading, one sentence and a booking calendar, then an
- * email address in very large type and a row of round buttons to profiles elsewhere. Nothing comes
+ * The page's last section, and its foot: a heading, one sentence and a booking calendar, then a
+ * figure of one's own (an avatar), an email address in large type and a row of round buttons to
+ * profiles elsewhere. Nothing comes
  * after it. The calendar is Cal.com's own embed page in a frame, loaded only when the section comes
  * near the window. Made for a dark ground.
  * Layout reference for the email and the buttons: the footer of outcrowd.io (seen Dec 3 2026).
  */
-export function BookingFooter({ title, titleId, text, calLink, calTitle, email, socials = [], className }: BookingFooterProps) {
+export function BookingFooter({ title, titleId, text, calLink, calTitle, mark, email, socials = [], className }: BookingFooterProps) {
   const frame = useRef<HTMLDivElement>(null);
   // Without IntersectionObserver there is nothing to wait for: load the calendar at once.
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
@@ -51,12 +54,17 @@ export function BookingFooter({ title, titleId, text, calLink, calTitle, email, 
         <div ref={frame} className="mx-auto mt-[clamp(32px,4vw,64px)] h-[clamp(560px,70svh,760px)] max-w-[1100px] overflow-hidden rounded-[clamp(20px,2.4vw,36px)] bg-foreground/5">
           {near ? <iframe src={`${page}?embed=true&theme=dark&layout=month_view`} title={calTitle} loading="lazy" className="size-full border-0" /> : null}
         </div>
+        {mark && (
+          <div aria-hidden="true" data-footer-mark="" className="mx-auto mt-[clamp(56px,8vw,128px)] size-[clamp(72px,8.5vw,132px)]">
+            {mark}
+          </div>
+        )}
         {email && (
-          <p className="m-0 mt-[clamp(56px,8vw,128px)]">
+          <p className={cn('m-0', mark ? 'mt-[clamp(12px,1.6vw,24px)]' : 'mt-[clamp(56px,8vw,128px)]')}>
             <a
               href={`mailto:${email}`}
               // As large as the width allows: the address never wraps, so its size follows the window.
-              className="inline-block max-w-full rounded-md font-heading text-[clamp(24px,7.4vw,128px)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap underline-offset-[0.12em] outline-offset-8 hover:underline"
+              className="inline-block max-w-full rounded-md font-heading text-[clamp(22px,5.6vw,96px)] leading-none font-medium tracking-[-0.03em] whitespace-nowrap underline-offset-[0.12em] outline-offset-8 hover:underline"
             >
               {email}
             </a>

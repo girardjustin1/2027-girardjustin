@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { HairlineFigure } from '@/components/about-summary/hairline-figure';
-import { LANDING } from '@/content/landing';
+import { LANDING, LANDING_STEPS } from '@/content/landing';
 
 import { StepCards } from './step-cards';
 
@@ -18,16 +18,18 @@ const page = (Story: () => React.ReactNode) => (
 /**
  * "How I work" as a stack of cards (layout reference: cuberto.com). A card starts closed on the
  * light grey and opens dark, with its isometric figure, as it scrolls into view.
+ * Parked: Justin took this section off the landing page on Dec 3 2026 and asked for the design to
+ * be kept here for the time being. The landing page can show it again by being given `steps`.
  */
 const meta = preview.meta({
   title: 'Landing Page/Step Cards',
   component: StepCards,
   parameters: { layout: 'fullscreen' },
   args: {
-    title: LANDING.steps.title,
-    steps: LANDING.steps.items,
+    title: LANDING_STEPS.title,
+    steps: LANDING_STEPS.items,
     renderArt: (i: number, open: boolean) => {
-      const figure = LANDING.steps.items[i].figure;
+      const figure = LANDING_STEPS.items[i].figure;
       return figure ? <HairlineFigure figure={figure} play={open} accent tone="bright" className="h-full w-auto" /> : null;
     },
   },

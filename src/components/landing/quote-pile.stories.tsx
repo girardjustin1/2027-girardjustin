@@ -2,7 +2,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { LANDING } from '@/content/landing';
+import { LANDING_QUOTES } from '@/content/landing';
 
 import { QuotePile } from './quote-pile';
 
@@ -20,7 +20,7 @@ const meta = preview.meta({
   title: 'Landing Page/Quote Pile',
   component: QuotePile,
   parameters: { layout: 'fullscreen' },
-  args: LANDING.quotes,
+  args: LANDING_QUOTES,
   decorators: [
     (Story) => (
       <div className="bg-background font-sans text-foreground">

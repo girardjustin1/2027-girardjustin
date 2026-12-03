@@ -31,11 +31,19 @@ export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { name: 'Have a role in mind?' })).toBeVisible();
     await waitFor(() => expect(canvas.getByTitle('Booking calendar for a call with Justin Girard')).toHaveAttribute('src', expect.stringContaining('cal.com/girardjustin/30min')));
-    // The email is written out, very large, on one line, and opens a new message.
+    // His avatar stands above the email, turned white for the dark ground, in the middle of the page.
+    const mark = canvasElement.querySelector<HTMLElement>('[data-footer-mark]')!;
+    await waitFor(() => expect(mark.querySelector('canvas')).not.toBeNull());
+    await expect(getComputedStyle(mark.firstElementChild!).filter).toBe('invert(1)');
+    const middle = mark.getBoundingClientRect().left + mark.getBoundingClientRect().width / 2;
+    const page = canvasElement.getBoundingClientRect();
+    await expect(Math.abs(middle - (page.left + page.width / 2))).toBeLessThan(2);
+    // The email is written out, large, on one line, and opens a new message.
     const email = canvas.getByRole('link', { name: 'hello@girardjustin.com' });
     await expect(email).toHaveAttribute('href', 'mailto:hello@girardjustin.com');
     await expect(parseFloat(getComputedStyle(email).fontSize)).toBeGreaterThan(56);
     await expect(email.getBoundingClientRect().width).toBeLessThanOrEqual(canvasElement.getBoundingClientRect().width);
+    await expect(mark.getBoundingClientRect().bottom).toBeLessThanOrEqual(email.getBoundingClientRect().top + 1);
     // Four profiles, each a round button named for its service, with the service's mark inside.
     const profiles = within(canvas.getByRole('list', { name: 'Elsewhere' })).getAllByRole('link');
     await expect(profiles.map((link) => link.getAttribute('aria-label'))).toEqual(['LinkedIn', 'Instagram', 'X', 'GitHub']);
@@ -63,7 +71,7 @@ export const Default = meta.story({
 
 /** Without an email or profiles, the calendar ends the page. */
 export const CalendarOnly = meta.story({
-  args: { email: undefined, socials: undefined },
+  args: { mark: undefined, email: undefined, socials: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('link', { name: /@/ })).toBeNull();
     await expect(canvas.queryByRole('list', { name: 'Elsewhere' })).toBeNull();

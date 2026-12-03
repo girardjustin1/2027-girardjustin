@@ -2,7 +2,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { LANDING } from '@/content/landing';
+import { WHAT_I_DO_TEN } from '@/content/landing';
 
 import { OfferingList } from './offering-list';
 
@@ -21,7 +21,7 @@ const meta = preview.meta({
   title: 'Showcase (new base)/Drafts/Offering List',
   component: OfferingList,
   parameters: { layout: 'fullscreen' },
-  args: { title: LANDING.design.title, items: LANDING.design.items },
+  args: WHAT_I_DO_TEN,
   decorators: [
     (Story) => (
       <div className="bg-background px-[clamp(20px,5vw,80px)] py-[60svh] font-sans text-foreground">
