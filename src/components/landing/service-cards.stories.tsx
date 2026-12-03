@@ -49,7 +49,9 @@ export const Default = meta.story({
     const intro = canvas.getByText(/^I work with founders and product teams as a design partner/);
     const pill = canvas.getByText('Full stack designer');
     const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
-    const statement = canvas.getByText(/^I'd rather start from a goal than a list of screens\./);
+    // The statement's words are separate elements (they fade in one by one); together they read as written.
+    const statement = canvasElement.querySelector<HTMLElement>('[data-cascade]')!;
+    await expect(statement.textContent).toMatch(/^I'd rather start from a goal than a list of screens\./);
     const tops = [title, intro, pill, line, statement].map((el) => el.getBoundingClientRect().top);
     await expect([...tops].sort((a, b) => a - b)).toEqual(tops);
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(150);
@@ -182,6 +184,31 @@ export const TheLineRings = meta.story({
     // On the way it swung smaller and smaller: the last shapes before rest are nearly straight.
     const sizes = [...shapes].map((d) => Math.max(...[...d.matchAll(/[ML](-?[\d.]+) /g)].map((m) => Math.abs(Number(m[1])))));
     await expect(sizes.at(-2)!).toBeLessThan(2);
+  },
+});
+
+/**
+ * The line draws itself in from the top when it comes into view, and the statement under it fades
+ * in word by word. Both happen once.
+ */
+export const LineDrawsAndStatementCascades = meta.story({
+  play: async ({ canvasElement }) => {
+    const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
+    const statement = canvasElement.querySelector<HTMLElement>('[data-cascade]')!;
+    const words = [...statement.querySelectorAll<HTMLElement>(':scope > span')];
+    // Every word of the statement is there, in order, as real text.
+    await expect(statement.textContent).toBe(LANDING.design.statement);
+    await expect(words.length).toBe(LANDING.design.statement!.split(/\s+/).length);
+    line.scrollIntoView({ block: 'center' });
+    await waitFor(() => expect(line).toHaveAttribute('data-in'), { timeout: 3000 });
+    // Drawn in: the whole height of the line is uncovered.
+    await waitFor(() => expect(getComputedStyle(line.querySelector('svg')!).clipPath).toMatch(/^inset\(0px -200px( 0px)?\)?/), { timeout: 4000 });
+    statement.scrollIntoView({ block: 'center' });
+    await waitFor(() => expect(statement).toHaveAttribute('data-in'), { timeout: 3000 });
+    // The words come one after the other: each starts later than the one before, and the last arrives.
+    const delays = words.map((word) => parseFloat(getComputedStyle(word).transitionDelay));
+    await expect(delays.every((delay, i) => i === 0 || delay > delays[i - 1])).toBe(true);
+    await waitFor(() => expect(getComputedStyle(words[words.length - 1]).opacity).toBe('1'), { timeout: 6000 });
   },
 });
 

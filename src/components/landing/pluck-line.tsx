@@ -1,10 +1,12 @@
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 
 export type PluckLineProps = {
   /** How far the line can be pulled to either side before it slips free, in px. */
   reach?: number;
+  /** Draw itself in from the top the first time it comes into view. Default true. */
+  drawIn?: boolean;
   className?: string;
 };
 
@@ -21,11 +23,12 @@ const RING = 2600;
  * it sideways; when the pointer has pulled it past its reach, or leaves, the line slips free and
  * rings: it swings back and forth, the swing dying away, the sharp bend where it was held smoothing
  * into a bow. It fades out towards both ends. Set its height on it (`h-…`); it takes the width it
- * needs to be caught. Decorative. Still with reduced motion.
+ * needs to be caught. The first time it comes into view it draws itself in from the top (`drawIn`).
+ * Decorative. Still with reduced motion.
  * The idea of a line in this place: the Services section of outcrowd.io (seen Dec 3 2026). The
  * string behaviour is this site's own.
  */
-export function PluckLine({ reach = 26, className }: PluckLineProps) {
+export function PluckLine({ reach = 26, drawIn = true, className }: PluckLineProps) {
   const box = useRef<HTMLDivElement>(null);
   const path = useRef<SVGPathElement>(null);
   const state = useRef({ height: 0, held: null as null | { at: number; pull: number }, lastX: null as number | null, modes: [] as number[], since: 0, frame: 0, still: false });
@@ -120,17 +123,43 @@ export function PluckLine({ reach = 26, className }: PluckLineProps) {
     if (s.held) release(s.held.at, s.held.pull);
   };
 
+  // Drawn in from the top, once, when a good part of it is on screen.
+  const [arrived, setArrived] = useState(!drawIn);
+  useEffect(() => {
+    const el = box.current;
+    if (!drawIn || !el) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setArrived(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        setArrived(true);
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [drawIn]);
+
   return (
     <div
       ref={box}
       aria-hidden="true"
       data-pluck-line=""
+      data-in={arrived ? '' : undefined}
       onPointerMove={onMove}
       onPointerLeave={onLeave}
       // Wide enough to catch a pointer coming from either side.
-      className={cn('relative mx-auto w-[min(180px,60%)] touch-pan-y', className)}
+      className={cn('group/line relative mx-auto w-[min(180px,60%)] touch-pan-y', className)}
     >
-      <svg className="pointer-events-none absolute top-0 left-1/2 h-full w-px overflow-visible" focusable="false">
+      {/* Uncovered from the top down as it is drawn in; wide of the line on both sides, so a plucked line is never cut. */}
+      <svg
+        className="pointer-events-none absolute top-0 left-1/2 h-full w-px overflow-visible transition-[clip-path] duration-[1400ms] ease-[cubic-bezier(0.3,0,0.2,1)] [clip-path:inset(0_-200px_100%_-200px)] group-data-[in]/line:[clip-path:inset(0_-200px_0_-200px)] motion-reduce:transition-none motion-reduce:[clip-path:none]"
+        focusable="false"
+      >
         <path ref={path} fill="none" stroke="currentColor" strokeOpacity="0.7" strokeWidth="1.5" strokeLinecap="round" />
       </svg>
       {/* Fades the line out towards both ends, whatever shape it is in. */}

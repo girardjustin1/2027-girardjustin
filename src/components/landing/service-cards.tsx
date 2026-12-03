@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 import { onScrollFrames } from '@/lib/scroll-frames';
 
+import { CascadeText } from './cascade-text';
 import { PluckLine } from './pluck-line';
 import { BODY_LARGE, CONTAINER } from './tokens';
 
@@ -158,7 +159,10 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
         )}
         <PluckLine className="mt-[clamp(28px,4vw,64px)] h-[clamp(200px,26vw,420px)]" />
         {statement && (
-          <p className="mx-auto mt-[clamp(28px,4vw,64px)] mb-0 max-w-[26ch] text-center font-heading text-[clamp(24px,3.1vw,48px)] leading-[1.22] tracking-[-0.02em] text-balance text-foreground/75">{statement}</p>
+          <p className="mx-auto mt-[clamp(28px,4vw,64px)] mb-0 max-w-[26ch] text-center font-heading text-[clamp(24px,3.1vw,48px)] leading-[1.22] tracking-[-0.02em] text-balance text-foreground/75">
+            {/* Fades in word by word as it comes into view. */}
+            <CascadeText text={statement} />
+          </p>
         )}
 
         <ul ref={list} className="m-0 mt-[clamp(48px,7vw,120px)] grid list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]">
