@@ -52,6 +52,19 @@
 /* A hand waving hello: a few quick swings from the wrist, then a rest (the greeting under the home headline). */
 @theme {
     --animate-wave: wave 2.8s ease-in-out infinite;
+    /* An avatar's place in its row going up and coming down with its hop (AvatarCrew, when cheered).
+       --drop is how far below the row it stands. Length and delay are set where it is used. */
+    --animate-leap: leap 0.68s both;
+    @keyframes leap {
+        0%, 100% { translate: 0 var(--drop, 0%); animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+        50% { translate: 0 calc(var(--drop, 0%) - 58%); animation-timing-function: cubic-bezier(0.64, 0, 0.78, 0); }
+    }
+    /* A band of colours sliding once through a word's letters (CheerWord). */
+    --animate-shimmer-through: shimmer-through 1.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+    @keyframes shimmer-through {
+        from { background-position: 100% 0; }
+        to { background-position: 0% 0; }
+    }
     @keyframes wave {
         0%, 55%, 100% { rotate: 0deg; }
         8% { rotate: 16deg; }

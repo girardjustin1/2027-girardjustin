@@ -5,7 +5,7 @@ import preview from '../../../.storybook/preview';
 import { ABOUT_ANGLES, ABOUT_PAGE } from '@/content/about-page';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 
-import { AboutPage } from './about-page';
+import { AboutPage, forgetCheer } from './about-page';
 import { ABOUT_SECTIONS, aboutSectionElement } from './about-sections';
 import { roleSlug } from './experience-timeline';
 
@@ -13,7 +13,7 @@ import { roleSlug } from './experience-timeline';
  * The About page, as it runs at the prototype's `#/about`, in the landing page's type and frame:
  * a very large headline; photos; an introduction; what he is like to work with, on a dark sheet;
  * a block for each kind of reader; his work history from the resume, as a timeline; side projects;
- * life outside work; and the booking calendar. The words are the GJ Copywriter Agent's; the opening comes in more than one
+ * and the booking calendar (a block on life outside work can be given too; the site's page has none). The words are the GJ Copywriter Agent's; the opening comes in more than one
  * angle (see the angle stories), so they can be compared.
  */
 const meta = preview.meta({
@@ -29,7 +29,9 @@ export const Default = meta.story({
     await expect(canvas.getByRole('heading', { level: 1, name: args.hero.title })).toBeVisible();
     // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
-    await expect(ids).toEqual(['about-intro', 'about-values', 'about-readers', 'about-experience', 'about-projects', 'about-outside', 'about-booking']);
+    await expect(ids).toEqual(['about-intro', 'about-values', 'about-readers', 'about-experience', 'about-projects', 'about-booking']);
+    // No "Away from work" block (Justin took it off the page).
+    await expect(canvas.queryByText('Away from work')).toBeNull();
     // The dark sheet is titled "Convictions": five, each with a drawing.
     const sheet = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-values"]')!);
     await expect(sheet.getByRole('heading', { level: 2, name: 'Convictions' })).toBeInTheDocument();
@@ -57,6 +59,12 @@ export const Default = meta.story({
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
     // Nimbus links the Storybook of the blog design kit built for their Webflow site.
     await expect(within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!).getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    // Skills and tools come in three groups, strategy first.
+    const history = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!);
+    await expect(history.getAllByRole('heading', { level: 4 }).map((name) => name.textContent)).toEqual(['Strategy and research', 'Design', 'Build and AI']);
+    const groups = [...canvasElement.querySelectorAll('[data-skill-group]')];
+    await expect(within(groups[0] as HTMLElement).getByText('Workshop facilitation')).toBeInTheDocument();
+    for (const group of groups) await expect(group.querySelectorAll('li').length).toBeGreaterThanOrEqual(8);
     // Bullets held back until the resume master is fixed do not show: no personal, investor or venue names.
     const shown = args.experience.roles.flatMap((role) => role.bullets).join(' ');
     await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
@@ -68,7 +76,7 @@ export const Default = meta.story({
     // Each card links its site and its Storybook; none links to code.
     await expect(projects.queryAllByRole('link', { name: 'View code' })).toHaveLength(0);
     await expect(projects.getAllByRole('link', { name: 'View Storybook' })).toHaveLength(3);
-    await expect(projects.getAllByRole('link', { name: /^(Visit site|View demo)$/ })).toHaveLength(3);
+    await expect(projects.getAllByRole('link', { name: 'Visit site' })).toHaveLength(3);
   },
 });
 
@@ -81,7 +89,11 @@ export const Default = meta.story({
 export const ReportsTheSectionInView = meta.story({
   args: { onSection: fn() },
   play: async ({ args, canvasElement }) => {
-    for (const { slug } of ABOUT_SECTIONS) await expect(aboutSectionElement(slug, canvasElement)).not.toBeNull();
+    // Every section has its address; "away" is for a block the site's page no longer has.
+    for (const { slug } of ABOUT_SECTIONS) {
+      if (slug === 'away') await expect(aboutSectionElement(slug, canvasElement)).toBeNull();
+      else await expect(aboutSectionElement(slug, canvasElement)).not.toBeNull();
+    }
     aboutSectionElement('experience', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('experience'), { timeout: 4000 });
     window.scrollTo(0, document.documentElement.scrollHeight);
@@ -93,13 +105,53 @@ export const ReportsTheSectionInView = meta.story({
   },
 });
 
+/**
+ * The pointer comes onto "team" in the headline: the colours of the four avatars above it run
+ * through the word, all five jump, and confetti in their colours is thrown over the window. That
+ * happens once for each time the page is loaded; after that the word still shimmers, and no more.
+ * (With reduced motion the word only takes the colours.)
+ */
+export const TeamCelebratesOnce = meta.story({
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    forgetCheer();
+    const page = canvasElement.ownerDocument;
+    const word = canvasElement.querySelector<HTMLElement>('h1 [data-cheer-word]')!;
+    await expect(word).toHaveTextContent('team');
+    // The headline still reads as one sentence.
+    await expect(canvas.getByRole('heading', { level: 1, name: 'Hands-on, and better on a team' })).toBeVisible();
+    const crew = canvas.getByRole('img', { name: /avatar with four friends/ });
+    await waitFor(() => expect(crew.querySelectorAll('[data-crew-friend]')).toHaveLength(4), { timeout: 3000 });
+
+    await userEvent.hover(word);
+    await expect(word).toHaveAttribute('data-shimmering');
+    await waitFor(() => expect(crew).toHaveAttribute('data-leaping'), { timeout: 2000 });
+    await waitFor(() => expect(page.querySelector('[data-confetti-burst] canvas')).not.toBeNull(), { timeout: 4000 });
+    await expect(page.querySelectorAll('[data-confetti-burst]')).toHaveLength(1);
+    // The band running through the word is made of the four friends' colours.
+    const band = getComputedStyle(word).backgroundImage;
+    await expect((band.match(/rgb\(/g) ?? []).length).toBeGreaterThanOrEqual(4);
+
+    // It ends: the word is ink again and the five are back in their places.
+    await userEvent.unhover(word);
+    await waitFor(() => expect(word).not.toHaveAttribute('data-shimmering'), { timeout: 4000 });
+    await waitFor(() => expect(crew).not.toHaveAttribute('data-leaping'), { timeout: 5000 });
+
+    // A second visit of the pointer: the shimmer, and nothing else.
+    await userEvent.hover(word);
+    await expect(word).toHaveAttribute('data-shimmering');
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await expect(crew).not.toHaveAttribute('data-leaping');
+    await expect(page.querySelectorAll('[data-confetti-burst]').length).toBeLessThanOrEqual(1);
+  },
+});
+
 /** The other angles on the opening (headline, the sentence under it and the introduction), one story each. */
 export const AngleTwo = meta.story({
-  args: ABOUT_ANGLES[1] ? { hero: ABOUT_ANGLES[1].hero, intro: ABOUT_ANGLES[1].intro } : {},
+  args: ABOUT_ANGLES[1] ? { hero: { ...ABOUT_ANGLES[1].hero, crew: ABOUT_PAGE.hero.crew }, intro: ABOUT_ANGLES[1].intro } : {},
 });
 
 export const AngleThree = meta.story({
-  args: ABOUT_ANGLES[2] ? { hero: ABOUT_ANGLES[2].hero, intro: ABOUT_ANGLES[2].intro } : {},
+  args: ABOUT_ANGLES[2] ? { hero: { ...ABOUT_ANGLES[2].hero, crew: ABOUT_PAGE.hero.crew }, intro: ABOUT_ANGLES[2].intro } : {},
 });
 
 /** Without the blocks for each reader and without the photos: the page still holds together. */

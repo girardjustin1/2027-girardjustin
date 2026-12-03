@@ -1,5 +1,5 @@
 import { BotAvatar, type BotAvatarProps, type BotAvatarType } from 'bot-avatars';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -15,6 +15,10 @@ export type AvatarCrewProps = {
   friends?: CrewMember[];
   /** A name for the group, read by screen readers. Default: the lead with four friends. */
   label?: string;
+  /** How many times they have been cheered. Each time it goes up, all five jump high, one after another from the middle out. */
+  cheer?: number;
+  /** Told who the four are, once they are picked. */
+  onCrew?: (crew: CrewMember[]) => void;
   className?: string;
 };
 
@@ -37,6 +41,19 @@ const pickFour = (): CrewMember[] => {
   return [0, 1, 2, 3].map((i) => ({ type: shapes[i], color: colours[i] }));
 };
 
+/**
+ * A cheer, in ms. Each avatar is nudged in turn (`ORDER`: the lead, then outwards), `BEAT` apart;
+ * it crouches for `CROUCH` (the avatar's own hop, as on a click) and is then in the air for `AIR`,
+ * and for that time its place in the row rises too, so it goes higher than its own hop would take it.
+ */
+const ORDER = [2, 1, 3, 0, 4];
+const START = 90;
+const BEAT = 85;
+const CROUCH = 240;
+const AIR = 680;
+/** When the avatar at this place in the row (0 to 4, left to right) leaves the ground, in ms from the cheer. */
+const takeOff = (place: number) => START + ORDER.indexOf(place) * BEAT + CROUCH;
+
 /** Where each of the four stands: how far it sits below the row, and how far in towards the lead it starts from. */
 const PLACES = [
   { drop: '14%', from: '170%' },
@@ -52,12 +69,31 @@ const PLACES = [
  * visit. With reduced motion they are simply there, and still.
  * The characters are drawn by bot-avatars (MIT).
  */
-export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four friends', className }: AvatarCrewProps) {
+export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four friends', cheer = 0, onCrew, className }: AvatarCrewProps) {
   // Picked once the page is up, so each visit has its own four.
   const [crew, setCrew] = useState<CrewMember[]>(friends ?? []);
+  const tell = useRef(onCrew);
   useEffect(() => {
-    setCrew(friends ?? pickFour());
+    tell.current = onCrew;
+  });
+  useEffect(() => {
+    const four = friends ?? pickFour();
+    setCrew(four);
+    tell.current?.(four);
   }, [friends]);
+  // A cheer: each is given the nudge a click gives it (an avatar hops and turns right round when it is
+  // clicked), and its place in the row leaps with it. With reduced motion they stay put.
+  const row = useRef<HTMLDivElement>(null);
+  const [leaping, setLeaping] = useState(false);
+  useEffect(() => {
+    if (cheer <= 0) return;
+    setLeaping(true);
+    const all = [...(row.current?.querySelectorAll('canvas') ?? [])];
+    const timers = ORDER.map((at, i) => window.setTimeout(() => all[at]?.click(), START + i * BEAT));
+    timers.push(window.setTimeout(() => setLeaping(false), takeOff(ORDER[ORDER.length - 1]) + AIR + 900));
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [cheer]);
+  const leap = (place: number) => (leaping ? { animationDelay: `${takeOff(place)}ms`, animationDuration: `${AIR}ms` } : undefined);
   const [out, setOut] = useState(false);
   useEffect(() => {
     if (crew.length === 0) return;
@@ -69,8 +105,11 @@ export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four
     <span
       key={`${member.type} ${member.color}`}
       data-crew-friend=""
-      className="relative block aspect-square w-[15%] [scale:0] [translate:var(--from)_0] opacity-0 transition-[scale,translate,opacity] duration-[650ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] [transition-delay:var(--d)] group-data-[out]/crew:[scale:1] group-data-[out]/crew:[translate:0_var(--drop)] group-data-[out]/crew:opacity-100 motion-reduce:[scale:1] motion-reduce:[translate:0_var(--drop)] motion-reduce:opacity-100 motion-reduce:transition-none"
-      style={{ '--drop': PLACES[i].drop, '--from': PLACES[i].from, '--d': `${[160, 0, 80, 240][i]}ms` } as CSSProperties}
+      className={cn(
+        leaping && 'animate-leap motion-reduce:animate-none',
+        'relative block aspect-square w-[15%] [scale:0] [translate:var(--from)_0] opacity-0 transition-[scale,translate,opacity] duration-[650ms] ease-[cubic-bezier(0.34,1.56,0.64,1)] [transition-delay:var(--d)] group-data-[out]/crew:[scale:1] group-data-[out]/crew:[translate:0_var(--drop)] group-data-[out]/crew:opacity-100 motion-reduce:[scale:1] motion-reduce:[translate:0_var(--drop)] motion-reduce:opacity-100 motion-reduce:transition-none',
+      )}
+      style={{ '--drop': PLACES[i].drop, '--from': PLACES[i].from, '--d': `${[160, 0, 80, 240][i]}ms`, ...leap(i < 2 ? i : i + 1) } as CSSProperties}
     >
       {/* The lead's own look (flat, crisp), with this one's shape and its colour at full strength. They idle, and hop now and then. */}
       <BotAvatar {...lead} type={member.type} color={member.color} brightness={1} saturation={1} state="default" jumpEvery={5 + i * 1.7} seed={i + 2} size="100%" aria-hidden="true" />
@@ -78,9 +117,9 @@ export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four
   );
 
   return (
-    <div role="img" aria-label={label} data-avatar-crew="" data-out={out ? '' : undefined} className={cn('group/crew mx-auto flex w-[clamp(280px,34vw,520px)] items-center justify-center gap-[2.5%]', className)}>
+    <div ref={row} role="img" aria-label={label} data-avatar-crew="" data-out={out ? '' : undefined} data-leaping={leaping ? '' : undefined} className={cn('group/crew mx-auto flex w-[clamp(280px,34vw,520px)] items-center justify-center gap-[2.5%]', className)}>
       {crew.slice(0, 2).map((member, i) => friend(member, i))}
-      <span className="relative z-10 block aspect-square w-[22%]">
+      <span className={cn(leaping && 'animate-leap motion-reduce:animate-none', 'relative z-10 block aspect-square w-[22%]')} style={leap(2)}>
         <BotAvatar {...lead} size="100%" aria-hidden="true" />
       </span>
       {crew.slice(2, 4).map((member, i) => friend(member, i + 2))}

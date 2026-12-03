@@ -1,9 +1,8 @@
-import { createElement } from 'react';
 
 import type { AboutPageProps } from '@/components/landing/about-page';
-import { AvatarCrew } from '@/components/landing/avatar-crew';
 import { drawnIcon } from '@/components/landing/why-icons';
 
+import maTicketMark from '@/assets/logos/color/ma-ticket-winners.svg';
 import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
 
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
@@ -59,15 +58,21 @@ const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).m
  * carry counts that are out of date, say the Crane design system "ships in" an app, or rest on raw
  * LinkedIn only. They are the GJ Resume Agent's to fix in the master, so the page and the PDF stay
  * the same; until then they are hidden here, not reworded. Tablelist's location is held back for
- * the same reason.
+ * the same reason. The Resume Agent has since fixed Fusion Worldwide's and Tablelist's bullets in the
+ * master (Dec 3 2026), so nothing of theirs is hidden any more.
  */
 const HELD_BACK: Record<string, string[]> = {
-  'Fusion Worldwide': ['design-system ticket', 'Sped up stakeholder approvals'],
   'Mondo (Addison Group)': ['10 enterprise and agency clients'],
   TowerIQ: ['investors including'],
   'Barstool Sports': ['Erika Nardini', 'Brick Watch Company'],
-  Tablelist: ['Membership Program', 'print ads'],
 };
+
+/** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
+const SKILL_GROUPS = [
+  { label: 'Strategy and research', items: ['User research', 'User interviews', 'Workshop facilitation', 'Design sprints', 'Design reviews', 'Story mapping', 'Service design', 'Design thinking', 'SEO'] },
+  { label: 'Design', items: ['Design systems', 'Interaction design', 'Prototyping and testing', 'UI/UX', 'Visual design', 'Mobile design (iOS and Android)', 'Responsive design', 'Accessibility (WCAG AA)'] },
+  { label: 'Build and AI', items: ['AI-assisted development with Claude Code and OpenAI Codex', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
+];
 
 /**
  * The roles on this page, in Justin's order (Dec 3 2026: "remove tenfore golf from this. make
@@ -106,7 +111,9 @@ export const ABOUT_PAGE: AboutPageProps = {
   // Above the headline: his avatar, and four friends who pop out round it, different on every visit
   // (Justin, Dec 3 2026: "add this guy at the top of the headline ... cutely animate in 4 other
   // characters ... randomize the looks however you like but just colors and shapes in the same style").
-  hero: { ...ABOUT_ANGLES[0].hero, mark: createElement(AvatarCrew, { lead: AVATAR }) },
+  // Hovering "team" in the headline (Justin, Dec 3 2026: "a gradient shimmer matching these avatars ... have
+  // them jump up in the air ... show confetti as well ... only do this once per page load").
+  hero: { ...ABOUT_ANGLES[0].hero, crew: { lead: AVATAR }, cheer: { word: 'team' } },
   // Six prints at the top (Justin, Dec 3 2026: "Lets go with 6 aimegs and allow me to drag the photos and
   // leave them wherever i want in this hero"): each can be moved anywhere on the table and left there.
   // The caption is the deck's, from section F.
@@ -138,7 +145,10 @@ export const ABOUT_PAGE: AboutPageProps = {
     // EventPipe first: it says nothing about the order of the rows.
     text: "Contract design work today. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
-    skills: JUSTIN_RESUME.skills && { label: 'Skills and tools', items: JUSTIN_RESUME.skills },
+    // Strategy first (Justin, Dec 3 2026: "can we make these more strategy focused"). Every term is one the
+    // master profile lists (section 8); only the three group names are new. The resume's own flat list
+    // (JUSTIN_RESUME.skills) is unchanged: that is the Resume Agent's.
+    skills: { label: 'Skills and tools', groups: SKILL_GROUPS },
     education: JUSTIN_RESUME.education && { label: 'Education', items: JUSTIN_RESUME.education },
     // The resume as a file comes later (Justin: "we can have resume just link the pdf as a download when we finalize that").
     download: undefined,
@@ -148,7 +158,8 @@ export const ABOUT_PAGE: AboutPageProps = {
   // section S of the deck. The third project's name is Justin's ("Lets call this MA Ticket Winners");
   // the deck and the site itself call it MA Scratch Claims Explorer.
   // Links, as he then asked ("no code links, and please always include the storybook links"): each
-  // card has its site and its Storybook, and none links to code. The Storybook addresses come from the
+  // card has its site and its Storybook, and none links to code. Every site link reads "Visit site", the
+  // third one too at his word (the deck had "View demo" for it, since the public version runs on made-up data). The Storybook addresses come from the
   // projects' own deployments: SEA Cup 2026's and MA Ticket Winners' are public, ROAR's is behind a login.
   projects: {
     title: "Side projects",
@@ -174,18 +185,19 @@ export const ABOUT_PAGE: AboutPageProps = {
       },
       {
         name: "MA Ticket Winners",
-        // A mark made for it with Higgsfield (Justin, Dec 3 2026: "make a cool logo for this project"): a ticket with a star and rising bars cut out of it.
-        logoId: 'ma-ticket-winners',
+        // A mark made for it with Higgsfield (Justin, Dec 3 2026: "a better logo, more airbnb style with a
+        // scatch ticket"): a rounded ticket with a scratched patch showing a star, and a coin. It replaced a
+        // first, solid mark (kept in the logo registry).
+        logo: { src: maTicketMark, alt: 'MA Ticket Winners logo: a scratch ticket with a star under the scratched patch, and a coin' },
         text: "I wanted to see how Massachusetts scratch-ticket claims line up with Census tract income, geography, game and date, so I built a dashboard. It describes and never predicts, and the public demo uses made-up data.",
         stack: "Built with: React, TypeScript, Tailwind CSS, Python, Storybook",
-        links: [{ label: "View demo", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: 'View Storybook', href: 'https://girardjustin1.github.io/ma-scratch-2026/storybook/' }],
+        links: [{ label: "Visit site", href: "https://girardjustin1.github.io/ma-scratch-2026/" }, { label: 'View Storybook', href: 'https://girardjustin1.github.io/ma-scratch-2026/storybook/' }],
       },
     ],
   },
-  outside: {
-    title: "Away from work",
-    text: "I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out.",
-  },
+  // "Away from work" (deck, section F) came off the page at Justin's word (Dec 3 2026: "can you get rid of
+  // this"). The words stay in the deck.
+  outside: undefined,
   // The title and the line under it are this page's own (deck, section G): they speak to a project as well as a role.
   booking: { ...LANDING.booking, title: "Have a role or a project in mind?", text: "Pick a time on my calendar and we can talk through what you're building and where I'd fit." },
 };

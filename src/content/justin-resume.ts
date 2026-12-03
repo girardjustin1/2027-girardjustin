@@ -24,8 +24,11 @@ export const JUSTIN_RESUME: ResumeData = {
         "Delivered 19 base components, 23 application UI components and 17 app screens for adsbynimbus.com by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
         "Prototyped a 43-screen Deal Activation System, along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
         "Kept design and code on one set of values by theming the entire system from a Figma token export.",
-        "Extended the system into marketing content with 11 Webflow article templates.",
-        "Published the system on GitHub Pages with a Netlify mirror (girardjustin1.github.io/nimbus-v1)."
+        "Gave the adsbynimbus.com blog a blog directory, case study and news pages, and 11 article templates by redesigning it as a Webflow-ready design system in React, TypeScript and Storybook.",
+        "Made Webflow CMS article bodies render on-brand by building a Rich Text Editor kit: a Content Style Guide plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
+        "Let one edit update all 11 templates by structuring real Nimbus articles as typed content blocks that a single renderer maps to 20+ reusable body components.",
+        "Made the blog rebrandable from one theme file by building its foundations: light and dark color tokens, the Proxima Nova type scale, icons, shape, elevation, logos and imagery.",
+        "Published both systems on GitHub Pages: the product system with a Netlify mirror (girardjustin1.github.io/nimbus-v1) and the blog system (girardjustin1.github.io/nimbus-webflow)."
       ]
     },
     {
@@ -64,12 +67,12 @@ export const JUSTIN_RESUME: ResumeData = {
       "start": "May 2023",
       "end": "Feb 2024",
       "bullets": [
-        "Cut design-system ticket processing time 95%, from 2–6 weeks to 1–2 days, by streamlining the ticket process with project managers and setting weekly review cycles.",
+        "Cut ticket processing time 95% by streamlining the ticket process with project managers and setting weekly review cycles.",
         "Built a scalable Figma design foundation by converting 1,000+ assets from Sketch and creating a style guide for Fusion Worldwide.",
         "Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity by establishing a single design system across all three sites.",
         "Delivered the Fusion Worldwide rebrand in partnership with the creative lead at the agency Big Human.",
         "Improved the design system behind Rocketchips' B2B e-commerce site and sister websites while overseeing e-commerce design.",
-        "Sped up stakeholder approvals by delivering rapid prototypes for key reviews and clearer handoffs to front-end developers."
+        "Worked with developers on design handoff."
       ]
     },
     {
@@ -115,8 +118,7 @@ export const JUSTIN_RESUME: ResumeData = {
         "Launched the One Bite iOS app in six weeks by acting as both lead product designer and product manager, working with Erika Nardini, Dave Portnoy and the CTO.",
         "Reached 175,000 downloads and 10,000+ pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot.",
         "Led product design for the Brick Watch Company project with Dave Portnoy.",
-        "Directed production design and art for the incubator projects Rough N' Rowdy and Kite Battery and for the redesign of the Barstool Sports e-commerce platform.",
-        "Supported product and marketing goals with email design production, online advertising and content optimization."
+        "Directed production design and art for the incubator projects Rough N' Rowdy and Kite Battery and for the redesign of the Barstool Sports e-commerce platform."
       ]
     },
     {
@@ -139,9 +141,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Grew organic search traffic 2,100% and delivered a 400% return on investment in six months by leading a full redesign of the event and venue discovery platform.",
         "Redesigned the iOS and Android promoter apps, bottle service, ticketing and reservations as part of that overhaul.",
-        "Laid the groundwork for integration with NightPro venue management software.",
-        "Established the brand identity for the Tablelist platform and its Membership Program.",
-        "Supported consumer acquisition and retention with multi-channel user flows spanning print ads and digital channels."
+        "Laid the groundwork for integration with NightPro venue management software."
       ]
     }
   ],

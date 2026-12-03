@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode, type SVGProps } from 'react';
 
 import { LogoMark } from '@/components/logos/logo-mark';
 
 import { cn } from '@/lib/utils';
 
 import { useAboutSection, type AboutSection } from './about-sections';
+import { AvatarCrew, type AvatarCrewProps, type CrewMember } from './avatar-crew';
 import { BookingFooter, type BookingFooterProps } from './booking-footer';
+import { CheerWord } from './cheer-word';
+import type { ConfettiShot } from './confetti-burst';
 import { ExperienceTimeline, type ExperienceRole } from './experience-timeline';
 import { LandingNav, type LandingNavProps } from './landing-nav';
 import { PhotoFan, type FanPhoto } from './photo-fan';
@@ -15,13 +18,33 @@ import { BODY, BODY_LARGE, CONTAINER, H2, H3, LABEL, ROUND, SECTION } from './to
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
+/** One skill or tool, as a pill. */
+const CHIP = 'rounded-full border border-foreground/15 px-4 py-2 text-[clamp(14px,1.1vw,16px)]';
+
+// The confetti is fetched only when there is something to celebrate.
+const ConfettiBurst = lazy(() => import('./confetti-burst').then((module) => ({ default: module.ConfettiBurst })));
+
+/** Whether the headline's word has been cheered since the page was loaded: the celebration plays once. */
+const cheered = { done: false };
+/** Lets the celebration play again without loading the page afresh (for Storybook). */
+export const forgetCheer = () => {
+  cheered.done = false;
+};
+
 export type AboutPageProps = {
   /** The bar fixed to the top of the window. Leave out for none. */
   nav?: LandingNavProps;
   /** The bar is drawn outside the page by whoever holds it (see `LandingPage`); the page only keeps its room. */
   navOutside?: boolean;
-  /** A headline set very large, and a sentence under it. `mark` is something small above the headline (a row of avatars, say). */
-  hero: { title: string; text?: string; mark?: ReactNode };
+  /**
+   * A headline set very large, and a sentence under it. Above the headline goes `crew`, a row of five
+   * avatars, or `mark`, anything small.
+   * `cheer` names one word of the headline: the pointer coming onto it runs the crew's colours through
+   * its letters, and the first time since the page was loaded the crew jump and confetti in their
+   * colours is thrown (`once: false` celebrates every time). With reduced motion the word only takes
+   * the colours.
+   */
+  hero: { title: string; text?: string; mark?: ReactNode; crew?: Omit<AvatarCrewProps, 'cheer' | 'onCrew'>; cheer?: { word: string; once?: boolean } };
   /** Photos under the headline, as a large fan of prints that can be dragged into another order, with a caption. */
   photos?: FanPhoto[];
   photosCaption?: string;
@@ -38,7 +61,8 @@ export type AboutPageProps = {
     title: string;
     text?: string;
     roles: ExperienceRole[];
-    skills?: { label: string; items: string[] };
+    /** Skills as one list (`items`) or as named groups, each a list. */
+    skills?: { label: string; items?: string[]; groups?: { label: string; items: string[] }[] };
     education?: { label: string; items: { school: string; credential: string; date?: string }[] };
     download?: { label: string; href: string };
   };
@@ -94,14 +118,61 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
     observer.observe(el);
     return () => observer.disconnect();
   }, []);
+
+  // The headline's word and the crew above it celebrate together.
+  const crewRow = useRef<HTMLDivElement>(null);
+  const [crew, setCrew] = useState<CrewMember[]>([]);
+  const [cheers, setCheers] = useState(0);
+  const [shots, setShots] = useState<ConfettiShot[] | null>(null);
+  const crewColors = crew.map((member) => member.color);
+  const celebrate = (word: HTMLElement) => {
+    if (hero.cheer?.once !== false && cheered.done) return;
+    cheered.done = true;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setCheers((count) => count + 1);
+    // Confetti from the word, straight up, and from each end of the crew, thrown a little outwards.
+    const from = word.getBoundingClientRect();
+    const row = crewRow.current?.getBoundingClientRect();
+    setShots([
+      { x: from.left + from.width / 2, y: from.top + from.height * 0.35, angle: -90 },
+      ...(row ? [{ x: row.left + row.width * 0.2, y: row.top + row.height / 2, angle: -104 }, { x: row.right - row.width * 0.2, y: row.top + row.height / 2, angle: -76 }] : []),
+    ]);
+  };
+  // The headline, with the word to cheer (its last appearance as a whole word) picked out.
+  const word = hero.cheer?.word;
+  const found = word ? [...hero.title.matchAll(new RegExp(`\\b${word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g'))].pop() : undefined;
+  const headline =
+    word && found ? (
+      <>
+        {hero.title.slice(0, found.index)}
+        <CheerWord colors={crewColors} onCheer={celebrate}>
+          {word}
+        </CheerWord>
+        {hero.title.slice(found.index + word.length)}
+      </>
+    ) : (
+      hero.title
+    );
+
   return (
     <div ref={root} className={cn('min-h-svh bg-background font-sans text-foreground', className)}>
+      {shots && (
+        <Suspense fallback={null}>
+          <ConfettiBurst shots={shots} colors={[...crewColors, hero.crew?.lead.color ?? 'currentColor']} onDone={() => setShots(null)} />
+        </Suspense>
+      )}
       {nav && !navOutside ? <LandingNav {...nav} /> : null}
 
       <main>
         <header className={cn(CONTAINER, 'pt-[clamp(104px,11vw,180px)] pb-[clamp(40px,6vw,96px)] text-center')}>
-          {hero.mark ? <div className="mb-[clamp(20px,3vw,44px)]">{hero.mark}</div> : null}
-          <h1 className="m-0 mx-auto max-w-[14ch] font-heading text-[clamp(44px,8.4vw,136px)] leading-[0.96] font-medium tracking-[-0.04em] text-balance">{hero.title}</h1>
+          {hero.crew ? (
+            <div ref={crewRow} className="mb-[clamp(20px,3vw,44px)]">
+              <AvatarCrew {...hero.crew} cheer={cheers} onCrew={setCrew} />
+            </div>
+          ) : hero.mark ? (
+            <div className="mb-[clamp(20px,3vw,44px)]">{hero.mark}</div>
+          ) : null}
+          <h1 className="m-0 mx-auto max-w-[14ch] font-heading text-[clamp(44px,8.4vw,136px)] leading-[0.96] font-medium tracking-[-0.04em] text-balance">{headline}</h1>
           {hero.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] mb-0 max-w-[44ch] text-balance text-muted-foreground')}>{hero.text}</p>}
         </header>
 
@@ -178,17 +249,31 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
             {experience.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[44ch] text-center text-balance text-muted-foreground')}>{experience.text}</p>}
             <ExperienceTimeline roles={experience.roles} className="mt-[clamp(40px,5vw,80px)]" />
             {(experience.skills || experience.education) && (
-              <div className="mt-[clamp(40px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-2">
+              <div className={cn('mt-[clamp(40px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10', experience.skills?.groups ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'md:grid-cols-2')}>
                 {experience.skills && (
                   <div>
                     <h3 className={cn(LABEL, 'm-0 text-foreground')}>{experience.skills.label}</h3>
-                    <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
-                      {experience.skills.items.map((skill) => (
-                        <li key={skill} className="rounded-full border border-foreground/15 px-4 py-2 text-[clamp(14px,1.1vw,16px)]">
-                          {skill}
-                        </li>
-                      ))}
-                    </ul>
+                    {experience.skills.items && (
+                      <ul className="m-0 mt-4 flex list-none flex-wrap gap-2 p-0">
+                        {experience.skills.items.map((skill) => (
+                          <li key={skill} className={CHIP}>
+                            {skill}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {experience.skills.groups?.map((group) => (
+                      <div key={group.label} data-skill-group="" className="mt-6 first-of-type:mt-4">
+                        <h4 className="m-0 text-[clamp(14px,1.1vw,16px)] font-normal text-muted-foreground">{group.label}</h4>
+                        <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0">
+                          {group.items.map((skill) => (
+                            <li key={skill} className={CHIP}>
+                              {skill}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
                   </div>
                 )}
                 {experience.education && (
