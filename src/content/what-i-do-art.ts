@@ -24,8 +24,9 @@ import { SaasHeroMobileScreens } from '@/components/what-i-do-art/saas-hero-mobi
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
  * plan, no attribution needed. All six are from the paid library (not among the 100 free ones), so
  * they rely on Justin's paid key. The terms forbid reselling or giving away the files themselves,
- * and this repo is public, so the source files are readable here. Committing them needs Justin's OK
- * (asked Dec 3 2026). Never commit the licence key or a liniqo.com/api URL carrying it.
+ * and this repo is public, so the source files are readable here: Justin chose to commit them anyway
+ * (Dec 3 2026: six drawings used on his own site, not a pack). Never commit the licence key or a
+ * liniqo.com/api URL carrying it.
  */
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
   RoadmapMilestonePath,
