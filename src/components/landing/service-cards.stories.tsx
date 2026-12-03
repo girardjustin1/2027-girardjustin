@@ -106,6 +106,11 @@ export const CardsFadeUp = meta.story({
     await waitFor(() => expect(Number(getComputedStyle(cards[0]).opacity)).toBeGreaterThan(0.99), { timeout: 3000 });
     // Its size in the layout has not changed: nothing below it moved.
     await expect(cards[0].offsetHeight).toBe(height);
+    // Once the drawing is done, a pointer coming onto the card draws the picture again.
+    const drawing = () => cards[0].querySelector('[data-art] svg')!.getAnimations({ subtree: true }).filter((animation) => animation.id === 'draw-in' && animation.playState !== 'finished').length;
+    await waitFor(() => expect(drawing()).toBe(0), { timeout: 6000 });
+    cards[0].dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse' }));
+    await waitFor(() => expect(drawing()).toBeGreaterThan(0));
   },
 });
 
@@ -134,12 +139,21 @@ export const TheLineRings = meta.story({
     move(-10);
     move(14);
     await waitFor(() => expect(bend()).toBeCloseTo(14, 0));
-    // Pulled past its reach, it slips free and swings: soon it stands on the other side of the middle.
+    // Pulled past its reach, it slips free from as far as it would go and keeps moving on its own:
+    // every shape it draws is noted. (How many there are depends on how fast the browser is drawing,
+    // so the test does not look for one moment of the swing.)
+    const shapes = new Set<string>();
+    const watch = new MutationObserver(() => shapes.add(path.getAttribute('d')!));
+    watch.observe(path, { attributes: true, attributeFilter: ['d'] });
     move(60);
-    const side = () => Number(path.getAttribute('d')!.split('L')[28].split(' ')[0]);
-    await waitFor(() => expect(side()).toBeLessThan(-1), { timeout: 2000 });
+    await waitFor(() => expect(shapes.size).toBeGreaterThanOrEqual(3), { timeout: 3000 });
+    await expect(bend()).toBeLessThanOrEqual(26.5);
     // And it comes to rest, straight.
     await waitFor(() => expect(bend()).toBe(0), { timeout: 5000 });
+    watch.disconnect();
+    // On the way it swung smaller and smaller: the last shapes before rest are nearly straight.
+    const sizes = [...shapes].map((d) => Math.max(...[...d.matchAll(/[ML](-?[\d.]+) /g)].map((m) => Math.abs(Number(m[1])))));
+    await expect(sizes.at(-2)!).toBeLessThan(2);
   },
 });
 
@@ -151,6 +165,16 @@ export const BareHeadNoPictures = meta.story({
     await expect(cards[0].querySelector('svg')).toBeNull();
     await waitFor(() => expect(cards[0].getBoundingClientRect().height).toBeGreaterThan(300));
     await expect(canvas.queryByText('Full stack designer')).toBeNull();
+  },
+});
+
+/** Whatever is given as children closes the sheet, under the cards (the landing page puts the tools dock there). */
+export const WithAClosingBlock = meta.story({
+  args: { children: <p className="mt-16 text-center text-foreground/60">Closing block</p> },
+  play: async ({ canvas }) => {
+    const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
+    await waitFor(() => expect(cards[5].getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(canvas.getByText('Closing block').getBoundingClientRect().top).toBeGreaterThan(cards[5].getBoundingClientRect().bottom - 1);
   },
 });
 

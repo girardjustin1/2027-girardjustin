@@ -24,6 +24,8 @@ export type ServiceCardsProps = {
   items: ServiceCard[];
   /** The picture for a card: an illustration that fills the lower part of it. Decorative. */
   renderArt?: (index: number) => ReactNode;
+  /** Anything to close the sheet with, under the cards (the landing page puts the tools Justin uses here). */
+  children?: ReactNode;
   className?: string;
 };
 
@@ -33,10 +35,14 @@ const CARD = '#121214';
 /**
  * Draws a card's picture in: every line of it is traced from one end to the other, one line after
  * the next. Works on any picture made of drawn lines (an SVG with strokes); other pictures simply
- * arrive with their card. When it is done the picture is as it was given.
+ * arrive with their card. When it is done the picture is as it was given. Asked again while it is
+ * still drawing, it carries on with the drawing it has begun.
  */
 function drawIn(card: Element) {
-  const shapes = card.querySelectorAll<SVGGeometryElement>('[data-art] :is(path, line, polyline, polygon, circle, ellipse, rect)');
+  const art = card.querySelector('[data-art]');
+  if (!art || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (art.getAnimations({ subtree: true }).some((animation) => animation.id === 'draw-in' && animation.playState !== 'finished')) return;
+  const shapes = art.querySelectorAll<SVGGeometryElement>(':is(path, line, polyline, polygon, circle, ellipse, rect)');
   shapes.forEach((shape, i) => {
     let length = 0;
     try {
@@ -50,7 +56,7 @@ function drawIn(card: Element) {
         { strokeDasharray: `${length} ${length}`, strokeDashoffset: length },
         { strokeDasharray: `${length} ${length}`, strokeDashoffset: 0 },
       ],
-      { duration: 1100, delay: 200 + Math.min(i * 22, 1100), easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'backwards' },
+      { id: 'draw-in', duration: 1100, delay: 200 + Math.min(i * 22, 1100), easing: 'cubic-bezier(0.3, 0, 0.2, 1)', fill: 'backwards' },
     );
   });
 }
@@ -60,12 +66,13 @@ function drawIn(card: Element) {
  * a vertical line that rings like a guitar string when the pointer plucks it, and a statement in
  * large type; then cards two across, each with a centred heading, a sentence or two and a picture
  * in its lower part. The right-hand cards hang a little lower than the left-hand ones. Each card
- * fades up once as it comes into view and its picture draws itself in, line by line; nothing changes
+ * fades up once as it comes into view and its picture draws itself in, line by line, and draws
+ * itself again each time a pointer comes onto the card; nothing changes
  * size or place as the page scrolls, so the page moves exactly with the scroll.
  * One across where there is no room for two (it follows its own width, not the window's). Layout reference: the Services section of outcrowd.io (seen Dec 3 2026).
  * Their code, text and pictures are not used.
  */
-export function ServiceCards({ title, titleId, intro, label, statement, items, renderArt, className }: ServiceCardsProps) {
+export function ServiceCards({ title, titleId, intro, label, statement, items, renderArt, children, className }: ServiceCardsProps) {
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -123,6 +130,8 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
                 i % 2 === 1 && '@3xl:relative @3xl:top-[clamp(40px,5vw,88px)]',
               )}
               style={{ backgroundColor: CARD, ['--hairline-surface' as string]: CARD }}
+              // A pointer coming onto the card draws its picture again.
+              onPointerEnter={(e) => e.pointerType !== 'touch' && e.currentTarget.hasAttribute('data-in') && drawIn(e.currentTarget)}
             >
               <div className="px-[clamp(24px,4vw,72px)] pt-[clamp(40px,5.5vw,96px)]">
                 <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{item.title}</h3>
@@ -143,6 +152,7 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
             </li>
           ))}
         </ul>
+        {children}
       </div>
     </section>
   );

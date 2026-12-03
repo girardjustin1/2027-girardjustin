@@ -197,6 +197,8 @@ export const LANDING: LandingPageProps = {
     label: 'Full stack designer',
     statement:
       'For a startup I redesigned the app and made the brand identity, the marketing website and the pitch decks that went with it. These days I also build the design system and the prototypes as working code, with AI assistance.',
+    // Justin's label for the dock of apps he works in (Dec 3 2026).
+    tools: { title: 'Tools I use' },
     items: [
       {
         title: 'Product design',

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 
 import { HairlineFigure, type HairlineName } from '@/components/about-summary/hairline-figure';
+import { AppDock } from '@/components/app-dock/app-dock';
 import { CoverRow, type CoverRowItem } from '@/components/cover-row/cover-row';
 import type { LogoEntry } from '@/content/logos';
 import { cn } from '@/lib/utils';
@@ -34,7 +35,15 @@ export type LandingPageProps = {
   steps?: { title: string; intro?: string; items: (StepCard & { figure?: HairlineName })[] };
   logos: { title: string; logos: LogoEntry[] };
   /** "What I do": a dark sheet of cards two across, each with a heading, a sentence or two and a picture. */
-  design: { title: string; intro?: string; label?: string; statement?: string; items: (ServiceCard & { figure?: HairlineName })[] };
+  design: {
+    title: string;
+    intro?: string;
+    label?: string;
+    statement?: string;
+    items: (ServiceCard & { figure?: HairlineName })[];
+    /** A heading for the dock of apps Justin works in, at the foot of the sheet. Leave out for no dock. */
+    tools?: { title: string };
+  };
   why: { label: string; text: string; cards: WhyCard[] };
   /** Client quotes. Leave out to hide the section. */
   quotes?: { title: string; quotes: Quote[]; placeholder?: boolean };
@@ -79,7 +88,20 @@ export function LandingPage({ header, work, steps, logos, design, why, quotes, f
             const figure = design.items[i].figure;
             return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
           }}
-        />
+        >
+          {design.tools && (
+            // The tools he works in, as the dock on his own Mac: an icon grows under the pointer and shows its name.
+            <div className="mt-[clamp(64px,9vw,144px)] text-center">
+              <h3 id="about-tools" className={cn(LABEL, 'text-foreground/60')}>
+                {design.tools.title}
+              </h3>
+              {/* Large, and it swells a great deal under the pointer: the room above it is for the icon at its largest and its name. */}
+              <div role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2 h-[264px] max-w-[1180px] max-lg:[zoom:0.7] max-sm:[zoom:0.38]">
+                <AppDock theme="dark" position="bottom" baseItemSize={76} magnification={176} distance={300} running={false} linkOut />
+              </div>
+            </div>
+          )}
+        </ServiceCards>
 
         <section aria-labelledby="about-work" className={SECTION}>
           <div className={CONTAINER}>

@@ -44,6 +44,11 @@ export const Default = meta.story({
     await expect(canvas.queryByRole('heading', { name: 'How I work' })).toBeNull();
     await expect(canvas.queryByRole('heading', { name: 'What clients say' })).toBeNull();
     await expect(canvas.getByRole('heading', { level: 3, name: 'Design systems' })).toBeInTheDocument();
+    // At the foot of "What I do": the dock of the tools he works in, each named for a pointer or a screen reader.
+    const tools = within(canvas.getByRole('group', { name: 'Tools I use' }));
+    await expect(tools.getByRole('button', { name: 'Adobe Creative Cloud' })).toBeInTheDocument();
+    await expect(tools.getByRole('button', { name: 'Slack' })).toBeInTheDocument();
+    await expect(tools.getByRole('button', { name: 'Figma' })).toBeInTheDocument();
   },
 });
 
