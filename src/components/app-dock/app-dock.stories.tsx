@@ -155,5 +155,13 @@ export const OnAPhone = meta.story({
     await waitFor(() => expect(icons[2].getBoundingClientRect().width).toBeGreaterThan(PHONE_BASE * 2));
     await waitFor(() => expect(icons[1].getBoundingClientRect().width).toBeGreaterThan(PHONE_BASE * 1.3));
     await expect(icons[6].getBoundingClientRect().width).toBeLessThan(PHONE_BASE * 1.1);
+    // A finger on the icon shows its name above it; a touch anywhere else puts it away.
+    const name = (icon: HTMLElement) => icon.querySelector<HTMLElement>('span[aria-hidden="true"]')!;
+    icons[2].dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    await waitFor(() => expect(getComputedStyle(name(icons[2])).opacity).toBe('1'));
+    await expect(name(icons[2]).textContent).toBe(icons[2].getAttribute('aria-label'));
+    await expect(name(icons[2]).getBoundingClientRect().bottom).toBeLessThanOrEqual(icons[2].getBoundingClientRect().top + 1);
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+    await waitFor(() => expect(getComputedStyle(name(icons[2])).opacity).toBe('0'));
   },
 });
