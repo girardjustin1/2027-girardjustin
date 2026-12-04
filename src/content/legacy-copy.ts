@@ -7,7 +7,7 @@ export const LEGACY_COPY = {
   "home": {
     "meta": {
       "title": "Justin Girard - UX/UI & Product Designer | Figma Design Systems",
-      "description": "View Justin Girard’s UX/UI design portfolio, featuring scalable design systems that drive growth. I’ve helped startups like TowerIQ and Pawlicy Advisor raise millions. Available for full-time or remote roles."
+      "description": "View Justin Girard’s UX/UI design portfolio, featuring scalable design systems that drive growth. [Changed Dec 4 2026: funding claim removed; see the note in the About text.] Available for full-time or remote roles."
     },
     "hero": [
       {
@@ -106,7 +106,7 @@ export const LEGACY_COPY = {
   "about": {
     "meta": {
       "title": "Justin Girard - UX/UI & Product Designer | Figma Design Systems",
-      "description": "10+ years designing scalable systems in Figma that drive growth. I helped startups like TowerIQ and Pawlicy Advisor secure millions in funding. Available for full-time or remote UX/UI design roles. Contact: [email address]"
+      "description": "10+ years designing scalable systems in Figma that drive growth. [Changed Dec 4 2026: funding claim removed; see the note in the About text.] Available for full-time or remote UX/UI design roles. Contact: [email address]"
     },
     "blocks": [
       {
@@ -131,7 +131,7 @@ export const LEGACY_COPY = {
       },
       {
         "tag": "h2",
-        "text": "Over the last 10+ years, I’ve worked with startups to build products from scratch, creating design systems that scale and deliver results. My work with companies like TowerIQ and Pawlicy Advisor helped them raise $2M in seed funding and $6.5M in Series A by building user-focused, growth-ready solutions."
+        "text": "Over the last 10+ years, I’ve worked with startups to build products from scratch, creating design systems that scale and deliver results. [Changed Dec 4 2026: the old site said this work helped TowerIQ and Pawlicy Advisor raise $2M in seed funding and $6.5M in Series A. Approved wording: the TowerIQ redesign helped secure $2M in seed funding; the Pawlicy Advisor work contributed to a $6.5M Series A.]"
       },
       {
         "tag": "h2",
