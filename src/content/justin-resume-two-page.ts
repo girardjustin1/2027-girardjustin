@@ -84,7 +84,6 @@ export const RESUME_TWO_PAGE = {
       "dates": "Aug 2019 – Apr 2020",
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
-        "[[win|[[action|Raised]] conversion from [[metric|9%]] to [[metric|22%]] on the pet insurance comparison flow]] by redesigning the platform, streamlining the purchase flow and [[tool|testing design changes iteratively]].",
         "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
         "[[action|Owned]] the end-to-end user experience of the consumer pet insurance marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",

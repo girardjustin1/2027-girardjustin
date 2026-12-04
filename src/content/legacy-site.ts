@@ -110,7 +110,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     role: 'Principal Designer',
     cover: 7,
     outcomes: [
-      'Raised conversion from 9% to 22%',
+      'Owned the user experience end to end as employee number three',
       'Cut ad acquisition cost 52.27% (Facebook), 31.81% (Google)',
       'Contributed to a $6.5M Series A',
     ],
@@ -118,9 +118,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     engagement:
       'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow, and designed and A/B tested the ad creative. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
     flags: [
-      'Old copy says "a 66% reduction in customer acquisition costs". The master profile says do NOT use this; the confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
+      'Old copy carried an acquisition-cost reduction figure the master profile says do NOT use (cut from the old copy Dec 4 2026). The confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
       'Old copy says the work "helped Pawlicy Advisor secure $6.5M in Series A funding" and "Fetching $6.5M in Series A funding". Approved wording is "Contributed to a $6.5M Series A".',
-      'Old copy says "a 9-22% boost in conversion rates". The confirmed fact is conversion went from 9% to 22%.',
+      'Old copy carried a conversion-rate claim. Withdrawn Dec 4 2026: Justin dropped it, so it is cut from the old copy and used nowhere.',
       'Image 12 shows people at a trade show booth.',
     ],
   }),

@@ -3,7 +3,8 @@ import photo from '@/assets/about/justin-about-color.jpg';
 import photoBw from '@/assets/about/justin-about.jpg';
 
 /**
- * DRAFT COPY — not final.
+ * DRAFT COPY — not final. Dec 4 2026: highlights and outro replaced with the GJ Copywriter Agent's
+ * number-free set (Pawlicy conversion claim withdrawn; the November results lines are retired).
  * Text is the LinkedIn About from Profile and Team/LinkedIn Profile/linkedin-rewrite-2026-11-11.md
  * (minus the "Portfolio:" line). It has NOT passed Walter Writes yet: Walter detect scored it 72
  * (likely AI) and the Dec 1 humanize pass failed the locked-terms/facts check, so it was not used.
@@ -12,17 +13,17 @@ import photoBw from '@/assets/about/justin-about.jpg';
 export const JUSTIN_ABOUT: AboutContent = {
   heading: 'Justin Girard',
   intro: [
-    "I'm a product designer and design systems designer. I prototype and build design systems in React, TypeScript, and Storybook, working with founders from concept to launch. At Pawlicy Advisor, I redesigned the purchase flow and conversion went from 9% to 22%; the work contributed to a $6.5M Series A.",
+    "I'm a product designer and design systems designer. I prototype and build design systems in React, TypeScript, and Storybook, working with founders from concept to launch.",
   ],
-  highlightsLabel: 'A few other results',
+  highlightsLabel: 'Recent work',
   highlights: [
-    'At Barstool Sports, I was the lead product designer and product manager for the One Bite iOS app. We planned, designed, built, and launched it in six weeks. It reached 175,000 downloads and more than 10,000 pizza orders in the first few months, with sponsorships from Slice and Frank\'s RedHot.',
-    'At Fusion Worldwide, I established a design system across 3 websites, converted 1000+ assets from Sketch to Figma, and cut ticket processing times by 95%.',
-    'In 2026 I built the tournament platform for SEA Cup 2026, covering registration, pairings, live scoring, and a leaderboard. All 45 players used it on event day. I used Claude Code and OpenAI Codex to help prototype and build it.',
+    'At Barstool Sports I was the lead product designer and product manager for the One Bite iOS app.',
+    'At Fusion Worldwide I moved the design files from Sketch to Figma and put its websites on one design system.',
+    'I built the tournament platform for SEA Cup 2026, a golf event I helped organize, with AI assistance in Claude Code.',
   ],
   outro: [
-    "I also do contract work as a design systems designer. Recent systems include TenFore Golf (tee-time booking, point of sale, and a design system that ships in an app supporting 13+ golf course brands), EventPipe's Presto ticketing system in Vue 3 and Storybook, and the Nimbus design system, themed from a Figma token export.",
-    "I'm looking for a remote full-time role as a Senior Product Designer, Product Designer, Design Systems Designer, Design Technologist, or Founding Designer.",
+    'I also do contract design systems work, for an event hotel booking platform, a publisher ad platform and golf venues.',
+    "I'm open to remote work: full-time, contract or fractional.",
   ],
   photo: {
     src: photo,

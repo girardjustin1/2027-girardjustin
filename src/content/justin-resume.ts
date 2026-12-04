@@ -93,7 +93,6 @@ export const JUSTIN_RESUME: ResumeData = {
       "start": "Aug 2019",
       "end": "Apr 2020",
       "bullets": [
-        "Raised conversion from 9% to 22% on the pet insurance comparison flow by redesigning the platform, streamlining the purchase flow and testing design changes iteratively.",
         "Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads by designing and A/B testing ad creative.",
         "Contributed to a $6.5M Series A by partnering directly with the CEO and CTO on product strategy.",
         "Owned the end-to-end user experience of the consumer pet insurance marketplace, from user flows and information architecture to wireframes and visual design.",
