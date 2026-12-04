@@ -28,7 +28,7 @@ export type LogoEntry = {
 
 export const LOGOS: LogoEntry[] = [
   { id: 'tenfore-golf', name: 'TenFore Golf', status: 'confirmed', note: 'Design Systems Designer (Contract)' },
-  { id: 'eventpipe', name: 'EventPipe', status: 'confirmed', note: 'Lead Product Designer (Contract)' },
+  { id: 'eventpipe', name: 'EventPipe', status: 'confirmed', note: 'Lead Product Designer' },
   { id: 'nimbus', name: 'Nimbus', status: 'confirmed', note: 'Design Systems Lead (Contract)', scale: 0.8 },
   { id: 'fusion-worldwide', name: 'Fusion Worldwide', status: 'confirmed', note: 'Freelance Product Designer' },
   { id: 'pawlicy-advisor', name: 'Pawlicy Advisor', status: 'confirmed', note: 'Principal Designer' },

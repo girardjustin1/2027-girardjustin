@@ -121,3 +121,39 @@ export const AutoHide = meta.story({
   },
 });
 
+
+/**
+ * The home page's dock on a phone (Justin, Dec 4 2026: from four samples on his phone he chose a tap
+ * that grows the icon 2.5x, with its neighbours swelling too, "C2 · Wider"). A 390px window, the dock's
+ * box 350px wide and icons sized as the page sizes them: a tapped icon grows to about 53px, its
+ * neighbours to about 40px.
+ */
+const PHONE_BOX = 350;
+const PHONE_BASE = Math.round((PHONE_BOX * 0.8) / 11.1);
+export const OnAPhone = meta.story({
+  args: { baseItemSize: PHONE_BASE, magnification: Math.round(PHONE_BASE * 2.5), distance: PHONE_BASE * 3.2, running: false, labelSize: 13 },
+  decorators: [
+    (Story) => (
+      <div className="dark mx-auto w-[390px] bg-[#0d0d0f] px-5 pt-10 pb-6">
+        <div className="relative mx-auto" style={{ width: PHONE_BOX, height: Math.round(PHONE_BASE * 2.5) + 56 }}>
+          <Story />
+        </div>
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const root = canvasElement.querySelector<HTMLElement>('[role="toolbar"]')!;
+    const icons = [...root.querySelectorAll<HTMLElement>('button')];
+    await expect(icons.length).toBeGreaterThan(5);
+    // A finger on the third icon: the first move wakes the dock, the next one swells it.
+    const at = icons[2].getBoundingClientRect();
+    const touch = () => root.dispatchEvent(new PointerEvent('pointermove', { clientX: at.left + at.width / 2, clientY: at.top + at.height / 2, bubbles: true }));
+    touch();
+    await new Promise((done) => setTimeout(done, 100));
+    touch();
+    // The tapped icon grows well past its neighbours, and they grow past the rest.
+    await waitFor(() => expect(icons[2].getBoundingClientRect().width).toBeGreaterThan(PHONE_BASE * 2));
+    await waitFor(() => expect(icons[1].getBoundingClientRect().width).toBeGreaterThan(PHONE_BASE * 1.3));
+    await expect(icons[6].getBoundingClientRect().width).toBeLessThan(PHONE_BASE * 1.1);
+  },
+});

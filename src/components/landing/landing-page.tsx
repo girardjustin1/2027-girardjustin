@@ -85,6 +85,8 @@ export type LandingPageProps = {
 
 /** How many icons wide the dock is at rest, its gaps and edge counted (measured: ten icons make about eleven). */
 const DOCK_ICONS_WIDE = 11.1;
+/** Below this width (the dock's box, in px) the dock is on a phone: a tap grows an icon more. */
+const PHONE_DOCK_WIDTH = 520;
 
 /**
  * The tools Justin works in, as the dock on his own Mac, closing the "What I do" sheet. At rest it
@@ -108,7 +110,11 @@ function ToolsDock({ title }: { title: string }) {
   // gaps and its edge, the dock at rest is about DOCK_ICONS_WIDE icons wide.)
   const base = Math.round(Math.min(120, Math.max(24, (width * 0.8) / DOCK_ICONS_WIDE)));
   // Under the pointer an icon grows by half again, which keeps the dock inside the page at its widest.
-  const swollen = Math.round(base * 1.5);
+  // On a phone a tap grows it two and a half times, and its neighbours swell with it (Justin, Dec 4 2026,
+  // from samples on his phone: "C2 · Wider"): a 1.5x tap was hard to see at phone size.
+  const phone = width > 0 && width < PHONE_DOCK_WIDTH;
+  const swollen = Math.round(base * (phone ? 2.5 : 1.5));
+  const reach = base * (phone ? 3.2 : 2.4);
   return (
     <section aria-labelledby="about-tools" className="mt-[clamp(64px,9vw,144px)] text-center">
       <h3 id="about-tools" className="m-0 font-heading text-[clamp(22px,2.4vw,36px)] leading-none font-medium tracking-[-0.02em] text-foreground/80">
@@ -118,7 +124,7 @@ function ToolsDock({ title }: { title: string }) {
       <div ref={box} role="group" aria-labelledby="about-tools" className="relative mx-auto mt-2" style={{ height: swollen + Math.max(56, base * 0.9) }}>
         {width > 0 && (
           // Still until a pointer is on it: then the icons under the pointer grow, and the one it is on shows its name.
-          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={base * 2.4} running={false} linkOut={false} labelSize={Math.round(Math.max(13, base * 0.2))} />
+          <AppDock theme="dark" position="bottom" baseItemSize={base} magnification={swollen} distance={reach} running={false} linkOut={false} labelSize={Math.round(Math.max(13, base * 0.2))} />
         )}
       </div>
     </section>
