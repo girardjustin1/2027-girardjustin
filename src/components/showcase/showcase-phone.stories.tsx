@@ -94,8 +94,9 @@ export const DragOnPhone = meta.story({
 
 /**
  * Over a page, on a phone, an open project is a list: every picture, one under the other across
- * the width, scrolled up and down like any page, under the project's name. The way out is a solid X
- * in the bottom right corner, by the thumb. (From Justin testing on his phone, Dec 3 2026.)
+ * the width, scrolled up and down like any page, under the project's name. It comes up with the first
+ * picture where it landed when it flew out of the card, so nothing jumps. The way out is a solid X in
+ * the bottom right corner, by the thumb. (From Justin testing on his phone, Dec 3 2026.)
  */
 export const ListAndCloseOverAPageOnPhone = meta.story({
   args: {
@@ -119,6 +120,14 @@ export const ListAndCloseOverAPageOnPhone = meta.story({
     await expect(box(1).top).toBeGreaterThanOrEqual(box(0).bottom);
     await expect(Math.abs(box(0).left - box(1).left)).toBeLessThan(1);
     await expect(box(0).width).toBeGreaterThan(list.getBoundingClientRect().width * 0.85);
+    // The first picture is laid exactly where it landed when it flew out of the card (in the middle of
+    // the screen), so the list comes up without a jump; the name stands just above it.
+    const flown = canvasElement.querySelector<HTMLElement>(`button[aria-label^="${first.name}, picture 1 of "]`)!.getBoundingClientRect();
+    await expect(Math.abs(box(0).top - flown.top)).toBeLessThan(1.5);
+    await expect(Math.abs(box(0).left - flown.left)).toBeLessThan(1.5);
+    await expect(Math.abs(box(0).width - flown.width)).toBeLessThan(1.5);
+    await expect(Math.abs(box(0).height - flown.height)).toBeLessThan(1.5);
+    await expect(within(list).getByRole('heading', { level: 2 }).getBoundingClientRect().bottom).toBeLessThanOrEqual(box(0).top);
     // It scrolls up and down, and nowhere else.
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     await expect(getComputedStyle(list).overflowY).toBe('auto');

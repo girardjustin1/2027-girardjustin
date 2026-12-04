@@ -283,6 +283,9 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
   );
 }
 
+/** The room the project's name takes above the first picture of the phone's list: its row and the gap under it, in px. */
+const LIST_TITLE = 32 + 12;
+
 /** The sheet's own easing: slow to leave, quick through the middle, slow to arrive. */
 const SHEET = 'cubic-bezier(0.76, 0, 0.24, 1)';
 
@@ -796,14 +799,32 @@ export function Showcase({
     const id = window.setTimeout(() => setListIn(true), dur ? dur + 60 : 0);
     return () => window.clearTimeout(id);
   }, [listed, dur]);
-  // An address that names a picture leads to it in the list.
-  const listedShot = useRef(shot);
+  // The list comes up with the picture that flew out of the card exactly where it landed, so nothing
+  // jumps: the first picture stands in the middle of the screen (see the list's padding) with the rest
+  // under it, and an address that names a later picture has the list scrolled to put that one there.
+  const landed = useRef({ project, shot });
   useEffect(() => {
-    listedShot.current = shot;
+    landed.current = { project, shot };
   });
-  useEffect(() => {
-    const at = listedShot.current;
-    if (listIn && at != null && at > 0) listRef.current?.querySelector(`[data-n="${at}"]`)?.scrollIntoView({ block: 'start' });
+  /** The visitor has taken hold of the list: it is theirs to scroll from then on. */
+  const listHeld = useRef(false);
+  useLayoutEffect(() => {
+    const { project: pi, shot: at } = landed.current;
+    listHeld.current = false;
+    if (!listIn || pi == null || at == null || at === 0) return;
+    const align = () => {
+      const list = listRef.current;
+      const picture = list?.querySelector<HTMLElement>(`[data-n="${at}"]`);
+      // Where the picture in view stands on the screen, read from the picture itself.
+      const flown = rootRef.current?.querySelector<HTMLElement>('button[aria-current="true"]');
+      if (!list || !picture || !flown || listHeld.current) return;
+      list.scrollTop = picture.offsetTop - (flown.getBoundingClientRect().top - list.getBoundingClientRect().top);
+    };
+    align();
+    // Loaded straight to a picture, the page is still settling (its size, its fonts, the picture's own
+    // way there): put it right again once it has, unless the visitor has started scrolling.
+    const again = [150, 500, 1200].map((ms) => window.setTimeout(align, ms));
+    return () => again.forEach((id) => window.clearTimeout(id));
   }, [listIn]);
 
   // Over a page: note where its covers are, so the pictures can start folded on them.
@@ -1669,19 +1690,30 @@ export function Showcase({
           aria-label={`${projects[project].name}: every picture`}
           data-picture-list=""
           data-in={listIn ? '' : undefined}
+          onTouchStart={() => (listHeld.current = true)}
+          onWheel={() => (listHeld.current = true)}
           className={cn('absolute inset-0 z-[25] overflow-y-auto overscroll-contain bg-background transition-opacity duration-300', listIn ? 'opacity-100' : 'pointer-events-none opacity-0')}
         >
-          <div className="mx-auto flex w-[90%] flex-col gap-3 pt-[max(20px,env(safe-area-inset-top))] pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]">
-            <h2 className="m-0 pb-1 font-heading text-[22px] leading-tight font-medium tracking-[-0.02em] text-foreground">
-              {projects[project].name} <span className="text-foreground/45">{projects[project].category}</span>
+          {/* The first picture is laid exactly where it landed when it flew out of the card: in the
+              middle of the screen, the width it had there, with the same corners. The project's name
+              stands in a row of fixed height just above it, and the other pictures follow below. */}
+          <div
+            className="mx-auto flex flex-col gap-3 pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]"
+            style={{ width: strips[project].rects[0]?.w, paddingTop: Math.max(12, (strips[project].rects[0]?.y ?? LIST_TITLE) - LIST_TITLE) }}
+          >
+            <h2 className="m-0 flex h-8 items-end overflow-hidden font-heading text-[22px] leading-8 font-medium tracking-[-0.02em] whitespace-nowrap text-foreground">
+              <span className="truncate">
+                {projects[project].name} <span className="text-foreground/45">{projects[project].category}</span>
+              </span>
             </h2>
-            {projects[project].shots.map((s, si) =>
-              s.kind === 'video' ? (
-                <video key={s.id} data-n={si} src={s.src} poster={s.thumb} muted loop playsInline autoPlay={!reduced} controls={reduced} aria-label={s.alt} className="block h-auto w-full rounded-[14px] bg-muted ring-1 ring-foreground/10" style={{ aspectRatio: `${s.w} / ${s.h}` }} />
+            {projects[project].shots.map((s, si) => {
+              const radius = strips[project].rects[0] ? shotRadius(strips[project].rects[0], 'strip') : 14;
+              return s.kind === 'video' ? (
+                <video key={s.id} data-n={si} src={s.src} poster={s.thumb} muted loop playsInline autoPlay={!reduced} controls={reduced} aria-label={s.alt} className="block h-auto w-full bg-muted ring-1 ring-foreground/10" style={{ aspectRatio: `${s.w} / ${s.h}`, borderRadius: radius }} />
               ) : (
-                <img key={s.id} data-n={si} src={s.src} alt={s.alt} width={s.w} height={s.h} loading={si < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="block h-auto w-full rounded-[14px] bg-muted ring-1 ring-foreground/10" />
-              ),
-            )}
+                <img key={s.id} data-n={si} src={s.src} alt={s.alt} width={s.w} height={s.h} loading={si < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="block h-auto w-full bg-muted ring-1 ring-foreground/10" style={{ borderRadius: radius }} />
+              );
+            })}
           </div>
         </div>
       ) : null}
