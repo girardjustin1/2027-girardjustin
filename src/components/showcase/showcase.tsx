@@ -1323,6 +1323,9 @@ export function Showcase({
         external ? !veiled && 'pointer-events-none' : 'bg-background',
         className,
       )}
+      // On a phone the close X sits at the foot of the resume: whatever is pinned to the bottom there
+      // (the download button) keeps this much room under itself for it.
+      style={narrow && resumeAlone ? ({ '--close-room': '72px' } as CSSProperties) : undefined}
     >
       {/* Over a page: the sheet that hides it while a project or an overlay is open */}
       {external ? (
@@ -1407,10 +1410,10 @@ export function Showcase({
             'absolute z-[46] flex cursor-pointer items-center justify-center rounded-full outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color]',
             // On a phone it is a plain X, solid so it cannot be missed, in the middle of the bottom edge
             // where the thumb is (Justin, Dec 3 2026: "a clear X button", then "move the X to the bottom by
-            // the user's thumb"). Over the resume it stays at the top: the download button has the bottom.
-            // Elsewhere it is small and quiet in the top corner.
+            // the user's thumb"). Over the resume too, under the download button, which makes room for it
+            // (`--close-room` on the root). Elsewhere it is small and quiet in the top corner.
             narrow
-              ? cn('left-1/2 size-14 -translate-x-1/2 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]', resumeAlone ? 'top-4' : 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))]')
+              ? 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))] left-1/2 size-14 -translate-x-1/2 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]'
               : 'top-4 right-4 size-11 bg-foreground/5 text-foreground/70 hover:bg-foreground/10 hover:text-foreground',
             details && (narrow ? 'dark' : 'dark bg-white/10 text-white'),
             !inProject && !resumeAlone && 'invisible',
