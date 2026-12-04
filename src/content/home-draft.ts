@@ -92,7 +92,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
         },
         {
           title: 'Prototype in code',
-          text: 'The prototypes are those same components, put together so people can click through a link instead of looking at a screenshot. I build them with AI assistance, in Claude Code and OpenAI Codex.',
+          text: 'The prototypes are those same components, put together so people can click through a link instead of looking at a screenshot. I build them with AI assistance, in Claude Code.',
           art: aboutArt(art, 'process-4-prototype'),
         },
         {
