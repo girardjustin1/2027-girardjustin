@@ -25,6 +25,7 @@ import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 import { ABOUT_PAGE } from '@/content/about-page';
 import { LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
+import { trackPage } from '@/lib/analytics';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 import { ROLL_LOGOS } from '@/content/logos';
@@ -442,6 +443,8 @@ function AboutLanding({ route, nav }: { route: string; nav: number }) {
 
 function Pages() {
   const { route, nav } = useRoute();
+  // Analytics: one page view each time the visitor moves to another page (not for sections within one).
+  useEffect(() => trackPage(route), [route]);
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
   const [showcaseUp, setShowcaseUp] = useState(inside);

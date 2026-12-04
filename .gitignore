@@ -36,3 +36,5 @@ storybook-static
 # Old-site About collage: personal and family photos. Stays local until Justin OKs it for the public repo.
 src/assets/legacy/site/about-image.webp
 
+# Vercel's local link to the project (created by the vercel command).
+.vercel
