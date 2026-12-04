@@ -61,11 +61,11 @@ export const Default = meta.story({
     // The bar stays at the top, with About among its links.
     const bar = canvasElement.querySelector<HTMLElement>('[data-landing-nav]')!;
     await expect(within(bar).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#/about');
-    // The work history is a timeline with everything in view: the resume's roles, his freelance work first,
-    // then EventPipe, and TenFore Golf left off, as Justin asked.
+    // The work history is a timeline with everything in view: the resume's roles, EventPipe first, then his
+    // freelance work, and TenFore Golf left off, as Justin asked.
     const roles = [...canvasElement.querySelectorAll('[data-experience-timeline] > li h3')].map((row) => row.textContent ?? '');
-    await expect(roles[0]).toContain('Self-employed');
-    await expect(roles[1]).toContain('EventPipe');
+    await expect(roles[0]).toContain('EventPipe');
+    await expect(roles[1]).toContain('Self-employed');
     await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
     await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
