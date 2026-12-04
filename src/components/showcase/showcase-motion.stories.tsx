@@ -450,6 +450,52 @@ export const FoldsBackOntoACardBelowTheWindow = meta.story({
   },
 });
 
+/** A page with a project's card in view, and the Resume overlay open over it (no project opened). */
+function PageWithTheResumeOverIt() {
+  const [location, setLocation] = useState<ShowcaseLocation>({ project: null, shot: null, overlay: 'resume' });
+  return (
+    <div className="relative min-h-svh bg-background">
+      {LEGACY_SHOWCASE.projects.slice(0, 3).map((project, i) => (
+        <div key={project.id} data-cover-id={project.id} className="absolute top-[30svh] h-[420px] w-[300px] rounded-[48px] bg-muted" style={{ left: `${4 + i * 32}%` }} />
+      ))}
+      <Showcase
+        {...LEGACY_SHOWCASE}
+        fill="fixed"
+        location={location}
+        onLocationChange={setLocation}
+        outside={{
+          animateIn: false,
+          onClosed: () => {},
+          coverRect: (id) => {
+            const card = document.querySelector<HTMLElement>(`[data-cover-id="${id}"]`);
+            if (!card) return null;
+            const box = card.getBoundingClientRect();
+            return { x: box.left, y: box.top, w: box.width, h: box.height, radius: 48 };
+          },
+        }}
+      />
+    </div>
+  );
+}
+
+/**
+ * Over a page, with About or Resume open and no project opened, none of a project's pictures show.
+ * (A project's stack stands on its card on the page while that project folds back; the first
+ * project's stack once showed beside the Resume overlay too, wherever its card happened to be.
+ * Found by Justin on the resume, Dec 3 2026.)
+ */
+export const NoPicturesUnderTheResume = meta.story({
+  parameters: { controls: { disable: true } },
+  render: () => <PageWithTheResumeOverIt />,
+  play: async ({ canvas, canvasElement }) => {
+    await waitFor(() => expect(canvas.getByRole('region', { name: 'Resume' })).toBeVisible(), { timeout: 4000 });
+    await pause(600);
+    const pictures = [...canvasElement.querySelectorAll<HTMLElement>('button[aria-label*=", picture "]')];
+    await expect(pictures.length).toBeGreaterThan(10);
+    await expect(pictures.every((picture) => getComputedStyle(picture).opacity === '0')).toBe(true);
+  },
+});
+
 /**
  * In a project's mosaic the empty ground is one large "Back" button. The cursor follower reads its
  * hint and shows a cross there: a click closes the project.

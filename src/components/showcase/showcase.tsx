@@ -1207,8 +1207,10 @@ export function Showcase({
       delay = lag;
       if (external) {
         // There is no cover of its own to take over: the stack itself stands in for the page's cover
-        // (which the page hides meanwhile) until this Showcase is taken away.
-        opacity = pi === shown ? 1 : 0;
+        // (which the page hides meanwhile) until this Showcase is taken away. Not under About or
+        // Resume, though: no project was opened, so there is no cover to stand in for, and the stack
+        // would show beside the overlay wherever the page's card happens to be.
+        opacity = pi === shown && overlay == null ? 1 : 0;
       } else {
         opacity = 0;
         showHide = pi === shown ? `0ms linear ${dur + (dur ? 260 : 0)}ms` : '0ms';
