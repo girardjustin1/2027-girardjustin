@@ -197,10 +197,11 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
             <p className={cn('m-0 tabular-nums', GREY)}>{dates(role)}</p>
             {role.location ? <p className={cn('m-0', GREY)}>{role.location}</p> : null}
           </div>
-          <div className="pt-[1.5px]">
-            {/* What the company is, in a line, before what he did there. */}
+          <div className={role.about ? undefined : 'pt-[1.5px]'}>
+            {/* What the company is, in a line, before what he did there: set like the company name beside it
+                (same size, weight and face), so the two read as one heading across the row. */}
             {role.about ? (
-              <p data-role-about="" className={cn(BODY, 'm-0 pb-[4px] text-neutral-950')}>
+              <p data-role-about="" className={cn(TITLE, 'pb-[4px]')}>
                 {role.about}
               </p>
             ) : null}
