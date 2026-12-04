@@ -172,8 +172,9 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
       )}
 
       <section aria-labelledby="landing-title" className={cn(CONTAINER, 'pt-[clamp(32px,6vw,96px)] pb-[clamp(48px,6vw,96px)]')}>
+        {/* The facts: two columns on a phone; from tablets up, one row spread margin to margin, however many. */}
         {meta.length > 0 && (
-          <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2 border-t border-foreground p-0 pt-4 text-[clamp(11px,1vw,14.4px)] tracking-[0.08em] uppercase md:grid-cols-4">
+          <ul className="m-0 grid list-none grid-cols-2 gap-x-6 gap-y-2 border-t border-foreground p-0 pt-4 text-[clamp(11px,1vw,14.4px)] tracking-[0.08em] uppercase md:flex md:flex-wrap md:justify-between">
             {meta.map((item) => (
               <li key={item}>{item}</li>
             ))}

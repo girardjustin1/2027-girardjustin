@@ -5,7 +5,6 @@ import creativeCloud from '@/assets/dock-icons/creative-cloud.png';
 import cursor from '@/assets/dock-icons/cursor.png';
 import figma from '@/assets/dock-icons/figma.png';
 import granola from '@/assets/dock-icons/granola.png';
-import grokBot from '@/assets/dock-icons/grok-bot.png';
 import linear from '@/assets/dock-icons/linear.png';
 import slack from '@/assets/dock-icons/slack.png';
 import vscode from '@/assets/dock-icons/vscode.png';
@@ -20,7 +19,7 @@ export type DockApp = {
 
 /** Justin's toolkit, in Dock order. */
 export const DOCK_APPS: DockApp[] = [
-  { id: 'grok-bot', name: 'Grok Bot', icon: grokBot },
+  // Grok Bot is off until Justin says what it is (Dec 4 2026, his choice: "Remove for now").
   { id: 'claude', name: 'Claude', icon: claude, href: 'https://claude.ai' },
   { id: 'figma', name: 'Figma', icon: figma, href: 'https://www.figma.com' },
   { id: 'creative-cloud', name: 'Adobe Creative Cloud', icon: creativeCloud, href: 'https://www.adobe.com/creativecloud.html' },
