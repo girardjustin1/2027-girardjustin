@@ -21,7 +21,8 @@ const HELD_BACK = ['Erika Nardini', 'investors including', '10 enterprise and ag
  * Roles left off the resume at Justin's word (Dec 3 2026: "can you remove Tenfore Golf from my resume").
  * The Resume Agent's file may still carry them until it is revised; they are dropped here either way.
  */
-const OFF_THE_RESUME = ['TenFore Golf'];
+// Tablelist too (Justin, chat Dec 4 2026, "Drop Tablelist"), so Revision 25 fits on two pages.
+const OFF_THE_RESUME = ['TenFore Golf', 'Tablelist'];
 const ROLES = RESUME_TWO_PAGE.experience.filter((role) => !OFF_THE_RESUME.includes(role.company));
 
 /** The held-back bullets, for Justin's tool. */
@@ -56,7 +57,7 @@ export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
 
 /** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
 /** Off since Dec 4 2026 (Resume Agent, ATS pass): beside the heading, parsers read it as part of
- *  "Work Experience". The summary already opens with "20 years in technology". */
+ *  "Work Experience". The summary already opens with "over a decade in design and technology". */
 export const JUSTIN_EXPERIENCE_NOTE: string | undefined = undefined;
 
 /** His strongest skills, for beside the summary. */

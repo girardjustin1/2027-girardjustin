@@ -10,6 +10,8 @@ export type ExperienceRole = {
   end: string;
   location?: string;
   bullets: string[];
+  /** One line on what the company is, shown under the dates (the About page shows this in place of bullets). */
+  about?: string;
   /** Places to see the work from this role (a hosted Storybook, say). They open in a new tab. */
   links?: { label: string; href: string }[];
 };
@@ -28,7 +30,7 @@ export type ExperienceTimelineProps = {
 
 /**
  * A work history as a timeline: a line down the left with a ring at each role, and beside it where,
- * as what and when, then what was done there, as the resume has it, and links to see the work where
+ * as what and when, then a line on the company or what was done there, as the resume has it, and links to see the work where
  * a role has them. Everything is in view; nothing opens or closes. Each entry has an id (`role-<slug>`), so an address can lead to one. Takes
  * whatever palette surrounds it.
  * Layout reference: the Experience list on carlthomasiv.com (seen Dec 3 2026). Nothing of theirs is used.
@@ -55,6 +57,7 @@ export function ExperienceTimeline({ roles, className }: ExperienceTimelineProps
           <p className={cn(LABEL, 'm-0 mt-3 leading-[1.3] tracking-[0.06em]')}>
             {role.start} to {role.end}
           </p>
+          {role.about ? <p className={cn(BODY, 'm-0 mt-[clamp(14px,1.6vw,22px)] max-w-[72ch] text-foreground/75')}>{role.about}</p> : null}
           {role.bullets.length > 0 && (
             <ul className={cn(BODY, 'm-0 mt-[clamp(14px,1.6vw,22px)] grid list-none gap-2.5 p-0 text-foreground/75')}>
               {role.bullets.map((bullet) => (

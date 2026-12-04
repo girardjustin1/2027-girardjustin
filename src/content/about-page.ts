@@ -8,6 +8,7 @@ import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
 
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
 import { JUSTIN_RESUME } from './justin-resume';
+import { RESUME_TWO_PAGE } from './justin-resume-two-page';
 import { AVATAR, LANDING } from './landing';
 
 /** The words of one angle on the page's opening: its headline, the sentence under it and the introduction. */
@@ -28,7 +29,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "Hands-on and on the team",
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
-      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
+      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade, most of it in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
       "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
     ] },
   },
@@ -44,7 +45,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "The maker",
     hero: { title: "I love making things", text: "I'm Justin Girard, a product designer, husband and dad of two who has been building with technology since high school." },
     intro: { label: "About me", paragraphs: [
-      "I started early with technology, in high school, and haven't looked back. It's been 20 years. Most of my work has been in sports: fantasy sports, sports media and, these days, golf.",
+      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade. Most of my work has been in sports: fantasy sports, sports media and, these days, golf.",
       "I love making things, so if I get an idea for an app I build it to try it out. I work the same way on a team. I build the design system and the prototypes as working code, so people get something they can click early, and I run the reviews where we decide what to change.",
     ] },
   },
@@ -54,23 +55,12 @@ export const ABOUT_ANGLES: AboutAngle[] = [
 const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).map((name) => drawnIcon(name, 0.55));
 
 /**
- * Resume bullets held back from this page, by a few words each contains. The Copywriter Agent
- * flagged them (deck, section E): they name people, investors, partner venues or agency clients,
- * carry counts that are out of date, say the Crane design system "ships in" an app, or rest on raw
- * LinkedIn only. They are the GJ Resume Agent's to fix in the master, so the page and the PDF stay
- * the same; until then they are hidden here, not reworded. Tablelist's location is held back for
- * the same reason. The Resume Agent has since fixed Fusion Worldwide's and Tablelist's bullets in the
- * master (Dec 3 2026), so nothing of theirs is hidden any more.
+ * No results on this page (hiring-auditor's call, Dec 4 2026, after Justin deferred to it in his checklist
+ * doc, Q16b; it follows his Dec 1 rule that About carries no result numbers). Each role shows the GJ Resume
+ * Agent's one-line company description from the two-page resume, word for word, in place of its bullets;
+ * the numbers are a click away on the resume (#/resume, the "View Resume" button below the roles).
  */
-const HELD_BACK: Record<string, string[]> = {
-  'Mondo (Addison Group)': ['10 enterprise and agency clients'],
-  TowerIQ: ['investors including'],
-  'Barstool Sports': ['Erika Nardini', 'Brick Watch Company'],
-  // Held on the two-page resume too (hiring-auditor F-09, Dec 4 2026): "Fixed WCAG" breaks the master
-  // profile's no-production-WCAG-claim rule, and nothing more about EventPipe shows until Justin says
-  // he may still show that work.
-  EventPipe: ['Presto Brand Studio', 'EventPipe blog design system', 'Fixed WCAG 2.1 AA'],
-};
+const COMPANY_LINE: Record<string, string> = Object.fromEntries(RESUME_TWO_PAGE.experience.map((role) => [role.company, role.about]));
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
@@ -84,9 +74,12 @@ const SKILL_GROUPS = [
  * eventpipe the most recent job at the top"): EventPipe first, TenFore Golf left off, the rest as
  * the resume has them.
  */
+// EventPipe stays at the top (Justin, chat Dec 4 2026, "EventPipe first"), then his freelance work (Resume
+// Agent, Revision 25), then the rest as the resume has them.
+const FIRST = ['EventPipe', 'Self-employed'];
 const ON_THE_PAGE = [
-  ...JUSTIN_RESUME.experience.filter((role) => role.company === 'EventPipe'),
-  ...JUSTIN_RESUME.experience.filter((role) => role.company !== 'EventPipe' && role.company !== 'TenFore Golf'),
+  ...FIRST.flatMap((company) => JUSTIN_RESUME.experience.filter((role) => role.company === company)),
+  ...JUSTIN_RESUME.experience.filter((role) => !FIRST.includes(role.company) && role.company !== 'TenFore Golf'),
 ];
 
 /**
@@ -108,14 +101,20 @@ const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
   'DraftKings, Inc.': [{ label: 'Visit site', href: 'https://draftkings.com/' }],
   // The Tablelist app on the App Store.
   Tablelist: [{ label: 'Download Tablelist App', href: 'https://apps.apple.com/us/app/tablelist/id634444177' }],
-  Nimbus: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }],
+  // The live blog and the blog kit's Storybook (Justin, checklist doc Q12, Dec 4 2026: he did the design and
+  // the Webflow development, including a Rich Text Editor design system for the content team).
+  Nimbus: [
+    { label: 'Visit blog', href: 'https://www.nimbus.co/news' },
+    { label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/?path=/docs/overview--docs' },
+  ],
 };
 
 const ROLES = ON_THE_PAGE.map((role) => ({
   ...role,
   links: ROLE_LINKS[role.company],
   location: role.company === 'Tablelist' ? undefined : role.location,
-  bullets: role.bullets.filter((bullet) => !(HELD_BACK[role.company] ?? []).some((words) => bullet.includes(words))),
+  about: COMPANY_LINE[role.company],
+  bullets: [],
 }));
 
 /**
@@ -161,7 +160,7 @@ export const ABOUT_PAGE: AboutPageProps = {
     title: "Experience",
     // The deck's second line for this section (section E), written after the roles became a timeline with
     // EventPipe first: it says nothing about the order of the rows.
-    text: "Contract design work most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
+    text: "Product design and design systems most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
     // Strategy first (Justin, Dec 3 2026: "can we make these more strategy focused"). Every term is one the
     // master profile lists (section 8); only the three group names are new. The resume's own flat list
@@ -205,8 +204,10 @@ export const ABOUT_PAGE: AboutPageProps = {
         logoId: "roar",
         // ROAR's own blue (the app's primary colour, read from roarbet.app), as Justin asked.
         logoColor: '#2F4BFF',
-        // This Storybook asks for a Vercel login (Dec 3 2026): a visitor cannot open it until Justin turns that off.
-        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }, { label: 'View Storybook', href: 'https://roar-storybook.vercel.app/' }],
+        // Justin's two ROAR addresses (checklist doc, Dec 4 2026): the production app and the Storybook's
+        // welcome page. The Storybook still asks for a Vercel login (checked Dec 4 2026): a visitor cannot
+        // open it until Vercel Deployment Protection is turned off for that project.
+        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }, { label: 'View Storybook', href: 'https://roar-storybook.vercel.app/?path=/docs/overview-welcome--docs' }],
       },
       {
         name: "MA Ticket Winners",

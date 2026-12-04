@@ -19,7 +19,7 @@ import { LOGOS } from './logos';
  *   Agent (`Profile and Team/portfolio-home-sections-copy-2026-12-03.md`, Walter detect 17/100).
  * - Headline "Product Designer": Justin's pick, on the Copywriter Agent's advice. The earlier
  *   headline is the line above the statement, as that agent suggested.
- * Justin's rules for this page: no numbers except "20 years in technology", no funding or results.
+ * Justin's rules for this page: no numbers ("over a decade in design and technology" since Dec 4 2026), no funding or results.
  *
  * The Portfolio Agent's own words, all short labels: "See the work", "View resume", "Design system
  * case studies", the "See <project>" links, "FAQ", "What clients say", "Open the calendar" and the
@@ -32,7 +32,7 @@ import { LOGOS } from './logos';
  * The twelve logos Justin chose: companies he worked for directly, three reached through an agency,
  * and (Dec 3 2026, his words: "put in netflix, puma, get rid of tablelist and toweriq") Netflix and
  * Puma in place of Tablelist and TowerIQ. Puma was a campaign client at Inphantry, per his LinkedIn.
- * What the Netflix work was is not written down in his profile yet: he has been asked.
+ * Netflix (Justin, checklist doc Dec 4 2026): "Contract through Mach27 for design systems production in Figma".
  */
 const LOGO_IDS = [
   // Best known first (Justin, Dec 3 2026: "order these logos based on brand popularity"). The order is
@@ -204,7 +204,7 @@ export const LANDING: LandingPageProps = {
     links: NAV_LINKS,
     // The first fact is Justin's wording (Dec 3 2026).
     // "Design systems" added Dec 4 2026 (Justin, in chat), so a laptop's first screen names the specialty.
-    meta: ['Portfolio — 2027', 'Justin Girard', 'Boston area', 'Design systems', 'Open to full-time remote roles'],
+    meta: ['Portfolio — 2027', 'Justin Girard', 'Boston area', 'Design systems', 'Open to remote roles'],
     headline: 'Product Designer',
     // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
     reveal: 'cipher',
@@ -276,7 +276,7 @@ export const LANDING: LandingPageProps = {
   design: {
     title: 'What I do',
     intro: 'I work with founders and product teams as a design partner for the whole job: product strategy, brand, product design, design systems and the build.',
-    label: 'Full stack designer',
+    label: 'End-to-end product designer',
     statement:
       "I'd rather start from a goal than a list of screens. Tell me you need a first version in front of customers, and I'll propose the plan. Once you approve it, I carry it from brand direction to a deployed application, building with AI agents.",
     // Justin's label for the dock of apps he works in (Dec 3 2026).
@@ -318,8 +318,8 @@ export const LANDING: LandingPageProps = {
         figure: 'format',
       },
       {
-        title: 'SEO and conversion',
-        text: 'For search, I do keyword research, on-page changes and technical fixes. After the click, I design, test and keep changing the comparison and purchase flows, with Optimizely, Heap Analytics and Crazy Egg.',
+        title: 'SEO and research',
+        text: "For search, I do keyword research, on-page changes and technical fixes. For the product, I run customer surveys and user interviews, then test the design before it's built.",
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'hub',
       },
@@ -354,7 +354,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'What kind of role are you looking for?',
         answer:
-          "A full-time product design or design systems role, remote. The titles I'm looking at are Senior Product Designer, Product Designer, Design Technologist, Design Systems Designer and Founding Designer. I want a role that covers the whole run from concept to launch.",
+          "A remote product design or design systems role: full-time, contract, fractional or contract-to-hire. The titles I'm looking at are Senior Product Designer, Product Designer, Design Technologist, Design Systems Designer and Founding Designer. I want a role that covers the whole run from concept to launch.",
       },
       {
         question: 'Where are you based, and do you work remotely?',
@@ -373,7 +373,7 @@ export const LANDING: LandingPageProps = {
       {
         question: "What's your design systems experience?",
         answer:
-          "It's most of my recent work. On contract I've built design systems for EventPipe, Nimbus and TenFore Golf, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
+          "It's most of my recent work. I've built design systems for EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
       },
       {
         question: 'What industries have you worked in?',

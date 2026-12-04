@@ -30,7 +30,7 @@ export type ResumeSheetsProps = {
    * (`ResumeAvatar`, the site's avatar drawn still). Left out: the name stands alone.
    */
   mark?: ReactNode;
-  /** A few words in grey beside the experience heading ("20 years in technology"). */
+  /** A few words in grey beside the experience heading ("over a decade in design and technology"). */
   experienceNote?: string;
   /** A short list of his strongest skills, set beside the summary. */
   topSkills?: readonly string[];
@@ -103,7 +103,7 @@ function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms
 
 const dates = (role: ResumeRole) => [role.start, role.end].filter(Boolean).join(' – ');
 
-const BODY = 'text-[10.5px] leading-[1.5] text-neutral-800';
+const BODY = 'text-[10.5px] leading-[1.45] text-neutral-800';
 /** A real "•" hung in the margin, not a positioned dot: Chrome paints positioned boxes last, which put every
  *  bullet after all the role rails in the PDF's text; and list markers leave no "•" in the text for parsers. */
 const BULLET = cn(BODY, "pl-[11px] -indent-[11px] before:inline-block before:w-[11px] before:indent-0 before:whitespace-pre before:text-neutral-400 before:content-['•_']");
@@ -147,7 +147,7 @@ const Contact = ({ contact }: { contact: SheetContact }) =>
 /** The one line that heads every page after the first: whose resume it is, and how to reach him. */
 function Runner({ data, contacts }: { data: ResumeData; contacts: SheetContact[] }) {
   return (
-    <p data-resume-runner="" className="m-0 flex items-baseline justify-between gap-6 pb-[22px] text-[10.5px] leading-snug text-neutral-800">
+    <p data-resume-runner="" className="m-0 flex items-baseline justify-between gap-6 pb-[16px] text-[10.5px] leading-snug text-neutral-800">
       <span className="font-heading text-[12px] font-semibold text-neutral-950">
         {data.name} <span className={cn('font-medium', GREY)}>· {data.headline}</span>
         <Space />
@@ -223,7 +223,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
     case 'role': {
       const { role } = block;
       return (
-        <article className={block.last ? 'pb-[20px]' : 'pb-[15px]'}>
+        <article className={block.last ? 'pb-[18px]' : 'pb-[12px]'}>
           {/* One column, for ATS parsers: company, title and dates on one line, then what the company is,
               then the bullets. A rail beside the bullets let column-detecting parsers pair one role's
               dates with the next role's work. The "·" separators are real text so parsers keep fields apart. */}
@@ -257,7 +257,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
               ))}
             </p>
           ) : null}
-          <ul className={cn('m-0 flex list-none flex-col gap-[2.5px] p-0', !role.about && 'pt-[4px]')}>
+          <ul className={cn('m-0 flex list-none flex-col gap-[1.5px] p-0', !role.about && 'pt-[4px]')}>
             {role.bullets.map((bullet) => (
               <li key={bullet} className={BULLET}>
                 <Bullet text={bullet} marks={marks} terms={terms} />
@@ -271,11 +271,11 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
       // Education, then skills, each under its own rule: one column, for ATS parsers. Side by side, a
       // column-detecting parser read their lines in turn, mixing the degree into the skills.
       return (
-        <div className="flex flex-col gap-y-[16px]">
+        <div className="flex flex-col gap-y-[10px]">
           {block.education ? (
             <section className={cn(RULE, 'pt-[14px]')}>
               <h2 className={TITLE}>{block.education.title}</h2>
-              <ul className="m-0 mt-[8px] flex list-none flex-col gap-[6px] p-0">
+              <ul className="m-0 mt-[8px] flex list-none flex-col gap-[4px] p-0">
                 {block.education.items.map((item) => (
                   // School, credential, then date and place, on one line (it wraps if it must).
                   <li key={item.school} className={BODY}>
@@ -291,7 +291,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
             <section className={cn(RULE, 'pt-[14px]')}>
               <h2 className={TITLE}>{block.skills.title}</h2>
               {/* Skills lines carry no marks: only what a bullet's own marks say is lit. */}
-              <ul className="m-0 mt-[8px] flex list-none flex-col gap-[6px] p-0">
+              <ul className="m-0 mt-[8px] flex list-none flex-col gap-[4px] p-0">
                 {block.skills.lines.map((line) => (
                   // The group's name leads its line ("Design: ..."), a form parsers read as a labelled skills list.
                   <li key={line.label ?? line.items} className={BODY}>

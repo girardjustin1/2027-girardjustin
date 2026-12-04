@@ -21,7 +21,7 @@ const meta = preview.meta({
   ],
 });
 
-/** Three cards, then two. On screen from the start, so it arrives at once. The only number on the page is "20 years in technology". */
+/** Three cards, then two. On screen from the start, so it arrives at once. No numbers on the page. */
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
     await expect(canvas.getByRole('heading', { name: 'Why Justin' })).toBeInTheDocument();

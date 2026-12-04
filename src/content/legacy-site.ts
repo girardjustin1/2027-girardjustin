@@ -111,14 +111,14 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     cover: 7,
     outcomes: [
       'Owned the user experience end to end as employee number three',
-      'Cut ad acquisition cost 52.27% (Facebook), 31.81% (Google)',
+      'Redesigned the full working purchase flow in a month, in production within three',
       'Contributed to a $6.5M Series A',
     ],
-    services: ['Product Design', 'User Experience', 'Ad Creative', 'A/B Testing', 'Marketing Materials'],
+    services: ['Product Design', 'User Experience', 'Marketing Materials'],
     engagement:
-      'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow, and designed and A/B tested the ad creative. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
+      'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
     flags: [
-      'Old copy carried an acquisition-cost reduction figure the master profile says do NOT use (cut from the old copy Dec 4 2026). The confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
+      'Old copy carried an acquisition-cost reduction figure the master profile says do NOT use (cut from the old copy Dec 4 2026). The paid-ad figures are off the site too: Justin, checklist doc Dec 4 2026, "Take out the paid ads".',
       'Old copy says the work "helped Pawlicy Advisor secure $6.5M in Series A funding" and "Fetching $6.5M in Series A funding". Approved wording is "Contributed to a $6.5M Series A".',
       'Old copy carried a conversion-rate claim. Withdrawn Dec 4 2026: Justin dropped it, so it is cut from the old copy and used nowhere.',
       'Image 12 shows people at a trade show booth.',
@@ -237,7 +237,7 @@ export const LEGACY_SITE_FILES: { file: string; label: string; note?: string }[]
 /** Flags on the old copy that are not tied to one project. */
 export const LEGACY_FLAGS: string[] = [
   'Hero and About say the design systems "secure funding" and that the work "helped them raise $2M in seed funding and $6.5M in Series A". Approved wording for Pawlicy Advisor is "Contributed to a $6.5M Series A".',
-  'About says "Over the last 10+ years". The approved About copy (Dec 1 2026) says 20 years in technology.',
+  'About says "Over the last 10+ years". The approved copy says "over a decade in design and technology" (Justin, Dec 4 2026).',
   'Old copy says "husband and father of two". The copywriter\'s locked term is "dad of two".',
   'The pages show an email address. It is left out of this repo because the repo is public.',
   'Filler the writing rules cut: seamlessly, impactful, streamlined, "drive growth".',

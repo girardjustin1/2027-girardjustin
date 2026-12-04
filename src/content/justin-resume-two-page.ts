@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with 20 years in technology, specializing in design systems built as working code. Delivers working prototypes instead of static images to speed up ideation, PRD reviews and product validation, using AI agents in Claude Code for review, audits and analysis.",
+  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Delivers working prototypes instead of static images to speed up ideation, PRD reviews and product validation, using AI agents in Claude Code for review, audits and analysis.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -21,6 +21,14 @@ export const RESUME_TWO_PAGE = {
     "AI-assisted development (Claude Code)"
   ],
   "experience": [
+    {
+      "company": "Self-employed",
+      "location": "",
+      "title": "Freelance Designer and Developer",
+      "dates": "2026 – Present",
+      "about": "Website design and development for several clients.",
+      "bullets": []
+    },
     {
       "company": "Nimbus",
       "links": [
@@ -35,13 +43,13 @@ export const RESUME_TWO_PAGE = {
       ],
       "location": "",
       "title": "Design Systems Lead (Contract)",
-      "dates": "Jul 2026 – Present",
+      "dates": "Jul 2026 – Dec 2026",
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
-        "[[win|[[action|Produced]] a [[tool|Webflow]]-ready blog [[tool|design system]] for adsbynimbus.com]], with a blog directory, case study and news pages and [[metric|11]] article templates, in [[tool|React]], [[tool|TypeScript]] and [[tool|Storybook]].",
-        "[[win|[[action|Made]] [[tool|Webflow CMS]] article bodies render on-brand]] by building a [[tool|Rich Text Editor]] kit: a [[tool|Content Style Guide]] plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
+        "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from a blog [[tool|design system]] with [[metric|11]] article templates built in [[tool|React]], [[tool|TypeScript]] and [[tool|Storybook]].",
+        "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit: a [[tool|Content Style Guide]] plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
         "[[win|[[action|Let]] one edit update all [[metric|11]] templates]] by structuring real Nimbus articles as [[tool|typed content blocks]] that a single renderer maps to [[metric|20+]] reusable body components.",
         "[[win|[[action|Made]] the blog rebrandable from one theme file]] by building its foundations: light and dark [[tool|color tokens]], the Proxima Nova [[tool|type scale]], icons, shape, elevation, logos and imagery.",
         "[[win|[[action|Kept]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
@@ -50,13 +58,14 @@ export const RESUME_TWO_PAGE = {
     {
       "company": "EventPipe",
       "location": "",
-      "title": "Lead Product Designer (Contract)",
+      "title": "Lead Product Designer",
       "dates": "Feb 2024 – Dec 2026",
-      "about": "Concurrent contract; event hotel booking platform with Presto ticketing.",
+      "about": "Full-time; event hotel booking platform with Presto ticketing.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
         "[[win|[[action|Prototyped]] [[metric|three]] booking flows (single reservation, group block and multiple reservations)]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
+        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator, in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
       ]
     },
@@ -95,8 +104,8 @@ export const RESUME_TWO_PAGE = {
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
-        "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
-        "[[action|Owned]] the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
+        "[[win|[[action|Took]] the full working purchase flow from a one-month redesign to production within [[metric|three months]]]], as one of two people doing the work alongside [[soft|development and engineering]].",
+        "[[action|Owned]] the end-to-end user experience of the marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
         "[[win|[[action|Built out]] the veterinary channel]], which [[tool|customer surveys]] identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]
     },

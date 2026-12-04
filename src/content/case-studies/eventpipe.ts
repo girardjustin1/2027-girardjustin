@@ -149,7 +149,7 @@ export const EVENTPIPE_SPEED: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I was the lead product designer on contract for EventPipe, an event hotel booking platform. I built two Storybook design systems for it: Presto, the guest booking side, and the EventPipe admin side.",
+          text: "I was the lead product designer at EventPipe, an event hotel booking platform. I built two Storybook design systems for it: Presto, the guest booking side, and the EventPipe admin side.",
         },
         {
           type: 'paragraph',
@@ -286,7 +286,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I was the lead product designer on contract for EventPipe. I organized its product design into two Storybooks: Presto, where teams and families book hotel rooms for youth sports events, and the EventPipe admin, where teams manage event hotel room blocks.",
+          text: "I was the lead product designer at EventPipe. I organized its product design into two Storybooks: Presto, where teams and families book hotel rooms for youth sports events, and the EventPipe admin, where teams manage event hotel room blocks.",
         },
         {
           type: 'paragraph',
@@ -419,7 +419,7 @@ export const EVENTPIPE_PROCESS: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I was the lead product designer on contract for EventPipe. I set up two Storybooks, Presto for the guest booking side and a second for the admin side. Every idea takes the same path through them: Labs, then Design Requests, then Approved.",
+          text: "I was the lead product designer at EventPipe. I set up two Storybooks, Presto for the guest booking side and a second for the admin side. Every idea takes the same path through them: Labs, then Design Requests, then Approved.",
         },
         {
           type: 'paragraph',
@@ -536,4 +536,6 @@ export const EVENTPIPE_VARIANTS = {
 } as const;
 
 /** The variation wired into the composed prototype (#/work/eventpipe). The copywriter's pick is A. */
-export const EVENTPIPE_CASE_STUDY = EVENTPIPE_SPEED;
+// The system-led version (Dec 4 2026): the hiring-auditor holds the speed-led version's timed figures (43 min,
+// 3 h 52 m) after Justin deferred to it in his checklist doc (Q16). Copy unchanged, from the GJ Copywriter Agent.
+export const EVENTPIPE_CASE_STUDY = EVENTPIPE_SYSTEM;

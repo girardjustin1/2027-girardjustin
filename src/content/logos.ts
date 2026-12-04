@@ -45,7 +45,7 @@ export const LOGOS: LogoEntry[] = [
   { id: 'roar', name: 'ROAR', status: 'confirmed', note: 'Personal project', hideInRoll: true },
   { id: 'ma-ticket-winners', name: 'MA Ticket Winners', status: 'confirmed', note: 'Personal project; mark made for it with Higgsfield, Dec 3 2026', hideInRoll: true },
 
-  { id: 'netflix', name: 'Netflix', status: 'confirmed', note: 'Justin asked for it among the teams he has designed for (chat, Dec 3 2026). Local nf-ds-v1 project; the work is not described in the master profile', hideInRoll: true },
+  { id: 'netflix', name: 'Netflix', status: 'confirmed', note: 'Contract through Mach27 for design systems production in Figma (Justin, checklist doc Dec 4 2026). Years not given yet', hideInRoll: true },
   { id: 'google', name: 'Google', status: 'confirm', note: 'Old site strip only' },
   { id: 'nike', name: 'Nike', status: 'confirm', note: 'Old site strip only' },
   { id: 'puma', name: 'Puma', status: 'confirmed', note: 'Justin asked for it among the teams he has designed for (chat, Dec 3 2026). Inphantry campaign client, per his LinkedIn', hideInRoll: true },

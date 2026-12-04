@@ -61,15 +61,18 @@ export const Default = meta.story({
     // The bar stays at the top, with About among its links.
     const bar = canvasElement.querySelector<HTMLElement>('[data-landing-nav]')!;
     await expect(within(bar).getByRole('link', { name: 'About' })).toHaveAttribute('href', '#/about');
-    // The work history is a timeline with everything in view: the resume's roles, EventPipe first and
-    // TenFore Golf left off, as Justin asked.
+    // The work history is a timeline with everything in view: the resume's roles, EventPipe first, then his
+    // freelance work, and TenFore Golf left off, as Justin asked.
     const roles = [...canvasElement.querySelectorAll('[data-experience-timeline] > li h3')].map((row) => row.textContent ?? '');
     await expect(roles[0]).toContain('EventPipe');
+    await expect(roles[1]).toContain('Self-employed');
     await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
     await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
-    // Nimbus links the Storybook of the blog design kit built for their Webflow site.
-    await expect(within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!).getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    // Nimbus links the live blog and the Storybook of the blog design kit built for their Webflow site.
+    const nimbus = within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!);
+    await expect(nimbus.getByRole('link', { name: 'Visit blog' })).toHaveAttribute('href', 'https://www.nimbus.co/news');
+    await expect(nimbus.getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/?path=/docs/overview--docs');
     // The two blocks for readers each open with a drawing, which draws itself in when they come into view.
     const blocks = canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-readers"]')!;
     await expect(blocks.querySelectorAll('li svg[data-reader-icon]')).toHaveLength(2);
@@ -102,9 +105,11 @@ export const Default = meta.story({
     const groups = [...canvasElement.querySelectorAll('[data-skill-group]')];
     await expect(within(groups[0] as HTMLElement).getByText('Workshop facilitation')).toBeInTheDocument();
     for (const group of groups) await expect(group.querySelectorAll('li').length).toBeGreaterThanOrEqual(8);
-    // Bullets held back until the resume master is fixed do not show: no personal, investor or venue names.
-    const shown = args.experience.roles.flatMap((role) => role.bullets).join(' ');
-    await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
+    // No result bullets here (Q16b): each role has its one-line company description, and no digit of a result shows.
+    await expect(args.experience.roles.flatMap((role) => role.bullets)).toHaveLength(0);
+    await expect(args.experience.roles.every((role) => Boolean(role.about))).toBe(true);
+    const timeline = canvasElement.querySelector<HTMLElement>('[data-experience-timeline]')!.textContent ?? '';
+    await expect(timeline).not.toMatch(/%|\$\d|\d,\d{3}|Portnoy|Nardini/);
     // Side projects: a card each, with links that open in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
     await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);

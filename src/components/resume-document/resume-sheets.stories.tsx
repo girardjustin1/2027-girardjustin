@@ -54,7 +54,7 @@ export const Default = meta.story({
     const face = canvasElement.querySelector('[data-resume-mark]')!.getBoundingClientRect();
     await expect(Math.abs(face.width - face.height)).toBeLessThan(0.5);
     await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.firstChild?.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
-    // ATS: the heading reads as itself, with no note beside it (the summary carries "20 years in technology").
+    // ATS: the heading reads as itself, with no note beside it (the summary carries "over a decade in design and technology").
     await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent(/^Work Experience$/);
     // ATS: bullets are plain list items, not positioned boxes (Chrome prints positioned boxes last, which
     // moved every bullet away from its role in the PDF's text), and the sheets use static DM Sans, which
@@ -67,24 +67,31 @@ export const Default = meta.story({
     await expect(getComputedStyle(bullet, '::before').content).toBe('"• "');
     // ATS: fields that layout keeps apart still have real spaces between them in the text, so a parser
     // reading the PDF's text layer never runs them together ("Inc.· Senior", "(Contract)Jul 2026").
-    await expect(canvasElement.querySelector('.resume-page article')!.firstElementChild!.textContent).toMatch(/^\S.* · .*\S \w{3} (19|20)\d\d/);
+    await expect(canvasElement.querySelector('.resume-page article')!.firstElementChild!.textContent).toMatch(/^\S.* · .*\S (\w{3} )?(19|20)\d\d/);
     await expect(canvasElement.querySelector('[data-resume-contacts]')!.textContent).toMatch(/\S · \S/);
     // ATS: one column. A role's company, title and dates share its first line, and its bullets run
     // underneath at full width, never in a column beside them; no role is cut in two by a page.
     const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
     await expect(roles).toHaveLength(args.data.experience.length);
     for (const role of roles) {
+      await expect(role.firstElementChild).toHaveTextContent(/·.*\b(19|20)\d\d\b/);
+      // A role with no bullets yet (the freelance role at the top) is its head and company line alone.
+      const ul = role.querySelector('ul');
+      if (!ul || !ul.querySelector('li')) continue;
       const head = role.querySelector('h3')!.getBoundingClientRect();
-      const list = role.querySelector('ul')!.getBoundingClientRect();
+      const list = ul.getBoundingClientRect();
       await expect(list.top).toBeGreaterThanOrEqual(head.bottom - 1);
       await expect(Math.abs(list.left - head.left)).toBeLessThan(1);
-      await expect(role.firstElementChild).toHaveTextContent(/·.*\b(19|20)\d\d\b/);
     }
+    await expect(roles.filter((role) => !role.querySelector('li'))).toHaveLength(args.data.experience.filter((role) => role.bullets.length === 0).length);
     // ATS: the ways to reach him sit on one line under his name, with no column of their own.
     const reach = canvasElement.querySelector<HTMLElement>('[data-resume-contacts]')!;
     await expect(reach.getBoundingClientRect().top).toBeGreaterThan(canvas.getByRole('heading', { level: 1 }).getBoundingClientRect().bottom - 1);
     // Each role says in a line what the company is, before its bullets; a short list of top skills stands beside the summary.
-    for (const role of roles) await expect(role.querySelector('[data-role-about]')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(role.querySelector('li')!.getBoundingClientRect().top + 1);
+    for (const role of roles) {
+      const first = role.querySelector('li');
+      if (first) await expect(role.querySelector('[data-role-about]')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(first.getBoundingClientRect().top + 1);
+    }
     await expect(canvasElement.querySelectorAll('[data-resume-top-skills] li')).toHaveLength(args.topSkills!.length);
     // The second page opens with one line: the name, the title and the ways to reach him.
     await expect(pages[0].querySelector('[data-resume-runner]')).toBeNull();

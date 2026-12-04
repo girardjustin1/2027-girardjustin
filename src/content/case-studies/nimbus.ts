@@ -72,7 +72,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
   title: 'Nimbus: one source of truth for a publisher dashboard',
   subtitle:
     'Building the Nimbus design system in Storybook, then using it to redesign Deal Activation and Performance Insights.',
-  role: 'Design Systems Lead (Contract) · Jul – Nov 2026',
+  role: 'Design Systems Lead (Contract) · Jul – Dec 2026',
   hero: { src: dasV6Setup, background: blue, aspect: '16 / 10', inset: true, caption: 'DAS setup on one page, round 6.' },
   meta: [
     { label: 'Role', values: ['Design Systems Lead (Contract)'] },
