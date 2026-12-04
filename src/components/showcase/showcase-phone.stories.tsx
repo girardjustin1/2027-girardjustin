@@ -44,3 +44,60 @@ export const DeepLinkOnPhone = meta.story({
     await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'tablelist', shot: 1, overlay: null, details: false }, 'replace');
   },
 });
+
+/** One finger's touch on an element, as a browser would send it. */
+const finger = (type: string, target: Element, x: number, y: number) => {
+  const touch = new Touch({ identifier: 1, target, clientX: x, clientY: y });
+  const lifted = type === 'touchend';
+  target.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true, touches: lifted ? [] : [touch], targetTouches: lifted ? [] : [touch], changedTouches: [touch] }));
+};
+const drag = async (target: Element, from: number, to: number, y: number) => {
+  finger('touchstart', target, from, y);
+  for (let step = 1; step <= 10; step++) {
+    finger('touchmove', target, from + ((to - from) * step) / 10, y);
+    await new Promise((resolve) => setTimeout(resolve, 16));
+  }
+  finger('touchend', target, to, y);
+};
+
+/**
+ * Over a page, on a phone: a finger drags the pictures along, even when the page under the Showcase
+ * stops sideways touches before they reach it (a page that smooths its scrolling with GSAP does,
+ * while the Showcase is up; here a listener on the document stands in for it). And the way out is a
+ * solid X at the top centre. (Both from Justin testing on his phone, Dec 3 2026.)
+ */
+export const DragAndCloseOverAPageOnPhone = meta.story({
+  args: {
+    fill: 'container',
+    location: { project: LEGACY_SHOWCASE.projects[0].id, shot: 1, overlay: null },
+    onLocationChange: fn(),
+    outside: { animateIn: false, coverRect: () => null, onClosed: fn() },
+  },
+  decorators: [phone],
+  play: async ({ canvas, canvasElement, args, userEvent }) => {
+    const name = LEGACY_SHOWCASE.projects[0].name;
+    const picture = (n: number) => canvas.getByRole('button', { name: new RegExp(`^${name}, picture ${n} of `) });
+    await waitFor(() => expect(picture(1)).toHaveAttribute('aria-current', 'true'), { timeout: 4000 });
+    // The page under it keeps sideways touches to itself.
+    const swallow = (event: Event) => event.stopPropagation();
+    document.documentElement.addEventListener('touchmove', swallow, true);
+    try {
+      const box = picture(1).getBoundingClientRect();
+      const y = box.top + box.height / 2;
+      await drag(picture(1).querySelector('img')!, box.left + box.width * 0.7, box.left + box.width * 0.7 - 220, y);
+      await waitFor(() => expect(args.onLocationChange).toHaveBeenLastCalledWith(expect.objectContaining({ shot: 2 }), expect.anything()), { timeout: 4000 });
+    } finally {
+      document.documentElement.removeEventListener('touchmove', swallow, true);
+    }
+    // The close button: a solid X in the middle of the top edge.
+    const close = canvas.getByRole('button', { name: `Close ${name}` });
+    const frame = canvasElement.querySelector<HTMLElement>('.relative.mx-auto')!.getBoundingClientRect();
+    const at = close.getBoundingClientRect();
+    await expect(Math.abs(at.left + at.width / 2 - (frame.left + frame.width / 2))).toBeLessThan(2);
+    await expect(at.top - frame.top).toBeLessThan(40);
+    await expect(at.width).toBeGreaterThanOrEqual(44);
+    await expect(getComputedStyle(close).backgroundColor).not.toMatch(/rgba\(.*, 0(\.0\d*)?\)$/);
+    await userEvent.click(close);
+    await waitFor(() => expect(args.onLocationChange).toHaveBeenLastCalledWith(expect.objectContaining({ project: null }), expect.anything()), { timeout: 4000 });
+  },
+});

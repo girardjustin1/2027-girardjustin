@@ -188,8 +188,9 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
           {hero.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(20px,2.6vw,40px)] mb-0 max-w-[44ch] text-balance text-muted-foreground')}>{hero.text}</p>}
         </header>
 
+        {/* A figure has margins of its own: only the top and bottom ones are taken off, so it stays centred like the other sections in a very wide window. */}
         {photos.length > 0 && (
-          <figure data-about-photos="" className={cn(CONTAINER, 'm-0')}>
+          <figure data-about-photos="" className={cn(CONTAINER, 'my-0')}>
             {/* Large prints, a third of each lying over the one before; they can be dragged into another order. */}
             {objects.length > 0 ? <PhotoTable photos={photos} objects={objects} /> : <PhotoFan photos={photos} lap={0.3} sortable />}
             {photosCaption && <figcaption className={cn(LABEL, 'mt-[clamp(16px,2vw,28px)] text-center tracking-[0.08em]')}>{photosCaption}</figcaption>}

@@ -50,6 +50,10 @@ A map of the Storybook sidebar is its first page: **Start Here / Map** (`src/sta
 
 ## Deploying
 
+**Vercel** builds and deploys `main` on every merge (`vercel.json`: the site, with Storybook under `/storybook/`). This is the deployment behind girardjustin.com once its DNS points at Vercel.
+
+**GitHub Pages** is published by hand:
+
 ```bash
 scripts/deploy-pages.sh
 ```
