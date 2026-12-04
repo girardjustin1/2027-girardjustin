@@ -295,7 +295,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Prototypes and apps',
-        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code and OpenAI Codex.',
+        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code.',
         link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
         figure: 'laptop',
       },
@@ -307,7 +307,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Design operations',
-        text: 'I run design reviews, stakeholder workshops and design sprints. Around them: a ticket process worked out with project managers, weekly review cycles and handoff to developers.',
+        text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. On other teams I've run the design reviews, stakeholder workshops and design sprints as well.",
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
@@ -325,7 +325,7 @@ export const LANDING: LandingPageProps = {
   // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
   why: {
     label: 'Why Justin',
-    text: "I've spent most of my career in sports and at startups, working directly with founders on very small teams, and I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
+    text: "My background is mostly in sports, and I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
     cards: [
       // Every card leads to About (Justin, Dec 3 2026: "link to the about section ... for all of them").
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
@@ -362,12 +362,12 @@ export const LANDING: LandingPageProps = {
       {
         question: 'How do you use AI tools?',
         answer:
-          "I build with AI assistance, mainly in Claude Code and OpenAI Codex. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
+          "I build with AI assistance, in Claude Code. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
       },
       {
         question: "What's your design systems experience?",
         answer:
-          "It's most of my recent work. On contract I build design systems for TenFore Golf, EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
+          "It's most of my recent work. On contract I've built design systems for EventPipe, Nimbus and TenFore Golf, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
       },
       {
         question: 'What industries have you worked in?',

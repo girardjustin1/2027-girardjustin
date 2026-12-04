@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import type { ResumeData, ResumeEducation, ResumeRole } from '@/components/resume/resume';
 import { cn } from '@/lib/utils';
@@ -62,16 +62,38 @@ export const MARK_STYLE: Record<MarkKind, { tint: string; line: string }> = {
 /** Where kinds overlap, the one that shows: a number inside a result reads as a number. */
 const ON_TOP: MarkKind[] = ['metric', 'tool', 'soft', 'action', 'win'];
 
+/** Hyphenated words (e-commerce, end-to-end) never break at the hyphen: some ATS parsers read a line
+ *  break there as "e- commerce". The text is unchanged; only the wrapping is held. */
+const HYPHENATED = /([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+)/u;
+const Unbroken = ({ text }: { text: string }) => (
+  <>
+    {text.split(HYPHENATED).map((part, i) =>
+      i % 2 === 1 ? (
+        <span key={i} className="whitespace-nowrap">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    )}
+  </>
+);
+
 function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms?: MarkTerms }) {
   return (
     <>
       {markBullet(text, terms).map((run, i) => {
         const kind = ON_TOP.find((candidate) => run.kinds.includes(candidate) && marks.includes(candidate));
-        if (!kind) return <span key={i}>{run.text}</span>;
+        if (!kind)
+          return (
+            <span key={i}>
+              <Unbroken text={run.text} />
+            </span>
+          );
         const look = MARK_STYLE[kind];
         return (
           <mark key={i} data-mark={kind} className="bg-transparent text-inherit [box-decoration-break:clone] [-webkit-box-decoration-break:clone]" style={{ backgroundColor: look.tint, textDecoration: `underline ${look.line} rgb(0 0 0 / 0.45) 1px`, textUnderlineOffset: '2px' }}>
-            {run.text}
+            <Unbroken text={run.text} />
           </mark>
         );
       })}
@@ -81,13 +103,15 @@ function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms
 
 const dates = (role: ResumeRole) => [role.start, role.end].filter(Boolean).join(' – ');
 
-/** The left rail holds what a role is (company, title, dates, place); the words stand to its right. */
-const ROW = 'grid gap-x-[22px] [grid-template-columns:168px_minmax(0,1fr)]';
 const BODY = 'text-[10.5px] leading-[1.5] text-neutral-800';
-const BULLET = cn(BODY, "relative pl-[11px] before:absolute before:top-[0.66em] before:left-0 before:size-[3px] before:rounded-full before:bg-neutral-400 before:content-['']");
-/** A section's name, and the names in the rail. */
+/** A real "•" hung in the margin, not a positioned dot: Chrome paints positioned boxes last, which put every
+ *  bullet after all the role rails in the PDF's text; and list markers leave no "•" in the text for parsers. */
+const BULLET = cn(BODY, "pl-[11px] -indent-[11px] before:inline-block before:w-[11px] before:indent-0 before:text-neutral-400 before:content-['•']");
+/** A section's name, and each role's company. */
 const TITLE = 'm-0 font-heading text-[12px] leading-snug font-semibold tracking-[-0.005em] text-neutral-950';
 const GREY = 'text-neutral-500';
+/** Static DM Sans (see index.css): it embeds in the PDF as TrueType, so parsers keep spaces and lines. */
+const STATIC_FONTS = { '--app-font-heading': "'DM Sans', sans-serif", '--app-font-sans': "'DM Sans', sans-serif" } as CSSProperties;
 const RULE = 'border-t border-neutral-950';
 
 /**
@@ -137,47 +161,49 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
   switch (block.kind) {
     case 'header':
       return (
-        <header className="flex items-center justify-between gap-8 pb-[26px]">
-          <div className="flex items-center gap-[18px]">
-            {mark ? (
-              <span data-resume-mark="" className="block size-[60px] shrink-0">
-                {mark}
-              </span>
-            ) : null}
+        <header className="flex items-center gap-[18px] pb-[26px]">
+          {mark ? (
+            <span data-resume-mark="" className="block size-[60px] shrink-0">
+              {mark}
+            </span>
+          ) : null}
+          <div className="min-w-0">
             {/* The name, and under it the title in grey at the same size, as the About page sets its headline. */}
             <div className="font-heading text-[31px] leading-[1.06] font-medium tracking-[-0.035em]">
               <h1 className="m-0 text-[length:inherit] leading-[inherit] font-[inherit] tracking-[inherit] text-neutral-950">{data.name}</h1>
               <p className="m-0 text-neutral-400">{data.headline}</p>
             </div>
+            {/* The ways to reach him on one line under the name, not in a column of their own, so parsers
+                read them as the contact block. */}
+            {contacts.length > 0 && (
+              <p data-resume-contacts="" className="m-0 pt-[9px] text-[10.5px] leading-[1.5] font-semibold text-neutral-950">
+                {contacts.map((contact, i) => (
+                  <span key={contact.label}>
+                    {i > 0 ? <span className={cn('px-[5px] font-medium', GREY)}>·</span> : null}
+                    <Contact contact={contact} />
+                  </span>
+                ))}
+              </p>
+            )}
           </div>
-          {contacts.length > 0 && (
-            <ul className="m-0 flex list-none flex-col p-0 text-[10.5px] leading-[1.5] font-semibold text-neutral-950">
-              {contacts.map((contact) => (
-                <li key={contact.label}>
-                  <Contact contact={contact} />
-                </li>
-              ))}
-            </ul>
-          )}
         </header>
       );
     case 'summary':
       return (
-        <section className={cn(ROW, RULE, 'pt-[14px] pb-[18px]')}>
-          <h2 className={TITLE}>{block.title}</h2>
-          {/* The summary, and beside it his strongest skills as a short list. */}
-          <div className={cn(block.skills.length > 0 && 'grid gap-x-[22px] [grid-template-columns:minmax(0,1fr)_150px]')}>
-            <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
-            {block.skills.length > 0 && (
-              <ul data-resume-top-skills="" className="m-0 flex list-none flex-col p-0 pt-[1px]">
-                {block.skills.map((skill) => (
-                  <li key={skill} className={BULLET}>
-                    {skill}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+        <section className={cn(RULE, 'pt-[14px] pb-[18px]')}>
+          <h2 className={cn(TITLE, 'pb-[8px]')}>{block.title}</h2>
+          {/* One column, for ATS parsers: the summary, then his strongest skills on a line beneath it.
+              A skills column beside the summary got read in among the summary's sentences. */}
+          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
+          {block.skills.length > 0 && (
+            <ul data-resume-top-skills="" className="m-0 flex list-none flex-wrap gap-x-[16px] gap-y-[2px] p-0 pt-[8px]">
+              {block.skills.map((skill) => (
+                <li key={skill} className={BULLET}>
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       );
     case 'experience':
@@ -190,44 +216,64 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
     case 'role': {
       const { role } = block;
       return (
-        <article className={cn(ROW, block.last ? 'pb-[20px]' : 'pb-[15px]')}>
-          <div className="text-[10.5px] leading-[1.5] text-neutral-800">
-            <h3 className={TITLE}>{role.company}</h3>
-            <p className="m-0">{role.title}</p>
-            <p className={cn('m-0 tabular-nums', GREY)}>{dates(role)}</p>
-            {role.location ? <p className={cn('m-0', GREY)}>{role.location}</p> : null}
+        <article className={block.last ? 'pb-[20px]' : 'pb-[15px]'}>
+          {/* One column, for ATS parsers: company, title and dates on one line, then what the company is,
+              then the bullets. A rail beside the bullets let column-detecting parsers pair one role's
+              dates with the next role's work. The "·" separators are real text so parsers keep fields apart. */}
+          <div className="flex items-baseline justify-between gap-6">
+            <div className="flex min-w-0 items-baseline gap-[5px]">
+              <h3 className={TITLE}>{role.company}</h3>
+              <span className={cn(TITLE, 'font-medium', GREY)}>· {role.title}</span>
+            </div>
+            <p className={cn('m-0 shrink-0 text-[10.5px] leading-snug tabular-nums', GREY)}>
+              {dates(role)}
+              {role.location ? ` · ${role.location}` : null}
+            </p>
           </div>
-          <div className="pt-[1.5px]">
-            {/* What the company is, in a line, before what he did there. */}
-            {role.about ? (
-              <p data-role-about="" className={cn(BODY, 'm-0 pb-[4px] text-neutral-950')}>
-                {role.about}
-              </p>
-            ) : null}
-            <ul className="m-0 flex list-none flex-col gap-[2.5px] p-0">
-              {role.bullets.map((bullet) => (
-                <li key={bullet} className={BULLET}>
-                  <Bullet text={bullet} marks={marks} terms={terms} />
-                </li>
+          {/* What the company is, in a line, set like the company name (same size, weight and face). */}
+          {role.about ? (
+            <p data-role-about="" className={cn(TITLE, 'pt-[2px] pb-[4px]')}>
+              {role.about}
+            </p>
+          ) : null}
+          {/* Where to see the work: one line of live links (the hosted Storybooks), as real text. */}
+          {role.links?.length ? (
+            <p data-role-links="" className={cn(BODY, 'm-0 pb-[4px]')}>
+              {role.links.map((link, i) => (
+                <span key={link.href}>
+                  {i > 0 ? <span className={cn('px-[5px]', GREY)}>·</span> : null}
+                  <a href={link.href} className="text-neutral-950 underline decoration-neutral-300 underline-offset-2">
+                    {link.label}
+                  </a>
+                </span>
               ))}
-            </ul>
-          </div>
+            </p>
+          ) : null}
+          <ul className={cn('m-0 flex list-none flex-col gap-[2.5px] p-0', !role.about && 'pt-[4px]')}>
+            {role.bullets.map((bullet) => (
+              <li key={bullet} className={BULLET}>
+                <Bullet text={bullet} marks={marks} terms={terms} />
+              </li>
+            ))}
+          </ul>
         </article>
       );
     }
     case 'foot':
-      // Education and skills side by side, each under its own rule.
+      // Education, then skills, each under its own rule: one column, for ATS parsers. Side by side, a
+      // column-detecting parser read their lines in turn, mixing the degree into the skills.
       return (
-        <div className={cn('grid gap-x-[28px]', block.education && block.skills ? '[grid-template-columns:minmax(0,5fr)_minmax(0,7fr)]' : 'grid-cols-1')}>
+        <div className="flex flex-col gap-y-[16px]">
           {block.education ? (
             <section className={cn(RULE, 'pt-[14px]')}>
               <h2 className={TITLE}>{block.education.title}</h2>
               <ul className="m-0 mt-[8px] flex list-none flex-col gap-[6px] p-0">
                 {block.education.items.map((item) => (
+                  // School, credential, then date and place, on one line (it wraps if it must).
                   <li key={item.school} className={BODY}>
-                    <span className="block font-semibold text-neutral-950">{item.school}</span>
-                    <span className="block">{item.credential}</span>
-                    <span className={cn('block tabular-nums', GREY)}>{[item.date, item.location].filter(Boolean).join(' · ')}</span>
+                    <span className="font-semibold text-neutral-950">{item.school}</span>
+                    {item.credential ? <> · {item.credential}</> : null}
+                    <span className={cn('tabular-nums', GREY)}> · {[item.date, item.location].filter(Boolean).join(' · ')}</span>
                   </li>
                 ))}
               </ul>
@@ -239,9 +285,10 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
               {/* Skills lines carry no marks: only what a bullet's own marks say is lit. */}
               <ul className="m-0 mt-[8px] flex list-none flex-col gap-[6px] p-0">
                 {block.skills.lines.map((line) => (
+                  // The group's name leads its line ("Design: ..."), a form parsers read as a labelled skills list.
                   <li key={line.label ?? line.items} className={BODY}>
-                    {line.label ? <span className="block font-semibold text-neutral-950">{line.label}</span> : null}
-                    <span className="block">{line.items}</span>
+                    {line.label ? <span className="font-semibold text-neutral-950">{line.label}: </span> : null}
+                    {line.items}
                   </li>
                 ))}
               </ul>
@@ -293,13 +340,15 @@ function paginate(blocks: Block[], heights: number[], runner: number): Block[][]
  * portfolio look and feel or the avatar"), after the two-page template in the guide he gave
  * (references/ines-mir/two-page-resume-template.png) and set in the site's own type:
  * - the name with the title under it in grey, the avatar beside them where a photo might be, and the
- *   ways to reach him in a block on the right;
- * - a ruled summary with a short list of top skills beside it;
- * - ruled sections; in each role the company, title, dates and place stand in a rail on the left and,
- *   to the right, a line on what the company is and then the bullets;
+ *   ways to reach him on one line beneath;
+ * - a ruled summary with a short list of top skills on a line under it;
+ * - ruled sections; each role opens with one line (company · title, then dates and place on the
+ *   right), then a line on what the company is, then the bullets at full width;
  * - every page after the first opens with one line (name, title, contacts);
- * - education and skills side by side at the foot, and a page count on each page.
- * It is all real text, top to bottom, for screening software. Each block is measured and the pages
+ * - education, then skills, at the foot, and a page count on each page.
+ * One column throughout, for screening software (Justin chose this on Dec 4 2026 after an ATS check:
+ * side columns let parsers mix one block's lines into another's). It is all real text, top to bottom,
+ * with a real "•" before each bullet. Each block is measured and the pages
  * are filled from the top; a role is never cut in two. A page prints as one sheet (`.resume-page`,
  * see index.css).
  * `marks` lights up kinds of thing in the bullets (action words, hard skills, soft skills, numbers,
@@ -343,7 +392,7 @@ export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLine
 
   const view = { data, contacts, marks, terms, mark };
   return (
-    <div data-resume-sheets="" data-pages={pages?.length} className={cn('resume-document flex flex-wrap justify-center gap-6 font-sans print:block print:gap-0', className)}>
+    <div data-resume-sheets="" data-pages={pages?.length} className={cn('resume-document flex flex-wrap justify-center gap-6 font-sans print:block print:gap-0', className)} style={STATIC_FONTS}>
       {!pages && (
         <div ref={measure} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0" style={{ width: CONTENT_W }}>
           {blocks.map((block, i) => (

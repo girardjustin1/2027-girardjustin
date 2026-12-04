@@ -43,6 +43,7 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
       end,
       location: role.location || undefined,
       about: role.about || undefined,
+      links: 'links' in role ? role.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
       bullets: role.bullets.filter((bullet) => !HELD_BACK.some((words) => stripMarks(bullet).includes(words))),
     };
   }),
@@ -54,7 +55,9 @@ const [summary, experience, education, skills] = RESUME_TWO_PAGE.sections;
 export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
 
 /** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
-export const JUSTIN_EXPERIENCE_NOTE = '20 years in technology';
+/** Off since Dec 4 2026 (Resume Agent, ATS pass): beside the heading, parsers read it as part of
+ *  "Work Experience". The summary already opens with "20 years in technology". */
+export const JUSTIN_EXPERIENCE_NOTE: string | undefined = undefined;
 
 /** His strongest skills, for beside the summary. */
 export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
@@ -63,11 +66,12 @@ export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
 export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label: line.label, items: line.items }));
 
 /**
- * The line under the name. His site, LinkedIn and the address he gave for the site's contact spot;
- * his phone number stays out of the repo (it is public).
+ * The line under the name: where he is, his phone, his site, LinkedIn and the address he gave for the
+ * site's contact spot. Everett, MA and the phone number went public at his request on Dec 4 2026.
  */
 export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
-  { label: 'Greater Boston' },
+  { label: 'Everett, MA' },
+  { label: '617-470-7879', href: 'tel:+16174707879' },
   { label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
   { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },
   { label: 'hello@girardjustin.com', href: 'mailto:hello@girardjustin.com' },

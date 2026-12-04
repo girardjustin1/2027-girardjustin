@@ -28,7 +28,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "Hands-on and on the team",
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
-      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports and at startups, on very small teams, and I know what it's like to work alone on an early-stage product.",
+      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
       "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
     ] },
   },
@@ -36,7 +36,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "The design partner",
     hero: { title: "A design partner for small teams", text: "I'm Justin Girard, a product designer who works directly with founders, from product strategy through brand and design to working code." },
     intro: { label: "About me", paragraphs: [
-      "I've spent most of my career in sports and at startups, working directly with founders and executives on very small teams. I know what it's like to work alone on an early-stage product.",
+      "I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product.",
       "That's why I cover more than the screens. I work on product strategy with whoever owns the product, then the brand, the design, the design system and the prototypes, which I build as working code with AI assistance. Tell me the goal, I'll propose the plan, and you approve it before I build.",
     ] },
   },
@@ -66,13 +66,17 @@ const HELD_BACK: Record<string, string[]> = {
   'Mondo (Addison Group)': ['10 enterprise and agency clients'],
   TowerIQ: ['investors including'],
   'Barstool Sports': ['Erika Nardini', 'Brick Watch Company'],
+  // Held on the two-page resume too (hiring-auditor F-09, Dec 4 2026): "Fixed WCAG" breaks the master
+  // profile's no-production-WCAG-claim rule, and nothing more about EventPipe shows until Justin says
+  // he may still show that work.
+  EventPipe: ['Presto Brand Studio', 'EventPipe blog design system', 'Fixed WCAG 2.1 AA'],
 };
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
   { label: 'Strategy and research', items: ['User research', 'User interviews', 'Workshop facilitation', 'Design sprints', 'Design reviews', 'Story mapping', 'Service design', 'Design thinking', 'SEO'] },
   { label: 'Design', items: ['Design systems', 'Interaction design', 'Prototyping and testing', 'UI/UX', 'Visual design', 'Mobile design (iOS and Android)', 'Responsive design', 'Accessibility (WCAG AA)'] },
-  { label: 'Build and AI', items: ['AI-assisted development with Claude Code and OpenAI Codex', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
+  { label: 'Build and AI', items: ['AI-assisted development with Claude Code', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
 ];
 
 /**
@@ -157,7 +161,7 @@ export const ABOUT_PAGE: AboutPageProps = {
     title: "Experience",
     // The deck's second line for this section (section E), written after the roles became a timeline with
     // EventPipe first: it says nothing about the order of the rows.
-    text: "Contract design work today. Before that: startups, sports media and freelance for enterprise and agency clients.",
+    text: "Contract design work most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
     // Strategy first (Justin, Dec 3 2026: "can we make these more strategy focused"). Every term is one the
     // master profile lists (section 8); only the three group names are new. The resume's own flat list

@@ -149,7 +149,7 @@ export const EVENTPIPE_SPEED: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I'm the lead product designer on contract for EventPipe, an event hotel booking platform. I built two Storybook design systems for it: Presto, the guest booking side, and the EventPipe admin side.",
+          text: "I was the lead product designer on contract for EventPipe, an event hotel booking platform. I built two Storybook design systems for it: Presto, the guest booking side, and the EventPipe admin side.",
         },
         {
           type: 'paragraph',
@@ -286,7 +286,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I'm the lead product designer on contract for EventPipe. I organized its product design into two Storybooks: Presto, where teams and families book hotel rooms for youth sports events, and the EventPipe admin, where teams manage event hotel room blocks.",
+          text: "I was the lead product designer on contract for EventPipe. I organized its product design into two Storybooks: Presto, where teams and families book hotel rooms for youth sports events, and the EventPipe admin, where teams manage event hotel room blocks.",
         },
         {
           type: 'paragraph',
@@ -419,7 +419,7 @@ export const EVENTPIPE_PROCESS: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: "I'm the lead product designer on contract for EventPipe. I set up two Storybooks, Presto for the guest booking side and a second for the admin side. Every idea takes the same path through them: Labs, then Design Requests, then Approved.",
+          text: "I was the lead product designer on contract for EventPipe. I set up two Storybooks, Presto for the guest booking side and a second for the admin side. Every idea takes the same path through them: Labs, then Design Requests, then Approved.",
         },
         {
           type: 'paragraph',
