@@ -283,9 +283,6 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
   );
 }
 
-/** The room the project's name takes above the first picture of the phone's list: its row and the gap under it, in px. */
-const LIST_TITLE = 32 + 12;
-
 /** The sheet's own easing: slow to leave, quick through the middle, slow to arrive. */
 const SHEET = 'cubic-bezier(0.76, 0, 0.24, 1)';
 
@@ -1695,17 +1692,13 @@ export function Showcase({
           className={cn('absolute inset-0 z-[25] overflow-y-auto overscroll-contain bg-background transition-opacity duration-300', listIn ? 'opacity-100' : 'pointer-events-none opacity-0')}
         >
           {/* The first picture is laid exactly where it landed when it flew out of the card: in the
-              middle of the screen, the width it had there, with the same corners. The project's name
-              stands in a row of fixed height just above it, and the other pictures follow below. */}
+              middle of the screen, the width it had there, with the same corners. The other pictures
+              follow below. No title over them (Justin, Dec 3 2026: "I don't want this title to show in
+              the gallery"); the list is named for screen readers. */}
           <div
             className="mx-auto flex flex-col gap-3 pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]"
-            style={{ width: strips[project].rects[0]?.w, paddingTop: Math.max(12, (strips[project].rects[0]?.y ?? LIST_TITLE) - LIST_TITLE) }}
+            style={{ width: strips[project].rects[0]?.w, paddingTop: Math.max(12, strips[project].rects[0]?.y ?? 12) }}
           >
-            <h2 className="m-0 flex h-8 items-end overflow-hidden font-heading text-[22px] leading-8 font-medium tracking-[-0.02em] whitespace-nowrap text-foreground">
-              <span className="truncate">
-                {projects[project].name} <span className="text-foreground/45">{projects[project].category}</span>
-              </span>
-            </h2>
             {projects[project].shots.map((s, si) => {
               const radius = strips[project].rects[0] ? shotRadius(strips[project].rects[0], 'strip') : 14;
               return s.kind === 'video' ? (
