@@ -222,10 +222,14 @@ export const LANDING: LandingPageProps = {
     // lines, no headline", then "targeted to a founder or recruiter ... high quality, speed, and low
     // cost"). The GJ Copywriter Agent's copy, pasted as written from section 11c of its file.
     // The greeting and its waving hand are Justin's (Dec 3 2026: "Hey, I'm Justin with a animated wave emoji").
+    // Dec 4 2026, Justin's "Yes" in the hiring-auditor's checklist (Q2b): the line and the statement
+    // below replace "High-quality design shouldn't need a big team or a big budget. I bring the ideas
+    // and the design, fast." The GJ Copywriter Agent's copy, pasted as written (positioning block).
+    line: 'Design systems, built as working code.',
     statement: {
       title: "Hey, I'm Justin",
       wave: true,
-      text: "High-quality design shouldn't need a big team or a big budget. I bring the ideas and the design, fast.",
+      text: 'I design products and build their design systems as working code. Your team clicks through a working prototype before anything is built, so the product can be validated sooner.',
     },
     // Two buttons, in Justin's words (Dec 3 2026): "View Work and About Me as the two button links in the
     // hero". The "More about me" link after the statement is gone; the resume stays in the nav.

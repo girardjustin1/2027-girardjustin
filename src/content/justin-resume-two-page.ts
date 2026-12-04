@@ -11,14 +11,14 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product designer with 20 years in technology, focused on agentic design system management: building design systems as working code with Claude Code, Grok Bot and automation workflows. Works directly with founders and product teams, from product strategy to clickable prototypes.",
+  "summary": "Product Designer with 20 years in technology, specializing in design systems built as working code. Delivers working prototypes instead of static images to speed up ideation, PRD reviews and product validation, using AI agents in Claude Code for review, audits and analysis.",
   "topSkills": [
-    "Agentic design system management",
+    "Design systems",
     "Prototyping in code",
     "Interaction design",
-    "User research",
+    "Figma and design tokens",
     "Storybook and React",
-    "Claude Code and Grok Bot"
+    "AI-assisted development (Claude Code)"
   ],
   "experience": [
     {
@@ -164,7 +164,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Build and tools",
-      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, Claude Code, Grok Bot, Automation workflows, Jira"
+      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, Claude Code, Jira"
     }
   ]
 } as const;

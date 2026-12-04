@@ -44,6 +44,8 @@ export type LandingHeaderProps = {
   /** More than one photo: they are laid out as a fan of prints (`PhotoFan`) in place of the single `photo`. */
   photos?: FanPhoto[];
   caption?: string;
+  /** One short line under the headline, what he does in a phrase ("Design systems, built as working code."). */
+  line?: string;
   /** A link at the end of the statement's text (to the About page, say). */
   more?: { label: string; href: string };
   /** Beside the photo: a short line and a sentence or two. */
@@ -72,7 +74,7 @@ const CIPHER_GAP = 420;
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, photos, caption, statement, more, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, photos, caption, line, statement, more, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   /** Several photos are laid out as a fan; one is shown on its own. */
   const fan = photos && photos.length > 1 ? photos : null;
@@ -250,6 +252,12 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
             ))}
           </span>
         </h1>
+        {/* Right under the headline, so it shares the first screen with it. */}
+        {line && (
+          <p data-header-line="" className="m-0 mt-[clamp(12px,1.6vw,24px)] font-heading text-[clamp(24px,2.8vw,44px)] leading-[1.1] font-medium tracking-[-0.02em]">
+            {line}
+          </p>
+        )}
 
         {(photo || fan || statement) && (
           <div className={cn('mt-[clamp(32px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10', fan ? 'items-center lg:grid-cols-12' : 'items-end md:grid-cols-12')}>
