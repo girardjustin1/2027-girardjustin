@@ -65,11 +65,12 @@ export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
 export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label: line.label, items: line.items }));
 
 /**
- * The line under the name. His site, LinkedIn and the address he gave for the site's contact spot;
- * his phone number stays out of the repo (it is public).
+ * The line under the name: where he is, his phone, his site, LinkedIn and the address he gave for the
+ * site's contact spot. Everett, MA and the phone number went public at his request on Dec 4 2026.
  */
 export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
-  { label: 'Greater Boston' },
+  { label: 'Everett, MA' },
+  { label: '617-470-7879', href: 'tel:+16174707879' },
   { label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
   { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },
   { label: 'hello@girardjustin.com', href: 'mailto:hello@girardjustin.com' },

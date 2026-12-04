@@ -113,7 +113,7 @@ export const Resume = meta.story({
     const sheet = within(canvas.getByRole('region', { name: 'Resume' }));
     await waitFor(() => expect(sheet.getAllByRole('region', { name: /Resume page \d of 2/ })).toHaveLength(2), { timeout: 5000 });
     await expect(sheet.getByRole('heading', { name: /Work Experience/ })).toBeVisible();
-    await expect(sheet.getByText('Senior Product Designer')).toBeInTheDocument();
+    await expect(sheet.getByText(/· Senior Product Designer/)).toBeInTheDocument();
     await expect(sheet.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('download');
     await expect(sheet.queryAllByRole('button')).toHaveLength(0);
     // About takes its place; the two never show together.

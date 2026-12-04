@@ -10,9 +10,9 @@ import { ResumeAvatar, ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
 
 /**
  * The resume as US Letter pages, laid out as a designer would and set in the site's type: the name
- * with the title in grey under it and the avatar beside them, ruled sections, each role's company,
- * title, dates and place in a rail on the left with its bullets to the right, a one-line header on
- * the second page, education and skills side by side at the foot, and a page count. The layout
+ * with the title in grey under it and the avatar beside them, ruled sections, one column throughout
+ * for ATS parsers (each role opens with company · title and its dates on one line, then its bullets),
+ * a one-line header on the second page, education then skills at the foot, and a page count. The layout
  * follows the two-page template in the guide Justin gave (references/ines-mir). The words are the GJ
  * Resume Agent's two-page cut. `marks` lights up what each bullet is made of; with none it is the
  * resume as it prints (the address #/resume/print, which the downloadable PDF is printed from).
@@ -63,10 +63,22 @@ export const Default = meta.story({
     await expect(getComputedStyle(bullet).position).toBe('static');
     await expect(getComputedStyle(bullet).display).toBe('list-item');
     await expect(getComputedStyle(bullet).fontFamily).toMatch(/^"?DM Sans"?,/);
-    // A role is a row: what it is on the left, its bullets to the right; none is cut in two by a page.
+    // ATS: each bullet starts with a real "•" in the text, not a list marker parsers never see.
+    await expect(getComputedStyle(bullet, '::before').content).toBe('"•"');
+    // ATS: one column. A role's company, title and dates share its first line, and its bullets run
+    // underneath at full width, never in a column beside them; no role is cut in two by a page.
     const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
     await expect(roles).toHaveLength(args.data.experience.length);
-    for (const role of roles) await expect(role.querySelector('ul')!.getBoundingClientRect().left).toBeGreaterThan(role.querySelector('h3')!.getBoundingClientRect().right - 1);
+    for (const role of roles) {
+      const head = role.querySelector('h3')!.getBoundingClientRect();
+      const list = role.querySelector('ul')!.getBoundingClientRect();
+      await expect(list.top).toBeGreaterThanOrEqual(head.bottom - 1);
+      await expect(Math.abs(list.left - head.left)).toBeLessThan(1);
+      await expect(role.firstElementChild).toHaveTextContent(/·.*\b(19|20)\d\d\b/);
+    }
+    // ATS: the ways to reach him sit on one line under his name, with no column of their own.
+    const reach = canvasElement.querySelector<HTMLElement>('[data-resume-contacts]')!;
+    await expect(reach.getBoundingClientRect().top).toBeGreaterThan(canvas.getByRole('heading', { level: 1 }).getBoundingClientRect().bottom - 1);
     // Each role says in a line what the company is, before its bullets; a short list of top skills stands beside the summary.
     for (const role of roles) await expect(role.querySelector('[data-role-about]')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(role.querySelector('li')!.getBoundingClientRect().top + 1);
     await expect(canvasElement.querySelectorAll('[data-resume-top-skills] li')).toHaveLength(args.topSkills!.length);
@@ -76,8 +88,8 @@ export const Default = meta.story({
     // As it prints: no marks, and no mark's markup left in the words.
     await expect(canvasElement.querySelectorAll('mark')).toHaveLength(0);
     await expect(canvasElement.textContent).not.toContain('[[');
-    // No phone number on the public pages.
-    await expect(canvasElement.textContent).not.toMatch(/\(\d{3}\)\s?\d{3}/);
+    // His phone number is on the public pages at his request (Dec 4 2026), with Everett, MA.
+    await expect(reach).toHaveTextContent(/Everett, MA.*617-470-7879/);
   },
 });
 
