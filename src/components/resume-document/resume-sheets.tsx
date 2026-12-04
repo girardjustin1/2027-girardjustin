@@ -106,10 +106,16 @@ const dates = (role: ResumeRole) => [role.start, role.end].filter(Boolean).join(
 const BODY = 'text-[10.5px] leading-[1.5] text-neutral-800';
 /** A real "•" hung in the margin, not a positioned dot: Chrome paints positioned boxes last, which put every
  *  bullet after all the role rails in the PDF's text; and list markers leave no "•" in the text for parsers. */
-const BULLET = cn(BODY, "pl-[11px] -indent-[11px] before:inline-block before:w-[11px] before:indent-0 before:text-neutral-400 before:content-['•']");
+const BULLET = cn(BODY, "pl-[11px] -indent-[11px] before:inline-block before:w-[11px] before:indent-0 before:whitespace-pre before:text-neutral-400 before:content-['•_']");
 /** A section's name, and each role's company. */
 const TITLE = 'm-0 font-heading text-[12px] leading-snug font-semibold tracking-[-0.005em] text-neutral-950';
 const GREY = 'text-neutral-500';
+/** A space the PDF keeps as a real character. Spacing made by layout (gaps, padding) prints as no
+ *  character at all, so a parser that reads the text layer runs the words together ("Inc.· Senior",
+ *  "(Contract)Jul 2026"). Put one between fields that layout keeps apart. */
+const Space = () => <span className="whitespace-pre"> </span>;
+/** The "·" between fields, with real spaces either side (not padding) for the same reason. */
+const Dot = ({ className }: { className?: string }) => <span className={cn('whitespace-pre', GREY, className)}> · </span>;
 /** Static DM Sans (see index.css): it embeds in the PDF as TrueType, so parsers keep spaces and lines. */
 const STATIC_FONTS = { '--app-font-heading': "'DM Sans', sans-serif", '--app-font-sans': "'DM Sans', sans-serif" } as CSSProperties;
 const RULE = 'border-t border-neutral-950';
@@ -144,11 +150,12 @@ function Runner({ data, contacts }: { data: ResumeData; contacts: SheetContact[]
     <p data-resume-runner="" className="m-0 flex items-baseline justify-between gap-6 pb-[22px] text-[10.5px] leading-snug text-neutral-800">
       <span className="font-heading text-[12px] font-semibold text-neutral-950">
         {data.name} <span className={cn('font-medium', GREY)}>· {data.headline}</span>
+        <Space />
       </span>
       <span>
         {contacts.map((contact, i) => (
           <span key={contact.label}>
-            {i > 0 ? <span className={cn('px-[5px]', GREY)}>·</span> : null}
+            {i > 0 ? <Dot /> : null}
             <Contact contact={contact} />
           </span>
         ))}
@@ -179,7 +186,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
               <p data-resume-contacts="" className="m-0 pt-[9px] text-[10.5px] leading-[1.5] font-semibold text-neutral-950">
                 {contacts.map((contact, i) => (
                   <span key={contact.label}>
-                    {i > 0 ? <span className={cn('px-[5px] font-medium', GREY)}>·</span> : null}
+                    {i > 0 ? <Dot className="font-medium" /> : null}
                     <Contact contact={contact} />
                   </span>
                 ))}
@@ -221,9 +228,10 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
               then the bullets. A rail beside the bullets let column-detecting parsers pair one role's
               dates with the next role's work. The "·" separators are real text so parsers keep fields apart. */}
           <div className="flex items-baseline justify-between gap-6">
-            <div className="flex min-w-0 items-baseline gap-[5px]">
-              <h3 className={TITLE}>{role.company}</h3>
-              <span className={cn(TITLE, 'font-medium', GREY)}>· {role.title}</span>
+            <div className="min-w-0">
+              <h3 className={cn(TITLE, 'inline')}>{role.company}</h3>
+              <span className={cn(TITLE, 'font-medium', GREY)}> · {role.title}</span>
+              <Space />
             </div>
             <p className={cn('m-0 shrink-0 text-[10.5px] leading-snug tabular-nums', GREY)}>
               {dates(role)}
@@ -241,7 +249,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
             <p data-role-links="" className={cn(BODY, 'm-0 pb-[4px]')}>
               {role.links.map((link, i) => (
                 <span key={link.href}>
-                  {i > 0 ? <span className={cn('px-[5px]', GREY)}>·</span> : null}
+                  {i > 0 ? <Dot /> : null}
                   <a href={link.href} className="text-neutral-950 underline decoration-neutral-300 underline-offset-2">
                     {link.label}
                   </a>

@@ -143,7 +143,7 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
         },
         {
           title: 'Prototype in code',
-          text: 'I put the real components together into prototypes you can click through. People review a link instead of a screenshot. Claude Code and OpenAI Codex help me build it faster.',
+          text: 'I put the real components together into prototypes you can click through. People review a link instead of a screenshot. Claude Code helps me build it faster.',
           art: aboutArt(sets.process, 'process-4-prototype'),
         },
         {

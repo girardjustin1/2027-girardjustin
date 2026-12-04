@@ -64,7 +64,11 @@ export const Default = meta.story({
     await expect(getComputedStyle(bullet).display).toBe('list-item');
     await expect(getComputedStyle(bullet).fontFamily).toMatch(/^"?DM Sans"?,/);
     // ATS: each bullet starts with a real "•" in the text, not a list marker parsers never see.
-    await expect(getComputedStyle(bullet, '::before').content).toBe('"•"');
+    await expect(getComputedStyle(bullet, '::before').content).toBe('"• "');
+    // ATS: fields that layout keeps apart still have real spaces between them in the text, so a parser
+    // reading the PDF's text layer never runs them together ("Inc.· Senior", "(Contract)Jul 2026").
+    await expect(canvasElement.querySelector('.resume-page article')!.firstElementChild!.textContent).toMatch(/^\S.* · .*\S \w{3} (19|20)\d\d/);
+    await expect(canvasElement.querySelector('[data-resume-contacts]')!.textContent).toMatch(/\S · \S/);
     // ATS: one column. A role's company, title and dates share its first line, and its bullets run
     // underneath at full width, never in a column beside them; no role is cut in two by a page.
     const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
