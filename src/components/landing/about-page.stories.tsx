@@ -104,9 +104,11 @@ export const Default = meta.story({
     const groups = [...canvasElement.querySelectorAll('[data-skill-group]')];
     await expect(within(groups[0] as HTMLElement).getByText('Workshop facilitation')).toBeInTheDocument();
     for (const group of groups) await expect(group.querySelectorAll('li').length).toBeGreaterThanOrEqual(8);
-    // Bullets held back until the resume master is fixed do not show: no personal, investor or venue names.
-    const shown = args.experience.roles.flatMap((role) => role.bullets).join(' ');
-    await expect(shown).not.toMatch(/Portnoy|Nardini|Hyperplane|Vestigo|Sagamore|FloGolf|Prudential/);
+    // No result bullets here (Q16b): each role has its one-line company description, and no digit of a result shows.
+    await expect(args.experience.roles.flatMap((role) => role.bullets)).toHaveLength(0);
+    await expect(args.experience.roles.every((role) => Boolean(role.about))).toBe(true);
+    const timeline = canvasElement.querySelector<HTMLElement>('[data-experience-timeline]')!.textContent ?? '';
+    await expect(timeline).not.toMatch(/%|\$\d|\d,\d{3}|Portnoy|Nardini/);
     // Side projects: a card each, with links that open in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
     await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);

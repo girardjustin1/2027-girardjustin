@@ -50,6 +50,26 @@ export const RoleWithoutBullets = meta.story({
   },
 });
 
+/** Each role with its one-line company description in place of bullets, as the About page shows them. */
+export const WithCompanyLines = meta.story({
+  args: {
+    roles: JUSTIN_RESUME.experience.slice(0, 2).map((role, i) => ({
+      ...role,
+      bullets: [],
+      about: ['Concurrent contract; publisher ad platform, design systems for its product and blog.', 'Concurrent contract; event hotel booking platform with Presto ticketing.'][i],
+    })),
+  },
+  play: async ({ canvas, canvasElement }) => {
+    const entries = canvasElement.querySelectorAll('[data-experience-timeline] > li');
+    await expect(entries[0].querySelector('ul')).toBeNull();
+    const line = canvas.getByText(/publisher ad platform/);
+    await expect(line).toBeVisible();
+    // The line sits under the dates.
+    const dates = entries[0].querySelector('p')!;
+    await expect(dates.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+});
+
 /** A role can carry links to see its work; they open in a new tab. */
 export const RoleWithALink = meta.story({
   args: { roles: [{ ...JUSTIN_RESUME.experience[0], links: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }] }, JUSTIN_RESUME.experience[1]] },

@@ -8,6 +8,7 @@ import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
 
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
 import { JUSTIN_RESUME } from './justin-resume';
+import { RESUME_TWO_PAGE } from './justin-resume-two-page';
 import { AVATAR, LANDING } from './landing';
 
 /** The words of one angle on the page's opening: its headline, the sentence under it and the introduction. */
@@ -54,23 +55,12 @@ export const ABOUT_ANGLES: AboutAngle[] = [
 const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).map((name) => drawnIcon(name, 0.55));
 
 /**
- * Resume bullets held back from this page, by a few words each contains. The Copywriter Agent
- * flagged them (deck, section E): they name people, investors, partner venues or agency clients,
- * carry counts that are out of date, say the Crane design system "ships in" an app, or rest on raw
- * LinkedIn only. They are the GJ Resume Agent's to fix in the master, so the page and the PDF stay
- * the same; until then they are hidden here, not reworded. Tablelist's location is held back for
- * the same reason. The Resume Agent has since fixed Fusion Worldwide's and Tablelist's bullets in the
- * master (Dec 3 2026), so nothing of theirs is hidden any more.
+ * No results on this page (hiring-auditor's call, Dec 4 2026, after Justin deferred to it in his checklist
+ * doc, Q16b; it follows his Dec 1 rule that About carries no result numbers). Each role shows the GJ Resume
+ * Agent's one-line company description from the two-page resume, word for word, in place of its bullets;
+ * the numbers are a click away on the resume (#/resume, the "View Resume" button below the roles).
  */
-const HELD_BACK: Record<string, string[]> = {
-  'Mondo (Addison Group)': ['10 enterprise and agency clients'],
-  TowerIQ: ['investors including'],
-  'Barstool Sports': ['Erika Nardini'],
-  // Held on the two-page resume too (hiring-auditor F-09, Dec 4 2026): "Fixed WCAG" breaks the master
-  // profile's no-production-WCAG-claim rule, and nothing more about EventPipe shows until Justin says
-  // he may still show that work.
-  EventPipe: ['Presto Brand Studio', 'EventPipe blog design system', 'Fixed WCAG 2.1 AA'],
-};
+const COMPANY_LINE: Record<string, string> = Object.fromEntries(RESUME_TWO_PAGE.experience.map((role) => [role.company, role.about]));
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
@@ -120,7 +110,8 @@ const ROLES = ON_THE_PAGE.map((role) => ({
   ...role,
   links: ROLE_LINKS[role.company],
   location: role.company === 'Tablelist' ? undefined : role.location,
-  bullets: role.bullets.filter((bullet) => !(HELD_BACK[role.company] ?? []).some((words) => bullet.includes(words))),
+  about: COMPANY_LINE[role.company],
+  bullets: [],
 }));
 
 /**
