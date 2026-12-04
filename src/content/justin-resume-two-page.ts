@@ -23,14 +23,24 @@ export const RESUME_TWO_PAGE = {
   "experience": [
     {
       "company": "Nimbus",
+      "links": [
+        {
+          "label": "Product design system",
+          "url": "https://girardjustin1.github.io/nimbus-v1/"
+        },
+        {
+          "label": "Blog design system",
+          "url": "https://girardjustin1.github.io/nimbus-webflow/"
+        }
+      ],
       "location": "",
       "title": "Design Systems Lead (Contract)",
       "dates": "Jul 2026 – Present",
-      "about": "Publisher ad platform at adsbynimbus.com; design systems for its product and blog.",
+      "about": "Concurrent contract; publisher ad platform, design systems for its product and blog.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
-        "[[win|[[action|Gave]] the adsbynimbus.com blog a blog directory, case study and news pages, and [[metric|11]] article templates]] by redesigning it as a [[tool|Webflow]]-ready [[tool|design system]] in [[tool|React]], [[tool|TypeScript]] and [[tool|Storybook]].",
+        "[[win|[[action|Produced]] a [[tool|Webflow]]-ready blog [[tool|design system]] for adsbynimbus.com]], with a blog directory, case study and news pages and [[metric|11]] article templates, in [[tool|React]], [[tool|TypeScript]] and [[tool|Storybook]].",
         "[[win|[[action|Made]] [[tool|Webflow CMS]] article bodies render on-brand]] by building a [[tool|Rich Text Editor]] kit: a [[tool|Content Style Guide]] plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
         "[[win|[[action|Let]] one edit update all [[metric|11]] templates]] by structuring real Nimbus articles as [[tool|typed content blocks]] that a single renderer maps to [[metric|20+]] reusable body components.",
         "[[win|[[action|Made]] the blog rebrandable from one theme file]] by building its foundations: light and dark [[tool|color tokens]], the Proxima Nova [[tool|type scale]], icons, shape, elevation, logos and imagery.",
@@ -42,7 +52,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Lead Product Designer (Contract)",
       "dates": "Feb 2024 – Dec 2026",
-      "about": "Event hotel booking platform with Presto ticketing.",
+      "about": "Concurrent contract; event hotel booking platform with Presto ticketing.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
@@ -84,9 +94,9 @@ export const RESUME_TWO_PAGE = {
       "dates": "Aug 2019 – Apr 2020",
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
-        "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
-        "[[action|Owned]] the end-to-end user experience of the consumer pet insurance marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
+        "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
+        "[[action|Owned]] the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
         "[[win|[[action|Built out]] the veterinary channel]], which [[tool|customer surveys]] identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]
     },
@@ -95,7 +105,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Principal Designer (Freelance)",
       "dates": "Dec 2017 – Nov 2018",
-      "about": "Commercial insurance brokerage startup, acquired by ReSource Pro in 2022.",
+      "about": "Freelance, alongside Barstool; insurance brokerage, acquired by ReSource Pro in 2022.",
       "bullets": [
         "[[win|[[action|Helped]] TowerIQ secure [[metric|$2M]] in seed funding from investors including Hyperplane and Vestigo Ventures]] by overhauling the first version of its commercial insurance brokerage app [[soft|as interim design partner]].",
         "[[win|[[action|Equipped]] the founders for partner and venture capital pitches]] by creating a new [[tool|brand identity]], [[tool|marketing website]] and [[tool|sales pitch decks]]."

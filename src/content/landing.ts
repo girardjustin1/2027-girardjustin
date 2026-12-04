@@ -325,7 +325,7 @@ export const LANDING: LandingPageProps = {
   // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
   why: {
     label: 'Why Justin',
-    text: "I've spent most of my career in sports and at startups, working directly with founders on very small teams, and I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
+    text: "My background is mostly in sports, and I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
     cards: [
       // Every card leads to About (Justin, Dec 3 2026: "link to the about section ... for all of them").
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.

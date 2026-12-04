@@ -24,7 +24,7 @@ export const JUSTIN_RESUME: ResumeData = {
         "Delivered 19 base components, 23 application UI components and 17 app screens for adsbynimbus.com by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
         "Prototyped a 43-screen Deal Activation System, along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
         "Kept design and code on one set of values by theming the entire system from a Figma token export.",
-        "Gave the adsbynimbus.com blog a blog directory, case study and news pages, and 11 article templates by redesigning it as a Webflow-ready design system in React, TypeScript and Storybook.",
+        "Produced a Webflow-ready blog design system for adsbynimbus.com, with a blog directory, case study and news pages and 11 article templates, in React, TypeScript and Storybook.",
         "Made Webflow CMS article bodies render on-brand by building a Rich Text Editor kit: a Content Style Guide plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
         "Let one edit update all 11 templates by structuring real Nimbus articles as typed content blocks that a single renderer maps to 20+ reusable body components.",
         "Made the blog rebrandable from one theme file by building its foundations: light and dark color tokens, the Proxima Nova type scale, icons, shape, elevation, logos and imagery.",
@@ -37,7 +37,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "start": "Feb 2025",
       "end": "Present",
       "bullets": [
-        "Supported 13+ golf course brands from one system by designing the Crane iPhone design system that ships in TenFore's white-label app.",
+        "Designed the Crane iPhone design system for TenFore's white-label app.",
         "Covered the TenFore platform, two partner venues (Sagamore Spring Golf Club and FloGolf Lounge) and operator and admin emails with 48 email templates and 58 shared components by building a React and Storybook email design system.",
         "Backed the Birdie POS (register, tee sheet, check-in and payments) with 1,149 stories, 772 unit tests and a working prototype by mapping 18 as-is screens, then building a v2 design system in React 19 and MUI v9.",
         "Mapped five kiosk flows in 118 Storybook flow stories by building the JackRabbit kiosk design system.",
@@ -93,9 +93,9 @@ export const JUSTIN_RESUME: ResumeData = {
       "start": "Aug 2019",
       "end": "Apr 2020",
       "bullets": [
-        "Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads by designing and A/B testing ad creative.",
         "Contributed to a $6.5M Series A by partnering directly with the CEO and CTO on product strategy.",
-        "Owned the end-to-end user experience of the consumer pet insurance marketplace, from user flows and information architecture to wireframes and visual design.",
+        "Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads by designing and A/B testing ad creative.",
+        "Owned the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from user flows and information architecture to wireframes and visual design.",
         "Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]
     },

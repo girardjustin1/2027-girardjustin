@@ -43,6 +43,7 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
       end,
       location: role.location || undefined,
       about: role.about || undefined,
+      links: 'links' in role ? role.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
       bullets: role.bullets.filter((bullet) => !HELD_BACK.some((words) => stripMarks(bullet).includes(words))),
     };
   }),

@@ -236,6 +236,19 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
               {role.about}
             </p>
           ) : null}
+          {/* Where to see the work: one line of live links (the hosted Storybooks), as real text. */}
+          {role.links?.length ? (
+            <p data-role-links="" className={cn(BODY, 'm-0 pb-[4px]')}>
+              {role.links.map((link, i) => (
+                <span key={link.href}>
+                  {i > 0 ? <span className={cn('px-[5px]', GREY)}>·</span> : null}
+                  <a href={link.href} className="text-neutral-950 underline decoration-neutral-300 underline-offset-2">
+                    {link.label}
+                  </a>
+                </span>
+              ))}
+            </p>
+          ) : null}
           <ul className={cn('m-0 flex list-none flex-col gap-[2.5px] p-0', !role.about && 'pt-[4px]')}>
             {role.bullets.map((bullet) => (
               <li key={bullet} className={BULLET}>

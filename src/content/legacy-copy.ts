@@ -49,10 +49,10 @@ export const LEGACY_COPY = {
         ]
       },
       "pawlicy-advisor": {
-        "headline": "Barking up the right tree with a complete UX redesign that drives results. Fetching $6.5M in Series A funding through thoughtful, pet-friendly design solutions.",
+        "headline": "Barking up the right tree with a complete UX redesign that drives results. [Changed Dec 4 2026: approved wording is 'contributed to a $6.5M Series A'.]",
         "paragraphs": [
-          "Pawlicy Advisor, a pet insurance start-up, hired me as Principal Designer and employee number three to overhaul the user experience and find new growth channels. Working closely with the CEO and CTO, we redesigned the platform’s UX/UI, streamlining the purchase flow and using customer surveys to discover the veterinary channel as a key growth driver. [Removed Dec 4 2026: withdrawn conversion and acquisition-cost claims.]",
-          "Beyond the redesign, I created marketing materials for veterinarians, launched an educational YouTube series, and developed lead generation tools to expand veterinary partnerships. These actions helped Pawlicy Advisor secure $6.5M in Series A funding, while establishing a stronger presence in the market."
+          "Pawlicy Advisor, a pet insurance start-up, hired me as Principal Designer and employee number three to overhaul the user experience and find new growth channels. Working closely with the CEO and CTO, we redesigned the platform’s UX/UI, streamlining the purchase flow and using customer surveys to discover the veterinary channel as a key growth driver. [Removed Dec 4 2026: the withdrawn conversion-rate claim, and the old site's 66% acquisition-cost figure, which was never approved.]",
+          "Beyond the redesign, I created marketing materials for veterinarians, launched an educational YouTube series, and developed lead generation tools to expand veterinary partnerships. [Changed Dec 4 2026: approved wording is 'contributed to a $6.5M Series A'.]"
         ]
       },
       "cheers-cash": {

@@ -16,6 +16,8 @@ export type ResumeRole = {
   location?: string;
   /** One line on what the company is, for layouts that show it (the two-page resume sheets). */
   about?: string;
+  /** Live links to the work (hosted Storybooks), shown as one line under the company line. */
+  links?: { label: string; href: string }[];
   bullets: string[];
 };
 
