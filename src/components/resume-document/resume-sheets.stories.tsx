@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { SAMPLE_RESUME } from '@/components/resume/sample-resume';
-import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 
 import { MARK_KINDS } from './resume-marks';
 import { ResumeAvatar, ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
@@ -21,7 +21,7 @@ const meta = preview.meta({
   title: 'Shared Parts/Resume Sheets (two pages)',
   component: ResumeSheets,
   parameters: { layout: 'fullscreen' },
-  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, mark: <ResumeAvatar />, experienceNote: JUSTIN_EXPERIENCE_NOTE, onPages: fn() },
+  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, mark: <ResumeAvatar />, experienceNote: JUSTIN_EXPERIENCE_NOTE, topSkills: JUSTIN_TOP_SKILLS, onPages: fn() },
   decorators: [
     (Story) => (
       <div className="min-h-svh bg-neutral-200 p-8 print:bg-white print:p-0">
@@ -56,6 +56,9 @@ export const Default = meta.story({
     const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
     await expect(roles).toHaveLength(args.data.experience.length);
     for (const role of roles) await expect(role.querySelector('ul')!.getBoundingClientRect().left).toBeGreaterThan(role.querySelector('h3')!.getBoundingClientRect().right - 1);
+    // Each role says in a line what the company is, before its bullets; a short list of top skills stands beside the summary.
+    for (const role of roles) await expect(role.querySelector('[data-role-about]')!.getBoundingClientRect().bottom).toBeLessThanOrEqual(role.querySelector('li')!.getBoundingClientRect().top + 1);
+    await expect(canvasElement.querySelectorAll('[data-resume-top-skills] li')).toHaveLength(args.topSkills!.length);
     // The second page opens with one line: the name, the title and the ways to reach him.
     await expect(pages[0].querySelector('[data-resume-runner]')).toBeNull();
     await expect(pages[1].querySelector('[data-resume-runner]')).toHaveTextContent(/Justin Girard · Product Designer.*girardjustin\.com/);

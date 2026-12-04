@@ -42,6 +42,7 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
       start,
       end,
       location: role.location || undefined,
+      about: role.about || undefined,
       bullets: role.bullets.filter((bullet) => !HELD_BACK.some((words) => stripMarks(bullet).includes(words))),
     };
   }),
@@ -54,6 +55,9 @@ export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
 
 /** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
 export const JUSTIN_EXPERIENCE_NOTE = '20 years in technology';
+
+/** His strongest skills, for beside the summary. */
+export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
 
 /** Skills, as three labelled lines. */
 export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label: line.label, items: line.items }));

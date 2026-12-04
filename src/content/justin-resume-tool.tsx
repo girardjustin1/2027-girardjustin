@@ -1,7 +1,7 @@
 import { ResumeAvatar } from '@/components/resume-document/resume-sheets';
 import { ResumeTool } from '@/components/resume-document/resume-tool';
 
-import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_HELD_BULLETS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_HELD_BULLETS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
 
 /**
  * Justin's own resume tool (Dec 3 2026: "make this tool a separate tool just for me going forward ... to
@@ -15,7 +15,7 @@ export default function JustinResumeTool() {
         data={JUSTIN_RESUME_SHEETS}
         contacts={JUSTIN_SHEET_CONTACTS}
         skillLines={JUSTIN_SKILL_LINES}
-        titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={JUSTIN_EXPERIENCE_NOTE}
+        titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={JUSTIN_EXPERIENCE_NOTE} topSkills={JUSTIN_TOP_SKILLS}
         download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }}
         highlight={JUSTIN_RESUME_PAGE.highlight}
         held={JUSTIN_HELD_BULLETS}

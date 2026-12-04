@@ -14,6 +14,8 @@ export type ResumeRole = {
   start: string;
   end: string;
   location?: string;
+  /** One line on what the company is, for layouts that show it (the two-page resume sheets). */
+  about?: string;
   bullets: string[];
 };
 

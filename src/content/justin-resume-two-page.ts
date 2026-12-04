@@ -12,12 +12,21 @@ export const RESUME_TWO_PAGE = {
     "Skills"
   ],
   "summary": "Product designer with 20 years in technology who builds design systems as working code, with AI-assisted development in Claude Code and OpenAI Codex. Works directly with founders and product teams, from product strategy to clickable prototypes.",
+  "topSkills": [
+    "Design systems",
+    "Prototyping in code",
+    "Interaction design",
+    "User research",
+    "Storybook and React",
+    "Claude Code and OpenAI Codex"
+  ],
   "experience": [
     {
       "company": "Nimbus",
       "location": "",
       "title": "Design Systems Designer (Contract)",
       "dates": "Jul 2026 – Present",
+      "about": "Publisher ad platform at adsbynimbus.com; design systems for its product and blog.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
@@ -33,6 +42,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Lead Product Designer (Contract)",
       "dates": "Feb 2024 – Present",
+      "about": "Event hotel booking platform with Presto ticketing.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
@@ -45,6 +55,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Freelance Product Designer",
       "dates": "May 2023 – Feb 2024",
+      "about": "Fusion Worldwide and its sister brands Rocketchips and Prosemi, three websites in all.",
       "bullets": [
         "[[win|[[action|Cut]] ticket processing time [[metric|95%]]]] by streamlining the ticket process [[soft|with project managers]] and setting weekly review cycles.",
         "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
@@ -59,6 +70,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Freelance Product Designer",
       "dates": "Apr 2020 – Apr 2023",
+      "about": "Agency placing freelance product designers with enterprise and agency clients.",
       "bullets": [
         "[[action|Designed]] for [[metric|10]] enterprise and agency clients over [[metric|three years]], including Korn Ferry, Prudential Financial Retirement Services, Scholastic Corporation, WebMD Corporation, Medscape Live Events, Havas Health, Dentsu Aegis Network, Church Pension Group, Smith Commerce and Nuts.com.",
         "[[win|[[action|Upgraded]] clients' visual design]] by producing [[tool|brand identities]], [[tool|style guides]] and [[tool|component libraries]].",
@@ -70,6 +82,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Principal Designer",
       "dates": "Aug 2019 – Apr 2020",
+      "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
         "[[win|[[action|Raised]] conversion from [[metric|9%]] to [[metric|22%]] on the pet insurance comparison flow]] by redesigning the platform, streamlining the purchase flow and [[tool|testing design changes iteratively]].",
         "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
@@ -83,6 +96,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Principal Designer (Freelance)",
       "dates": "Dec 2017 – Nov 2018",
+      "about": "Commercial insurance brokerage startup, acquired by ReSource Pro in 2022.",
       "bullets": [
         "[[win|[[action|Helped]] TowerIQ secure [[metric|$2M]] in seed funding from investors including Hyperplane and Vestigo Ventures]] by overhauling the first version of its commercial insurance brokerage app [[soft|as interim design partner]].",
         "[[win|[[action|Equipped]] the founders for partner and venture capital pitches]] by creating a new [[tool|brand identity]], [[tool|marketing website]] and [[tool|sales pitch decks]]."
@@ -93,6 +107,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Interdisciplinary Art Director",
       "dates": "Sep 2017 – Aug 2019",
+      "about": "Sports media company; the One Bite iOS app, incubator projects and e-commerce.",
       "bullets": [
         "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]].",
         "[[win|[[action|Reached]] [[metric|175,000]] downloads and [[metric|10,000+]] pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot]].",
@@ -104,6 +119,7 @@ export const RESUME_TWO_PAGE = {
       "location": "Boston, MA",
       "title": "Sr. Product Designer",
       "dates": "Jun 2017 – Dec 2017",
+      "about": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
       "bullets": [
         "[[win|[[action|Unified]] the new DraftKings [[tool|Android]] Fantasy Sports app with the [[tool|iOS]] and desktop apps]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
         "[[action|Delivered]] high-fidelity UIs and prototypes [[soft|to the web and Android teams]] using [[tool|Abstract]], [[tool|InVision]] and [[tool|Jira]]."
@@ -114,6 +130,7 @@ export const RESUME_TWO_PAGE = {
       "location": "",
       "title": "Principal Designer",
       "dates": "Oct 2014 – Jan 2017",
+      "about": "Event and venue discovery platform for bottle service, ticketing and reservations.",
       "bullets": [
         "[[win|[[action|Grew]] organic search traffic [[metric|2,100%]] and delivered a [[metric|400%]] return on investment in [[metric|six months]]]] by leading a full redesign of the event and venue discovery platform.",
         "[[action|Redesigned]] the [[tool|iOS]] and [[tool|Android]] promoter apps, bottle service, ticketing and reservations as part of that overhaul.",

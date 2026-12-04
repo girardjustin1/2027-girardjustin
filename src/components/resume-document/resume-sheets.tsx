@@ -32,6 +32,8 @@ export type ResumeSheetsProps = {
   mark?: ReactNode;
   /** A few words in grey beside the experience heading ("20 years in technology"). */
   experienceNote?: string;
+  /** A short list of his strongest skills, set beside the summary. */
+  topSkills?: readonly string[];
   /** Names for the sections. */
   titles?: { summary?: string; experience?: string; education?: string; skills?: string };
   /** Told how many pages the resume takes, each time it is laid out. */
@@ -41,7 +43,7 @@ export type ResumeSheetsProps = {
 
 type Block =
   | { kind: 'header' }
-  | { kind: 'summary'; title: string; text: string }
+  | { kind: 'summary'; title: string; text: string; skills: readonly string[] }
   | { kind: 'experience'; title: string; note?: string }
   | { kind: 'role'; role: ResumeRole; last: boolean }
   | { kind: 'foot'; education?: { title: string; items: ResumeEducation[] }; skills?: { title: string; lines: { label?: string; items: string }[] } };
@@ -162,7 +164,19 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
       return (
         <section className={cn(ROW, RULE, 'pt-[14px] pb-[18px]')}>
           <h2 className={TITLE}>{block.title}</h2>
-          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
+          {/* The summary, and beside it his strongest skills as a short list. */}
+          <div className={cn(block.skills.length > 0 && 'grid gap-x-[22px] [grid-template-columns:minmax(0,1fr)_150px]')}>
+            <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
+            {block.skills.length > 0 && (
+              <ul data-resume-top-skills="" className="m-0 flex list-none flex-col p-0 pt-[1px]">
+                {block.skills.map((skill) => (
+                  <li key={skill} className={BULLET}>
+                    {skill}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </section>
       );
     case 'experience':
@@ -182,13 +196,21 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
             <p className={cn('m-0 tabular-nums', GREY)}>{dates(role)}</p>
             {role.location ? <p className={cn('m-0', GREY)}>{role.location}</p> : null}
           </div>
-          <ul className="m-0 flex list-none flex-col gap-[2.5px] p-0 pt-[1.5px]">
-            {role.bullets.map((bullet) => (
-              <li key={bullet} className={BULLET}>
-                <Bullet text={bullet} marks={marks} terms={terms} />
-              </li>
-            ))}
-          </ul>
+          <div className="pt-[1.5px]">
+            {/* What the company is, in a line, before what he did there. */}
+            {role.about ? (
+              <p data-role-about="" className={cn(BODY, 'm-0 pb-[4px] text-neutral-950')}>
+                {role.about}
+              </p>
+            ) : null}
+            <ul className="m-0 flex list-none flex-col gap-[2.5px] p-0">
+              {role.bullets.map((bullet) => (
+                <li key={bullet} className={BULLET}>
+                  <Bullet text={bullet} marks={marks} terms={terms} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </article>
       );
     }
@@ -229,9 +251,9 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
   }
 }
 
-function blocksOf(data: ResumeData, titles: Required<NonNullable<ResumeSheetsProps['titles']>>, skillLines: NonNullable<ResumeSheetsProps['skillLines']>, note?: string): Block[] {
+function blocksOf(data: ResumeData, titles: Required<NonNullable<ResumeSheetsProps['titles']>>, skillLines: NonNullable<ResumeSheetsProps['skillLines']>, note: string | undefined, topSkills: readonly string[]): Block[] {
   const blocks: Block[] = [{ kind: 'header' }];
-  if (data.summary) blocks.push({ kind: 'summary', title: titles.summary, text: data.summary });
+  if (data.summary) blocks.push({ kind: 'summary', title: titles.summary, text: data.summary, skills: topSkills });
   blocks.push({ kind: 'experience', title: titles.experience, note });
   data.experience.forEach((role, i) => blocks.push({ kind: 'role', role, last: i === data.experience.length - 1 }));
   const lines = skillLines.length > 0 ? skillLines : data.skills?.length ? [{ items: data.skills.join(', ') }] : [];
@@ -271,8 +293,9 @@ function paginate(blocks: Block[], heights: number[], runner: number): Block[][]
  * (references/ines-mir/two-page-resume-template.png) and set in the site's own type:
  * - the name with the title under it in grey, the avatar beside them where a photo might be, and the
  *   ways to reach him in a block on the right;
- * - ruled sections; in each role the company, title, dates and place stand in a rail on the left and
- *   the bullets to the right;
+ * - a ruled summary with a short list of top skills beside it;
+ * - ruled sections; in each role the company, title, dates and place stand in a rail on the left and,
+ *   to the right, a line on what the company is and then the bullets;
  * - every page after the first opens with one line (name, title, contacts);
  * - education and skills side by side at the foot, and a page count on each page.
  * It is all real text, top to bottom, for screening software. Each block is measured and the pages
@@ -281,9 +304,9 @@ function paginate(blocks: Block[], heights: number[], runner: number): Block[][]
  * `marks` lights up kinds of thing in the bullets (action words, hard skills, soft skills, numbers,
  * results): each has a tint and its own style of underline. With none, it is the resume as it prints.
  */
-export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLines = [], mark, experienceNote, titles, onPages, className }: ResumeSheetsProps) {
+export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLines = [], mark, experienceNote, topSkills = [], titles, onPages, className }: ResumeSheetsProps) {
   const names = { summary: 'Summary', experience: 'Work Experience', education: 'Education', skills: 'Skills & Tools', ...titles };
-  const blocks = blocksOf(data, names, skillLines, experienceNote);
+  const blocks = blocksOf(data, names, skillLines, experienceNote, topSkills);
   const measure = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Block[][] | null>(null);
   const told = useRef(onPages);
@@ -291,7 +314,7 @@ export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLine
     told.current = onPages;
   });
   // Laid out again when the words change, not when the marks do: a mark does not move a line.
-  const key = JSON.stringify([data, contacts, names, skillLines, experienceNote, Boolean(mark)]);
+  const key = JSON.stringify([data, contacts, names, skillLines, experienceNote, topSkills, Boolean(mark)]);
 
   useLayoutEffect(() => {
     let live = true;
