@@ -367,7 +367,7 @@ export const LANDING: LandingPageProps = {
       {
         question: "What's your design systems experience?",
         answer:
-          "It's most of my recent work. On contract I build design systems for TenFore Golf, EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
+          "It's most of my recent work. On contract I've built design systems for EventPipe, Nimbus and TenFore Golf, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
       },
       {
         question: 'What industries have you worked in?',

@@ -41,7 +41,7 @@ export const RESUME_TWO_PAGE = {
       "company": "EventPipe",
       "location": "",
       "title": "Lead Product Designer (Contract)",
-      "dates": "Feb 2024 – Present",
+      "dates": "Feb 2024 – Dec 2026",
       "about": "Event hotel booking platform with Presto ticketing.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",

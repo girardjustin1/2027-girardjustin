@@ -51,7 +51,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "company": "EventPipe",
       "title": "Lead Product Designer (Contract)",
       "start": "Feb 2024",
-      "end": "Present",
+      "end": "Dec 2026",
       "bullets": [
         "Supported five departments as a one-person design resource by setting up design systems and automating design work.",
         "Gave EventPipe a single source of truth for UI and style by building EventPipe Design System v2, a shared TypeScript component library.",

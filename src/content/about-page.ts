@@ -157,7 +157,7 @@ export const ABOUT_PAGE: AboutPageProps = {
     title: "Experience",
     // The deck's second line for this section (section E), written after the roles became a timeline with
     // EventPipe first: it says nothing about the order of the rows.
-    text: "Contract design work today. Before that: startups, sports media and freelance for enterprise and agency clients.",
+    text: "Contract design work most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
     // Strategy first (Justin, Dec 3 2026: "can we make these more strategy focused"). Every term is one the
     // master profile lists (section 8); only the three group names are new. The resume's own flat list
