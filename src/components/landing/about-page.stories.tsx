@@ -46,6 +46,10 @@ export const Default = meta.story({
     await expect(parseFloat(getComputedStyle(line.querySelector('span')!).transitionDelay)).toBeGreaterThan(parseFloat(getComputedStyle(name.querySelector('span')!).transitionDelay));
     // Above the headline: his avatar with four friends, as one picture for a screen reader.
     await expect(canvas.getByRole('img', { name: /avatar with four friends/ })).toBeInTheDocument();
+    // The photos' block is centred on the page like the other sections, however wide the window.
+    const figure = canvasElement.querySelector<HTMLElement>('[data-about-photos]')!;
+    await expect(getComputedStyle(figure).marginLeft).toBe(getComputedStyle(figure).marginRight);
+    await expect(getComputedStyle(figure).maxWidth).toBe('1600px');
     // At the top: six prints on a table, each movable and each described, with small things scattered
     // round them on the page (decoration: hidden from screen readers).
     const prints = canvasElement.querySelectorAll<HTMLImageElement>('[data-about-photos] [data-table-print] img');
