@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Delivers working prototypes instead of static images to speed up ideation, PRD reviews and product validation, using AI agents in Claude Code for review, audits and analysis.",
+  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, with AI agents in Claude Code for review and audits.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -47,11 +47,9 @@ export const RESUME_TWO_PAGE = {
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
-        "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from a blog [[tool|design system]] with [[metric|11]] article templates built in [[tool|React]], [[tool|TypeScript]] and [[tool|Storybook]].",
-        "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit: a [[tool|Content Style Guide]] plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
-        "[[win|[[action|Let]] one edit update all [[metric|11]] templates]] by structuring real Nimbus articles as [[tool|typed content blocks]] that a single renderer maps to [[metric|20+]] reusable body components.",
-        "[[win|[[action|Made]] the blog rebrandable from one theme file]] by building its foundations: light and dark [[tool|color tokens]], the Proxima Nova [[tool|type scale]], icons, shape, elevation, logos and imagery.",
+        "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
+        "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
+        "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
         "[[win|[[action|Kept]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
       ]
     },
@@ -64,8 +62,8 @@ export const RESUME_TWO_PAGE = {
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
-        "[[win|[[action|Prototyped]] [[metric|three]] booking flows (single reservation, group block and multiple reservations)]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
-        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator, in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
+        "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
+        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator.",
         "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
       ]
     },
@@ -78,7 +76,7 @@ export const RESUME_TWO_PAGE = {
       "bullets": [
         "[[win|[[action|Cut]] ticket processing time [[metric|95%]]]] by streamlining the ticket process [[soft|with project managers]] and setting weekly review cycles.",
         "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
-        "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]] across all [[metric|three]] sites.",
+        "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]].",
         "[[win|[[action|Delivered]] the Fusion Worldwide rebrand]] [[soft|in partnership with the creative lead at the agency Big Human]].",
         "[[win|[[action|Improved]] the design system behind Rocketchips' B2B e-commerce site and sister websites]] while overseeing [[tool|e-commerce design]].",
         "[[action|Worked]] [[soft|with developers]] on design handoff."
@@ -93,7 +91,7 @@ export const RESUME_TWO_PAGE = {
       "bullets": [
         "[[action|Designed]] for [[metric|10]] enterprise and agency clients over [[metric|three years]], including Korn Ferry, Prudential Financial Retirement Services, Scholastic Corporation, WebMD Corporation, Medscape Live Events, Havas Health, Dentsu Aegis Network, Church Pension Group, Smith Commerce and Nuts.com.",
         "[[win|[[action|Upgraded]] clients' visual design]] by producing [[tool|brand identities]], [[tool|style guides]] and [[tool|component libraries]].",
-        "[[win|[[action|Matched]] designs to each client's requirements]] through [[tool|rapid prototyping]] with [[tool|user flows]], [[tool|information architecture]], sketches and [[tool|wireframes]] in [[tool|Figma]], [[tool|Sketch]], [[tool|Adobe XD]] and [[tool|Adobe Creative Suite]]."
+        "[[win|[[action|Matched]] designs to each client's requirements]] by [[tool|rapid prototyping]] in [[tool|Figma]], [[tool|Sketch]] and [[tool|Adobe XD]], from [[tool|user flows]] to [[tool|wireframes]]."
       ]
     },
     {
@@ -104,9 +102,9 @@ export const RESUME_TWO_PAGE = {
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
-        "[[win|[[action|Took]] the full working purchase flow from a one-month redesign to production within [[metric|three months]]]], as one of two people doing the work alongside [[soft|development and engineering]].",
+        "[[win|[[action|Redesigned]] the full working purchase flow in a month and had it in production within [[metric|three]]]], as one of two people doing the work.",
         "[[action|Owned]] the end-to-end user experience of the marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
-        "[[win|[[action|Built out]] the veterinary channel]], which [[tool|customer surveys]] identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
+        "[[win|[[action|Built out]] the veterinary channel]], a growth driver identified in [[tool|customer surveys]], with marketing materials and a YouTube series."
       ]
     },
     {
@@ -129,7 +127,7 @@ export const RESUME_TWO_PAGE = {
       "bullets": [
         "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]].",
         "[[win|[[action|Reached]] [[metric|175,000]] downloads and [[metric|10,000+]] pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot]].",
-        "[[action|Directed]] [[tool|production design]] and art for the incubator projects Rough N' Rowdy and Kite Battery and for the redesign of the Barstool Sports e-commerce platform."
+        "[[action|Directed]] [[tool|production design]] and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign."
       ]
     },
     {
@@ -139,7 +137,7 @@ export const RESUME_TWO_PAGE = {
       "dates": "Jun 2017 – Dec 2017",
       "about": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
       "bullets": [
-        "[[win|[[action|Unified]] the new DraftKings [[tool|Android]] Fantasy Sports app with the [[tool|iOS]] and desktop apps]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
+        "[[win|[[action|Unified]] the [[tool|Android]] app with [[tool|iOS]] and desktop]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
         "[[action|Delivered]] high-fidelity UIs and prototypes [[soft|to the web and Android teams]] using [[tool|Abstract]], [[tool|InVision]] and [[tool|Jira]]."
       ]
     },
