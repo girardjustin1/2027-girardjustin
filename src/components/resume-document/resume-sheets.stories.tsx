@@ -54,7 +54,15 @@ export const Default = meta.story({
     const face = canvasElement.querySelector('[data-resume-mark]')!.getBoundingClientRect();
     await expect(Math.abs(face.width - face.height)).toBeLessThan(0.5);
     await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.firstChild?.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
-    await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent('20 years in technology');
+    // ATS: the heading reads as itself, with no note beside it (the summary carries "20 years in technology").
+    await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent(/^Work Experience$/);
+    // ATS: bullets are plain list items, not positioned boxes (Chrome prints positioned boxes last, which
+    // moved every bullet away from its role in the PDF's text), and the sheets use static DM Sans, which
+    // prints as TrueType rather than Type 3 glyphs.
+    const bullet = canvasElement.querySelector<HTMLElement>('.resume-page article li')!;
+    await expect(getComputedStyle(bullet).position).toBe('static');
+    await expect(getComputedStyle(bullet).display).toBe('list-item');
+    await expect(getComputedStyle(bullet).fontFamily).toMatch(/^"?DM Sans"?,/);
     // A role is a row: what it is on the left, its bullets to the right; none is cut in two by a page.
     const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
     await expect(roles).toHaveLength(args.data.experience.length);

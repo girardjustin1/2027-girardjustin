@@ -116,7 +116,7 @@ export const RESUME_TWO_PAGE = {
     {
       "company": "DraftKings, Inc.",
       "location": "Boston, MA",
-      "title": "Sr. Product Designer",
+      "title": "Senior Product Designer",
       "dates": "Jun 2017 – Dec 2017",
       "about": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
       "bullets": [
@@ -150,7 +150,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Design",
-      "items": "Design systems, Interaction design, Prototyping and testing, Visual design, Mobile design (iOS and Android), Brand identity, Accessibility (WCAG AA)"
+      "items": "UX and UI design, Design systems, Design tokens, Component libraries, Interaction design, Wireframes, Prototyping and testing, Visual design, Mobile design (iOS and Android), Brand identity, Accessibility (WCAG AA)"
     },
     {
       "label": "Build and tools",

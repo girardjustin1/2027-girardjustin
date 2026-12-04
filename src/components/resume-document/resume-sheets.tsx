@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 
 import type { ResumeData, ResumeEducation, ResumeRole } from '@/components/resume/resume';
 import { cn } from '@/lib/utils';
@@ -84,10 +84,14 @@ const dates = (role: ResumeRole) => [role.start, role.end].filter(Boolean).join(
 /** The left rail holds what a role is (company, title, dates, place); the words stand to its right. */
 const ROW = 'grid gap-x-[22px] [grid-template-columns:168px_minmax(0,1fr)]';
 const BODY = 'text-[10.5px] leading-[1.5] text-neutral-800';
-const BULLET = cn(BODY, "relative pl-[11px] before:absolute before:top-[0.66em] before:left-0 before:size-[3px] before:rounded-full before:bg-neutral-400 before:content-['']");
+/** A plain list marker, not a positioned dot: Chrome paints positioned boxes last, which put every bullet
+ *  after all the role rails in the PDF's text, so ATS parsers lost which bullets belong to which role. */
+const BULLET = cn(BODY, 'ml-[11px] list-disc marker:text-[8px] marker:text-neutral-400');
 /** A section's name, and the names in the rail. */
 const TITLE = 'm-0 font-heading text-[12px] leading-snug font-semibold tracking-[-0.005em] text-neutral-950';
 const GREY = 'text-neutral-500';
+/** Static DM Sans (see index.css): it embeds in the PDF as TrueType, so parsers keep spaces and lines. */
+const STATIC_FONTS = { '--app-font-heading': "'DM Sans', sans-serif", '--app-font-sans': "'DM Sans', sans-serif" } as CSSProperties;
 const RULE = 'border-t border-neutral-950';
 
 /**
@@ -344,7 +348,7 @@ export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLine
 
   const view = { data, contacts, marks, terms, mark };
   return (
-    <div data-resume-sheets="" data-pages={pages?.length} className={cn('resume-document flex flex-wrap justify-center gap-6 font-sans print:block print:gap-0', className)}>
+    <div data-resume-sheets="" data-pages={pages?.length} className={cn('resume-document flex flex-wrap justify-center gap-6 font-sans print:block print:gap-0', className)} style={STATIC_FONTS}>
       {!pages && (
         <div ref={measure} aria-hidden="true" className="pointer-events-none invisible absolute top-0 left-0" style={{ width: CONTENT_W }}>
           {blocks.map((block, i) => (

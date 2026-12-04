@@ -123,7 +123,7 @@ export const JUSTIN_RESUME: ResumeData = {
     },
     {
       "company": "DraftKings, Inc.",
-      "title": "Sr. Product Designer",
+      "title": "Senior Product Designer",
       "start": "Jun 2017",
       "end": "Dec 2017",
       "location": "Boston, MA",
