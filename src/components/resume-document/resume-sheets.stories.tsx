@@ -50,6 +50,9 @@ export const Default = meta.story({
     // The name with the title under it, and the avatar beside them (a drawing, hidden from screen readers).
     await expect(canvas.getByRole('heading', { level: 1, name: 'Justin Girard' })).toBeVisible();
     await expect(canvasElement.querySelector('[data-resume-mark] svg')).toHaveAttribute('aria-hidden', 'true');
+    // It is round, as the site's avatar is at rest.
+    const face = canvasElement.querySelector('[data-resume-mark]')!.getBoundingClientRect();
+    await expect(Math.abs(face.width - face.height)).toBeLessThan(0.5);
     await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.firstChild?.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
     await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent('20 years in technology');
     // A role is a row: what it is on the left, its bullets to the right; none is cut in two by a page.

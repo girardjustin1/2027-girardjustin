@@ -91,15 +91,16 @@ const GREY = 'text-neutral-500';
 const RULE = 'border-t border-neutral-950';
 
 /**
- * A small round face with two eyes, flat black: the site's avatar, drawn still so it prints sharp.
- * It stands beside the name, where a resume might have a photo.
+ * A round face with two eyes, flat black: the site's avatar as it stands at rest (a circle, with its
+ * eyes a little above the middle), drawn still so it prints sharp. It stands beside the name, where a
+ * resume might have a photo.
  */
 export function ResumeAvatar({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 100 82" aria-hidden="true" focusable="false" className={cn('block size-full', className)}>
-      <ellipse cx="50" cy="41" rx="50" ry="41" fill="#0a0a0a" />
-      <ellipse cx="38" cy="47" rx="5.2" ry="6.4" fill="#f5f2ea" />
-      <ellipse cx="62" cy="47" rx="5.2" ry="6.4" fill="#f5f2ea" />
+    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={cn('block size-full', className)}>
+      <circle cx="50" cy="50" r="50" fill="#0a0a0a" />
+      <ellipse cx="37.5" cy="47" rx="6" ry="8.6" fill="#f5f2ea" />
+      <ellipse cx="62.5" cy="47" rx="6" ry="8.6" fill="#f5f2ea" />
     </svg>
   );
 }
@@ -139,7 +140,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
         <header className="flex items-center justify-between gap-8 pb-[26px]">
           <div className="flex items-center gap-[18px]">
             {mark ? (
-              <span data-resume-mark="" className="block h-[53px] w-[64px] shrink-0">
+              <span data-resume-mark="" className="block size-[60px] shrink-0">
                 {mark}
               </span>
             ) : null}
