@@ -2,13 +2,49 @@
 <html lang="en" data-surface="warm">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!-- The favicon and the social preview picture are the ones from Justin's site as it was on Framer. -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Justin Girard, Product Designer</title>
     <meta
       name="description"
       content="Justin Girard is a product designer who builds design systems as working code. 20 years in technology, mostly in sports. Open to full-time remote roles."
     />
+    <!-- How a link to the site looks when it is shared. The picture's address must be a full one. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Justin Girard" />
+    <meta property="og:url" content="https://www.girardjustin.com/" />
+    <meta property="og:title" content="Justin Girard, Product Designer" />
+    <meta
+      property="og:description"
+      content="Justin Girard is a product designer who builds design systems as working code. 20 years in technology, mostly in sports. Open to full-time remote roles."
+    />
+    <meta property="og:image" content="https://www.girardjustin.com/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="600" />
+    <meta property="og:image:alt" content="Four pieces of Justin Girard's work: a mobile and laptop app, a design system palette, a market insights globe and a Pawlicy Advisor brochure." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Justin Girard, Product Designer" />
+    <meta name="twitter:image" content="https://www.girardjustin.com/social-preview.png" />
+    <!--
+      Google Analytics (GA4), Justin's property. Not loaded on a local machine. The site is one page
+      with addresses after the #, so it reports its own page views (src/lib/analytics.ts) and the
+      automatic one is switched off here.
+    -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      if (!/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) {
+        var tag = document.createElement('script');
+        tag.async = true;
+        tag.src = 'https://www.googletagmanager.com/gtag/js?id=G-NYYM0STHN7';
+        document.head.appendChild(tag);
+        gtag('js', new Date());
+        gtag('config', 'G-NYYM0STHN7', { send_page_view: false });
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

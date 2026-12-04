@@ -8,8 +8,10 @@ Justin Girard's 2027 portfolio site, built Storybook-first: every section is mad
 
 | What | Link |
 | --- | --- |
-| Portfolio | https://girardjustin1.github.io/2027-girardjustin/ |
-| Storybook | https://girardjustin1.github.io/2027-girardjustin/storybook/ |
+| Portfolio (Vercel; girardjustin.com points here once its DNS is switched) | https://girardjustin-2027.vercel.app/ |
+| Storybook (Vercel) | https://girardjustin-2027.vercel.app/storybook/ |
+| Portfolio (GitHub Pages) | https://girardjustin1.github.io/2027-girardjustin/ |
+| Storybook (GitHub Pages) | https://girardjustin1.github.io/2027-girardjustin/storybook/ |
 | About | https://girardjustin1.github.io/2027-girardjustin/#/about |
 | Resume (two pages) | https://girardjustin1.github.io/2027-girardjustin/#/resume |
 | Resume as a PDF | https://girardjustin1.github.io/2027-girardjustin/Justin-Girard-Resume.pdf |
@@ -50,7 +52,15 @@ A map of the Storybook sidebar is its first page: **Start Here / Map** (`src/sta
 
 ## Deploying
 
-**Vercel** builds and deploys `main` on every merge (`vercel.json`: the site, with Storybook under `/storybook/`). This is the deployment behind girardjustin.com once its DNS points at Vercel.
+**Vercel** (project `girardjustin-2027`) builds the site with Storybook under `/storybook/` (`vercel.json`). It is the deployment behind girardjustin.com once its DNS points at Vercel. Until the Vercel GitHub app is given access to this repository, deploy it by hand from `main`:
+
+```bash
+npx vercel deploy --prod
+```
+
+After access is granted and the repository is connected in the project's settings, every merge to `main` deploys by itself.
+
+**Analytics:** the site reports page views to Google Analytics (GA4) from `src/lib/analytics.ts`: one each time the visitor moves to another page, not for sections within a page. It is not loaded on a local machine.
 
 **GitHub Pages** is published by hand:
 
