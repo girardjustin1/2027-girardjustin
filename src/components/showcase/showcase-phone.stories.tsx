@@ -126,6 +126,11 @@ export const ListAndCloseOverAPageOnPhone = meta.story({
     await waitFor(() => expect(list.scrollTop).toBeGreaterThan(300));
     // The pictures that flew out of the card lie under it, out of reach.
     await expect(canvasElement.querySelector(`button[aria-label^="${first.name}, picture 1 of "]`)!.closest('[inert]')).not.toBeNull();
+    // A white fade lies along the foot of the list, behind the X, and lets touches through.
+    const fade = canvasElement.querySelector<HTMLElement>('[data-list-fade]')!;
+    await expect(getComputedStyle(fade).backgroundImage).toContain('linear-gradient');
+    await expect(getComputedStyle(fade).pointerEvents).toBe('none');
+    await expect(Math.abs(fade.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom)).toBeLessThan(1);
     // The close button: a solid X in the bottom right corner.
     const close = canvas.getByRole('button', { name: `Close ${first.name}` });
     const frame = canvasElement.querySelector<HTMLElement>('.relative.mx-auto')!.getBoundingClientRect();
@@ -134,6 +139,7 @@ export const ListAndCloseOverAPageOnPhone = meta.story({
     await expect(frame.right - at.right).toBeGreaterThan(8);
     await expect(frame.bottom - at.bottom).toBeLessThan(60);
     await expect(at.width).toBeGreaterThanOrEqual(48);
+    await expect(fade.getBoundingClientRect().top).toBeLessThan(at.top);
     await userEvent.click(close);
     await waitFor(() => expect(args.onLocationChange).toHaveBeenLastCalledWith(expect.objectContaining({ project: null }), expect.anything()), { timeout: 4000 });
   },

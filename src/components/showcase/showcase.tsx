@@ -1681,6 +1681,19 @@ export function Showcase({
         </div>
       ) : null}
 
+      {/* A white fade along the foot of the phone's list, behind the close X, as under the resume's
+          download button: the pictures do not show hard against it as they scroll by. */}
+      {listed ? (
+        <div
+          aria-hidden="true"
+          data-list-fade=""
+          className={cn(
+            'pointer-events-none absolute inset-x-0 bottom-0 z-[26] h-[calc(max(24px,env(safe-area-inset-bottom))+112px)] bg-linear-to-t from-background via-background/90 to-transparent transition-opacity duration-300',
+            listIn ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+      ) : null}
+
       {/* One picture in view: the row's whole band, edge to edge, is two halves. Left of the middle of
           the screen steps to the picture before, right of it to the one after, the picture itself
           included. At either end of the row that half does nothing, so quick clicks through the
