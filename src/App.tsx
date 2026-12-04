@@ -48,7 +48,15 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
  */
 /** The landing page's own addresses: its top, and its "Selected work" section. */
 /** Justin's resume tool, at an address of its own that nothing on the site links to; fetched only when it is opened. */
-const ResumeToolPage = lazy(() => import('@/content/justin-resume-tool'));
+/**
+ * Local only (Justin, checklist doc Q23, Dec 4 2026: "please take down https://girardjustin.com/#/resume/tool and
+ * https://girardjustin.com/#/first-build from production and only keep on my local"): these addresses work
+ * on the dev server and nowhere else. A production build leaves them out, and an old link to one of them
+ * lands on the home page.
+ */
+const LOCAL_ONLY = import.meta.env.DEV;
+const LOCAL_ONLY_ROUTES = ['/first-build', '/first-build/about', '/first-build/resume', '/resume/tool'];
+const ResumeToolPage = LOCAL_ONLY ? lazy(() => import('@/content/justin-resume-tool')) : () => null;
 
 const HOME_ROUTE = '/';
 const WORK_ROUTE = '/work';
@@ -187,8 +195,9 @@ const socials = [
 function topNav(active: 'work' | 'about' | 'resume') {
   return [
     { label: 'Work', href: '#/', active: active === 'work' },
-    { label: 'About', href: '#/first-build/about', active: active === 'about' },
-    { label: 'Resume', href: '#/first-build/resume', active: active === 'resume' },
+    // The live About and Resume: the first build's own pages are local only.
+    { label: 'About', href: '#/about', active: active === 'about' },
+    { label: 'Resume', href: '#/resume', active: active === 'resume' },
   ];
 }
 
@@ -445,6 +454,10 @@ function Pages() {
   const { route, nav } = useRoute();
   // Analytics: one page view each time the visitor moves to another page (not for sections within one).
   useEffect(() => trackPage(route), [route]);
+  // A local-only address in production goes to the home page.
+  useEffect(() => {
+    if (!LOCAL_ONLY && LOCAL_ONLY_ROUTES.includes(route)) window.location.replace('#/');
+  }, [route]);
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
   const [showcaseUp, setShowcaseUp] = useState(inside);
@@ -469,11 +482,11 @@ function Pages() {
   if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
   // The About page in the landing page's type (Justin, Dec 3 2026). The first build's About keeps an address of its own.
   if (onAbout(route)) return <AboutLanding route={route} nav={nav} />;
-  if (route === '/first-build/about') return <About />;
+  if (LOCAL_ONLY && route === '/first-build/about') return <About />;
   // The first build's resume page, kept for comparison. (`/resume` itself is the resume's pages, over the landing page.)
-  if (route === '/first-build/resume') return <Resume />;
-  // Justin's own resume tool (he asked for it on the live site too, Dec 3 2026): reached by its address only.
-  if (route === '/resume/tool') {
+  if (LOCAL_ONLY && route === '/first-build/resume') return <Resume />;
+  // Justin's own resume tool, reached by its address only, on his machine only (see LOCAL_ONLY).
+  if (LOCAL_ONLY && route === '/resume/tool') {
     return (
       <Suspense fallback={null}>
         <ResumeToolPage />
@@ -483,7 +496,7 @@ function Pages() {
   // The resume's two pages alone, as they print: what the downloadable PDF is made from (scripts/resume-pdf.mjs).
   if (route === '/resume/print') return <ResumeSheets data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={JUSTIN_EXPERIENCE_NOTE} topSkills={JUSTIN_TOP_SKILLS} className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0" />;
   // The first build's scrolling home, kept for comparison.
-  if (route === '/first-build') return <Home />;
+  if (LOCAL_ONLY && route === '/first-build') return <Home />;
   // The landing page (Justin, Dec 3 2026), with the showcase over it when a project, About or Resume
   // is open. `#/work` is its work section; `#/showcase` on its own and `#/home-draft` lead here too.
   return (
