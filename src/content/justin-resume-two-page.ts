@@ -11,9 +11,9 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product designer with 20 years in technology who builds design systems as working code, with AI-assisted development in Claude Code and Grok Bot, plus automation workflows. Works directly with founders and product teams, from product strategy to clickable prototypes.",
+  "summary": "Product designer with 20 years in technology, focused on agentic design system management: building design systems as working code with Claude Code, Grok Bot and automation workflows. Works directly with founders and product teams, from product strategy to clickable prototypes.",
   "topSkills": [
-    "Design systems",
+    "Agentic design system management",
     "Prototyping in code",
     "Interaction design",
     "User research",
