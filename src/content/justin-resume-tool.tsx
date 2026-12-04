@@ -5,7 +5,7 @@ import { JUSTIN_HELD_BULLETS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RES
 /**
  * Justin's own resume tool (Dec 3 2026: "make this tool a separate tool just for me going forward ... to
  * optimize with GJ Resume Agent and GJ Copywriter Agent"), at #/resume/tool while the site runs on his
- * machine. It is left out of the built site: a visitor gets the two pages alone (#/showcase/resume).
+ * machine. It is left out of the built site: a visitor gets the two pages alone (#/resume).
  */
 export default function JustinResumeTool() {
   return (

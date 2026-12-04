@@ -38,7 +38,7 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
 
 /**
  * Composed site prototype: every section from Storybook assembled into clickable pages.
- * Hash routes keep it a single static page: #/ (the landing page)  #/about (the About page)  #/work/<id>  #/first-build/about  #/resume
+ * Hash routes keep it a single static page: #/ (the landing page)  #/about (the About page)  #/resume (the resume's pages, over the landing page)  #/work/<id>  #/first-build/about  #/first-build/resume
  * the landing page's sections: #/work  #/process  #/clients  #/what-i-do  #/why  #/quotes  #/faq  #/contact
  * (each leads to its section, and the address follows the page as it scrolls)
  * the first build's home: #/first-build
@@ -51,14 +51,25 @@ const ResumeToolPage = import.meta.env.DEV ? lazy(() => import('@/content/justin
 
 const HOME_ROUTE = '/';
 const WORK_ROUTE = '/work';
+/**
+ * The resume's address is plain `/resume` (Justin, Dec 3 2026: "within showcase, can we just do resume?"),
+ * though the showcase draws it as one of its overlays. `/showcase/resume`, its address until then, still
+ * leads there and is put right in the address bar.
+ */
+const RESUME_ROUTE = '/resume';
+/** A site address read as a place in the showcase, or null when it is not one. */
+const siteLocation = (route: string): ShowcaseLocation | null => (route === RESUME_ROUTE ? { project: null, shot: null, overlay: 'resume' } : parseShowcasePath(route));
+/** The site's address for a place in the showcase. */
+const sitePath = (location: ShowcaseLocation) => (location.overlay === 'resume' ? RESUME_ROUTE : showcasePath(location));
+
 /** Where a showcase address leads: a project, a picture or an overlay. The bare covers are the landing page now. */
 const inShowcase = (route: string) => {
-  const location = parseShowcasePath(route);
+  const location = siteLocation(route);
   return location != null && (location.project != null || location.overlay != null);
 };
 /** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
 const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
-const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
+const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/first-build/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -176,7 +187,7 @@ function topNav(active: 'work' | 'about' | 'resume') {
   return [
     { label: 'Work', href: '#/', active: active === 'work' },
     { label: 'About', href: '#/first-build/about', active: active === 'about' },
-    { label: 'Resume', href: '#/resume', active: active === 'resume' },
+    { label: 'Resume', href: '#/first-build/resume', active: active === 'resume' },
   ];
 }
 
@@ -262,7 +273,7 @@ function Resume() {
  */
 function goShowcase(location: ShowcaseLocation, mode: 'push' | 'replace') {
   const leaving = location.project == null && location.overlay == null;
-  const hash = leaving ? `#${landingAt.route}` : `#${showcasePath(location)}`;
+  const hash = leaving ? `#${landingAt.route}` : `#${sitePath(location)}`;
   if (hash === window.location.hash) return;
   try {
     if (mode === 'replace') window.history.replaceState(null, '', hash);
@@ -295,12 +306,14 @@ function ShowcaseOverLanding({ route, animateIn, onClosed }: { route: string; an
   // The page under it is locked where it is for as long as this is up, and let go when it has closed
   // (it is taken away only once a project's pictures have folded back onto their card).
   useScrollLock(true);
-  const location = useMemo(() => (inShowcase(route) ? (parseShowcasePath(route) ?? SHOWCASE_HOME) : SHOWCASE_HOME), [route]);
+  const location = useMemo(() => (inShowcase(route) ? (siteLocation(route) ?? SHOWCASE_HOME) : SHOWCASE_HOME), [route]);
   const [outside] = useState(() => ({ coverRect: landingCoverRect, animateIn }));
   // The details sheet is in Justin's back pocket for now (Dec 3 2026): an address that names it shows the project.
   useEffect(() => {
     if (location.details) goShowcase({ ...location, details: false }, 'replace');
-  }, [location]);
+    // The resume's old address is put right: /showcase/resume becomes /resume.
+    else if (location.overlay === 'resume' && route !== RESUME_ROUTE) goShowcase(location, 'replace');
+  }, [location, route]);
   return <Showcase {...SITE_SHOWCASE} showDetails={false} fill="fixed" location={location} onLocationChange={goShowcase} outside={{ ...outside, onClosed }} />;
 }
 
@@ -437,12 +450,12 @@ function Pages() {
   const [flyOut, setFlyOut] = useState(!inside);
   /** The project whose card the showcase is standing in for, kept through the close. */
   const [flightId, setFlightId] = useState<string | null>(null);
-  const projectId = inside ? (parseShowcasePath(route)?.project ?? null) : null;
+  const projectId = inside ? (siteLocation(route)?.project ?? null) : null;
   if (projectId != null && projectId !== flightId) setFlightId(projectId);
   /** The landing page's own address, remembered while the showcase's is in the address bar. */
   const [landingRoute, setLandingRoute] = useState(() => {
     // Loaded straight into a project: its card is in the work section. Into About or Resume: the top.
-    if (inside) return parseShowcasePath(route)?.project != null ? WORK_ROUTE : HOME_ROUTE;
+    if (inside) return siteLocation(route)?.project != null ? WORK_ROUTE : HOME_ROUTE;
     return route === '/showcase' ? WORK_ROUTE : route;
   });
   if (!inside && onLanding(route) && route !== '/showcase' && route !== landingRoute) setLandingRoute(route);
@@ -454,7 +467,8 @@ function Pages() {
   // The About page in the landing page's type (Justin, Dec 3 2026). The first build's About keeps an address of its own.
   if (onAbout(route)) return <AboutLanding route={route} nav={nav} />;
   if (route === '/first-build/about') return <About />;
-  if (route === '/resume') return <Resume />;
+  // The first build's resume page, kept for comparison. (`/resume` itself is the resume's pages, over the landing page.)
+  if (route === '/first-build/resume') return <Resume />;
   // Justin's own resume tool: only while the site runs on his machine.
   if (ResumeToolPage && route === '/resume/tool') {
     return (

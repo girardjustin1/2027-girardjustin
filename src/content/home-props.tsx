@@ -23,7 +23,7 @@ export const HOME_PROPS: HomePageProps = {
   nav: [
     { label: 'Work', href: '#/', active: true },
     { label: 'About', href: '#/about' },
-    { label: 'Resume', href: '#/resume' },
+    { label: 'Resume', href: '#/first-build/resume' },
   ],
   socials: [
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' },

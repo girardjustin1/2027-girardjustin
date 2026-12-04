@@ -169,7 +169,9 @@ export const ABOUT_PAGE: AboutPageProps = {
       label: 'Education',
       items: JUSTIN_RESUME.education.map((item) => (item.school === 'The New England Institute of Art' ? { ...item, logo: { src: schoolLogo, alt: 'The New England Institute of Art logo: a red Ai' } } : item)),
     },
-    // The resume as a file comes later (Justin: "we can have resume just link the pdf as a download when we finalize that").
+    // The resume itself is a click away (Justin, Dec 3 2026: "add a view resume button ... that will link to
+    // #/showcase/resume", an address he then shortened to #/resume): its two pages, with the PDF to download there.
+    link: { label: 'View Resume', href: '#/resume' },
     download: undefined,
   },
   // Side projects (Justin, Dec 3 2026: "can we do some side projects listings ... with descriptions related

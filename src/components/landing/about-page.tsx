@@ -90,6 +90,8 @@ export type AboutPageProps = {
     /** `logo` is the school's own logo, shown as it is beside its name. */
     education?: { label: string; items: { school: string; credential: string; date?: string; logo?: { src: string; alt: string } }[] };
     download?: { label: string; href: string };
+    /** A button under the section's opening line that leads to the resume itself. */
+    link?: { label: string; href: string };
   };
   /** Things made on his own time: a card each, with what it is, what it is built with and where to see it. */
   projects?: {
@@ -265,6 +267,13 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
               {experience.title}
             </h2>
             {experience.text && <p className={cn(BODY_LARGE, 'mx-auto mt-[clamp(16px,2vw,28px)] mb-0 max-w-[44ch] text-center text-balance text-muted-foreground')}>{experience.text}</p>}
+            {experience.link && (
+              <p className="m-0 mt-[clamp(20px,2.4vw,32px)] text-center">
+                <PillButton href={experience.link.href} data-experience-link="">
+                  {experience.link.label}
+                </PillButton>
+              </p>
+            )}
             <ExperienceTimeline roles={experience.roles} className="mt-[clamp(40px,5vw,80px)]" />
             {(experience.skills || experience.education) && (
               <div className={cn('mt-[clamp(40px,5vw,80px)] grid gap-x-[clamp(24px,4vw,64px)] gap-y-10', experience.skills?.groups ? 'md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]' : 'md:grid-cols-2')}>

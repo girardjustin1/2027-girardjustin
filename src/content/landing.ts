@@ -66,7 +66,7 @@ const STEP_FIGURES = [
 const NAV_LINKS = [
   { label: 'Work', href: '#/work' },
   { label: 'About', href: '#/about' },
-  { label: 'Resume', href: '#/showcase/resume' },
+  { label: 'Resume', href: '#/resume' },
 ];
 
 export const LANDING_STEPS = {

@@ -83,12 +83,15 @@ export const Default = meta.story({
     await expect(role('tablelist').getByRole('link', { name: 'Download Tablelist App' })).toHaveAttribute('href', 'https://apps.apple.com/us/app/tablelist/id634444177');
     await expect(within(canvasElement.querySelector<HTMLElement>('[id^="role-draftkings"]')!).getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://draftkings.com/');
     await expect(role('barstool-sports').getByRole('link', { name: 'Download One Bite App' })).toHaveAttribute('href', 'https://apps.apple.com/us/app/one-bite-by-barstool-sports/id1356660515');
+    // (The timeline's own links; the View Resume button above it stays on the site.)
     for (const link of canvasElement.querySelectorAll('[data-experience-timeline] a')) {
       await expect(link).toHaveAttribute('target', '_blank');
       await expect(link.getAttribute('href')).not.toMatch(/github\.com/);
     }
     // Education carries the school's logo beside its name.
     await expect(within(canvasElement.querySelector<HTMLElement>('[data-school-logo]')!).getByRole('img', { name: /New England Institute of Art logo/ })).toBeInTheDocument();
+    // Under the section's opening line, a button leads to the resume's pages.
+    await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).getByRole('link', { name: 'View Resume' })).toHaveAttribute('href', '#/resume');
     // Skills and tools come in three groups, strategy first.
     const history = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!);
     await expect(history.getAllByRole('heading', { level: 4 }).map((name) => name.textContent)).toEqual(['Strategy and research', 'Design', 'Build and AI']);
