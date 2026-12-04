@@ -29,12 +29,10 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Dec 2026",
       "bullets": [
         "Delivered 19 base components, 23 application UI components and 17 app screens for adsbynimbus.com by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
-        "Prototyped a 43-screen Deal Activation System, along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
+        "Prototyped a 43-screen Deal Activation System, plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
         "Kept design and code on one set of values by theming the entire system from a Figma token export.",
-        "Launched the Nimbus blog at nimbus.co/news by doing all of its design and Webflow development, from a blog design system with 11 article templates built in React, TypeScript and Storybook.",
-        "Met the Nimbus content team's need for on-brand Webflow CMS articles by building a Rich Text Editor kit: a Content Style Guide plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
-        "Let one edit update all 11 templates by structuring real Nimbus articles as typed content blocks that a single renderer maps to 20+ reusable body components.",
-        "Made the blog rebrandable from one theme file by building its foundations: light and dark color tokens, the Proxima Nova type scale, icons, shape, elevation, logos and imagery.",
+        "Launched the Nimbus blog at nimbus.co/news by doing all of its design and Webflow development, from an 11-template design system.",
+        "Met the Nimbus content team's need for on-brand Webflow CMS articles by building a Rich Text Editor kit and Content Style Guide.",
         "Published both systems on GitHub Pages: the product system with a Netlify mirror (girardjustin1.github.io/nimbus-v1) and the blog system (girardjustin1.github.io/nimbus-webflow)."
       ]
     },
@@ -62,8 +60,8 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Supported five departments as a one-person design resource by setting up design systems and automating design work.",
         "Gave EventPipe a single source of truth for UI and style by building EventPipe Design System v2, a shared TypeScript component library.",
-        "Prototyped three booking flows (single reservation, group block and multiple reservations) by building the Presto 2026 ticketing design system in Vue 3, Quasar and Storybook.",
-        "Gave sales a way to demo branded booking pages by building Presto Brand Studio, an AI-assisted page creator, in Vue 3, Quasar and Storybook.",
+        "Prototyped three booking flows by building the Presto 2026 ticketing design system in Vue 3, Quasar and Storybook.",
+        "Gave sales a way to demo branded booking pages by building Presto Brand Studio, an AI-assisted page creator.",
         "Produced 33 slide templates that export to editable Google Slides by building a slide design system with brand tokens and slide components.",
         "Built a Webflow-ready blog design system for EventPipe in Storybook, with foundations, editorial components and charts.",
         "Fixed WCAG 2.1 AA accessibility issues across the EventPipe design system and Storybook."
@@ -77,7 +75,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Cut ticket processing time 95% by streamlining the ticket process with project managers and setting weekly review cycles.",
         "Built a scalable Figma design foundation by converting 1,000+ assets from Sketch and creating a style guide for Fusion Worldwide.",
-        "Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity by establishing a single design system across all three sites.",
+        "Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity by establishing a single design system.",
         "Delivered the Fusion Worldwide rebrand in partnership with the creative lead at the agency Big Human.",
         "Improved the design system behind Rocketchips' B2B e-commerce site and sister websites while overseeing e-commerce design.",
         "Worked with developers on design handoff."
@@ -91,7 +89,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Designed for 10 enterprise and agency clients over three years, including Korn Ferry, Prudential Financial Retirement Services, Scholastic Corporation, WebMD Corporation, Medscape Live Events, Havas Health, Dentsu Aegis Network, Church Pension Group, Smith Commerce and Nuts.com.",
         "Upgraded clients' visual design by producing brand identities, style guides and component libraries.",
-        "Matched designs to each client's requirements through rapid prototyping with user flows, information architecture, sketches and wireframes in Figma, Sketch, Adobe XD and Adobe Creative Suite."
+        "Matched designs to each client's requirements by rapid prototyping in Figma, Sketch and Adobe XD, from user flows to wireframes."
       ]
     },
     {
@@ -101,9 +99,9 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Apr 2020",
       "bullets": [
         "Contributed to a $6.5M Series A by partnering directly with the CEO and CTO on product strategy.",
-        "Took the full working purchase flow from a one-month redesign to production within three months, as one of two people doing the work alongside development and engineering.",
+        "Redesigned the full working purchase flow in a month and had it in production within three, as one of two people doing the work.",
         "Owned the end-to-end user experience of the marketplace, from user flows and information architecture to wireframes and visual design.",
-        "Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
+        "Built out the veterinary channel, a growth driver identified in customer surveys, with marketing materials and a YouTube series."
       ]
     },
     {
@@ -124,7 +122,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Launched the One Bite iOS app in six weeks by acting as both lead product designer and product manager, working with Erika Nardini, Dave Portnoy and the CTO.",
         "Reached 175,000 downloads and 10,000+ pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot.",
-        "Directed production design and art for the incubator projects Rough N' Rowdy and Kite Battery and for the redesign of the Barstool Sports e-commerce platform."
+        "Directed production design and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign."
       ]
     },
     {
@@ -134,7 +132,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Dec 2017",
       "location": "Boston, MA",
       "bullets": [
-        "Unified the new DraftKings Android Fantasy Sports app with the iOS and desktop apps by developing its visual design language and component library on Material Design.",
+        "Unified the Android app with iOS and desktop by developing its visual design language and component library on Material Design.",
         "Delivered high-fidelity UIs and prototypes to the web and Android teams using Abstract, InVision and Jira."
       ]
     },
