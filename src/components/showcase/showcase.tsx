@@ -1323,9 +1323,9 @@ export function Showcase({
         external ? !veiled && 'pointer-events-none' : 'bg-background',
         className,
       )}
-      // On a phone the close X sits at the foot of the resume: whatever is pinned to the bottom there
-      // (the download button) keeps this much room under itself for it.
-      style={narrow && resumeAlone ? ({ '--close-room': '72px' } as CSSProperties) : undefined}
+      // On a phone the close X stands at the foot of the resume, on the right: whatever is pinned to the
+      // bottom there (the download button) keeps this much room beside itself for it (the X and a gap).
+      style={narrow && resumeAlone ? ({ '--close-room': '68px' } as CSSProperties) : undefined}
     >
       {/* Over a page: the sheet that hides it while a project or an overlay is open */}
       {external ? (
@@ -1408,12 +1408,17 @@ export function Showcase({
           onClick={() => (details ? setDetails(false) : goHome())}
           className={cn(
             'absolute z-[46] flex cursor-pointer items-center justify-center rounded-full outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color]',
-            // On a phone it is a plain X, solid so it cannot be missed, in the middle of the bottom edge
-            // where the thumb is (Justin, Dec 3 2026: "a clear X button", then "move the X to the bottom by
-            // the user's thumb"). Over the resume too, under the download button, which makes room for it
-            // (`--close-room` on the root). Elsewhere it is small and quiet in the top corner.
+            // On a phone it is a plain X, solid so it cannot be missed, at the bottom edge where the thumb
+            // is (Justin, Dec 3 2026: "a clear X button", then "move the X to the bottom by the user's
+            // thumb"): in the middle for a project. Over the resume it stands on the download button's
+            // line, to its right ("put the download and the x on the same line, put the x to the right"),
+            // and the button makes room for it (`--close-room` on the root). Elsewhere it is small and
+            // quiet in the top corner.
             narrow
-              ? 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))] left-1/2 size-14 -translate-x-1/2 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]'
+              ? cn(
+                  'size-14 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]',
+                  resumeAlone ? 'right-[5vw] bottom-[calc(max(24px,env(safe-area-inset-bottom))+4px)]' : 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))] left-1/2 -translate-x-1/2',
+                )
               : 'top-4 right-4 size-11 bg-foreground/5 text-foreground/70 hover:bg-foreground/10 hover:text-foreground',
             details && (narrow ? 'dark' : 'dark bg-white/10 text-white'),
             !inProject && !resumeAlone && 'invisible',

@@ -140,9 +140,9 @@ export function ResumePreview({ title, text, download, highlight, initialMarks =
       {download && dock ? (
         // Sticky to the bottom of whatever scrolls the pages (the overlay), so it stays on screen over
         // the pages and comes to rest under the last one. A fade keeps the pages from showing through it.
-        // Whoever shows this may keep room under the button for something of its own (`--close-room`:
-        // the site's overlay puts its close X there on a phone).
-        <div data-resume-dock="" className="pointer-events-none sticky bottom-0 z-10 -mt-6 flex justify-center bg-linear-to-t from-background via-background/90 to-transparent pt-12 pb-[calc(max(24px,env(safe-area-inset-bottom))+var(--close-room,0px))]">
+        // Whoever shows this may keep room to the right of the button for something of its own
+        // (`--close-room`: the site's overlay puts its close X there on a phone, on the same line).
+        <div data-resume-dock="" className="pointer-events-none sticky bottom-0 z-10 -mt-6 flex justify-center bg-linear-to-t from-background via-background/90 to-transparent pt-12 pr-[var(--close-room,0px)] pb-[max(24px,env(safe-area-inset-bottom))]">
           <a
             href={download.href}
             download={download.fileName ?? true}
