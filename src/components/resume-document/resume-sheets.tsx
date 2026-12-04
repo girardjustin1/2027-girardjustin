@@ -62,16 +62,38 @@ export const MARK_STYLE: Record<MarkKind, { tint: string; line: string }> = {
 /** Where kinds overlap, the one that shows: a number inside a result reads as a number. */
 const ON_TOP: MarkKind[] = ['metric', 'tool', 'soft', 'action', 'win'];
 
+/** Hyphenated words (e-commerce, end-to-end) never break at the hyphen: some ATS parsers read a line
+ *  break there as "e- commerce". The text is unchanged; only the wrapping is held. */
+const HYPHENATED = /([\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)+)/u;
+const Unbroken = ({ text }: { text: string }) => (
+  <>
+    {text.split(HYPHENATED).map((part, i) =>
+      i % 2 === 1 ? (
+        <span key={i} className="whitespace-nowrap">
+          {part}
+        </span>
+      ) : (
+        part
+      ),
+    )}
+  </>
+);
+
 function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms?: MarkTerms }) {
   return (
     <>
       {markBullet(text, terms).map((run, i) => {
         const kind = ON_TOP.find((candidate) => run.kinds.includes(candidate) && marks.includes(candidate));
-        if (!kind) return <span key={i}>{run.text}</span>;
+        if (!kind)
+          return (
+            <span key={i}>
+              <Unbroken text={run.text} />
+            </span>
+          );
         const look = MARK_STYLE[kind];
         return (
           <mark key={i} data-mark={kind} className="bg-transparent text-inherit [box-decoration-break:clone] [-webkit-box-decoration-break:clone]" style={{ backgroundColor: look.tint, textDecoration: `underline ${look.line} rgb(0 0 0 / 0.45) 1px`, textUnderlineOffset: '2px' }}>
-            {run.text}
+            <Unbroken text={run.text} />
           </mark>
         );
       })}
