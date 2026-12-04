@@ -1,9 +1,10 @@
 import { LogoMark } from '@/components/logos/logo-mark';
 import { ResumePreview } from '@/components/resume-document/resume-preview';
+import { ResumeAvatar } from '@/components/resume-document/resume-sheets';
 import type { ShowcaseAboutBlock, ShowcaseProject, ShowcaseProps } from '@/components/showcase/showcase';
 
 import { ABOUT_OPTIONS } from './about-options';
-import { JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
 import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
 import { ROLL_LOGOS } from './logos';
 
@@ -85,7 +86,7 @@ export const SHOWCASE_RESUME: ShowcaseAboutBlock[] = [
   {
     kind: 'node',
     wide: true,
-    node: <ResumePreview data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }} stacked dock />,
+    node: <ResumePreview data={JUSTIN_RESUME_SHEETS} contacts={JUSTIN_SHEET_CONTACTS} skillLines={JUSTIN_SKILL_LINES} titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={JUSTIN_EXPERIENCE_NOTE} download={{ label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE }} stacked dock />,
   },
 ];
 

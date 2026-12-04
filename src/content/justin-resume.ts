@@ -53,6 +53,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "start": "Feb 2024",
       "end": "Present",
       "bullets": [
+        "Supported five departments as a one-person design resource by setting up design systems and automating design work.",
         "Gave EventPipe a single source of truth for UI and style by building EventPipe Design System v2, a shared TypeScript component library.",
         "Prototyped three booking flows (single reservation, group block and multiple reservations) by building the Presto 2026 ticketing design system in Vue 3, Quasar and Storybook.",
         "Gave sales a way to demo branded booking pages by building Presto Brand Studio, an AI-assisted page creator, in Vue 3, Quasar and Storybook.",

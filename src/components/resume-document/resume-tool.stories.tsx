@@ -2,8 +2,9 @@ import { expect, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { JUSTIN_HELD_BULLETS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_HELD_BULLETS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 
+import { ResumeAvatar } from './resume-sheets';
 import { ResumeTool } from './resume-tool';
 
 /**
@@ -21,6 +22,8 @@ const meta = preview.meta({
     contacts: JUSTIN_SHEET_CONTACTS,
     skillLines: JUSTIN_SKILL_LINES,
     titles: JUSTIN_SHEET_TITLES,
+    mark: <ResumeAvatar />,
+    experienceNote: JUSTIN_EXPERIENCE_NOTE,
     download: { label: JUSTIN_RESUME_PAGE.download, ...JUSTIN_RESUME_FILE },
     highlight: JUSTIN_RESUME_PAGE.highlight,
     held: JUSTIN_HELD_BULLETS,

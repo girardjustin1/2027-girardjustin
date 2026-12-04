@@ -3,23 +3,25 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { SAMPLE_RESUME } from '@/components/resume/sample-resume';
-import { JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 
 import { MARK_KINDS } from './resume-marks';
-import { ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
+import { ResumeAvatar, ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
 
 /**
- * The resume as US Letter pages in the classic one-column form (name centred, one contact line,
- * ruled sections, company and place on one line and title and dates on the next, bullets), set in
- * the site's type. The words are the GJ Resume Agent's two-page cut. `marks` lights up what each
- * bullet is made of; with none it is the resume as it prints (the address #/resume/print, which the
- * downloadable PDF is printed from).
+ * The resume as US Letter pages, laid out as a designer would and set in the site's type: the name
+ * with the title in grey under it and the avatar beside them, ruled sections, each role's company,
+ * title, dates and place in a rail on the left with its bullets to the right, a one-line header on
+ * the second page, education and skills side by side at the foot, and a page count. The layout
+ * follows the two-page template in the guide Justin gave (references/ines-mir). The words are the GJ
+ * Resume Agent's two-page cut. `marks` lights up what each bullet is made of; with none it is the
+ * resume as it prints (the address #/resume/print, which the downloadable PDF is printed from).
  */
 const meta = preview.meta({
   title: 'Shared Parts/Resume Sheets (two pages)',
   component: ResumeSheets,
   parameters: { layout: 'fullscreen' },
-  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, onPages: fn() },
+  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, mark: <ResumeAvatar />, experienceNote: JUSTIN_EXPERIENCE_NOTE, onPages: fn() },
   decorators: [
     (Story) => (
       <div className="min-h-svh bg-neutral-200 p-8 print:bg-white print:p-0">
@@ -40,11 +42,23 @@ export const Default = meta.story({
     for (const page of pages) {
       await expect(page.getBoundingClientRect().width).toBe(SHEET_W);
       await expect(page.getBoundingClientRect().height).toBe(SHEET_H);
-      // Nothing runs off the foot of a page.
-      await expect(page.lastElementChild!.getBoundingClientRect().bottom).toBeLessThanOrEqual(page.getBoundingClientRect().bottom - 40);
+      // Nothing runs off the foot of a page, and each page says which it is.
+      const words = [...page.children].filter((child) => !child.hasAttribute('data-resume-foot'));
+      await expect(words[words.length - 1].getBoundingClientRect().bottom).toBeLessThanOrEqual(page.getBoundingClientRect().bottom - 50);
+      await expect(page.querySelector('[data-resume-foot]')).toHaveTextContent(`Page ${pages.indexOf(page) + 1} / 2`);
     }
+    // The name with the title under it, and the avatar beside them (a drawing, hidden from screen readers).
     await expect(canvas.getByRole('heading', { level: 1, name: 'Justin Girard' })).toBeVisible();
-    await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
+    await expect(canvasElement.querySelector('[data-resume-mark] svg')).toHaveAttribute('aria-hidden', 'true');
+    await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.firstChild?.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
+    await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent('20 years in technology');
+    // A role is a row: what it is on the left, its bullets to the right; none is cut in two by a page.
+    const roles = [...canvasElement.querySelectorAll<HTMLElement>('.resume-page article')];
+    await expect(roles).toHaveLength(args.data.experience.length);
+    for (const role of roles) await expect(role.querySelector('ul')!.getBoundingClientRect().left).toBeGreaterThan(role.querySelector('h3')!.getBoundingClientRect().right - 1);
+    // The second page opens with one line: the name, the title and the ways to reach him.
+    await expect(pages[0].querySelector('[data-resume-runner]')).toBeNull();
+    await expect(pages[1].querySelector('[data-resume-runner]')).toHaveTextContent(/Justin Girard · Product Designer.*girardjustin\.com/);
     // As it prints: no marks, and no mark's markup left in the words.
     await expect(canvasElement.querySelectorAll('mark')).toHaveLength(0);
     await expect(canvasElement.textContent).not.toContain('[[');

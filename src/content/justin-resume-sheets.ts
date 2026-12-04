@@ -52,6 +52,9 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
 const [summary, experience, education, skills] = RESUME_TWO_PAGE.sections;
 export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
 
+/** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
+export const JUSTIN_EXPERIENCE_NOTE = '20 years in technology';
+
 /** Skills, as three labelled lines. */
 export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label: line.label, items: line.items }));
 

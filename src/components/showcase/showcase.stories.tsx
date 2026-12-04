@@ -112,7 +112,7 @@ export const Resume = meta.story({
     // The resume is two Letter pages across most of the window, with a link that downloads the file.
     const sheet = within(canvas.getByRole('region', { name: 'Resume' }));
     await waitFor(() => expect(sheet.getAllByRole('region', { name: /Resume page \d of 2/ })).toHaveLength(2), { timeout: 5000 });
-    await expect(sheet.getByRole('heading', { name: 'Work Experience' })).toBeVisible();
+    await expect(sheet.getByRole('heading', { name: /Work Experience/ })).toBeVisible();
     await expect(sheet.getByText('Sr. Product Designer')).toBeInTheDocument();
     await expect(sheet.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('download');
     await expect(sheet.queryAllByRole('button')).toHaveLength(0);

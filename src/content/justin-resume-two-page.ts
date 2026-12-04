@@ -34,6 +34,7 @@ export const RESUME_TWO_PAGE = {
       "title": "Lead Product Designer (Contract)",
       "dates": "Feb 2024 – Present",
       "bullets": [
+        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
         "[[win|[[action|Prototyped]] [[metric|three]] booking flows (single reservation, group block and multiple reservations)]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
