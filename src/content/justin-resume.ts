@@ -17,7 +17,7 @@ export const JUSTIN_RESUME: ResumeData = {
   "experience": [
     {
       "company": "Nimbus",
-      "title": "Design Systems Designer (Contract)",
+      "title": "Design Systems Lead (Contract)",
       "start": "Jul 2026",
       "end": "Present",
       "bullets": [

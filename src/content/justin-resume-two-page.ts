@@ -24,7 +24,7 @@ export const RESUME_TWO_PAGE = {
     {
       "company": "Nimbus",
       "location": "",
-      "title": "Design Systems Designer (Contract)",
+      "title": "Design Systems Lead (Contract)",
       "dates": "Jul 2026 – Present",
       "about": "Publisher ad platform at adsbynimbus.com; design systems for its product and blog.",
       "bullets": [
