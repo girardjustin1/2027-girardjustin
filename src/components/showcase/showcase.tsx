@@ -1274,6 +1274,14 @@ export function Showcase({
     };
   }
 
+  /** The box of a picture's full-size file: as large as the picture is in the row, scaled back to fit its small box. */
+  function fullSize(pi: number, si: number): CSSProperties {
+    const small = mosaics[pi][si];
+    const large = strips[pi].rects[si];
+    const grow = small.w > 0 && large ? Math.min(8, Math.max(1, large.w / small.w)) : 1;
+    return { width: `${grow * 100}%`, height: `${grow * 100}%`, transform: `scale(${1 / grow})` };
+  }
+
   const current = projects[shown];
   const panelTopClosed = H - reserve;
   const panelTop = panelTopClosed;
@@ -1592,7 +1600,14 @@ export function Showcase({
                       />
                     ) : null}
                     {s.kind === 'image' && near ? (
-                      <img src={s.src} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full object-cover" />
+                      // The full-size picture. A picture's box is laid out small (its place in the mosaic) and
+                      // scaled up to its place in the row. Safari, and every browser on an iPhone, paints a
+                      // scaled-up box at its small size and stretches that, which made the picture blurry on
+                      // a phone (found by Justin, Dec 3 2026). So this one is laid out at the size it is seen
+                      // at, in a layer of its own, and scaled back down by as much as its box is scaled up.
+                      <span data-full-size="" className="absolute top-0 left-0 block origin-top-left will-change-transform" style={fullSize(pi, si)}>
+                        <img src={s.src} alt="" draggable={false} decoding="async" className="absolute inset-0 size-full object-cover" />
+                      </span>
                     ) : null}
                   </button>
                 );
