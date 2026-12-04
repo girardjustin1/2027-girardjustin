@@ -128,11 +128,20 @@ export const ListAndCloseOverAPageOnPhone = meta.story({
     await expect(Math.abs(box(0).left - flown.left)).toBeLessThan(1.5);
     await expect(Math.abs(box(0).width - flown.width)).toBeLessThan(1.5);
     await expect(Math.abs(box(0).height - flown.height)).toBeLessThan(1.5);
+    // The pictures fly out of the card down the screen, not sideways: each stands under the list's
+    // own picture, one below the other, so they open top down and fold back bottom up.
+    const under = (n: number) => canvasElement.querySelector<HTMLElement>(`button[aria-label^="${first.name}, picture ${n} of "]`)!.getBoundingClientRect();
+    await waitFor(() => expect(Math.abs(under(2).top - box(1).top)).toBeLessThan(1.5), { timeout: 3000 });
+    await expect(Math.abs(under(2).left - under(1).left)).toBeLessThan(1.5);
+    await expect(under(2).top).toBeGreaterThan(under(1).bottom);
+    await expect(Math.abs(under(3).top - box(2).top)).toBeLessThan(1.5);
     // It scrolls up and down, and nowhere else.
     await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
     await expect(getComputedStyle(list).overflowY).toBe('auto');
     list.scrollTo(0, 400);
     await waitFor(() => expect(list.scrollTop).toBeGreaterThan(300));
+    // The pictures under the list keep step with its scroll, so they fold back from where it was left.
+    await waitFor(() => expect(Math.abs(under(3).top - pictures[2].getBoundingClientRect().top)).toBeLessThan(1.5), { timeout: 2000 });
     // The pictures that flew out of the card lie under it, out of reach.
     await expect(canvasElement.querySelector(`button[aria-label^="${first.name}, picture 1 of "]`)!.closest('[inert]')).not.toBeNull();
     // A white fade lies along the foot of the list, behind the X, and lets touches through.

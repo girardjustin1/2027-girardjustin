@@ -283,6 +283,9 @@ function AboutBlock({ block }: { block: ShowcaseAboutBlock }) {
   );
 }
 
+/** The gap between two pictures in the phone's list, in px. */
+const LIST_GAP = 12;
+
 /** The sheet's own easing: slow to leave, quick through the middle, slow to arrive. */
 const SHEET = 'cubic-bezier(0.76, 0, 0.24, 1)';
 
@@ -542,6 +545,27 @@ export function Showcase({
     });
   }, [aspects, projects, W, H, reserve]);
   const strips = useMemo(() => aspects.map((a) => filmstripLayout(a, W, H, reserve)), [aspects, W, H, reserve]);
+  /**
+   * The phone's list of a project's pictures (see `listed`): where each stands, in the list's own
+   * measure, as if the list were not scrolled. The first stands where the row would have put it, in
+   * the middle of the screen, and the rest follow below it, each the same width.
+   */
+  const lists = useMemo(
+    () =>
+      projects.map((p, pi) => {
+        const first = strips[pi].rects[0];
+        if (!first) return { pad: LIST_GAP, rects: [] as Rect[] };
+        const pad = Math.max(LIST_GAP, first.y);
+        let y = pad;
+        const rects = p.shots.map((s) => {
+          const rect: Rect = { x: (W - first.w) / 2, y, w: first.w, h: (first.w * s.h) / s.w };
+          y += rect.h + LIST_GAP;
+          return rect;
+        });
+        return { pad, rects };
+      }),
+    [projects, strips, W],
+  );
   /** Which picture each cover shows, and every picture folded away under its cover. */
   const coverShots = useMemo(
     () =>
@@ -781,9 +805,12 @@ export function Showcase({
   /**
    * On a phone, over a page, an open project is a list: every picture, one under the other, full
    * width, scrolled up and down like any page (Justin, on his phone, Dec 3 2026: "put all the images
-   * in a list or top down on this mobile view and we scroll vertically"). The pictures still fly out
-   * of the card first; the list comes up over them once they have landed, and goes at once when the
-   * project is closed, so they can fold back.
+   * in a list or top down on this mobile view and we scroll vertically"). The pictures fly out of the
+   * card to their places in that list, one after another down the screen, and fold back up into the
+   * card the same way ("expand the images top down and then roll up bottom up"). The list itself (the
+   * same pictures, in the same places, scrolling as a page does) comes up over them once they have
+   * landed and goes at once when the project is closed; the pictures under it follow its scroll, so
+   * they fold back from wherever the list was left.
    */
   const listed = external && narrow && project != null && !details;
   const [listIn, setListIn] = useState(false);
@@ -805,17 +832,25 @@ export function Showcase({
   });
   /** The visitor has taken hold of the list: it is theirs to scroll from then on. */
   const listHeld = useRef(false);
+  /** How far the list is scrolled when it opens on a given picture (with the layout as it is now). */
+  const startTop = useRef<(pi: number, at: number) => number | null>(() => null);
+  useLayoutEffect(() => {
+    startTop.current = (pi, at) => {
+      const inList = lists[pi]?.rects[at];
+      const inRow = strips[pi]?.rects[at];
+      return inList && inRow ? inList.y - inRow.y : null;
+    };
+  });
   useLayoutEffect(() => {
     const { project: pi, shot: at } = landed.current;
     listHeld.current = false;
     if (!listIn || pi == null || at == null || at === 0) return;
     const align = () => {
       const list = listRef.current;
-      const picture = list?.querySelector<HTMLElement>(`[data-n="${at}"]`);
-      // Where the picture in view stands on the screen, read from the picture itself.
-      const flown = rootRef.current?.querySelector<HTMLElement>('button[aria-current="true"]');
-      if (!list || !picture || !flown || listHeld.current) return;
-      list.scrollTop = picture.offsetTop - (flown.getBoundingClientRect().top - list.getBoundingClientRect().top);
+      // The list is scrolled so that the picture opened on stands where the row would have put it.
+      const top = startTop.current(pi, at);
+      if (!list || top == null || listHeld.current) return;
+      if (Math.abs(list.scrollTop - top) > 0.5) list.scrollTop = top;
     };
     align();
     // Loaded straight to a picture, the page is still settling (its size, its fonts, the picture's own
@@ -1013,7 +1048,16 @@ export function Showcase({
         m.anchor = shot ?? 0;
         m.s = m.target = strips[pi].centres[m.anchor] ?? 0;
         el.style.transition = glide;
-        el.style.transform = `translate3d(${W / 2 - m.s}px, 0, 0)`;
+        if (listed) {
+          // The phone's list: the pictures stand in the list's own places, so the layer does not slide
+          // sideways. It stands where the list is scrolled to: at first, so that the picture opened on
+          // is where the row would have put it.
+          const list = listRef.current;
+          const at = lists[pi].rects[m.anchor];
+          const row = strips[pi].rects[m.anchor];
+          const top = list?.hasAttribute('data-in') ? list.scrollTop : at && row ? at.y - row.y : 0;
+          el.style.transform = `translate3d(0, ${-top}px, 0)`;
+        } else el.style.transform = `translate3d(${W / 2 - m.s}px, 0, 0)`;
       } else {
         if (was) {
           cancelAnimationFrame(m.raf);
@@ -1029,7 +1073,7 @@ export function Showcase({
     placed.current = { project, inStrip };
     // `shot` is read for the starting picture only; moving along the strip is the spring's job.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [project, inStrip, W, strips, dur, covers]);
+  }, [project, inStrip, W, strips, dur, covers, listed, lists]);
 
   // A picture chosen with a key, a click or a link: glide to it.
   useEffect(() => {
@@ -1266,7 +1310,13 @@ export function Showcase({
     let showHide = '0ms'; // how opacity changes
     if (project === pi) {
       // In the filmstrip a picture sits at its place in the row; the layer does the sliding.
-      if (shot != null) {
+      if (shot != null && listed && lists[pi].rects[si]) {
+        // On a phone: its place in the list, with the row's corners. The picture opened on leads and
+        // the others follow it down the screen, one after another.
+        rect = lists[pi].rects[si];
+        radius = shotRadius(strips[pi].rects[0] ?? rect, 'strip');
+        delay = reduced ? 0 : Math.min(360, Math.abs(si - (shot ?? 0)) * 30);
+      } else if (shot != null) {
         rect = strips[pi].rects[si];
         radius = shotRadius(rect, 'strip');
       } else {
@@ -1689,6 +1739,13 @@ export function Showcase({
           data-in={listIn ? '' : undefined}
           onTouchStart={() => (listHeld.current = true)}
           onWheel={() => (listHeld.current = true)}
+          // The pictures under the list keep step with it, so they fold back from where it was left.
+          onScroll={(e) => {
+            const layer = layerRefs.current[project];
+            if (!layer) return;
+            layer.style.transition = 'none';
+            layer.style.transform = `translate3d(0, ${-e.currentTarget.scrollTop}px, 0)`;
+          }}
           className={cn('absolute inset-0 z-[25] overflow-y-auto overscroll-contain bg-background transition-opacity duration-300', listIn ? 'opacity-100' : 'pointer-events-none opacity-0')}
         >
           {/* The first picture is laid exactly where it landed when it flew out of the card: in the
@@ -1696,8 +1753,8 @@ export function Showcase({
               follow below. No title over them (Justin, Dec 3 2026: "I don't want this title to show in
               the gallery"); the list is named for screen readers. */}
           <div
-            className="mx-auto flex flex-col gap-3 pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]"
-            style={{ width: strips[project].rects[0]?.w, paddingTop: Math.max(12, strips[project].rects[0]?.y ?? 12) }}
+            className="mx-auto flex flex-col pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]"
+            style={{ width: strips[project].rects[0]?.w, paddingTop: lists[project].pad, gap: LIST_GAP }}
           >
             {projects[project].shots.map((s, si) => {
               const radius = strips[project].rects[0] ? shotRadius(strips[project].rects[0], 'strip') : 14;
