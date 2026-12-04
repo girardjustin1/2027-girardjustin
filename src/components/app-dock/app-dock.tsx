@@ -173,6 +173,51 @@ export function AppDock({
     };
   }, [scrollWave]);
 
+  // A finger on an icon shows its name, as a pointer resting on it does (Justin, Dec 4 2026, on his phone:
+  // "Can we also add the app label too"). It stays up with the swell until a touch lands anywhere else.
+  useEffect(() => {
+    const root = box.current?.querySelector<HTMLElement>('[role="toolbar"]');
+    if (!root || ignorePointer) return;
+    // The dock swells under a pointer it is told about; a touch is told as a pointer resting on the icon,
+    // so every phone swells it the same way (some send the dock no move for a tap).
+    const tell = (type: 'pointermove' | 'pointerleave', x = 0, y = 0) => root.dispatchEvent(new PointerEvent(type, { clientX: x, clientY: y, pointerType: 'mouse' }));
+    let held: HTMLElement | null = null;
+    let frame = 0;
+    const clear = () => {
+      root.querySelectorAll('[data-tapped]').forEach((icon) => icon.removeAttribute('data-tapped'));
+      cancelAnimationFrame(frame);
+      if (held) tell('pointerleave');
+      held = null;
+    };
+    const hold = () => {
+      if (!held) return;
+      const at = held.getBoundingClientRect();
+      tell('pointermove', at.left + at.width / 2, at.top + at.height / 2);
+    };
+    const onTouch = (event: PointerEvent) => {
+      if (event.pointerType === 'mouse') return;
+      const icon = (event.target as Element | null)?.closest<HTMLElement>('[aria-label]');
+      clear();
+      if (!icon || !root.contains(icon) || icon === root) return;
+      icon.setAttribute('data-tapped', '');
+      held = icon;
+      // The first move wakes the dock and the next swells it.
+      hold();
+      frame = requestAnimationFrame(hold);
+    };
+    // A finger lifting can tell the dock the pointer has left: keep the tapped icon swollen until the next touch.
+    const onLeave = (event: PointerEvent) => {
+      if (held && event.isTrusted && event.pointerType !== 'mouse') frame = requestAnimationFrame(hold);
+    };
+    window.addEventListener('pointerdown', onTouch, { passive: true });
+    root.addEventListener('pointerleave', onLeave);
+    return () => {
+      window.removeEventListener('pointerdown', onTouch);
+      root.removeEventListener('pointerleave', onLeave);
+      clear();
+    };
+  }, [ignorePointer]);
+
   const items: DockItemData[] = apps.map((app) => ({
     label: app.name,
     active: running,
