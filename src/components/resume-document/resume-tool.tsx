@@ -21,7 +21,7 @@ const CHECKED: MarkKind[] = ['win', 'metric'];
  * Justin's working view of the resume, for tuning it with the Resume and Copywriter agents: the
  * pages with the five highlight switches (`ResumePreview`), and under them what the highlights
  * leave bare: bullets with no result or no number, bullets held off the page, and where the words
- * are kept. Not part of the site a visitor sees.
+ * are kept. Nothing on the site links to it.
  */
 export function ResumeTool({ highlight, held = [], heldNote, sources = [], className, ...preview }: ResumeToolProps) {
   const bullets = preview.data.experience.flatMap((role) => role.bullets.map((bullet) => ({ company: role.company, bullet })));

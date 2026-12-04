@@ -9,7 +9,7 @@ import { ResumeTool } from './resume-tool';
 
 /**
  * Justin's own working view of the resume, for tuning it with the Resume and Copywriter agents (at
- * `#/resume/tool` while the site runs on his machine; it is left out of the built site). The pages
+ * `#/resume/tool`, an address nothing on the site links to). The pages
  * with five switches that light up what each bullet is made of, then what the highlights leave bare:
  * bullets with no result or no number, bullets held off the page, and where the words are kept.
  */

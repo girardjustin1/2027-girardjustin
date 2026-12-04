@@ -46,8 +46,8 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
  * (closing any of them returns to the landing page)
  */
 /** The landing page's own addresses: its top, and its "Selected work" section. */
-/** Justin's resume tool, fetched only on his machine: the built site has no trace of it. */
-const ResumeToolPage = import.meta.env.DEV ? lazy(() => import('@/content/justin-resume-tool')) : null;
+/** Justin's resume tool, at an address of its own that nothing on the site links to; fetched only when it is opened. */
+const ResumeToolPage = lazy(() => import('@/content/justin-resume-tool'));
 
 const HOME_ROUTE = '/';
 const WORK_ROUTE = '/work';
@@ -469,8 +469,8 @@ function Pages() {
   if (route === '/first-build/about') return <About />;
   // The first build's resume page, kept for comparison. (`/resume` itself is the resume's pages, over the landing page.)
   if (route === '/first-build/resume') return <Resume />;
-  // Justin's own resume tool: only while the site runs on his machine.
-  if (ResumeToolPage && route === '/resume/tool') {
+  // Justin's own resume tool (he asked for it on the live site too, Dec 3 2026): reached by its address only.
+  if (route === '/resume/tool') {
     return (
       <Suspense fallback={null}>
         <ResumeToolPage />

@@ -39,9 +39,9 @@ export const JUSTIN_ABOUT_PHOTO_BW: AboutContent['photo'] = {
 };
 
 /**
- * The three family photos Justin gave on Dec 3 2026 (references/120226). They show his wife and
- * children, and this repository is public, so the files stay out of git until he says they can go
- * in (.gitignore). Looked up, not imported, so the site still builds where they are missing.
+ * The family photos Justin gave on Dec 3 2026 (references/120226). They show his wife and children
+ * and were kept out of git, this repository being public, until he said they could go in ("Publish
+ * them", Dec 3 2026). Looked up, not imported, so the site still builds where one is missing.
  */
 const FAMILY = import.meta.glob<string>('../assets/about/family-*.jpg', { eager: true, import: 'default' });
 const family = (name: string) => FAMILY[`../assets/about/family-${name}.jpg`];
@@ -60,9 +60,8 @@ export const JUSTIN_FAMILY_PHOTOS: { src: string; alt: string; position?: string
 
 /**
  * The one photo under the home page's headline (Justin, Dec 3 2026: "can we just use one photo",
- * then this one, IMG_6463, with the caption "Merry Xmas 2026"): the family at Christmas. Like the
- * other family photos its file is not in git; without it the black-and-white photo of Justin stands
- * in, with its own caption.
+ * then this one, IMG_6463, with the caption "Merry Xmas 2026"): the family at Christmas. Should its
+ * file ever be missing, the black-and-white photo of Justin stands in, with its own caption.
  */
 export const JUSTIN_HEADER_PHOTO: { src: string; alt: string; position?: string; caption: string } = family('xmas')
   ? {
@@ -74,8 +73,8 @@ export const JUSTIN_HEADER_PHOTO: { src: string; alt: string; position?: string;
   : { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus, caption: 'Justin Girard, product designer' };
 
 /**
- * Every photo Justin has given of himself and his family, by name, for the About page. The family
- * ones are present only where their files are (they are not in git): look before using one.
+ * Every photo Justin has given of himself and his family, by name, for the About page. A family
+ * one is present only where its file is: look before using one.
  */
 export const JUSTIN_PHOTOS = {
   beach: { src: photoBw, alt: JUSTIN_ABOUT_PHOTO_BW!.alt, position: JUSTIN_ABOUT_PHOTO_BW!.focus },
