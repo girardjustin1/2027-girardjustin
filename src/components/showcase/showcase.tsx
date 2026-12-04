@@ -309,6 +309,7 @@ function Overlay({
   wipe?: boolean;
 }) {
   const still = dur === 0;
+  const flush = blocks.some((block) => block.kind === 'node' && block.wide);
   const rise = (index: number): CSSProperties =>
     wipe
       ? {
@@ -341,7 +342,11 @@ function Overlay({
       <section
         aria-label={name}
         className={cn(
-          'mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 pb-16 select-text',
+          'mx-auto flex w-[min(398px,calc(100%-32px))] cursor-auto flex-col gap-7 select-text',
+          // A wide block (the resume's pages) may pin something to the bottom of the screen (its download
+          // button). Room left under the block would let that come to rest above the bottom edge at the
+          // end of the scroll, so there is none: it stays where it is all the way down.
+          flush ? 'pb-0' : 'pb-16',
           wipe ? 'pt-[clamp(96px,14vh,150px)]' : 'pt-[100px]',
         )}
         style={wipe ? undefined : { transform: open ? 'none' : 'translateY(16px)', transition: `transform ${dur}ms ${EASE}` }}
