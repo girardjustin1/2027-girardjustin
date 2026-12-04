@@ -79,6 +79,10 @@ export const Default = meta.story({
     await expect(stop.querySelector('canvas')).toHaveAttribute('aria-label', 'Circle bot, working');
     await expect(stop).toHaveAttribute('data-cursor-home', 'avatar');
     await expect(stop.getBoundingClientRect().right).toBeLessThanOrEqual(title.getBoundingClientRect().right + 1);
+    // Right under the headline, what he does in a phrase (Justin's yes, Dec 4 2026).
+    const line = canvasElement.querySelector<HTMLElement>('[data-header-line]')!;
+    await expect(line).toHaveTextContent('Design systems, built as working code.');
+    await expect(line.getBoundingClientRect().top).toBeGreaterThanOrEqual(title.getBoundingClientRect().bottom - 1);
   },
 });
 
