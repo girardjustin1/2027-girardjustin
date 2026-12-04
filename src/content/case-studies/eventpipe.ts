@@ -536,4 +536,6 @@ export const EVENTPIPE_VARIANTS = {
 } as const;
 
 /** The variation wired into the composed prototype (#/work/eventpipe). The copywriter's pick is A. */
-export const EVENTPIPE_CASE_STUDY = EVENTPIPE_SPEED;
+// The system-led version (Dec 4 2026): the hiring-auditor holds the speed-led version's timed figures (43 min,
+// 3 h 52 m) after Justin deferred to it in his checklist doc (Q16). Copy unchanged, from the GJ Copywriter Agent.
+export const EVENTPIPE_CASE_STUDY = EVENTPIPE_SYSTEM;

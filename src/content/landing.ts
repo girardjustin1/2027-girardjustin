@@ -32,7 +32,7 @@ import { LOGOS } from './logos';
  * The twelve logos Justin chose: companies he worked for directly, three reached through an agency,
  * and (Dec 3 2026, his words: "put in netflix, puma, get rid of tablelist and toweriq") Netflix and
  * Puma in place of Tablelist and TowerIQ. Puma was a campaign client at Inphantry, per his LinkedIn.
- * What the Netflix work was is not written down in his profile yet: he has been asked.
+ * Netflix (Justin, checklist doc Dec 4 2026): "Contract through Mach27 for design systems production in Figma".
  */
 const LOGO_IDS = [
   // Best known first (Justin, Dec 3 2026: "order these logos based on brand popularity"). The order is

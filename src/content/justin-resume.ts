@@ -94,7 +94,6 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Apr 2020",
       "bullets": [
         "Contributed to a $6.5M Series A by partnering directly with the CEO and CTO on product strategy.",
-        "Cut paid-ad customer acquisition cost 52.27% on Facebook Ads and 31.81% on Google Ads by designing and A/B testing ad creative.",
         "Owned the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from user flows and information architecture to wireframes and visual design.",
         "Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]
@@ -117,7 +116,6 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Launched the One Bite iOS app in six weeks by acting as both lead product designer and product manager, working with Erika Nardini, Dave Portnoy and the CTO.",
         "Reached 175,000 downloads and 10,000+ pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot.",
-        "Led product design for the Brick Watch Company project with Dave Portnoy.",
         "Directed production design and art for the incubator projects Rough N' Rowdy and Kite Battery and for the redesign of the Barstool Sports e-commerce platform."
       ]
     },

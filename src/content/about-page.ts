@@ -65,7 +65,7 @@ const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).m
 const HELD_BACK: Record<string, string[]> = {
   'Mondo (Addison Group)': ['10 enterprise and agency clients'],
   TowerIQ: ['investors including'],
-  'Barstool Sports': ['Erika Nardini', 'Brick Watch Company'],
+  'Barstool Sports': ['Erika Nardini'],
   // Held on the two-page resume too (hiring-auditor F-09, Dec 4 2026): "Fixed WCAG" breaks the master
   // profile's no-production-WCAG-claim rule, and nothing more about EventPipe shows until Justin says
   // he may still show that work.
@@ -108,7 +108,12 @@ const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
   'DraftKings, Inc.': [{ label: 'Visit site', href: 'https://draftkings.com/' }],
   // The Tablelist app on the App Store.
   Tablelist: [{ label: 'Download Tablelist App', href: 'https://apps.apple.com/us/app/tablelist/id634444177' }],
-  Nimbus: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }],
+  // The live blog and the blog kit's Storybook (Justin, checklist doc Q12, Dec 4 2026: he did the design and
+  // the Webflow development, including a Rich Text Editor design system for the content team).
+  Nimbus: [
+    { label: 'Visit blog', href: 'https://www.nimbus.co/news' },
+    { label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/?path=/docs/overview--docs' },
+  ],
 };
 
 const ROLES = ON_THE_PAGE.map((role) => ({
@@ -205,8 +210,10 @@ export const ABOUT_PAGE: AboutPageProps = {
         logoId: "roar",
         // ROAR's own blue (the app's primary colour, read from roarbet.app), as Justin asked.
         logoColor: '#2F4BFF',
-        // This Storybook asks for a Vercel login (Dec 3 2026): a visitor cannot open it until Justin turns that off.
-        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }, { label: 'View Storybook', href: 'https://roar-storybook.vercel.app/' }],
+        // Justin's two ROAR addresses (checklist doc, Dec 4 2026): the production app and the Storybook's
+        // welcome page. The Storybook still asks for a Vercel login (checked Dec 4 2026): a visitor cannot
+        // open it until Vercel Deployment Protection is turned off for that project.
+        links: [{ label: "Visit site", href: "https://www.roarbet.app/" }, { label: 'View Storybook', href: 'https://roar-storybook.vercel.app/?path=/docs/overview-welcome--docs' }],
       },
       {
         name: "MA Ticket Winners",

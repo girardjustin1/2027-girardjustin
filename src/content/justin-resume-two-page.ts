@@ -95,7 +95,6 @@ export const RESUME_TWO_PAGE = {
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
       "bullets": [
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
-        "[[win|[[action|Cut]] paid-ad customer acquisition cost [[metric|52.27%]] on [[tool|Facebook Ads]] and [[metric|31.81%]] on [[tool|Google Ads]]]] by designing and [[tool|A/B testing]] ad creative.",
         "[[action|Owned]] the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
         "[[win|[[action|Built out]] the veterinary channel]], which [[tool|customer surveys]] identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]

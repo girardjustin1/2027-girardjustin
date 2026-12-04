@@ -68,8 +68,10 @@ export const Default = meta.story({
     await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
     await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
-    // Nimbus links the Storybook of the blog design kit built for their Webflow site.
-    await expect(within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!).getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    // Nimbus links the live blog and the Storybook of the blog design kit built for their Webflow site.
+    const nimbus = within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!);
+    await expect(nimbus.getByRole('link', { name: 'Visit blog' })).toHaveAttribute('href', 'https://www.nimbus.co/news');
+    await expect(nimbus.getByRole('link', { name: 'View Storybook' })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/?path=/docs/overview--docs');
     // The two blocks for readers each open with a drawing, which draws itself in when they come into view.
     const blocks = canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-readers"]')!;
     await expect(blocks.querySelectorAll('li svg[data-reader-icon]')).toHaveLength(2);

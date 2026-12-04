@@ -111,14 +111,13 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     cover: 7,
     outcomes: [
       'Owned the user experience end to end as employee number three',
-      'Cut ad acquisition cost 52.27% (Facebook), 31.81% (Google)',
       'Contributed to a $6.5M Series A',
     ],
-    services: ['Product Design', 'User Experience', 'Ad Creative', 'A/B Testing', 'Marketing Materials'],
+    services: ['Product Design', 'User Experience', 'Marketing Materials'],
     engagement:
-      'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow, and designed and A/B tested the ad creative. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
+      'I joined as employee number three and worked with the CEO and CTO on product strategy. I redesigned the platform and its purchase flow. Customer surveys identified the veterinary channel as a growth driver, so I made marketing materials, an educational YouTube series and lead generation tools.',
     flags: [
-      'Old copy carried an acquisition-cost reduction figure the master profile says do NOT use (cut from the old copy Dec 4 2026). The confirmed figures are 52.27% (Facebook Ads) and 31.81% (Google Ads).',
+      'Old copy carried an acquisition-cost reduction figure the master profile says do NOT use (cut from the old copy Dec 4 2026). The paid-ad figures are off the site too: Justin, checklist doc Dec 4 2026, "Take out the paid ads".',
       'Old copy says the work "helped Pawlicy Advisor secure $6.5M in Series A funding" and "Fetching $6.5M in Series A funding". Approved wording is "Contributed to a $6.5M Series A".',
       'Old copy carried a conversion-rate claim. Withdrawn Dec 4 2026: Justin dropped it, so it is cut from the old copy and used nowhere.',
       'Image 12 shows people at a trade show booth.',
