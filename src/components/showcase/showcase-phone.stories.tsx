@@ -89,6 +89,14 @@ export const DragAndCloseOverAPageOnPhone = meta.story({
     } finally {
       document.documentElement.removeEventListener('touchmove', swallow, true);
     }
+    // The picture in view is painted at the size it is seen at, not small and stretched: its full-size
+    // file sits in a box as large as the picture on screen (scaled back to fit the small box it is in).
+    const shown = picture(2);
+    await waitFor(() => expect(shown.querySelector('[data-full-size] img')).not.toBeNull(), { timeout: 4000 });
+    const full = shown.querySelector<HTMLElement>('[data-full-size]')!;
+    await waitFor(() => expect(Math.abs(full.getBoundingClientRect().width - shown.getBoundingClientRect().width)).toBeLessThan(2), { timeout: 4000 });
+    await expect(full.offsetWidth).toBeGreaterThan(shown.offsetWidth * 1.5);
+    await expect(Math.abs(full.offsetWidth - shown.getBoundingClientRect().width)).toBeLessThan(3);
     // The close button: a solid X in the middle of the top edge.
     const close = canvas.getByRole('button', { name: `Close ${name}` });
     const frame = canvasElement.querySelector<HTMLElement>('.relative.mx-auto')!.getBoundingClientRect();
