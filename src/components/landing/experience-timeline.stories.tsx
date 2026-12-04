@@ -31,7 +31,8 @@ export const Default = meta.story({
     const entries = canvasElement.querySelectorAll('[data-experience-timeline] > li');
     await expect(entries).toHaveLength(JUSTIN_RESUME.experience.length);
     await expect(canvas.queryAllByRole('button')).toHaveLength(0);
-    const first = JUSTIN_RESUME.experience[0];
+    // The first role with bullets (the freelance role at the top has none yet).
+    const first = JUSTIN_RESUME.experience.find((role) => role.bullets.length > 0)!;
     await expect(canvas.getByRole('heading', { level: 3, name: new RegExp(first.company) })).toHaveTextContent(first.title);
     await expect(canvas.getByText(first.bullets[0])).toBeVisible();
     await expect(canvas.getByText(`${first.start} to ${first.end}`)).toBeVisible();

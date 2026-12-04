@@ -16,16 +16,23 @@ export const JUSTIN_RESUME: ResumeData = {
   "pdfHref": "#",
   "experience": [
     {
+      "company": "Self-employed",
+      "title": "Freelance Designer and Developer",
+      "start": "2026",
+      "end": "Present",
+      "bullets": []
+    },
+    {
       "company": "Nimbus",
       "title": "Design Systems Lead (Contract)",
       "start": "Jul 2026",
-      "end": "Present",
+      "end": "Dec 2026",
       "bullets": [
         "Delivered 19 base components, 23 application UI components and 17 app screens for adsbynimbus.com by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
         "Prototyped a 43-screen Deal Activation System, along with Performance Insights and DAS Studio, as clickable product flows built on the Nimbus system.",
         "Kept design and code on one set of values by theming the entire system from a Figma token export.",
-        "Produced a Webflow-ready blog design system for adsbynimbus.com, with a blog directory, case study and news pages and 11 article templates, in React, TypeScript and Storybook.",
-        "Made Webflow CMS article bodies render on-brand by building a Rich Text Editor kit: a Content Style Guide plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
+        "Launched the Nimbus blog at nimbus.co/news by doing all of its design and Webflow development, from a blog design system with 11 article templates built in React, TypeScript and Storybook.",
+        "Met the Nimbus content team's need for on-brand Webflow CMS articles by building a Rich Text Editor kit: a Content Style Guide plus a copy-paste Embed Kit of callouts, tables, checklists and line, bar, pie and radar charts.",
         "Let one edit update all 11 templates by structuring real Nimbus articles as typed content blocks that a single renderer maps to 20+ reusable body components.",
         "Made the blog rebrandable from one theme file by building its foundations: light and dark color tokens, the Proxima Nova type scale, icons, shape, elevation, logos and imagery.",
         "Published both systems on GitHub Pages: the product system with a Netlify mirror (girardjustin1.github.io/nimbus-v1) and the blog system (girardjustin1.github.io/nimbus-webflow)."
@@ -49,7 +56,7 @@ export const JUSTIN_RESUME: ResumeData = {
     },
     {
       "company": "EventPipe",
-      "title": "Lead Product Designer (Contract)",
+      "title": "Lead Product Designer",
       "start": "Feb 2024",
       "end": "Dec 2026",
       "bullets": [
@@ -58,7 +65,7 @@ export const JUSTIN_RESUME: ResumeData = {
         "Prototyped three booking flows (single reservation, group block and multiple reservations) by building the Presto 2026 ticketing design system in Vue 3, Quasar and Storybook.",
         "Gave sales a way to demo branded booking pages by building Presto Brand Studio, an AI-assisted page creator, in Vue 3, Quasar and Storybook.",
         "Produced 33 slide templates that export to editable Google Slides by building a slide design system with brand tokens and slide components.",
-        "Shipped the EventPipe blog design system (foundations, editorial components and charts) to Webflow as embeds by authoring it in Storybook.",
+        "Built a Webflow-ready blog design system for EventPipe in Storybook, with foundations, editorial components and charts.",
         "Fixed WCAG 2.1 AA accessibility issues across the EventPipe design system and Storybook."
       ]
     },
@@ -94,7 +101,8 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Apr 2020",
       "bullets": [
         "Contributed to a $6.5M Series A by partnering directly with the CEO and CTO on product strategy.",
-        "Owned the end-to-end user experience of the marketplace by redesigning the platform and streamlining its purchase flow, from user flows and information architecture to wireframes and visual design.",
+        "Took the full working purchase flow from a one-month redesign to production within three months, as one of two people doing the work alongside development and engineering.",
+        "Owned the end-to-end user experience of the marketplace, from user flows and information architecture to wireframes and visual design.",
         "Built out the veterinary channel, which customer surveys identified as a growth driver, by creating marketing materials for veterinarians, an educational YouTube series and lead generation tools."
       ]
     },

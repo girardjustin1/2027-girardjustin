@@ -29,7 +29,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "Hands-on and on the team",
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
-      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
+      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade, most of it in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
       "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
     ] },
   },
@@ -45,7 +45,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "The maker",
     hero: { title: "I love making things", text: "I'm Justin Girard, a product designer, husband and dad of two who has been building with technology since high school." },
     intro: { label: "About me", paragraphs: [
-      "I started early with technology, in high school, and haven't looked back. It's been 20 years. Most of my work has been in sports: fantasy sports, sports media and, these days, golf.",
+      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade. Most of my work has been in sports: fantasy sports, sports media and, these days, golf.",
       "I love making things, so if I get an idea for an app I build it to try it out. I work the same way on a team. I build the design system and the prototypes as working code, so people get something they can click early, and I run the reviews where we decide what to change.",
     ] },
   },
@@ -74,9 +74,12 @@ const SKILL_GROUPS = [
  * eventpipe the most recent job at the top"): EventPipe first, TenFore Golf left off, the rest as
  * the resume has them.
  */
+// The freelance work he does now (Resume Agent, Revision 25, Dec 4 2026) comes first, as on the resume; then
+// EventPipe ahead of Nimbus, as he asked.
+const FIRST = ['Self-employed', 'EventPipe'];
 const ON_THE_PAGE = [
-  ...JUSTIN_RESUME.experience.filter((role) => role.company === 'EventPipe'),
-  ...JUSTIN_RESUME.experience.filter((role) => role.company !== 'EventPipe' && role.company !== 'TenFore Golf'),
+  ...FIRST.flatMap((company) => JUSTIN_RESUME.experience.filter((role) => role.company === company)),
+  ...JUSTIN_RESUME.experience.filter((role) => !FIRST.includes(role.company) && role.company !== 'TenFore Golf'),
 ];
 
 /**
@@ -157,7 +160,7 @@ export const ABOUT_PAGE: AboutPageProps = {
     title: "Experience",
     // The deck's second line for this section (section E), written after the roles became a timeline with
     // EventPipe first: it says nothing about the order of the rows.
-    text: "Contract design work most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
+    text: "Product design and design systems most recently. Before that: startups, sports media and freelance for enterprise and agency clients.",
     roles: ROLES,
     // Strategy first (Justin, Dec 3 2026: "can we make these more strategy focused"). Every term is one the
     // master profile lists (section 8); only the three group names are new. The resume's own flat list
