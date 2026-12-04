@@ -773,6 +773,34 @@ export function Showcase({
   const dur = reduced || !ready ? 0 : 900;
   const fade = reduced || !ready ? 0 : 450;
 
+  /**
+   * On a phone, over a page, an open project is a list: every picture, one under the other, full
+   * width, scrolled up and down like any page (Justin, on his phone, Dec 3 2026: "put all the images
+   * in a list or top down on this mobile view and we scroll vertically"). The pictures still fly out
+   * of the card first; the list comes up over them once they have landed, and goes at once when the
+   * project is closed, so they can fold back.
+   */
+  const listed = external && narrow && project != null && !details;
+  const [listIn, setListIn] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!listed) {
+      setListIn(false);
+      return;
+    }
+    const id = window.setTimeout(() => setListIn(true), dur ? dur + 60 : 0);
+    return () => window.clearTimeout(id);
+  }, [listed, dur]);
+  // An address that names a picture leads to it in the list.
+  const listedShot = useRef(shot);
+  useEffect(() => {
+    listedShot.current = shot;
+  });
+  useEffect(() => {
+    const at = listedShot.current;
+    if (listIn && at != null && at > 0) listRef.current?.querySelector(`[data-n="${at}"]`)?.scrollIntoView({ block: 'start' });
+  }, [listIn]);
+
   // Over a page: note where its covers are, so the pictures can start folded on them.
   useLayoutEffect(() => {
     const page = outsideRef.current;
@@ -1137,7 +1165,8 @@ export function Showcase({
   };
   const onTouchMove = (e: TouchEvent) => {
     const start = touch.current;
-    if (!start || project == null || shot == null || details || overlayOpen) return;
+    // In the phone's list the finger scrolls the list itself.
+    if (!start || project == null || shot == null || details || overlayOpen || listed) return;
     const t = e.touches[0];
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
@@ -1408,17 +1437,13 @@ export function Showcase({
           onClick={() => (details ? setDetails(false) : goHome())}
           className={cn(
             'absolute z-[46] flex cursor-pointer items-center justify-center rounded-full outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color]',
-            // On a phone it is a plain X, solid so it cannot be missed, at the bottom edge where the thumb
-            // is (Justin, Dec 3 2026: "a clear X button", then "move the X to the bottom by the user's
-            // thumb"): in the middle for a project. Over the resume it stands on the download button's
-            // line, to its right ("put the download and the x on the same line, put the x to the right"),
-            // and the button makes room for it (`--close-room` on the root). Elsewhere it is small and
-            // quiet in the top corner.
+            // On a phone it is a plain X, solid so it cannot be missed, in the bottom right corner where
+            // the thumb is (Justin, Dec 3 2026: "a clear X button", "move the X to the bottom by the user's
+            // thumb", then "push the x to the bottom right where we have it on the resume page"). Over the
+            // resume that puts it on the download button's line, to its right, and the button makes room
+            // for it (`--close-room` on the root). Elsewhere it is small and quiet in the top corner.
             narrow
-              ? cn(
-                  'size-14 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]',
-                  resumeAlone ? 'right-[5vw] bottom-[calc(max(24px,env(safe-area-inset-bottom))+4px)]' : 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))] left-1/2 -translate-x-1/2',
-                )
+              ? 'right-[5%] bottom-[calc(max(24px,env(safe-area-inset-bottom))+4px)] size-14 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]'
               : 'top-4 right-4 size-11 bg-foreground/5 text-foreground/70 hover:bg-foreground/10 hover:text-foreground',
             details && (narrow ? 'dark' : 'dark bg-white/10 text-white'),
             !inProject && !resumeAlone && 'invisible',
@@ -1552,6 +1577,8 @@ export function Showcase({
 
       {/* Pictures: every one is mounted once and only its transform changes */}
       <div
+        // Under the phone's list they are out of reach: the list has every picture.
+        inert={listIn}
         className="pointer-events-none absolute inset-0 z-20"
         style={{
           filter: details ? 'blur(16px)' : 'none',
@@ -1628,6 +1655,31 @@ export function Showcase({
             ))
           : null}
       </div>
+
+      {/* On a phone, over a page: the open project as a list of its pictures (see `listed`). */}
+      {listed && project != null ? (
+        <div
+          ref={listRef}
+          role="region"
+          aria-label={`${projects[project].name}: every picture`}
+          data-picture-list=""
+          data-in={listIn ? '' : undefined}
+          className={cn('absolute inset-0 z-[25] overflow-y-auto overscroll-contain bg-background transition-opacity duration-300', listIn ? 'opacity-100' : 'pointer-events-none opacity-0')}
+        >
+          <div className="mx-auto flex w-[90%] flex-col gap-3 pt-[max(20px,env(safe-area-inset-top))] pb-[calc(max(24px,env(safe-area-inset-bottom))+88px)]">
+            <h2 className="m-0 pb-1 font-heading text-[22px] leading-tight font-medium tracking-[-0.02em] text-foreground">
+              {projects[project].name} <span className="text-foreground/45">{projects[project].category}</span>
+            </h2>
+            {projects[project].shots.map((s, si) =>
+              s.kind === 'video' ? (
+                <video key={s.id} data-n={si} src={s.src} poster={s.thumb} muted loop playsInline autoPlay={!reduced} controls={reduced} aria-label={s.alt} className="block h-auto w-full rounded-[14px] bg-muted ring-1 ring-foreground/10" style={{ aspectRatio: `${s.w} / ${s.h}` }} />
+              ) : (
+                <img key={s.id} data-n={si} src={s.src} alt={s.alt} width={s.w} height={s.h} loading={si < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="block h-auto w-full rounded-[14px] bg-muted ring-1 ring-foreground/10" />
+              ),
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {/* One picture in view: the row's whole band, edge to edge, is two halves. Left of the middle of
           the screen steps to the picture before, right of it to the one after, the picture itself
