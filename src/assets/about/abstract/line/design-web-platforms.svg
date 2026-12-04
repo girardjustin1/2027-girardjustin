@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <rect class="la-ink" data-anim="draw" style="--la-delay:0ms" x="116" y="144" width="792" height="400" rx="36" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:90ms" x="148" y="178" width="94" height="334" rx="22" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:180ms" x="270" y="178" width="606" height="72" rx="20" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:270ms" x="270" y="280" width="184" height="232" rx="22" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-accent" data-anim="pop" style="--la-delay:900ms" x="481" y="280" width="184" height="232" rx="22" fill="#21BD78" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:360ms" x="692" y="280" width="184" height="232" rx="22" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

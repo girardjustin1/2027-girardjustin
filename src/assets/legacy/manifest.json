@@ -1,0 +1,571 @@
+{
+ "source": "https://www.girardjustin.com/",
+ "captured": "2026-12-02",
+ "projects": {
+  "fusion-worldwide": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "FusionWW-01",
+     "w": 2560,
+     "h": 1440,
+     "source": "ghR27C8aVnM5gkBFg4mOE4fJGo.png"
+    },
+    {
+     "n": "02",
+     "layer": "FusionWW-02",
+     "w": 2560,
+     "h": 1440,
+     "source": "99qa8uWJ3r35cQMlLDN8b481Jk.png"
+    },
+    {
+     "n": "03",
+     "layer": "FusionWW-03",
+     "w": 2560,
+     "h": 1440,
+     "source": "3lYbllmsjMljUKCENmYfPfMvt0.png"
+    },
+    {
+     "n": "04",
+     "layer": "FusionWW-04",
+     "w": 2560,
+     "h": 1440,
+     "source": "xh5KesvMVzwqsFijP4I8RCOHqc.png"
+    },
+    {
+     "n": "05",
+     "layer": "FusionWW-05",
+     "w": 2560,
+     "h": 1440,
+     "source": "JuxS36zjgMaIOnz8ZuL6Kmnic.png"
+    },
+    {
+     "n": "06",
+     "layer": "FusionWW-06",
+     "w": 2560,
+     "h": 1440,
+     "source": "fw4UNFFdTsHJA5vYQlMcqCEsrqY.png"
+    },
+    {
+     "n": "07",
+     "layer": "FusionWW-07",
+     "w": 2560,
+     "h": 1440,
+     "source": "K1D39as6IqKWr3lcnd4dfebWzbQ.png"
+    },
+    {
+     "n": "08",
+     "layer": "FusionWW-08",
+     "w": 2560,
+     "h": 1440,
+     "source": "jVG6D7mcQ6FAhx4XF0GQYk4dy0.png"
+    },
+    {
+     "n": "09",
+     "layer": "FusionWW-09",
+     "w": 2560,
+     "h": 1440,
+     "source": "IlLIj10csroWxqy5mLBtDo9Vynk.png"
+    },
+    {
+     "n": "10",
+     "layer": "FusionWW-10",
+     "w": 2560,
+     "h": 1440,
+     "source": "1JC7zBkgrvl0R4wusMaIPNBGHfg.png"
+    },
+    {
+     "n": "11",
+     "layer": "FusionWW-11",
+     "w": 2560,
+     "h": 1440,
+     "source": "neXGklJJjujsdLnReBpwcyyRhXc.png"
+    }
+   ],
+   "videos": [
+    {
+     "n": "video-01",
+     "layer": "FusionWW-01",
+     "source": "2Umsuh76S5LYX1Ea8fW2fmj13Y.mp4"
+    }
+   ]
+  },
+  "pawlicy-advisor": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "01",
+     "w": 2535,
+     "h": 1426,
+     "source": "LmnV98OkVHHpv5XPBpW7AayqoRg.png"
+    },
+    {
+     "n": "02",
+     "layer": "02",
+     "w": 2554,
+     "h": 1437,
+     "source": "mpPVCCksok8KKAECbla4QCaDYA.png"
+    },
+    {
+     "n": "03",
+     "layer": "03",
+     "w": 2535,
+     "h": 1426,
+     "source": "K8CrMMTkw5VRzk6jeHBskkXj6YI.png"
+    },
+    {
+     "n": "04",
+     "layer": "04-1",
+     "w": 2554,
+     "h": 1437,
+     "source": "IKWRTfuylqBX41Fz87FpD15teY.png"
+    },
+    {
+     "n": "05",
+     "layer": "04-2",
+     "w": 2554,
+     "h": 1437,
+     "source": "Qv9W02qDR5KCkE4o7UyepiBTpQ.png"
+    },
+    {
+     "n": "06",
+     "layer": "05",
+     "w": 2535,
+     "h": 1426,
+     "source": "3K1TJK6VSUpoyCu8wY2TwabpxAU.png"
+    },
+    {
+     "n": "07",
+     "layer": "06",
+     "w": 2535,
+     "h": 1426,
+     "source": "36FN350ZWbCXZEE2pzLwW0RuE.png"
+    },
+    {
+     "n": "08",
+     "layer": "07",
+     "w": 2535,
+     "h": 1426,
+     "source": "T4ry8wIV1Yt28Y17sKQJJ6wLxvM.png"
+    },
+    {
+     "n": "09",
+     "layer": "08",
+     "w": 2535,
+     "h": 1426,
+     "source": "p7N1kV6HLKAbwh2Tr989mH1VE.png"
+    },
+    {
+     "n": "10",
+     "layer": "09",
+     "w": 2560,
+     "h": 1440,
+     "source": "chFFO0Aag8ESda0hWpJB4tSKug.png"
+    },
+    {
+     "n": "11",
+     "layer": "11",
+     "w": 2535,
+     "h": 1426,
+     "source": "ITeOUIt9r1stTdDUigNOn9PMI.png"
+    },
+    {
+     "n": "12",
+     "layer": "10",
+     "w": 2560,
+     "h": 1440,
+     "source": "GT4kGMCGooeI57zDkNekPioH3V4.png"
+    }
+   ],
+   "videos": [
+    {
+     "n": "video-01",
+     "layer": "01",
+     "source": "aeR6nQBSC1RrYpcJV8Ym1geKo.mp4"
+    }
+   ]
+  },
+  "cheers-cash": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "Cheers-07",
+     "w": 1920,
+     "h": 1080,
+     "source": "y63pXf2xC1VQhollEsybGCkvUs.png"
+    },
+    {
+     "n": "02",
+     "layer": "Cheers-01",
+     "w": 1920,
+     "h": 1080,
+     "source": "c6ufHin1e6rIBWD5XWFHs1Umlg.png"
+    },
+    {
+     "n": "03",
+     "layer": "Cheers-02",
+     "w": 1920,
+     "h": 1080,
+     "source": "dxNHpp9wxQSSvcx7zcu5hg9Yc.png"
+    },
+    {
+     "n": "04",
+     "layer": "Cheers-03",
+     "w": 1920,
+     "h": 1080,
+     "source": "oJbBqCLcPze63dPtF8vtjOB0Y.png"
+    },
+    {
+     "n": "05",
+     "layer": "Cheers-04",
+     "w": 1920,
+     "h": 1080,
+     "source": "dKlxERLcCZfWmFmm6oMo1B5Jm18.png"
+    },
+    {
+     "n": "06",
+     "layer": "Cheers-05",
+     "w": 1920,
+     "h": 1080,
+     "source": "2FbHRWovhBrAVuUSDUsh43IrOc.png"
+    },
+    {
+     "n": "07",
+     "layer": "Cheers-06",
+     "w": 1920,
+     "h": 1080,
+     "source": "jTvRjKG2PXKJxr9UiQPJPF34M.png"
+    },
+    {
+     "n": "08",
+     "layer": "Cheers-09",
+     "w": 1920,
+     "h": 1080,
+     "source": "LasWzH1uw15IXUsVsY3rXx7L1M.png"
+    },
+    {
+     "n": "09",
+     "layer": "Cheers-10",
+     "w": 1920,
+     "h": 1080,
+     "source": "F6AXwYg0juV8nu0Wl8cwhw8qho.png"
+    }
+   ],
+   "videos": []
+  },
+  "toweriq": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "Tiq-03",
+     "w": 2560,
+     "h": 1440,
+     "source": "AN3nvIoRJOXgbtYxE7QjpyX0fV0.png"
+    },
+    {
+     "n": "02",
+     "layer": "Tiq-02-1",
+     "w": 2560,
+     "h": 1440,
+     "source": "SO6xp8FCKpoOFyMAkEWCOwvRY.png"
+    },
+    {
+     "n": "03",
+     "layer": "Tiq-02",
+     "w": 2560,
+     "h": 1440,
+     "source": "wawdnCw74qPAjZbnzjAFMpbFh8w.png"
+    },
+    {
+     "n": "04",
+     "layer": "Tiq-01",
+     "w": 2560,
+     "h": 1440,
+     "source": "qyxI0kJhh5JA2Yen2Rt1WTeqR1o.png"
+    },
+    {
+     "n": "05",
+     "layer": "Tiq-05",
+     "w": 2560,
+     "h": 1440,
+     "source": "KbYLL6tCND998TkxIC0jUlnLG94.png"
+    },
+    {
+     "n": "06",
+     "layer": "Tiq-04",
+     "w": 2560,
+     "h": 1440,
+     "source": "B1My1QUpWijAn7cmc2EzuRP4va8.png"
+    },
+    {
+     "n": "07",
+     "layer": "Tiq-06",
+     "w": 2560,
+     "h": 1440,
+     "source": "SxrVtFRfdze7KIxE1FbGHeMnrrU.png"
+    },
+    {
+     "n": "08",
+     "layer": "Tiq-08",
+     "w": 2560,
+     "h": 1440,
+     "source": "54OszDHbPgeszQwztwGvD48i0.png"
+    },
+    {
+     "n": "09",
+     "layer": "Tiq-09-1",
+     "w": 2560,
+     "h": 1440,
+     "source": "aidCwBFMe18RnhiwzHPAHsRvR8.png"
+    },
+    {
+     "n": "10",
+     "layer": "Tiq-09",
+     "w": 2560,
+     "h": 1440,
+     "source": "ITx31rZcdRHnALKJ12mo8DcDkc4.png"
+    },
+    {
+     "n": "11",
+     "layer": "Tiq-10",
+     "w": 2560,
+     "h": 1440,
+     "source": "5k1F2JWMbkwk9tI9lcsc23o6R0c.png"
+    },
+    {
+     "n": "12",
+     "layer": "Tiq-11",
+     "w": 2560,
+     "h": 1440,
+     "source": "Z4fABwR1NraQSPe6PNxrBMR1XCo.png"
+    },
+    {
+     "n": "13",
+     "layer": "Tiq-12",
+     "w": 2560,
+     "h": 1440,
+     "source": "q2j8GaaWmIWWlZKYeqpNU59uWDc.png"
+    },
+    {
+     "n": "14",
+     "layer": "Tiq-13",
+     "w": 2560,
+     "h": 1440,
+     "source": "UMFXNoVxN2BwB8WXbgAcQaDiNk.png"
+    },
+    {
+     "n": "15",
+     "layer": "Tiq-14",
+     "w": 2560,
+     "h": 1440,
+     "source": "h31SqQ4goZD1Q9axje8ABSjhce0.png"
+    }
+   ],
+   "videos": []
+  },
+  "one-bite": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "Ob-06",
+     "w": 2560,
+     "h": 1440,
+     "source": "TELZzHkQzNoPpTC2wvMuqz3aphc.png"
+    },
+    {
+     "n": "02",
+     "layer": "Ob-07",
+     "w": 2560,
+     "h": 1440,
+     "source": "Y6ntUddyOnjnPWJA70tm50yhQOE.png"
+    },
+    {
+     "n": "03",
+     "layer": "Ob-01",
+     "w": 2560,
+     "h": 1440,
+     "source": "gHOCkFcDmWRWHhlLc2JxPZzqz1Y.png"
+    },
+    {
+     "n": "04",
+     "layer": "Ob-02",
+     "w": 2560,
+     "h": 1440,
+     "source": "l9Zamoxb9ZE1Tsf76guNqXF2i8.png"
+    },
+    {
+     "n": "05",
+     "layer": "Ob-03",
+     "w": 2560,
+     "h": 1440,
+     "source": "wml0ZTq7y6xPmBBORf6zUm09XA0.png"
+    },
+    {
+     "n": "06",
+     "layer": "Ob-04",
+     "w": 2560,
+     "h": 1440,
+     "source": "bkghkurdVn9MMqto4QbBYPGhOsg.png"
+    },
+    {
+     "n": "07",
+     "layer": "Ob-05",
+     "w": 2560,
+     "h": 1440,
+     "source": "vThh9G0n6qlnNY4aFKhQI0HAqs.png"
+    }
+   ],
+   "videos": [
+    {
+     "n": "video-01",
+     "layer": "Ob-01",
+     "source": "Ri9YsmfMfFwvVKo1fTD3mBNL1Uc.mp4"
+    }
+   ]
+  },
+  "tablelist": {
+   "logo": "logo.svg",
+   "shots": [
+    {
+     "n": "01",
+     "layer": "TT-01",
+     "w": 2560,
+     "h": 1440,
+     "source": "QhczdUuGUE8aV7nqrCz8YBUTYGI.png"
+    },
+    {
+     "n": "02",
+     "layer": "TT-02",
+     "w": 2560,
+     "h": 1440,
+     "source": "hIJzupPP6TyYM8RxQHMvlTzyQ.png"
+    },
+    {
+     "n": "03",
+     "layer": "TT-03",
+     "w": 2560,
+     "h": 1440,
+     "source": "PEDGI4HAk7WiJGJo1tFEcQ6vtLQ.png"
+    },
+    {
+     "n": "04",
+     "layer": "TT-04",
+     "w": 2560,
+     "h": 1440,
+     "source": "3H3FZh8OfSj7L4TCrTTlEL2m5Uw.png"
+    },
+    {
+     "n": "05",
+     "layer": "TT-05",
+     "w": 2560,
+     "h": 1440,
+     "source": "jgxKO2l5BgkfHWi3sLxgVQY76Ys.png"
+    },
+    {
+     "n": "06",
+     "layer": "TT-06",
+     "w": 2560,
+     "h": 1440,
+     "source": "rtRVEapYfh2igsfrDvbzulc.png"
+    },
+    {
+     "n": "07",
+     "layer": "TT-07",
+     "w": 2560,
+     "h": 1440,
+     "source": "gGkeEh2XYuzHDow9TEOaHaS1qnM.png"
+    },
+    {
+     "n": "08",
+     "layer": "TT-08",
+     "w": 2560,
+     "h": 1440,
+     "source": "XASwxbLKgKn7dlTdXjjSf62oyI.png"
+    },
+    {
+     "n": "09",
+     "layer": "TT-09",
+     "w": 2560,
+     "h": 1440,
+     "source": "Sd1Sum4mXqk5dBKgPDohwHG1POI.png"
+    },
+    {
+     "n": "10",
+     "layer": "TT-10",
+     "w": 2560,
+     "h": 1440,
+     "source": "FeZMcVvz1VR14BFroObOOBbuw4.png"
+    },
+    {
+     "n": "11",
+     "layer": "TT-11",
+     "w": 2560,
+     "h": 1440,
+     "source": "UUisl2eLAUU2nMfFpAH0gB9JI.png"
+    }
+   ],
+   "videos": [
+    {
+     "n": "video-01",
+     "layer": "TT-01",
+     "source": "iK9saG9h6cKL348lTmm6iHTxyHM.mp4"
+    }
+   ]
+  }
+ },
+ "site": [
+  {
+   "file": "arrow-back.svg",
+   "source": "6tTbkXggWgQCAJ4DO2QEdXXmgM.svg"
+  },
+  {
+   "file": "arrow-next.svg",
+   "source": "11KSGbIZoRSg4pjdnUoif6MKHI.svg"
+  },
+  {
+   "file": "about-logo-ticker.svg",
+   "source": "B32rGm4uZArsBVobJdE2JseMDL0.svg"
+  },
+  {
+   "file": "about-image.webp",
+   "source": "83aWb4sqX8H38ZsIueJXT9rxxLM.png"
+  },
+  {
+   "file": "icon-one-team.svg",
+   "source": "VC7ywNt5LOxxkC1Jcc9WfaanJaM.svg"
+  },
+  {
+   "file": "icon-proactive.svg",
+   "source": "eDCeuo6aqTvz0t1KvH3sP2A1nTA.svg"
+  },
+  {
+   "file": "icon-progress.svg",
+   "source": "YMU4nC0g166s60rk43K6Z5JkI.svg"
+  },
+  {
+   "file": "icon-prototyping.svg",
+   "source": "MvUqYw2St4sjv58udqxYhiMqa0.svg"
+  },
+  {
+   "file": "icon-scaling.svg",
+   "source": "MyRTcZpg2jUQqCz83APcWzb9e8.svg"
+  },
+  {
+   "file": "icon-long-term.svg",
+   "source": "WfJzqbW5othtWf0f99vCS3QpCI8.svg"
+  },
+  {
+   "file": "favicon.webp",
+   "source": "OB1QDDDTwREaSOHyZctcYFIXZI0.png"
+  },
+  {
+   "file": "og-image.webp",
+   "source": "qsUosWFLkiHKLNgjymvNMl4.png"
+  }
+ ]
+}

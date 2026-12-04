@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 688" fill="none" aria-hidden="true" focusable="false">
+  <rect class="la-ink" data-anim="draw" style="--la-delay:0ms" x="144" y="168" width="232" height="408" rx="56" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:90ms" x="396" y="112" width="232" height="456" rx="56" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-ink" data-anim="draw" style="--la-delay:180ms" x="648" y="168" width="232" height="408" rx="56" pathLength="1" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+  <rect class="la-accent" data-anim="pop" style="--la-delay:720ms" x="434" y="496" width="156" height="46" rx="23" fill="#21BD78" />
+</svg>

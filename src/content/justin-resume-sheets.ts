@@ -1,0 +1,92 @@
+import type { ResumeData } from '@/components/resume/resume';
+import { stripMarks, type MarkKind } from '@/components/resume-document/resume-marks';
+import type { SheetContact } from '@/components/resume-document/resume-sheets';
+
+import { RESUME_TWO_PAGE } from './justin-resume-two-page';
+
+/**
+ * Bullets of the two-page cut kept off the public page for now, by a few words each contains: they
+ * name people, investors or all of an agency's clients. The site's rule so far is no such names (the
+ * About page hides the same lines). The Resume Agent has site-safe wording ready for each and asks
+ * Justin which to use; until he says, they are hidden here, not reworded.
+ */
+const HELD_BACK = ['Erika Nardini', 'investors including', '10 enterprise and agency clients'];
+
+/**
+ * The resume as two Letter pages (Justin, Dec 3 2026: "lets make it two pages max"), for the Resume
+ * overlay and the file it downloads: the GJ Resume Agent's cut (see justin-resume-two-page.ts), each
+ * bullet with its marks.
+ */
+/**
+ * Roles left off the resume at Justin's word (Dec 3 2026: "can you remove Tenfore Golf from my resume").
+ * The Resume Agent's file may still carry them until it is revised; they are dropped here either way.
+ */
+const OFF_THE_RESUME = ['TenFore Golf'];
+const ROLES = RESUME_TWO_PAGE.experience.filter((role) => !OFF_THE_RESUME.includes(role.company));
+
+/** The held-back bullets, for Justin's tool. */
+export const JUSTIN_HELD_BULLETS = ROLES.flatMap((role) =>
+  role.bullets.filter((bullet) => HELD_BACK.some((words) => stripMarks(bullet).includes(words))).map((bullet) => ({ company: role.company, text: stripMarks(bullet) })),
+);
+
+export const JUSTIN_RESUME_SHEETS: ResumeData = {
+  name: 'Justin Girard',
+  headline: 'Product Designer',
+  contact: [],
+  summary: RESUME_TWO_PAGE.summary,
+  experience: ROLES.map((role) => {
+    const [start, end = ''] = role.dates.split(' \u2013 ');
+    return {
+      company: role.company,
+      title: role.title,
+      start,
+      end,
+      location: role.location || undefined,
+      about: role.about || undefined,
+      bullets: role.bullets.filter((bullet) => !HELD_BACK.some((words) => stripMarks(bullet).includes(words))),
+    };
+  }),
+  education: [{ school: RESUME_TWO_PAGE.education.school, credential: RESUME_TWO_PAGE.education.degree, location: RESUME_TWO_PAGE.education.location, date: RESUME_TWO_PAGE.education.dates }],
+};
+
+/** The sections' names, in the Resume Agent's order (the pages follow that order). */
+const [summary, experience, education, skills] = RESUME_TWO_PAGE.sections;
+export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
+
+/** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
+export const JUSTIN_EXPERIENCE_NOTE = '20 years in technology';
+
+/** His strongest skills, for beside the summary. */
+export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
+
+/** Skills, as three labelled lines. */
+export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label: line.label, items: line.items }));
+
+/**
+ * The line under the name. His site, LinkedIn and the address he gave for the site's contact spot;
+ * his phone number stays out of the repo (it is public).
+ */
+export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
+  { label: 'Greater Boston' },
+  { label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
+  { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },
+  { label: 'hello@girardjustin.com', href: 'mailto:hello@girardjustin.com' },
+];
+
+/**
+ * The words round the resume: the GJ Copywriter Agent's (Profile and Team/portfolio-resume-page-copy-2026-12-03.md),
+ * as written. A visitor sees only the pages and the download link (Justin, Dec 3 2026: "just the two
+ * resume pages ... for end user"); the heading, the line and the switches' labels are for his own tool.
+ */
+export const JUSTIN_RESUME_PAGE = {
+  title: "Resume",
+  text: "The same pages as the PDF. Switch on a highlight to see what each bullet is made of.",
+  download: "Download PDF",
+  highlight: {
+    label: "Highlight",
+    kinds: { action: "Actions", tool: "Hard skills", soft: "Soft skills", metric: "Numbers", win: "Results" } satisfies Record<MarkKind, string>,
+  },
+};
+
+/** The file the page downloads: printed from these same pages (the address #/resume/print). */
+export const JUSTIN_RESUME_FILE = { href: `${import.meta.env.BASE_URL}Justin-Girard-Resume.pdf`, fileName: 'Justin-Girard-Resume.pdf' };

@@ -1,0 +1,103 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start Here/Map" />
+
+# Map of this Storybook
+
+This Storybook is the workshop for girardjustin.com. Everything is built and reviewed here before it goes into the site.
+
+## Links
+
+- The portfolio, live: [girardjustin1.github.io/2027-girardjustin](https://girardjustin1.github.io/2027-girardjustin/) ([About](https://girardjustin1.github.io/2027-girardjustin/#/about), [Resume](https://girardjustin1.github.io/2027-girardjustin/#/resume), [Resume PDF](https://girardjustin1.github.io/2027-girardjustin/Justin-Girard-Resume.pdf), [Resume tool](https://girardjustin1.github.io/2027-girardjustin/#/resume/tool))
+- This Storybook, live: [girardjustin1.github.io/2027-girardjustin/storybook](https://girardjustin1.github.io/2027-girardjustin/storybook/)
+- The code: [github.com/girardjustin1/2027-girardjustin](https://github.com/girardjustin1/2027-girardjustin) (the README lists every link, including the side projects' sites and Storybooks)
+- On your own machine: the site at `localhost:5180` and this Storybook at `localhost:6007`
+
+There are two site concepts. The sidebar keeps them apart, then lists what they share.
+
+<table>
+  <thead>
+    <tr><th>Sidebar group</th><th>What it is</th><th>Where it runs</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Showcase (new base)</strong></td><td>The whole site on one screen: covers, a mosaic per project, a filmstrip. Filled with old girardjustin.com work.</td><td><code>localhost:5180/#/showcase</code></td></tr>
+    <tr><td><strong>Scrolling Site (first build)</strong></td><td>The first build: a home page that scrolls, with separate About, Resume and case study pages.</td><td><code>localhost:5180/#/first-build</code></td></tr>
+    <tr><td><strong>Shared Parts</strong></td><td>Building blocks either concept can use.</td><td>Inside the pages above</td></tr>
+    <tr><td><strong>Effects Lab</strong></td><td>React Bits effect experiments.</td><td>Nowhere yet</td></tr>
+    <tr><td><strong>Archive</strong></td><td>The old site's content, kept for reference.</td><td>Nowhere</td></tr>
+  </tbody>
+</table>
+
+## Showcase (new base)
+
+- [Screens](/?path=/story/showcase-new-base-screens--home): each screen as a visitor sees it. Home, a project, its details, the filmstrip, About and Resume.
+- [Motion and Scrolling](/?path=/story/showcase-new-base-motion-and-scrolling--project-opens): how it moves. Opening and closing a project, the wheel, the keyboard.
+- [Links and Addresses](/?path=/story/showcase-new-base-links-and-addresses--address-follows-you): deep links to a project or a picture.
+- [Phone](/?path=/story/showcase-new-base-phone--home-on-phone): the same site at 390px.
+- **Drafts**: ideas for the Showcase that are not in the prototype.
+  - [Type and Wipe Transition](/?path=/story/showcase-new-base-drafts-type-and-wipe-transition--type-hierarchy): the larger type scale and the sheet transition for About and Resume.
+  - [Home Page (Klarna layout)](/?path=/story/showcase-new-base-drafts-home-page-klarna-layout--default): the home page, and the prototype's front page (`#/`) since Dec 3 2026. The section order of klarna.com/us with Justin's content: hero, project cards in rows of four that grow on hover, "How I work" pinned while the isometric figures stack, then the supporting sections. Copy by the GJ Copywriter Agent with Justin's decisions. The seventh project card is a placeholder.
+  - [Font Candidates](/?path=/story/showcase-new-base-drafts-font-candidates--nav-and-body): DM Sans, the site's typeface since Dec 3 2026, beside the two it replaced.
+  - [About Page](/?path=/story/showcase-new-base-drafts-about-page--default): About as a design summary and process, with abstract imagery made in Higgsfield. [Imagery Directions](/?path=/story/showcase-new-base-drafts-about-page--imagery-directions) shows every picture on one board.
+  - [About Page (Hairline figures)](/?path=/story/showcase-new-base-drafts-about-page-hairline-figures--options-board): a trial of the Hairline library, isometric line figures that answer the pointer. The Options Board puts each line of copy beside the figures that could stand for it.
+  - [About Scroll Steps](/?path=/story/showcase-new-base-drafts-about-scroll-steps--default): "How I work" as a scroll interaction. The section pins, the figure cards stack and the step headings light up one at a time. Also inside the About page as the Process On Scroll story.
+  - [Offering List](/?path=/story/showcase-new-base-drafts-offering-list--default): "What I do" as a centred list of ten large headings, one open at a time with its sentence and a link to a case study. Off the landing page since Dec 3 2026 (it moved the page about while scrolling); kept as a draft.
+
+## Landing Page
+
+The prototype's front page (`localhost:5180/#/`) since Dec 3 2026. Its layout follows three references Justin picked: klarna.com/us, cuberto.com and a designer's portfolio header.
+
+- [Page](/?path=/story/landing-page-page--default): the whole page.
+- [Header](/?path=/story/landing-page-header--default): nav, a row of facts, a headline as wide as the page, photo and statement.
+- [What I Do](/?path=/story/landing-page-what-i-do--default): six cards on a dark sheet, each with a heading, a sentence or two, a case study link and a picture (stand-in line figures for now).
+- [Step Cards](/?path=/story/landing-page-step-cards--default): "How I work" as cards that open dark, with the isometric figures. Parked: off the landing page since Dec 3 2026, kept here.
+- [Logo Grid](/?path=/story/landing-page-logo-grid--default): twelve logos in outlined cards that grow into a grid as the page scrolls.
+- [Why Grid](/?path=/story/landing-page-why-grid--default): "Why Justin", one figure and four statements.
+- [Quote Pile](/?path=/story/landing-page-quote-pile--piled): client quotes that slide out of a pile. Placeholders until Justin sends real quotes.
+- [FAQ](/?path=/story/landing-page-faq--default) and [Booking Footer](/?path=/story/landing-page-booking-footer--default): the dark close, with his Cal.com calendar, his email in very large type and round buttons to his profiles.
+
+Also here since Dec 3 2026:
+
+- [About Page](/?path=/story/landing-page-about-page--default): the About page (`#/about`), with the [Avatar Crew](/?path=/story/landing-page-avatar-crew--default), the [Cheer Word](/?path=/story/landing-page-cheer-word--default) and [Confetti Burst](/?path=/story/landing-page-confetti-burst--default) of its headline, the [Photo Table](/?path=/story/landing-page-photo-table--default) and the [Experience Timeline](/?path=/story/landing-page-experience-timeline--default).
+- The resume (`#/resume`): [Resume Sheets](/?path=/story/shared-parts-resume-sheets-two-pages--default), the two Letter pages, and [Resume Preview](/?path=/story/shared-parts-resume-preview--default), how the site shows them. Justin's own [Resume Tool](/?path=/story/tools-resume-tool--default) (`#/resume/tool`) lights up what each bullet is made of.
+
+The project cards on the page are the Cover Row (Shared Parts). A project opens in the Showcase, laid over the page.
+
+## Scrolling Site (first build)
+
+- **Home**
+  - [Layouts](/?path=/story/scrolling-site-first-build-home-layouts--default): grid or list, top bar or side nav, with or without the waves. Start with Default and Recommended.
+  - [Intro Copy](/?path=/story/scrolling-site-first-build-home-intro-copy--intro-1-design-systems): the five headline options.
+  - [Intro Effects](/?path=/story/scrolling-site-first-build-home-intro-effects--intro-fx-cipher): seven ways the headline can arrive.
+  - [Card Reveals](/?path=/story/scrolling-site-first-build-home-card-reveals--cards-none): five ways the project thumbnails can enter.
+  - [Backgrounds](/?path=/story/scrolling-site-first-build-home-backgrounds--gallery): ten backgrounds on the real home page, plus a Gallery of all ten.
+  - [Cover Images](/?path=/story/scrolling-site-first-build-home-cover-images--all-projects): cover options for each project card.
+- **About**
+  - [Page](/?path=/story/scrolling-site-first-build-about-page--default): the About page inside the site shell.
+  - [Section and Copy Options](/?path=/story/scrolling-site-first-build-about-section-and-copy-options--default): the section on its own with copy options A to E.
+- [Resume](/?path=/story/scrolling-site-first-build-resume--default): the Resume page.
+- **Case Studies**: the [Template](/?path=/story/scrolling-site-first-build-case-studies-template--default), [Nimbus](/?path=/story/scrolling-site-first-build-case-studies-nimbus--case-study), the three [EventPipe](/?path=/story/scrolling-site-first-build-case-studies-eventpipe--a-speed-led) variations and [TenFore](/?path=/story/scrolling-site-first-build-case-studies-tenfore--birdie-v-2).
+
+## Shared Parts
+
+- **Site Shell, Logo Roll, App Dock, Toolkit, Resume Parts**: page parts on their own.
+- **Resume PDF (Letter)**: the printable resume.
+- **Media**: device tiles, composite figures and the phone browser used inside pages and case studies.
+- **UI**: base components, such as Button.
+
+## Effects Lab
+
+Backgrounds, Text, Images & Cards, Stats & Cursor and Surfaces are playgrounds. Change values in the Controls panel. Backgrounds use WebGL, so each story runs one effect to keep pages fast.
+
+## Where a new story goes
+
+- A new idea for one concept goes in that concept's **Drafts** folder until it is wired into the prototype.
+- A part both concepts could use goes in **Shared Parts**.
+- An effect on its own, not yet on a page, goes in **Effects Lab**.
+- The sidebar order is set in `.storybook/main.ts` (`storySorts`). Restart Storybook after changing it.
+
+## Toolbar
+
+- **Theme** switches light and dark.
+- **Surfaces** switches the container colours.
+- **Typeface** swaps the font preset across every story.

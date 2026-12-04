@@ -1,0 +1,31 @@
+/*
+ * The "What I do" pictures float: after a card has arrived (ServiceCards sets data-in on it) and its
+ * picture has drawn itself in, the drawing bobs gently over its dashed floor, for ever. Same motion
+ * as Liniqo's own "float" animation (16 units, 2.8s). Justin, Dec 3 2026: looping animated pictures,
+ * "draw in, then float".
+ * - A card or section can pause it off screen by setting data-art-paused on any ancestor.
+ * - Under reduced motion the picture rests, drawn, in place.
+ */
+@keyframes what-i-do-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-16px);
+  }
+}
+
+[data-in] [data-float] {
+  animation: what-i-do-float 2.8s ease-in-out 1.6s infinite;
+}
+
+[data-art-paused] [data-float] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-in] [data-float] {
+    animation: none;
+  }
+}
