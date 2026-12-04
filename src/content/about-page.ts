@@ -28,7 +28,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "Hands-on and on the team",
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
-      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports and at startups, on very small teams, and I know what it's like to work alone on an early-stage product.",
+      "I've been working in technology for 20 years. I started early, in high school, and haven't looked back. Most of it has been in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
       "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
     ] },
   },
@@ -66,13 +66,17 @@ const HELD_BACK: Record<string, string[]> = {
   'Mondo (Addison Group)': ['10 enterprise and agency clients'],
   TowerIQ: ['investors including'],
   'Barstool Sports': ['Erika Nardini', 'Brick Watch Company'],
+  // Held on the two-page resume too (hiring-auditor F-09, Dec 4 2026): "Fixed WCAG" breaks the master
+  // profile's no-production-WCAG-claim rule, and nothing more about EventPipe shows until Justin says
+  // he may still show that work.
+  EventPipe: ['Presto Brand Studio', 'EventPipe blog design system', 'Fixed WCAG 2.1 AA'],
 };
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
   { label: 'Strategy and research', items: ['User research', 'User interviews', 'Workshop facilitation', 'Design sprints', 'Design reviews', 'Story mapping', 'Service design', 'Design thinking', 'SEO'] },
   { label: 'Design', items: ['Design systems', 'Interaction design', 'Prototyping and testing', 'UI/UX', 'Visual design', 'Mobile design (iOS and Android)', 'Responsive design', 'Accessibility (WCAG AA)'] },
-  { label: 'Build and AI', items: ['AI-assisted development with Claude Code and OpenAI Codex', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
+  { label: 'Build and AI', items: ['AI-assisted development with Claude Code', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
 ];
 
 /**

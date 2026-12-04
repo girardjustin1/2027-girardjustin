@@ -295,7 +295,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Prototypes and apps',
-        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code and OpenAI Codex.',
+        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code.',
         link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
         figure: 'laptop',
       },
@@ -307,7 +307,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Design operations',
-        text: 'I run design reviews, stakeholder workshops and design sprints. Around them: a ticket process worked out with project managers, weekly review cycles and handoff to developers.',
+        text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. On other teams I've run the design reviews, stakeholder workshops and design sprints as well.",
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
@@ -362,7 +362,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'How do you use AI tools?',
         answer:
-          "I build with AI assistance, mainly in Claude Code and OpenAI Codex. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
+          "I build with AI assistance, in Claude Code. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
       },
       {
         question: "What's your design systems experience?",
