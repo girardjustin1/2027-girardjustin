@@ -30,7 +30,7 @@ export type ResumeSheetsProps = {
    * (`ResumeAvatar`, the site's avatar drawn still). Left out: the name stands alone.
    */
   mark?: ReactNode;
-  /** A few words in grey beside the experience heading ("20 years in technology"). */
+  /** A few words in grey beside the experience heading ("over a decade in design and technology"). */
   experienceNote?: string;
   /** A short list of his strongest skills, set beside the summary. */
   topSkills?: readonly string[];

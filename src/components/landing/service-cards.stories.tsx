@@ -47,7 +47,7 @@ export const Default = meta.story({
     await expect(title).toBeVisible();
     // Under the title, in this order: the sentence, the pill, the line, the statement.
     const intro = canvas.getByText(/^I work with founders and product teams as a design partner/);
-    const pill = canvas.getByText('Full stack designer');
+    const pill = canvas.getByText('End-to-end product designer');
     const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
     // The statement's words are separate elements (they fade in one by one); together they read as written.
     const statement = canvasElement.querySelector<HTMLElement>('[data-cascade]')!;
@@ -63,7 +63,7 @@ export const Default = meta.story({
       'Prototypes and apps',
       'Web and mobile',
       'Design operations',
-      'SEO and conversion',
+      'SEO and research',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     const box = (i: number) => cards[i].getBoundingClientRect();
@@ -219,7 +219,7 @@ export const BareHeadNoPictures = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards[0].querySelector('svg')).toBeNull();
     await waitFor(() => expect(cards[0].getBoundingClientRect().height).toBeGreaterThan(300));
-    await expect(canvas.queryByText('Full stack designer')).toBeNull();
+    await expect(canvas.queryByText('End-to-end product designer')).toBeNull();
   },
 });
 

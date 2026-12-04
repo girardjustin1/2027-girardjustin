@@ -13,7 +13,7 @@ import { SHOWCASE_PROJECTS } from './showcase-legacy';
  * Copy: the GJ Copywriter Agent's first draft, Dec 3 2026, pasted as written
  * (`Profile and Team/portfolio-home-copy-2026-12-03.md`: sources, locked terms, Walter record 15/100).
  * Justin's decisions the same day: this headline; the five steps in this order; the current logos;
- * and no numbers on this page apart from "20 years in technology". So:
+ * and no numbers on this page apart from "over a decade in design and technology" (was "20 years in technology" until Dec 4 2026). So:
  * The agent then rewrote steps 01 and 03, the work sentence and the "Startups" column without
  * numbers or funding; those versions are the ones below.
  * - Two case-study links sit under the project cards (the agent's flag: the headline talks about
@@ -24,7 +24,7 @@ export const HOME_DRAFT_ORDER: AboutSectionKey[] = ['work', 'process', 'design',
 
 /** For the page's <meta name="description"> when this becomes the home page. 152 characters. */
 export const HOME_DRAFT_META =
-  'Justin Girard is a product designer who builds design systems as working code. 20 years in technology, mostly in sports. Open to full-time remote roles.';
+  'Justin Girard is a product designer who builds design systems as working code. Over a decade in design and technology, mostly in sports. Open to remote roles.';
 
 export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
   return {
@@ -37,7 +37,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     ],
 
     title: 'Design systems, built as working code',
-    lead: "I'm Justin Girard, a product designer with 20 years in technology, most of it in sports.",
+    lead: "I'm Justin Girard, a product designer with over a decade in design and technology, most of it in sports.",
     heroArt: aboutArt(art, 'hero-kit-of-parts'),
     // Justin's pick for the hero (Dec 3 2026): the black-and-white beach photo.
     heroPhoto: JUSTIN_ABOUT_PHOTO_BW && {
@@ -166,7 +166,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
 
     closing: {
       title: "What I'm looking for",
-      text: "I'm looking for a full-time product design or design systems role. Remote, and one that covers the whole run from concept to launch.",
+      text: "I'm looking for a product design or design systems role: full-time, contract, fractional or contract-to-hire. Remote, and one that covers the whole run from concept to launch.",
       actions: [
         { label: 'Work', href: '#/work' },
         { label: 'Resume', href: '#/showcase/resume' },

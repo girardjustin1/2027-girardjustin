@@ -111,6 +111,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     cover: 7,
     outcomes: [
       'Owned the user experience end to end as employee number three',
+      'Redesigned the full working purchase flow in a month, in production within three',
       'Contributed to a $6.5M Series A',
     ],
     services: ['Product Design', 'User Experience', 'Marketing Materials'],
@@ -236,7 +237,7 @@ export const LEGACY_SITE_FILES: { file: string; label: string; note?: string }[]
 /** Flags on the old copy that are not tied to one project. */
 export const LEGACY_FLAGS: string[] = [
   'Hero and About say the design systems "secure funding" and that the work "helped them raise $2M in seed funding and $6.5M in Series A". Approved wording for Pawlicy Advisor is "Contributed to a $6.5M Series A".',
-  'About says "Over the last 10+ years". The approved About copy (Dec 1 2026) says 20 years in technology.',
+  'About says "Over the last 10+ years". The approved copy says "over a decade in design and technology" (Justin, Dec 4 2026).',
   'Old copy says "husband and father of two". The copywriter\'s locked term is "dad of two".',
   'The pages show an email address. It is left out of this repo because the repo is public.',
   'Filler the writing rules cut: seamlessly, impactful, streamlined, "drive growth".',

@@ -89,7 +89,7 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
     lead: 'I design products and build the design systems behind them.',
     // new
     intro:
-      "I've been working in technology for 20 years, most of it in sports. I do user experience, interface design, brand and design systems. These days I build the design systems as working code too.",
+      "I've worked in design and technology for over a decade, most of it in sports. I do user experience, interface design, brand and design systems. These days I build the design systems as working code too.",
     heroArt: aboutArt(sets.hero, 'hero-kit-of-parts'),
 
     // new

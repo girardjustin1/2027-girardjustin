@@ -54,7 +54,7 @@ export const Default = meta.story({
     const face = canvasElement.querySelector('[data-resume-mark]')!.getBoundingClientRect();
     await expect(Math.abs(face.width - face.height)).toBeLessThan(0.5);
     await expect(canvas.getAllByRole('heading', { level: 2 }).map((title) => title.firstChild?.textContent)).toEqual(['Summary', 'Work Experience', 'Education', 'Skills']);
-    // ATS: the heading reads as itself, with no note beside it (the summary carries "20 years in technology").
+    // ATS: the heading reads as itself, with no note beside it (the summary carries "over a decade in design and technology").
     await expect(canvas.getByRole('heading', { level: 2, name: /Work Experience/ })).toHaveTextContent(/^Work Experience$/);
     // ATS: bullets are plain list items, not positioned boxes (Chrome prints positioned boxes last, which
     // moved every bullet away from its role in the PDF's text), and the sheets use static DM Sans, which

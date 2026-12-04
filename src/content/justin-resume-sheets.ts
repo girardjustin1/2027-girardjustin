@@ -56,7 +56,7 @@ export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
 
 /** In grey beside the experience heading. His figure is always "in technology", never years of product design. */
 /** Off since Dec 4 2026 (Resume Agent, ATS pass): beside the heading, parsers read it as part of
- *  "Work Experience". The summary already opens with "20 years in technology". */
+ *  "Work Experience". The summary already opens with "over a decade in design and technology". */
 export const JUSTIN_EXPERIENCE_NOTE: string | undefined = undefined;
 
 /** His strongest skills, for beside the summary. */
