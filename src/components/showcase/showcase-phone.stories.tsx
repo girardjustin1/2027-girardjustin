@@ -64,7 +64,7 @@ const drag = async (target: Element, from: number, to: number, y: number) => {
  * Over a page, on a phone: a finger drags the pictures along, even when the page under the Showcase
  * stops sideways touches before they reach it (a page that smooths its scrolling with GSAP does,
  * while the Showcase is up; here a listener on the document stands in for it). And the way out is a
- * solid X at the top centre. (Both from Justin testing on his phone, Dec 3 2026.)
+ * solid X in the middle of the bottom edge, by the thumb. (From Justin testing on his phone, Dec 3 2026.)
  */
 export const DragAndCloseOverAPageOnPhone = meta.story({
   args: {
@@ -97,13 +97,16 @@ export const DragAndCloseOverAPageOnPhone = meta.story({
     await waitFor(() => expect(Math.abs(full.getBoundingClientRect().width - shown.getBoundingClientRect().width)).toBeLessThan(2), { timeout: 4000 });
     await expect(full.offsetWidth).toBeGreaterThan(shown.offsetWidth * 1.5);
     await expect(Math.abs(full.offsetWidth - shown.getBoundingClientRect().width)).toBeLessThan(3);
-    // The close button: a solid X in the middle of the top edge.
+    // The close button: a solid X in the middle of the bottom edge, where the thumb is.
     const close = canvas.getByRole('button', { name: `Close ${name}` });
     const frame = canvasElement.querySelector<HTMLElement>('.relative.mx-auto')!.getBoundingClientRect();
     const at = close.getBoundingClientRect();
     await expect(Math.abs(at.left + at.width / 2 - (frame.left + frame.width / 2))).toBeLessThan(2);
-    await expect(at.top - frame.top).toBeLessThan(40);
-    await expect(at.width).toBeGreaterThanOrEqual(44);
+    await expect(frame.bottom - at.bottom).toBeGreaterThanOrEqual(16);
+    await expect(frame.bottom - at.bottom).toBeLessThan(60);
+    await expect(at.width).toBeGreaterThanOrEqual(48);
+    // It does not lie over the picture.
+    await expect(at.top).toBeGreaterThan(shown.getBoundingClientRect().bottom);
     await expect(getComputedStyle(close).backgroundColor).not.toMatch(/rgba\(.*, 0(\.0\d*)?\)$/);
     await userEvent.click(close);
     await waitFor(() => expect(args.onLocationChange).toHaveBeenLastCalledWith(expect.objectContaining({ project: null }), expect.anything()), { timeout: 4000 });

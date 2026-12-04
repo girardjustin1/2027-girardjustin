@@ -1404,10 +1404,14 @@ export function Showcase({
           tabIndex={inProject || resumeAlone ? 0 : -1}
           onClick={() => (details ? setDetails(false) : goHome())}
           className={cn(
-            'absolute top-4 z-[46] flex cursor-pointer items-center justify-center rounded-full outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color]',
-            // On a phone it is a plain X at the top centre, solid so it cannot be missed (Justin, Dec 3 2026:
-            // "show a clear X button at the top center"). Elsewhere it is small and quiet in the corner.
-            narrow ? 'left-1/2 size-12 -translate-x-1/2 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]' : 'right-4 size-11 bg-foreground/5 text-foreground/70 hover:bg-foreground/10 hover:text-foreground',
+            'absolute z-[46] flex cursor-pointer items-center justify-center rounded-full outline-offset-4 backdrop-blur-md transition-[opacity,background-color,color]',
+            // On a phone it is a plain X, solid so it cannot be missed, in the middle of the bottom edge
+            // where the thumb is (Justin, Dec 3 2026: "a clear X button", then "move the X to the bottom by
+            // the user's thumb"). Over the resume it stays at the top: the download button has the bottom.
+            // Elsewhere it is small and quiet in the top corner.
+            narrow
+              ? cn('left-1/2 size-14 -translate-x-1/2 bg-foreground text-background shadow-[0_6px_20px_-6px_rgb(0_0_0/0.45)]', resumeAlone ? 'top-4' : 'bottom-[max(28px,calc(env(safe-area-inset-bottom)+16px))]')
+              : 'top-4 right-4 size-11 bg-foreground/5 text-foreground/70 hover:bg-foreground/10 hover:text-foreground',
             details && (narrow ? 'dark' : 'dark bg-white/10 text-white'),
             !inProject && !resumeAlone && 'invisible',
             // No cursor on a touch screen or a phone: always there. Otherwise only on keyboard focus.
