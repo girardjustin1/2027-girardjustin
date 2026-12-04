@@ -11,14 +11,14 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product designer with 20 years in technology who builds design systems as working code, with AI-assisted development in Claude Code and OpenAI Codex. Works directly with founders and product teams, from product strategy to clickable prototypes.",
+  "summary": "Product designer with 20 years in technology who builds design systems as working code, with AI-assisted development in Claude Code and Grok Bot, plus automation workflows. Works directly with founders and product teams, from product strategy to clickable prototypes.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
     "Interaction design",
     "User research",
     "Storybook and React",
-    "Claude Code and OpenAI Codex"
+    "Claude Code and Grok Bot"
   ],
   "experience": [
     {
@@ -155,7 +155,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Build and tools",
-      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, Claude Code, OpenAI Codex, Jira"
+      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, Claude Code, Grok Bot, Automation workflows, Jira"
     }
   ]
 } as const;
