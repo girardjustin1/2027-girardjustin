@@ -115,7 +115,7 @@ const FOUR_OPTIONS: CsBlock = {
 };
 
 const META: CaseStudy['meta'] = [
-  { label: 'Role', values: ['Lead product designer', 'Contract'] },
+  { label: 'Role', values: ['Lead product designer', 'Full-time'] },
   { label: 'Scope', values: ['Presto, guest booking', 'EventPipe admin'] },
   { label: 'Built with', values: ['Vue 3 and Quasar', 'Storybook'] },
 ];
@@ -290,7 +290,7 @@ export const EVENTPIPE_SYSTEM: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: 'Each one holds the foundations, the components, the full pages and the open requests. Designers, PMs and engineers review the same screens through the same links, before anything is built. As of November 2026 that is 466 stories on Presto and 788 on the admin side.',
+          text: 'Each one holds the foundations, the components, the full pages and the open requests. Product, engineering and leadership review the same screens through the same links, before anything is built. As of November 2026 that is 466 stories on Presto and 788 on the admin side.',
         },
       ],
     },

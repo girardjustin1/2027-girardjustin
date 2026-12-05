@@ -204,7 +204,7 @@ export const LANDING: LandingPageProps = {
     links: NAV_LINKS,
     // The first fact is Justin's wording (Dec 3 2026).
     // "Design systems" added Dec 4 2026 (Justin, in chat), so a laptop's first screen names the specialty.
-    meta: ['Portfolio — 2027', 'Justin Girard', 'Boston area', 'Design systems', 'Open to remote roles'],
+    meta: ['Portfolio — 2027', 'Justin Girard', 'Everett, MA', 'Design systems', 'Open to remote roles'],
     headline: 'Product Designer',
     // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
     reveal: 'cipher',

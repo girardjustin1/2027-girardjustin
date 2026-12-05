@@ -105,7 +105,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
         },
         {
           type: 'paragraph',
-          text: 'I joined as a contract design systems designer in July 2026. The dashboard had no design source of truth. My job was to build one in Storybook, then use it to redesign DAS setup and Performance Insights, the reporting page, with the product lead and engineering.',
+          text: 'I joined on contract as Design Systems Lead in July 2026. The dashboard had no design source of truth. My job was to build one in Storybook, then use it to redesign DAS setup and Performance Insights, the reporting page, with the product lead and engineering.',
         },
       ],
     },

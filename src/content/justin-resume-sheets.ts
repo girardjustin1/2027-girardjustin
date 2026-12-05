@@ -96,3 +96,20 @@ export const JUSTIN_RESUME_PAGE = {
 
 /** The file the page downloads: printed from these same pages (the address #/resume/print). */
 export const JUSTIN_RESUME_FILE = { href: `${import.meta.env.BASE_URL}Justin-Girard-Resume.pdf`, fileName: 'Justin-Girard-Resume.pdf' };
+
+/**
+ * For the PDF only (#/resume/print): every straight apostrophe becomes a typographic one (’).
+ * Audit F-32 (Dec 5 2026): in the PDF, the static DM Sans straight apostrophe made macOS PDFKit
+ * (Preview, Spotlight, copy and paste) break the text around it ("team / ' / s need"). The ’ glyph
+ * reads as one word in PDFKit and pdfminer alike. The data, and the #/resume page, keep the
+ * master's straight apostrophe, so the Resume Agent's word-for-word checks still match.
+ * Links (href) are left alone.
+ */
+export function withTypographicApostrophes<T>(value: T): T {
+  if (typeof value === 'string') return value.replace(/'/g, '’') as T;
+  if (Array.isArray(value)) return value.map((item) => withTypographicApostrophes(item)) as T;
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, key === 'href' ? item : withTypographicApostrophes(item)])) as T;
+  }
+  return value;
+}
