@@ -1,0 +1,1 @@
+@keyframes showcase-cover-in{0%{opacity:0;transform:translateY(36px)scale(.96)}}@media (prefers-reduced-motion:no-preference){.showcase-cover-in{animation:.9s cubic-bezier(.16,1,.3,1) backwards showcase-cover-in;animation-delay:calc(var(--cover-i,0) * 70ms + 80ms)}}
