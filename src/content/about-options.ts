@@ -33,14 +33,14 @@ export const ABOUT_OPTIONS = {
     "label": "family first",
     "paragraphs": [
       "First, I'm a husband and a dad of two.",
-      "Then I'm a product designer. over a decade in design and technology, mostly in sports. I've been at it since high school and haven't seen a reason to stop.",
-      "Golf is my hobby and golf software is my work, so there's a lot of overlap. I love making things, and if I get an idea for an app I tend to make it."
+      "Then I'm a product designer. Over a decade in design and technology, mostly in sports. I've been at it since high school and haven't seen a reason to stop.",
+      "I golf for fun and I work on golf software, so the two overlap quite a bit. I love making things, so if an app idea comes to mind I tend to build it."
     ]
   },
   "D": {
     "label": "one line (footer, card or meta description)",
     "paragraphs": [
-      "Product designer and dad of two. over a decade in design and technology, mostly in sports. I make apps for whatever comes to mind."
+      "Product designer and dad of two. Over a decade in design and technology, mostly in sports. I make apps for whatever comes to mind."
     ]
   },
   "E": {

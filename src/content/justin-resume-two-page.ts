@@ -44,7 +44,7 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Design Systems Lead (Contract)",
       "dates": "Jul 2026 – Dec 2026",
-      "about": "Concurrent contract; publisher ad platform, design systems for its product and blog.",
+      "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
@@ -58,13 +58,14 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Lead Product Designer",
       "dates": "Feb 2024 – Dec 2026",
-      "about": "Full-time; event hotel booking platform with Presto ticketing.",
+      "about": "Full-time; event hotel booking platform with Presto ticketing. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
         "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator.",
-        "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
+        "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components.",
+        "[[win|[[action|Mapped]] [[metric|33]] [[tool|WCAG 2.1 AA]] accessibility issues]], grouped in [[metric|six]] epics, to proposed fixes for the EventPipe [[tool|design system]] and [[tool|Storybook]]."
       ]
     },
     {

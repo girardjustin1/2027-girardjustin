@@ -55,7 +55,7 @@ export const PROJECTS: Project[] = [
   {
     id: 'eventpipe',
     name: 'EventPipe',
-    kind: 'Contract',
+    kind: 'Full-time',
     year: '2024',
     logo: 'eventpipe',
     cover: 'linear-gradient(140deg, #1b1446 0%, #3b2a8f 60%, #7a6cf0 130%)',
@@ -144,7 +144,7 @@ export const FEATURED_PROJECTS: Project[] = [
   {
     id: 'eventpipe',
     name: 'EventPipe',
-    kind: 'Contract',
+    kind: 'Full-time',
     year: '2024',
     logo: 'eventpipe',
     cover: '#e7e4fb',
