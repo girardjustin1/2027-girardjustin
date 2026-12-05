@@ -15,10 +15,10 @@ export const HOME_PROPS: HomePageProps = {
     <>
       Freelance
       <br />
-      in Greater Boston
+      in Everett, MA
     </>
   ),
-  previously: <>Designed @ EventPipe, Scholastic and Pawlicy Advisor, and more.</>,
+  previously: <>Designed @ EventPipe and Pawlicy Advisor, and more.</>,
   projects: FEATURED_PROJECTS,
   nav: [
     { label: 'Work', href: '#/', active: true },

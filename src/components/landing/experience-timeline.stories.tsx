@@ -2,7 +2,7 @@ import { expect } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { JUSTIN_RESUME } from '@/content/justin-resume';
+import { JUSTIN_RESUME_PLAIN as JUSTIN_RESUME } from '@/content/justin-resume-sheets';
 
 import { ExperienceTimeline, roleSlug } from './experience-timeline';
 
@@ -73,7 +73,7 @@ export const WithCompanyLines = meta.story({
 
 /** A role can carry links to see its work; they open in a new tab. */
 export const RoleWithALink = meta.story({
-  args: { roles: [{ ...JUSTIN_RESUME.experience[0], links: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }] }, JUSTIN_RESUME.experience[1]] },
+  args: { roles: [{ ...JUSTIN_RESUME.experience[0], links: [{ label: 'View Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' }] }, { ...JUSTIN_RESUME.experience[1], links: undefined }] },
   play: async ({ canvas }) => {
     const link = canvas.getByRole('link', { name: 'View Storybook' });
     await expect(link).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
