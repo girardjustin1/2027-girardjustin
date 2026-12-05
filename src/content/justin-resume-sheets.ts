@@ -68,10 +68,11 @@ export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label:
 
 /**
  * The line under the name: where he is, his phone, his site, LinkedIn and the address he gave for the
- * site's contact spot. Everett, MA and the phone number went public at his request on Dec 4 2026.
+ * site's contact spot. Everett, MA and the phone number went public at his request on Dec 4 2026;
+ * "· Remote" was added on Dec 5 2026 (Resume Revision 30).
  */
 export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
-  { label: 'Everett, MA' },
+  { label: 'Everett, MA · Remote' },
   { label: '617-470-7879', href: 'tel:+16174707879' },
   { label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
   { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },

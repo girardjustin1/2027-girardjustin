@@ -23,7 +23,7 @@ export const RESUME_TWO_PAGE = {
   "experience": [
     {
       "company": "Self-employed",
-      "location": "",
+      "location": "Remote",
       "title": "Freelance Designer and Developer",
       "dates": "2026 – Present",
       "about": "Website design and development for several clients.",
@@ -41,7 +41,7 @@ export const RESUME_TWO_PAGE = {
           "url": "https://girardjustin1.github.io/nimbus-webflow/"
         }
       ],
-      "location": "",
+      "location": "Remote",
       "title": "Design Systems Lead (Contract)",
       "dates": "Jul 2026 – Dec 2026",
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog.",
@@ -55,12 +55,12 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "company": "EventPipe",
-      "location": "",
+      "location": "Remote",
       "title": "Lead Product Designer",
       "dates": "Feb 2024 – Dec 2026",
       "about": "Full-time; event hotel booking platform with Presto ticketing.",
       "bullets": [
-        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as a one-person design resource]] by setting up [[tool|design systems]] and automating design work.",
+        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
         "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator.",
@@ -69,7 +69,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "company": "Fusion Worldwide",
-      "location": "",
+      "location": "Remote",
       "title": "Freelance Product Designer",
       "dates": "May 2023 – Feb 2024",
       "about": "Fusion Worldwide and its sister brands Rocketchips and Prosemi, three websites in all.",
@@ -84,19 +84,19 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "company": "Mondo (Addison Group)",
-      "location": "",
+      "location": "Remote",
       "title": "Freelance Product Designer",
       "dates": "Apr 2020 – Apr 2023",
       "about": "Agency placing freelance product designers with enterprise and agency clients.",
       "bullets": [
         "[[action|Designed]] for [[metric|10]] enterprise and agency clients over [[metric|three years]], including Korn Ferry, Prudential Financial Retirement Services, Scholastic Corporation, WebMD Corporation, Medscape Live Events, Havas Health, Dentsu Aegis Network, Church Pension Group, Smith Commerce and Nuts.com.",
         "[[win|[[action|Upgraded]] clients' visual design]] by producing [[tool|brand identities]], [[tool|style guides]] and [[tool|component libraries]].",
-        "[[win|[[action|Matched]] designs to each client's requirements]] by [[tool|rapid prototyping]] in [[tool|Figma]], [[tool|Sketch]] and [[tool|Adobe XD]], from [[tool|user flows]] to [[tool|wireframes]]."
+        "[[action|Matched]] designs to each client's requirements by [[tool|rapid prototyping]] in [[tool|Figma]], [[tool|Sketch]] and [[tool|Adobe XD]], from [[tool|user flows]] to [[tool|wireframes]]."
       ]
     },
     {
       "company": "Pawlicy Advisor",
-      "location": "",
+      "location": "New York, NY",
       "title": "Principal Designer",
       "dates": "Aug 2019 – Apr 2020",
       "about": "Consumer pet insurance marketplace, joined as employee number three.",
@@ -109,7 +109,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "company": "TowerIQ",
-      "location": "",
+      "location": "Remote",
       "title": "Principal Designer (Freelance)",
       "dates": "Dec 2017 – Nov 2018",
       "about": "Freelance, alongside Barstool; insurance brokerage, acquired by ReSource Pro in 2022.",
@@ -120,14 +120,14 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "company": "Barstool Sports",
-      "location": "",
+      "location": "New York, NY",
       "title": "Interdisciplinary Art Director",
-      "dates": "Sep 2017 – Aug 2019",
+      "dates": "Dec 2017 – Aug 2019",
       "about": "Sports media company; the One Bite iOS app, incubator projects and e-commerce.",
       "bullets": [
         "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]].",
         "[[win|[[action|Reached]] [[metric|175,000]] downloads and [[metric|10,000+]] pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot]].",
-        "[[action|Directed]] [[tool|production design]] and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign."
+        "[[action|Directed]] production design and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign."
       ]
     },
     {
@@ -137,13 +137,13 @@ export const RESUME_TWO_PAGE = {
       "dates": "Jun 2017 – Dec 2017",
       "about": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
       "bullets": [
-        "[[win|[[action|Unified]] the [[tool|Android]] app with [[tool|iOS]] and desktop]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
+        "[[win|[[action|Unified]] the Android app with iOS and desktop]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
         "[[action|Delivered]] high-fidelity UIs and prototypes [[soft|to the web and Android teams]] using [[tool|Abstract]], [[tool|InVision]] and [[tool|Jira]]."
       ]
     },
     {
       "company": "Tablelist",
-      "location": "",
+      "location": "Boston, MA",
       "title": "Principal Designer",
       "dates": "Oct 2014 – Jan 2017",
       "about": "Event and venue discovery platform for bottle service, ticketing and reservations.",

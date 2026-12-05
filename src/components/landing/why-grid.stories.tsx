@@ -6,7 +6,7 @@ import { LANDING } from '@/content/landing';
 
 import { WhyGrid } from './why-grid';
 
-/** "Why Justin": a label and a paragraph, then one figure card and four statements (layout reference: cuberto.com). */
+/** "Why Justin": a label and a paragraph, then five statement cards (layout reference: cuberto.com). */
 const meta = preview.meta({
   title: 'Landing Page/Why Grid',
   component: WhyGrid,
@@ -27,17 +27,17 @@ export const Default = meta.story({
     await expect(canvas.getByRole('heading', { name: 'Why Justin' })).toBeInTheDocument();
     await expect(canvas.getAllByRole('listitem')).toHaveLength(5);
     await waitFor(() => expect(canvasElement.querySelector('section')).toHaveAttribute('data-in'));
-    // The figure counts up to its value; the paragraph keeps its words and spaces.
-    const figure = canvasElement.querySelector('[aria-hidden="true"].tabular-nums')!;
-    await waitFor(() => expect(figure).toHaveTextContent(/^20$/), { timeout: 4000 });
+    // No figure card: the first card says "over a decade" in words (Justin, Dec 5 2026). The paragraph keeps its words and spaces.
+    await expect(canvasElement.querySelector('.tabular-nums')).toBeNull();
+    await waitFor(() => expect(canvas.getByText('Over a decade in design and technology')).toBeVisible(), { timeout: 4000 });
     await expect(canvasElement.querySelector('section p')).toHaveTextContent(LANDING.why.text);
     await waitFor(() => expect(canvas.getByText('I prototype in code, fast, with the newest AI tools')).toBeVisible(), { timeout: 4000 });
   },
 });
 
 /**
- * Below the fold it waits: the cards are at half size and the figure reads 0. Scrolled into view,
- * the rule draws, the words rise in turn and the figure counts up to 20; the cards grow with the
+ * Below the fold it waits: the cards are at half size. Scrolled into view, the rule draws and the
+ * words rise in turn; the cards grow with the
  * scroll until they close into the grid, and shrink again when the page is scrolled back.
  */
 export const ArrivesOnScroll = meta.story({
@@ -53,14 +53,12 @@ export const ArrivesOnScroll = meta.story({
   play: async ({ canvas, canvasElement }) => {
     const section = canvasElement.querySelector('section')!;
     const cards = canvas.getAllByRole('listitem').map((item) => item.firstElementChild as HTMLElement);
-    const figure = canvasElement.querySelector('[aria-hidden="true"].tabular-nums')!;
     const size = (card: HTMLElement) => Number(card.style.scale || 1);
     await expect(section).not.toHaveAttribute('data-in');
     await waitFor(() => expect(size(cards[0])).toBe(0.5));
-    await expect(figure).toHaveTextContent(/^0$/);
     section.scrollIntoView({ block: 'center' });
     await waitFor(() => expect(section).toHaveAttribute('data-in'));
-    await waitFor(() => expect(figure).toHaveTextContent(/^20$/), { timeout: 4000 });
+    await waitFor(() => expect(canvas.getByText('Over a decade in design and technology')).toBeVisible(), { timeout: 4000 });
     // Well up the window, every card is full size and the grid has closed.
     window.scrollTo(0, document.documentElement.scrollHeight);
     await waitFor(() => expect(cards.every((card) => size(card) === 1)).toBe(true), { timeout: 4000 });

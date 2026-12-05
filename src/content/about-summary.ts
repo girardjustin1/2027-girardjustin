@@ -169,8 +169,8 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
 
     // new (each point restates a fact from the profile)
     facts: {
-      figure: '20',
-      label: 'years in technology',
+      // Was "20 / years in technology"; changed at Justin's request on Dec 5 2026.
+      label: 'Over a decade in design and technology',
       points: [
         'Mostly in sports: fantasy sports, sports media and golf',
         'Design systems built as working code',

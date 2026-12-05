@@ -103,8 +103,8 @@ export const Default = meta.story({
     const links = [...canvasElement.querySelectorAll<HTMLAnchorElement>('[data-role-links] a')];
     await expect(links.map((link) => link.textContent)).toEqual(['Product design system', 'Blog design system']);
     for (const link of links) await expect(link.href).toMatch(/^https:\/\/girardjustin1\.github\.io\//);
-    // His phone number is on the public pages at his request (Dec 4 2026), with Everett, MA.
-    await expect(reach).toHaveTextContent(/Everett, MA.*617-470-7879/);
+    // His phone number is on the public pages at his request (Dec 4 2026), with "Everett, MA · Remote" (Dec 5 2026).
+    await expect(reach).toHaveTextContent(/Everett, MA · Remote.*617-470-7879/);
   },
 });
 
