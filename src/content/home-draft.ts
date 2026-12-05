@@ -141,8 +141,8 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     logos: { title: "Teams I've designed for", logos: ROLL_LOGOS },
 
     facts: {
-      figure: '20',
-      label: 'years in technology',
+      // Was "20 / years in technology"; changed at Justin's request on Dec 5 2026.
+      label: 'Over a decade in design and technology',
       points: ['Started in high school', 'Mostly in sports: fantasy sports, sports media and golf', 'Now building design systems as working code'],
     },
 

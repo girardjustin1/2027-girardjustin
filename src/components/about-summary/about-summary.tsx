@@ -75,8 +75,8 @@ export type AboutSummaryProps = {
   processLayout?: 'list' | 'scroll';
   /** "Who I work with": short columns, no pictures. */
   audiences: { title: string; items: { title: string; text: string }[] };
-  /** One large figure with a few plain facts beside it. */
-  facts?: { figure: string; label: string; points: string[] };
+  /** One large figure (or, with no figure, a short line in heading size) with a few plain facts beside it. */
+  facts?: { figure?: string; label: string; points: string[] };
   /** Feedback from people Justin has worked with. Leave out until there is real text to show. */
   quotes?: { title: string; items: AboutQuote[] };
   /** A short personal note. */
@@ -274,14 +274,20 @@ export function AboutSummary({
         </section>
     ),
     facts: facts && (
-          <section aria-label={`${facts.figure} ${facts.label}`} className={cn(CONTAINER, SECTION, DIVIDER)}>
+          <section aria-label={facts.figure ? `${facts.figure} ${facts.label}` : facts.label} className={cn(CONTAINER, SECTION, DIVIDER)}>
             <div className="grid items-end gap-x-[clamp(24px,4vw,64px)] gap-y-10 md:grid-cols-12">
-              <p className="m-0 md:col-span-6">
-                <span className="block font-heading text-[clamp(88px,11vw,180px)] leading-[0.9] font-light tracking-[-0.05em]">
-                  {facts.figure}
-                </span>
-                <span className={cn(LEAD, 'mt-3 block')}>{facts.label}</span>
-              </p>
+              {facts.figure ? (
+                <p className="m-0 md:col-span-6">
+                  <span className="block font-heading text-[clamp(88px,11vw,180px)] leading-[0.9] font-light tracking-[-0.05em]">
+                    {facts.figure}
+                  </span>
+                  <span className={cn(LEAD, 'mt-3 block')}>{facts.label}</span>
+                </p>
+              ) : (
+                <p className="m-0 max-w-[14ch] font-heading text-[clamp(40px,4.5vw,72px)] leading-[1.02] font-light tracking-[-0.03em] text-balance md:col-span-6">
+                  {facts.label}
+                </p>
+              )}
               <ul className="m-0 list-none p-0 md:col-span-6">
                 {facts.points.map((point) => (
                   <li key={point} className={cn(BODY_LARGE, 'border-t border-border py-4 last:border-b')}>
