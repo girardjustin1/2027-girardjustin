@@ -313,7 +313,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Design operations',
-        text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. On other teams I've run the design reviews, stakeholder workshops and design sprints as well.",
+        text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. At Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints as well.",
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
@@ -335,7 +335,8 @@ export const LANDING: LandingPageProps = {
     cards: [
       // Every card leads to About (Justin, Dec 3 2026: "link to the about section ... for all of them").
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
-      { kind: 'figure', figure: '20', label: 'years in technology', icon: drawnIcon('years'), drawn: true, href: ABOUT },
+      // Was the figure card "20 / years in technology"; Justin chose this statement card on Dec 5 2026 (relayed by the hiring-auditor).
+      { kind: 'statement', text: "Over a decade in design and technology", icon: drawnIcon('years'), drawn: true, href: ABOUT },
       { kind: 'statement', text: "I run the reviews, workshops and design sprints", icon: drawnIcon('founders'), drawn: true, href: ABOUT },
       { kind: 'statement', text: "I help very small teams get a lot done", icon: drawnIcon('layers'), drawn: true, href: ABOUT },
       { kind: 'statement', text: "I partner with project managers to protect quality within scope, cost and time", icon: drawnIcon('triangle'), drawn: true, href: ABOUT },
