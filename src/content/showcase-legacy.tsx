@@ -67,7 +67,7 @@ export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
     kind: 'links',
     label: 'Contact',
     lines: [
-      { text: 'Based in Greater Boston' },
+      { text: 'Based in Everett, MA' },
       { text: 'Find me on', links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/girardjustin/' }] },
     ],
   },
