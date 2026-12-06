@@ -235,6 +235,14 @@ const workBar = (
   />
 );
 
+/** Case studies with pages of their own. */
+const CASE_STUDY_IDS = ['nimbus', 'eventpipe', 'tenfore-golf'];
+/**
+ * A work address with a case study behind it. Only the local first-build home links the other featured
+ * projects (their placeholder pages stay on Justin's machine); in production they go home.
+ */
+const knownWork = (route: string) => CASE_STUDY_IDS.includes(route.slice('/work/'.length));
+
 function Work({ id }: { id: string }) {
   if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" topBar={workBar} />;
   if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" topBar={workBar} />;
@@ -454,9 +462,10 @@ function Pages() {
   const { route, nav } = useRoute();
   // Analytics: one page view each time the visitor moves to another page (not for sections within one).
   useEffect(() => trackPage(route), [route]);
-  // A local-only address in production goes to the home page.
+  // A local-only address in production goes to the home page, and so does a work address with no
+  // project behind it (audit F-48, Dec 6 2026: it drew the placeholder case study).
   useEffect(() => {
-    if (!LOCAL_ONLY && LOCAL_ONLY_ROUTES.includes(route)) window.location.replace('#/');
+    if (!LOCAL_ONLY && (LOCAL_ONLY_ROUTES.includes(route) || (route.startsWith('/work/') && !knownWork(route)))) window.location.replace('#/');
   }, [route]);
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
@@ -479,7 +488,7 @@ function Pages() {
     landingAt.route = landingRoute;
   }, [landingRoute]);
 
-  if (route.startsWith('/work/')) return <Work id={route.slice('/work/'.length)} />;
+  if (route.startsWith('/work/') && (LOCAL_ONLY || knownWork(route))) return <Work id={route.slice('/work/'.length)} />;
   // The About page in the landing page's type (Justin, Dec 3 2026). The first build's About keeps an address of its own.
   if (onAbout(route)) return <AboutLanding route={route} nav={nav} />;
   if (LOCAL_ONLY && route === '/first-build/about') return <About />;
