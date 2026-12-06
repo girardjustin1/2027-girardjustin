@@ -2,7 +2,7 @@ import preview from '../../../.storybook/preview';
 
 import { ResumePage } from './resume-page';
 import { Toolkit } from '@/components/app-dock/toolkit';
-import { JUSTIN_RESUME } from '@/content/justin-resume';
+import { JUSTIN_RESUME_PLAIN as JUSTIN_RESUME } from '@/content/justin-resume-sheets';
 
 import { SAMPLE_RESUME } from './sample-resume';
 

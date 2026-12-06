@@ -4,7 +4,7 @@ import preview from '../../../.storybook/preview';
 
 import { Button } from '@/components/ui/button';
 import { SAMPLE_RESUME } from '@/components/resume/sample-resume';
-import { JUSTIN_RESUME } from '@/content/justin-resume';
+import { JUSTIN_RESUME_PLAIN as JUSTIN_RESUME } from '@/content/justin-resume-sheets';
 
 import { ResumeDocument, type DocContact } from './resume-document';
 
@@ -12,7 +12,7 @@ import { ResumeDocument, type DocContact } from './resume-document';
 const JUSTIN_CONTACTS: DocContact[] = [
   { kind: 'link', label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
   { kind: 'link', label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },
-  { kind: 'location', label: 'Greater Boston' },
+  { kind: 'location', label: 'Everett, MA' },
 ];
 
 const meta = preview.meta({

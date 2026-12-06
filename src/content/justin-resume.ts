@@ -11,7 +11,7 @@ export const JUSTIN_RESUME: ResumeData = {
   "name": "Justin Girard",
   "headline": "Product Designer",
   "contact": [
-    "Greater Boston"
+    "Everett, MA"
   ],
   "pdfHref": "#",
   "experience": [

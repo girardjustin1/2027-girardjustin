@@ -51,6 +51,19 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
   education: [{ school: RESUME_TWO_PAGE.education.school, credential: RESUME_TWO_PAGE.education.degree, location: RESUME_TWO_PAGE.education.location, date: RESUME_TWO_PAGE.education.dates }],
 };
 
+/**
+ * The same cut as plain text, for the stories that show the resume outside the sheets (Experience
+ * Timeline, the first-build Resume page, the Letter PDF). Held-back bullets stay hidden there too and
+ * the marks are read off. Justin, Dec 5 2026 ("Fix data"): nothing held back renders in the public
+ * Storybook, and the location matches the resume header.
+ */
+export const JUSTIN_RESUME_PLAIN: ResumeData = {
+  ...JUSTIN_RESUME_SHEETS,
+  contact: ['Everett, MA'],
+  experience: JUSTIN_RESUME_SHEETS.experience.map((role) => ({ ...role, bullets: role.bullets.map(stripMarks) })),
+  skills: RESUME_TWO_PAGE.skills.flatMap((line) => line.items.split(', ')),
+};
+
 /** The sections' names, in the Resume Agent's order (the pages follow that order). */
 const [summary, experience, education, skills] = RESUME_TWO_PAGE.sections;
 export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
