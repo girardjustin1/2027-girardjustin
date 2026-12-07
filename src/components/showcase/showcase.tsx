@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowDown, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, X } from 'lucide-react';
 
 import { useHoverIntent } from '@/lib/use-hover-intent';
 import { cn } from '@/lib/utils';
@@ -55,6 +55,16 @@ export type ShowcaseProject = {
    */
   cover: { src: string; alt: string; position?: string; shot?: number };
   shots: ShowcaseShot[];
+  /**
+   * The picture that takes the exact middle of the mosaic (its index in `shots`). Nine pictures of one
+   * shape then sit as three rows of three around it. A project's video still wins the middle.
+   */
+  middle?: number;
+  /**
+   * Links under the mosaic, such as the project's Storybook. They show where "Scroll for details" would
+   * be, so only when the details sheet is off (`showDetails={false}`). Each opens in a new tab.
+   */
+  links?: { label: string; href: string }[];
   /** The first section stays visible under the mosaic; the rest appear when the panel is opened. */
   sections: ShowcaseSection[];
 };
@@ -377,6 +387,29 @@ function Overlay({
   );
 }
 
+/** A project's links (its Storybooks), each opening in a new tab: under the mosaic, or at the foot of the phone's list. */
+function ProjectLinks({ links, reachable, className }: { links: { label: string; href: string }[]; reachable: boolean; className?: string }) {
+  return (
+    <p className={cn('m-0 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 px-6 py-2 text-[clamp(16px,1.35vw,21px)] font-medium tracking-[-0.01em]', className)}>
+      {links.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          target="_blank"
+          rel="noreferrer"
+          tabIndex={reachable ? 0 : -1}
+          data-cursor="dot"
+          className="inline-flex items-center gap-1.5 text-foreground underline decoration-foreground/30 underline-offset-4 outline-offset-4 transition-opacity duration-300 hover:opacity-70"
+        >
+          {link.label}
+          <ArrowUpRight aria-hidden="true" className="size-[1em]" strokeWidth={1.75} />
+          <span className="sr-only"> (opens in a new tab)</span>
+        </a>
+      ))}
+    </p>
+  );
+}
+
 /**
  * A one-screen portfolio. Covers sit in a row; opening one sends its pictures out of the cover into a
  * justified mosaic, with "Scroll for details" and a hopping arrow underneath: a button that opens the
@@ -538,10 +571,11 @@ export function Showcase({
   const reserve = Math.max(152, closedH + 40);
   const mosaics = useMemo(() => {
     const area = mosaicArea(W, H, reserve);
-    // A project's video is the one thing that moves, so it takes the middle of the mosaic.
+    // A project's video is the one thing that moves, so it takes the middle of the mosaic; without one,
+    // the picture the project names as its middle does.
     return aspects.map((a, pi) => {
       const video = projects[pi].shots.findIndex((s) => s.kind === 'video');
-      return mosaicRects(a, area, video >= 0 ? video : undefined);
+      return mosaicRects(a, area, video >= 0 ? video : projects[pi].middle);
     });
   }, [aspects, projects, W, H, reserve]);
   const strips = useMemo(() => aspects.map((a) => filmstripLayout(a, W, H, reserve)), [aspects, W, H, reserve]);
@@ -1764,6 +1798,8 @@ export function Showcase({
                 <img key={s.id} data-n={si} src={s.src} alt={s.alt} width={s.w} height={s.h} loading={si < 2 ? 'eager' : 'lazy'} decoding="async" draggable={false} className="block h-auto w-full bg-muted ring-1 ring-foreground/10" style={{ borderRadius: radius }} />
               );
             })}
+            {/* On a phone the links come after the last picture, where the list ends. */}
+            {projects[project].links?.length ? <ProjectLinks links={projects[project].links} reachable={listIn} className="pt-4" /> : null}
           </div>
         </div>
       ) : null}
@@ -1834,6 +1870,8 @@ export function Showcase({
               {/* The arrow hops up and down: there is more below. */}
               <ArrowDown aria-hidden="true" className="size-[clamp(22px,1.9vw,30px)] animate-bounce motion-reduce:animate-none" strokeWidth={1.75} />
             </button>
+            ) : current.links?.length && !listed ? (
+              <ProjectLinks links={current.links} reachable={inProject && !details} />
             ) : null}
           </section>
         ) : null}

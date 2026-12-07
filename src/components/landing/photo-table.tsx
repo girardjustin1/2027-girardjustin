@@ -26,6 +26,25 @@ const PRINT_MOST = 21;
 const LAP = 0.2;
 
 /**
+ * Six prints as a collage (Justin, Dec 7 2026: "can you make this feel more like a collage and change the
+ * size of the photos to be different dimensions"): each its own shape and size, stepping up and down
+ * and laid further over its neighbours. `x` and `y` are where its middle is and `w` its width, as shares
+ * of the table (as for the things); `aspect` is its width over its height; `lean` in degrees. Any other
+ * number of prints is laid as an even row.
+ */
+type PrintPlace = { x: number; y: number; w: number; aspect: number; lean: number; z?: number };
+// Scattered further (Justin, Dec 7 2026: "can you randomize this more"): wider spread of sizes and heights,
+// stronger leans both ways, and some prints tucked under their neighbours (`z`: higher lies on top).
+const COLLAGE_OF_SIX: PrintPlace[] = [
+  { x: 11, y: 58, w: 18, aspect: 4 / 3, lean: -8, z: 2 },
+  { x: 24.5, y: 43, w: 16, aspect: 3 / 4, lean: 6, z: 1 },
+  { x: 38.5, y: 57, w: 13, aspect: 4 / 5, lean: -3, z: 4 },
+  { x: 52, y: 42, w: 19, aspect: 1, lean: 9, z: 2 },
+  { x: 68, y: 58, w: 21, aspect: 5 / 4, lean: -6, z: 3 },
+  { x: 86.5, y: 45, w: 15, aspect: 2 / 3, lean: 7, z: 1 },
+];
+
+/**
  * A table seen from above, with no table drawn: prints laid across the middle, each leaning a
  * little, and scattered round them on the white of the page small things that say who the photos'
  * owner is. Everything on it can be picked up, moved anywhere on the table and left there: prints
@@ -64,6 +83,10 @@ export function PhotoTable({ photos, objects, className }: PhotoTableProps) {
   const width = Math.min(PRINT_MOST, 92 / (count - (count - 1) * LAP));
   const step = width * (1 - LAP);
   const first = 50 - (step * (count - 1)) / 2;
+  const places: PrintPlace[] =
+    photos.length === COLLAGE_OF_SIX.length
+      ? COLLAGE_OF_SIX
+      : photos.map((_, i) => ({ x: first + i * step, y: 50 + DROP[i % DROP.length], w: width, aspect: 4 / 5, lean: LEAN[i % LEAN.length] }));
   const arrive =
     'opacity-0 transition-[opacity,scale] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [transition-delay:var(--d)] group-data-[in]/table:opacity-100 motion-reduce:opacity-100 motion-reduce:transition-none';
 
@@ -92,11 +115,12 @@ export function PhotoTable({ photos, objects, className }: PhotoTableProps) {
             )}
             style={
               {
-                left: `${first + i * step}%`,
-                top: `${50 + DROP[i % DROP.length]}%`,
-                width: `${width}%`,
-                zIndex: 1 + (lifted[photo.src] ?? 0),
-                '--lean': `${LEAN[i % LEAN.length]}deg`,
+                left: `${places[i].x}%`,
+                top: `${places[i].y}%`,
+                width: `${places[i].w}%`,
+                // A print picked up lies over every print still where it was laid.
+                zIndex: lifted[photo.src] ? 10 + lifted[photo.src] : (places[i].z ?? 1),
+                '--lean': `${places[i].lean}deg`,
                 '--d': `${i * 70}ms`,
               } as CSSProperties
             }
@@ -106,8 +130,8 @@ export function PhotoTable({ photos, objects, className }: PhotoTableProps) {
               alt={photo.alt}
               decoding="async"
               draggable={false}
-              className="block aspect-[4/5] w-full rounded-[clamp(12px,1.3vw,20px)] bg-muted object-cover shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)] ring-[clamp(3px,0.35vw,5px)] ring-background grayscale transition-[filter] duration-500 group-hover/print:grayscale-0 motion-reduce:transition-none"
-              style={{ objectPosition: photo.position ?? '50% 50%' }}
+              className="block w-full rounded-[clamp(12px,1.3vw,20px)] bg-muted object-cover shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)] ring-[clamp(3px,0.35vw,5px)] ring-background grayscale transition-[filter] duration-500 group-hover/print:grayscale-0 motion-reduce:transition-none"
+              style={{ aspectRatio: places[i].aspect, objectPosition: photo.position ?? '50% 50%' }}
             />
           </motion.div>
         ))}

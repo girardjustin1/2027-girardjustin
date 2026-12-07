@@ -21,7 +21,7 @@ export const DeepLinkToPicture = meta.story({
   args: { location: { project: 'toweriq', shot: 4, overlay: null } },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole('region', { name: 'TowerIQ details' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: /^TowerIQ, picture 4 of 15/ })).toHaveAttribute('aria-current', 'true');
+    await expect(canvas.getByRole('button', { name: /^TowerIQ, picture 4 of 9/ })).toHaveAttribute('aria-current', 'true');
   },
 });
 
@@ -79,7 +79,7 @@ export const AddressFollowsYou = meta.story({
     await waitFor(() => expect(address).toHaveTextContent('#/showcase/pawlicy-advisor'));
     await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'pawlicy-advisor', shot: null, overlay: null, details: false }, 'push');
 
-    await userEvent.click(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 3 of 13/ }));
+    await userEvent.click(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 3 of 9/ }));
     await waitFor(() => expect(address).toHaveTextContent('#/showcase/pawlicy-advisor/3'));
     await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'pawlicy-advisor', shot: 3, overlay: null, details: false }, 'push');
 
@@ -115,7 +115,7 @@ export const DeepLinkToDetails = meta.story({
     await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(button).toBeVisible());
     await expect(button).toHaveAttribute('aria-expanded', 'false');
-    await expect(canvas.getAllByRole('button', { name: /^TowerIQ, picture/ })).toHaveLength(15);
+    await expect(canvas.getAllByRole('button', { name: /^TowerIQ, picture/ })).toHaveLength(9);
   },
 });
 

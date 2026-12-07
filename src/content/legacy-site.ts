@@ -59,10 +59,12 @@ export type LegacyProject = {
   oldCopy: { headline: string; paragraphs: readonly string[] };
   /** Where the old copy or imagery disagrees with the master profile, or needs Justin's call. */
   flags: string[];
+  /** The slide (by number, e.g. '02') that takes the exact middle of the mosaic. A video still wins it. */
+  middle?: string;
 };
 
-function shots(slug: string): LegacyShot[] {
-  return LEGACY_SHOTS[slug].map((s) => ({
+function shots(slug: string, leaveOut: string[] = []): LegacyShot[] {
+  return LEGACY_SHOTS[slug].filter((s) => !leaveOut.includes(s.n)).map((s) => ({
     ...s,
     id: `${slug}-${s.n}`,
     src: legacyAsset(s.kind === 'video' ? `${slug}/${s.n}.mp4` : `${slug}/${s.n}.webp`),
@@ -70,13 +72,14 @@ function shots(slug: string): LegacyShot[] {
   }));
 }
 
-type ProjectInput = Omit<LegacyProject, 'logo' | 'shots' | 'oldCopy'>;
+/** `leaveOut`: slides (by number, e.g. '08') kept in the capture but not shown on the site. */
+type ProjectInput = Omit<LegacyProject, 'logo' | 'shots' | 'oldCopy'> & { leaveOut?: string[] };
 
-function project(input: ProjectInput): LegacyProject {
+function project({ leaveOut, ...input }: ProjectInput): LegacyProject {
   return {
     ...input,
     logo: legacyAsset(`${input.slug}/logo.svg`),
-    shots: shots(input.slug),
+    shots: shots(input.slug, leaveOut),
     oldCopy: LEGACY_COPY.home.projects[input.slug],
   };
 }
@@ -89,6 +92,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2023–2024',
     role: 'Freelance Product Designer',
     cover: 0,
+    // The sitemap diagram (02), the input field components (04) and the search overlay (08) are off
+    // (Justin, Dec 7 2026: "can you remove this image", of #/showcase/fusion-worldwide/2, /8 and then /3).
+    leaveOut: ['02', '04', '08'],
     outcomes: [
       'Cut ticket processing time 95%',
       'Unified 3 websites under one brand identity',
@@ -108,7 +114,12 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     category: 'Pet Insurance',
     years: '2019–2020',
     role: 'Principal Designer',
-    cover: 7,
+    // The printed mailer box (slide 08), fifth now that 04, 05 and 07 are left out.
+    cover: 4,
+    // The illustrated icon set (04), the illustrated dog breed avatars (05), the checkout screens (07)
+    // and the Pet Insurance Masterclass pages (11) are off (Justin, Dec 7 2026: "can you remove this
+    // image", of #/showcase/pawlicy-advisor/5, then /10, /4 and /5 again).
+    leaveOut: ['04', '05', '07', '11'],
     outcomes: [
       'Owned the user experience end to end as employee number three',
       'Redesigned the full working purchase flow in a month, in production within three',
@@ -131,6 +142,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '',
     role: '',
     cover: 0,
+    // The Cheers logo on blue (02) in the middle of the mosaic (Justin, Dec 7 2026: "can you put this in the
+    // middle of the grid", of #/showcase/cheers-cash/2).
+    middle: '02',
     outcomes: [
       'Shopify app piloted by 25 brands',
       'MVPs for web, Chrome and iPhone',
@@ -152,6 +166,11 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2017–2018',
     role: 'Principal Designer (Freelance)',
     cover: 0,
+    // The earlier app with the old logo (03), the workflow diagram (05), the research spreadsheet (06),
+    // the broker and client messaging (09), the application review with carrier logos (11) and the angled
+    // about page collage (15) are off (Justin, Dec 7 2026: "can you remove this", of
+    // #/showcase/toweriq/5, /15, /8, /5 and /9, then /3).
+    leaveOut: ['03', '05', '06', '09', '11', '15'],
     outcomes: [
       'Helped secure $2M in seed funding',
       'Overhauled version one of the brokerage app',
@@ -195,6 +214,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2014–2017',
     role: 'Principal Designer',
     cover: 0,
+    // The home and city pages (03), the event series and venue pages (05) and the promoter app (09) are
+    // off (Justin, Dec 7 2026: "can you remove this", of #/showcase/tablelist/3, then /4 and /7).
+    leaveOut: ['03', '05', '09'],
     outcomes: [
       'Grew organic search traffic 2,100%',
       '400% return on investment in six months',
