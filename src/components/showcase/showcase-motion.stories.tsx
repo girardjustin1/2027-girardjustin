@@ -124,7 +124,7 @@ export const ProjectOpens = meta.story({
     await expect(button).toHaveAttribute('aria-expanded', 'false');
     await expect(canvas.queryByRole('dialog')).toBeNull();
     const pictures = canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ });
-    await expect(pictures).toHaveLength(13);
+    await expect(pictures).toHaveLength(9);
     for (const picture of pictures) await expect(picture).toBeVisible();
   },
 });
@@ -137,8 +137,8 @@ export const ClosesBackUnderTheCover = meta.story({
   args: { initial: { project: 1 } },
   play: async ({ canvas }) => {
     // Pawlicy Advisor's cover is its eighth picture.
-    const coverPicture = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 8 of 13/ });
-    const another = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 2 of 13/ });
+    const coverPicture = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 5 of 9/ });
+    const another = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 2 of 9/ });
     // The Showcase starts in place without motion and moves from its second frame on: closing before
     // that would be instant, so let it settle first.
     await waitFor(() => expect(coverPicture.getBoundingClientRect().width).toBeGreaterThan(0));
@@ -160,7 +160,7 @@ export const ClosesBackUnderTheCover = meta.story({
 export const VideoInTheMiddle = meta.story({
   args: { initial: { project: 5 } },
   play: async ({ canvas }) => {
-    const video = canvas.getByRole('button', { name: /^Tablelist, picture 12 of 12/ });
+    const video = canvas.getByRole('button', { name: /^Tablelist, picture 9 of 9/ });
     const all = canvas.getAllByRole('button', { name: /^Tablelist, picture/ });
     await waitFor(
       () => {
@@ -185,13 +185,13 @@ export const VideoInTheMiddle = meta.story({
 export const FilmstripFollowsTheWheel = meta.story({
   args: { initial: { project: 0, shot: 4 } },
   play: async ({ canvas }) => {
-    const fifth = canvas.getByRole('button', { name: /picture 5 of 12/ });
+    const fifth = canvas.getByRole('button', { name: /picture 5 of 9/ });
     await expect(fifth).toHaveAttribute('aria-current', 'true');
     await fireEvent.wheel(fifth, { deltaY: 20 });
     await new Promise((resolve) => setTimeout(resolve, 500));
     await expect(fifth).toHaveAttribute('aria-current', 'true');
     for (let i = 0; i < 6; i++) await fireEvent.wheel(fifth, { deltaY: 40 });
-    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 9/ })).toHaveAttribute('aria-current', 'true'));
   },
 });
 
@@ -235,8 +235,8 @@ export const ScrollLeadsToTheNextProject = meta.story({
     await userEvent.keyboard('{ArrowDown}');
     await canvas.findByRole('region', { name: 'Pawlicy Advisor details' });
     // A click on a picture leads in among the pictures.
-    await userEvent.click(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 13/ })).toHaveAttribute('aria-current', 'true'));
+    await userEvent.click(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 9/ }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 1 of 9/ })).toHaveAttribute('aria-current', 'true'));
   },
 });
 
@@ -246,9 +246,9 @@ export const ScrollLeadsToTheNextProject = meta.story({
  * the project's pictures.
  */
 export const WithoutTheDetailsSheet = meta.story({
-  args: { showDetails: false, initial: { project: 1, shot: 12 } },
+  args: { showDetails: false, initial: { project: 1, shot: 8 } },
   play: async ({ canvas }) => {
-    const last = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 13 of 13/ });
+    const last = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 9 of 9/ });
     await expect(last).toHaveAttribute('aria-current', 'true');
     await expect(canvas.queryByRole('button', { name: 'Scroll for details' })).toBeNull();
     // A real push past the end goes back to all the pictures; nothing opens.
@@ -272,9 +272,9 @@ export const WithoutTheDetailsSheet = meta.story({
  * top of the details comes back to that picture.
  */
 export const ScrollPastTheLastPictureOpensTheDetails = meta.story({
-  args: { initial: { project: 1, shot: 12 } },
+  args: { initial: { project: 1, shot: 8 } },
   play: async ({ canvas }) => {
-    const last = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 13 of 13/ });
+    const last = canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 9 of 9/ });
     await expect(last).toHaveAttribute('aria-current', 'true');
     // A small nudge is not enough.
     await pause(400);
@@ -292,7 +292,7 @@ export const ScrollPastTheLastPictureOpensTheDetails = meta.story({
     await pause(800);
     for (let i = 0; i < 3; i++) await fireEvent.wheel(sheet, { deltaY: -60 });
     await waitFor(() => expect(canvas.queryByRole('dialog')).toBeNull());
-    await expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 13 of 13/ })).toHaveAttribute('aria-current', 'true');
+    await expect(canvas.getByRole('button', { name: /^Pawlicy Advisor, picture 9 of 9/ })).toHaveAttribute('aria-current', 'true');
   },
 });
 
@@ -301,7 +301,7 @@ export const EscapeStepsBack = meta.story({
   args: { initial: { project: 1, shot: 2 } },
   play: async ({ canvas }) => {
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(canvas.queryByRole('button', { name: /picture 3 of 13/ })).not.toHaveAttribute('aria-current'));
+    await waitFor(() => expect(canvas.queryByRole('button', { name: /picture 3 of 9/ })).not.toHaveAttribute('aria-current'));
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(canvas.queryByRole('region', { name: 'Pawlicy Advisor details' })).not.toBeInTheDocument());
   },
@@ -376,7 +376,7 @@ export const OpensOverAPage = meta.story({
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Pawlicy Advisor details' })).toBeVisible(), { timeout: 4000 });
     await expect(getComputedStyle(card).visibility).toBe('hidden');
     await expect(canvas.getByRole('button', { name: 'Scroll for details' })).toBeVisible();
-    await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(13);
+    await expect(canvas.getAllByRole('button', { name: /^Pawlicy Advisor, picture/ })).toHaveLength(9);
     await expect(canvas.queryByRole('dialog')).toBeNull();
     // Over a page a project has no top bar.
     await expect(canvas.queryByRole('navigation', { name: 'Primary' })).toBeNull();
@@ -436,7 +436,7 @@ export const FoldsBackOntoACardBelowTheWindow = meta.story({
   render: () => <PageWithACardBelowTheWindow />,
   play: async ({ canvas, canvasElement }) => {
     const card = canvas.getByTestId('card');
-    const first = await canvas.findByRole('button', { name: /^Tablelist, picture 1 of 12/ }, { timeout: 4000 });
+    const first = await canvas.findByRole('button', { name: /^Tablelist, picture 1 of 9/ }, { timeout: 4000 });
     await waitFor(() => expect(canvas.getByRole('region', { name: 'Tablelist details' })).toBeVisible(), { timeout: 4000 });
     const target = card.getBoundingClientRect();
     await expect(target.top).toBeGreaterThan(window.innerHeight);
@@ -523,7 +523,7 @@ export const MosaicCursorHint = meta.story({
 export const FilmstripCursorHints = meta.story({
   args: { initial: { project: 0, shot: 4 } },
   play: async ({ canvas }) => {
-    const picture = (n: number) => canvas.getByRole('button', { name: new RegExp(`picture ${n} of 12`) });
+    const picture = (n: number) => canvas.getByRole('button', { name: new RegExp(`picture ${n} of 9`) });
     const ground = canvas.getByRole('button', { name: 'Back' });
     const previous = () => canvas.getByRole('button', { name: 'Previous picture' });
     const next = () => canvas.getByRole('button', { name: 'Next picture' });

@@ -83,13 +83,13 @@ export const ProjectDetails = meta.story({
 export const Filmstrip = meta.story({
   args: { initial: { project: 0, shot: 4 } },
   play: async ({ canvas }) => {
-    const picture = canvas.getByRole('button', { name: /picture 5 of 12/ });
+    const picture = canvas.getByRole('button', { name: /picture 5 of 9/ });
     await expect(picture).toHaveAttribute('aria-current', 'true');
     // Round corners here too, larger than in the mosaic: on screen they are at least 14px.
     const scale = new DOMMatrixReadOnly(getComputedStyle(picture).transform).a;
     await expect(parseFloat(getComputedStyle(picture).borderTopLeftRadius) * scale).toBeGreaterThanOrEqual(13.9);
     await userEvent.keyboard('{ArrowRight}');
-    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 12/ })).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /picture 6 of 9/ })).toHaveAttribute('aria-current', 'true'));
   },
 });
 

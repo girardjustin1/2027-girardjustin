@@ -40,7 +40,7 @@ export const DeepLinkOnPhone = meta.story({
   args: { fill: 'container', location: { project: 'tablelist', shot: null, overlay: null }, onLocationChange: fn() },
   decorators: [phone],
   play: async ({ canvas, args }) => {
-    await waitFor(() => expect(canvas.getByRole('button', { name: /^Tablelist, picture 1 of 12/ })).toHaveAttribute('aria-current', 'true'));
+    await waitFor(() => expect(canvas.getByRole('button', { name: /^Tablelist, picture 1 of 9/ })).toHaveAttribute('aria-current', 'true'));
     await expect(args.onLocationChange).toHaveBeenLastCalledWith({ project: 'tablelist', shot: 1, overlay: null, details: false }, 'replace');
   },
 });

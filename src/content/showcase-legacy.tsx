@@ -7,6 +7,7 @@ import { ABOUT_OPTIONS } from './about-options';
 import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
 import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
 import { ROLL_LOGOS } from './logos';
+import { WORK_DEC_2026 } from './work-dec-2026';
 
 /**
  * The Showcase filled with the work from the old girardjustin.com.
@@ -25,6 +26,7 @@ export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((
     shot: p.cover,
   },
   shots: p.shots.map((s) => ({ id: s.id, kind: s.kind, src: s.src, thumb: s.thumb, w: s.w, h: s.h, alt: s.alt })),
+  middle: p.middle ? p.shots.findIndex((s) => s.n === p.middle) : undefined,
   sections: [
     { label: 'Outcomes', kind: 'list', items: p.outcomes },
     { label: 'Services', kind: 'pills', items: p.services },
@@ -122,7 +124,8 @@ export const LEGACY_SHOWCASE: ShowcaseProps = {
 };
 
 /**
- * What the site itself shows: the six case studies, without the placeholder (Justin, Dec 3 2026:
- * "i want to do 6 case studies to start for this launch").
+ * What the site itself shows: the four projects of Dec 7 2026 (work-dec-2026.ts), then the six case
+ * studies of the launch, without the placeholder (Justin, Dec 3 2026: "i want to do 6 case studies to
+ * start for this launch").
  */
-export const SITE_SHOWCASE: ShowcaseProps = { ...LEGACY_SHOWCASE, projects: LEGACY_SHOWCASE_PROJECTS };
+export const SITE_SHOWCASE: ShowcaseProps = { ...LEGACY_SHOWCASE, projects: [...WORK_DEC_2026, ...LEGACY_SHOWCASE_PROJECTS] };

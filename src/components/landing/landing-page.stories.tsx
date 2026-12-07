@@ -29,18 +29,18 @@ export const Default = meta.story({
     await expect(getComputedStyle(bar).position).toBe('fixed');
     await expect(within(bar).getByRole('link', { name: 'Justin Girard' })).toHaveTextContent(/^GJ$/);
     await expect(canvas.getAllByRole('link', { name: 'Resume' })).toHaveLength(1);
-    // Six case studies, three across in two rows, with no tabs above them for now.
+    // Ten projects, four across (4, 4, 2), with the tabs above them (back since Dec 7 2026).
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
-    await expect(work).toHaveLength(6);
-    await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
-    // Every "See …" link in "What I do" opens one of those six case studies.
+    await expect(work).toHaveLength(10);
+    await expect(canvas.getByRole('list', { name: 'Show projects' })).toBeVisible();
+    // Every "See …" link in "What I do" opens one of those projects.
     const open = new Set(work.map((card) => card.getAttribute('href')));
     const see = canvas.getAllByRole('link', { name: /^See / });
     await expect(see).toHaveLength(6);
     for (const link of see) await expect(open.has(link.getAttribute('href'))).toBe(true);
     if (window.innerWidth >= 1100) {
       await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
-      await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(2);
+      await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(3);
     }
     // Sections in order.
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
@@ -102,32 +102,26 @@ export const ReportsTheSectionInView = meta.story({
 
 /**
  * Tabs above the project cards narrow them to one kind of work (websites, applications, branding);
- * "All projects" brings them all back. The kinds come from what each project covered. (The page
- * has the tabs hidden for now; they come back by giving `work.filters`.)
+ * "All projects" brings them all back. The kinds come from what each project covered. (Hidden from
+ * Dec 3 2026, back on the page since Dec 7 with the four new projects.)
  */
 export const WorkTabsNarrowTheProjects = meta.story({
-  args: {
-    work: {
-      ...LANDING.work,
-      filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
-    },
-  },
   play: async ({ canvas, userEvent }) => {
     const tabs = within(canvas.getByRole('list', { name: 'Show projects' }));
     const cards = () => within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(tabs.getAllByRole('button').map((tab) => tab.textContent)).toEqual(['All projects', 'Websites', 'Applications', 'Branding']);
     await expect(tabs.getByRole('button', { name: 'All projects' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(cards()).toHaveLength(6);
+    await expect(cards()).toHaveLength(10);
     await userEvent.click(tabs.getByRole('button', { name: 'Websites' }));
     await expect(tabs.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
-    await waitFor(() => expect(cards()).toHaveLength(2));
-    await expect(cards()[0]).toHaveAttribute('href', '#/showcase/fusion-worldwide');
-    await userEvent.click(tabs.getByRole('button', { name: 'Applications' }));
     await waitFor(() => expect(cards()).toHaveLength(5));
+    await expect(cards()[0]).toHaveAttribute('href', '#/showcase/nimbus-design-systems');
+    await userEvent.click(tabs.getByRole('button', { name: 'Applications' }));
+    await waitFor(() => expect(cards()).toHaveLength(8));
     await userEvent.click(tabs.getByRole('button', { name: 'Branding' }));
-    await waitFor(() => expect(cards()).toHaveLength(3));
+    await waitFor(() => expect(cards()).toHaveLength(4));
     await userEvent.click(tabs.getByRole('button', { name: 'All projects' }));
-    await waitFor(() => expect(cards()).toHaveLength(6));
+    await waitFor(() => expect(cards()).toHaveLength(10));
   },
 });
 

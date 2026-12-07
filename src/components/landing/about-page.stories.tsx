@@ -12,7 +12,7 @@ import { roleSlug } from './experience-timeline';
 /**
  * The About page, as it runs at the prototype's `#/about`, in the landing page's type and frame:
  * a very large headline; photos; an introduction; what he is like to work with, on a dark sheet;
- * a block for each kind of reader; his work history from the resume, as a timeline; side projects;
+ * a block for each kind of reader; his work history from the resume, as a timeline; personal projects;
  * and the booking calendar (a block on life outside work can be given too; the site's page has none). The words are the GJ Copywriter Agent's; the opening comes in more than one
  * angle (see the angle stories), so they can be compared.
  */
@@ -110,15 +110,16 @@ export const Default = meta.story({
     await expect(args.experience.roles.every((role) => Boolean(role.about))).toBe(true);
     const timeline = canvasElement.querySelector<HTMLElement>('[data-experience-timeline]')!.textContent ?? '';
     await expect(timeline).not.toMatch(/%|\$\d|\d,\d{3}|Portnoy|Nardini/);
-    // Side projects: a card each, with links that open in a new tab.
+    // Personal Projects: a card each, with one link, to its Storybook, that opens in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
     await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);
     // Each card carries its project's logo: the event's own badge, and two marks in the text colour.
     await expect(projects.getByRole('img', { name: /SEA Cup 2026 logo/ })).toBeInTheDocument();
-    // Each card links its site and its Storybook; none links to code.
+    // Each card links only its Storybook (no site, no code).
+    await expect(projects.getByRole('heading', { level: 2, name: 'Personal Projects' })).toBeInTheDocument();
     await expect(projects.queryAllByRole('link', { name: 'View code' })).toHaveLength(0);
     await expect(projects.getAllByRole('link', { name: 'View Storybook' })).toHaveLength(3);
-    await expect(projects.getAllByRole('link', { name: 'Visit site' })).toHaveLength(3);
+    await expect(projects.queryAllByRole('link', { name: 'Visit site' })).toHaveLength(0);
   },
 });
 

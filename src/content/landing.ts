@@ -8,6 +8,7 @@ import { HAIRLINE_OPTIONS } from './about-summary';
 import { HOME_DRAFT } from './home-draft';
 import { JUSTIN_HEADER_PHOTO } from './justin-about';
 import { LOGOS } from './logos';
+import { WORK_DEC_2026 } from './work-dec-2026';
 
 /**
  * The landing page's content (the prototype's `#/`), Dec 3 2026.
@@ -173,6 +174,12 @@ export const AVATAR = {
  * The placeholder card is a copy of TowerIQ and carries the same.
  */
 const WORK_KINDS: Record<string, string[]> = {
+  // The four projects of Dec 7 2026 (see work-dec-2026.ts): Nimbus is a product and its blog, Meraki a
+  // website and an inventory app, ROAR an app, Rollin' Asia a website with its brand system.
+  'nimbus-design-systems': ['applications', 'websites'],
+  roar: ['applications'],
+  'meraki-spa': ['websites', 'applications'],
+  'rollin-asia': ['websites', 'branding'],
   'fusion-worldwide': ['websites', 'branding'],
   'pawlicy-advisor': ['applications'],
   'cheers-cash': ['applications', 'branding'],
@@ -245,15 +252,19 @@ export const LANDING: LandingPageProps = {
   // 2026, after the tabs on cuberto.com/projects). Kinds are from the master profile: see WORK_KINDS.
   work: {
     ...HOME_DRAFT.work!,
-    // Six case studies for the launch, three across in two rows, and no tabs for now (Justin, Dec 3
-    // 2026: "hide these tabs or switchers for the time being, lets do a 3x2 grid ... 6 case studies to
-    // start"). The placeholder seventh card is left out. The tabs come back by giving `filters` again:
-    // [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }]
-    items: HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder').map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
-    perRow: 3,
+    // Ten projects: the four of Dec 7 2026 first, then the six of the launch, with the tabs back (Justin,
+    // Dec 7 2026: "i think we will need to bring back the switcher or tabs for the case study work on the
+    // home page as well"). The six went up on Dec 3 as a 3x2 grid with no tabs ("hide these tabs or
+    // switchers for the time being"). The placeholder card is left out. Four across (Justin, Dec 7 2026:
+    // "for selected work thumbnails, can we do 4 case studies per row ?").
+    items: [
+      ...WORK_DEC_2026.map((p) => ({ id: p.id, name: p.name, category: p.category, href: `#/showcase/${p.id}`, image: { src: p.cover.src, alt: p.cover.alt, position: p.cover.position } })),
+      ...HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder'),
+    ].map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
+    perRow: 4,
     // A small button beside the name on the grown card (Justin, Dec 3 2026: "make sure to add in a View Project").
     action: 'View Project',
-    filters: undefined,
+    filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
     // No links under the cards (Justin, Dec 3 2026: "remove these links", of the design system case studies).
     more: undefined,
   },
