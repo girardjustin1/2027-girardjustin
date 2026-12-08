@@ -170,5 +170,60 @@ export const ROAR_WORK = project({
   ],
 });
 
+/**
+ * EventPipe (Justin, Dec 8 2026: "can you get this case study loaded in", from his picks in ~/Desktop/eventpipe).
+ * The GJ Image Production Agent's finals (Assets/image-production/eventpipe/…, see each run's manifest):
+ * exact captures of the Presto, EventPipe Admin and Banner Lab Storybooks, in ls.graphics device mockups
+ * or laid out in code. Hotel names on the screens stay (Justin's decision, Dec 8 2026). Admin is desktop-only.
+ * Name, category and years: the master profile (event hotel booking; Lead Product Designer, Feb 2024 - Dec 2026).
+ * Links: the two Storybooks Justin gave for EventPipe on Dec 3 2026 (about-page.ts); neither has a case study section.
+ */
+export const EVENTPIPE_WORK = project({
+  id: 'eventpipe',
+  name: 'EventPipe',
+  category: 'Event Hotel Booking',
+  years: '2024–2026',
+  folder: 'eventpipe',
+  links: [
+    { label: 'View the Presto booking Storybook', href: 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs' },
+    { label: 'View the EventPipe design system Storybook', href: 'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs' },
+  ],
+  // Twelve pictures at first; eventpipe-ops-04 (the Admin screens in a grid), eventpipe-pages-01 (three
+  // documentation pages), eventpipe-skyline-03 (the dashboard before a night skyline), eventpipe-flow-01 (five phones in
+  // the booking flow) and eventpipe-admin-03 (the Admin component docs) taken out (Justin, Dec 8 2026).
+  pictures: [
+    // Rows (Justin, Dec 8 2026): first asked for by product ("design system and eventpipe back end on the top ... banner lab
+    // with the logo and preso on the bottom"), then set by his swaps and picks the same evening. Top row: Admin, then Banner Lab.
+    // The Admin foundations wall, its ground made a quiet pale glow (Justin, Dec 8 2026). Assets/image-production/eventpipe/storybook-walls-2026-12-08
+    // (revision_admin_02_ground): exact captures on an AI-generated ground.
+    { file: 'eventpipe-admin-02', alt: 'EventPipe Admin design system pages laid at an angle: colours, type, breakpoints, border radius and elevation' },
+    // In place of eventpipe-flat-03 (Justin, Dec 8 2026). Assets/image-production/eventpipe/storybook-walls-2026-12-08: exact Admin captures
+    // on an AI-generated ground.
+    { file: 'eventpipe-admin-05', alt: 'EventPipe Admin screens laid at an angle: editing a contracted event, its fees and settings, and a hotel’s reservations list' },
+    // On bannerlab-02's pale teal ground, then remade with the Welcome screen once (it showed twice) (Justin, Dec 8 2026;
+    // storybook-walls-2026-12-08, revision_bannerlab_04_ground and revision_look_alikes).
+    { file: 'eventpipe-bannerlab-04', alt: 'Banner Lab screens laid at an angle on a pale teal ground: the welcome page and branded event banners' },
+    // Middle row: Banner Lab either side of the logo (pictures 4 and 5 switched, Justin, Dec 8 2026).
+    // Added after picture 3, then switched with picture 5 (Justin, Dec 8 2026). Assets/image-production/eventpipe/storybook-walls-2026-12-08: exact Banner Lab
+    // captures on an AI-generated ground.
+    { file: 'eventpipe-bannerlab-01', alt: 'Banner Lab canvases and page text dialogs laid at an angle on deep blue: brand kits, landing pages and banners for sample events' },
+    // In place of bannerlab-concept-d2-2-prompt-to-page (Justin, Dec 8 2026). From Assets/image-production/eventpipe/
+    // banner-lab-concepts-case-study-2026-12-08/final.
+    { file: 'bannerlab-concept-d2-1-canvas-to-page', alt: 'Banner Lab on a laptop, its canvas holding a brand kit, page mockups and three sets of banners, beside a phone showing the branded booking page' },
+    // The middle picture and home page card (Justin, Dec 8 2026), after eventpipe-windows-middle (the logo on a hotel front
+    // at night) and the light logo pictures (logo-light-09, -15, -08, -07). EventPipe's real logo SVG over an AI-generated
+    // sky above clouds; Assets/image-production/eventpipe/directions-2026-12-08/final/eventpipe-sky-01.png. The logo centred and
+    // made smaller at Justin's request (revision_sky_01_logo).
+    { file: 'eventpipe-sky-middle', alt: 'The EventPipe logo in white on a deep blue sky above a sea of teal clouds, a peach glow along the horizon' },
+    // Bottom row: Presto, the guest booking engine.
+    { file: 'eventpipe-pages-03', alt: 'The Presto journey map, a Storybook documentation page, on a laptop over thin blue arcs' },
+    // The first eventpipe-presto-05 (Justin's pick from ~/Desktop/eventpipe), back in place of eventpipe-admin-03 (Justin,
+    // Dec 8 2026). Its remake without repeats follows it.
+    { file: 'eventpipe-presto-05-first', alt: 'Presto booking pages laid at an angle on a light ground: the Summer Soccer Classic 2027 event page, hotel results and hotel details' },
+    // Remade without repeats (the landing and hotel details pages had shown twice) (Justin, Dec 8 2026); storybook-walls-2026-12-08.
+    { file: 'eventpipe-presto-05', alt: 'Presto booking pages laid at an angle on a light ground: an event page and hotel results' },
+  ],
+});
+
 /** Newest first. */
-export const WORK_DEC_2026: ShowcaseProject[] = [NIMBUS_WORK, ROAR_WORK, MERAKI_WORK, ROLLIN_ASIA_WORK];
+export const WORK_DEC_2026: ShowcaseProject[] = [EVENTPIPE_WORK, NIMBUS_WORK, ROAR_WORK, MERAKI_WORK, ROLLIN_ASIA_WORK];
