@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { LEGACY_SHOWCASE } from '@/content/showcase-legacy';
-import { NIMBUS_WORK, ROLLIN_ASIA_WORK } from '@/content/work-dec-2026';
+import { EVENTPIPE_WORK, NIMBUS_WORK, ROLLIN_ASIA_WORK } from '@/content/work-dec-2026';
 
 import { Showcase } from './showcase';
 
@@ -56,5 +56,22 @@ export const TwoStorybooks = meta.story({
     await waitFor(() => expect(product).toBeVisible());
     await expect(product).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-v1/');
     await expect(canvas.getByRole('link', { name: /^View the Nimbus blog Storybook/ })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+  },
+});
+
+/** Nine pictures (EventPipe, Dec 8 2026): three rows round the middle, the logo picture in the exact middle, and its two Storybooks linked under them. */
+export const NinePictures = meta.story({
+  args: { projects: [EVENTPIPE_WORK, NIMBUS_WORK], location: { project: 'eventpipe', shot: null, overlay: null } },
+  play: async ({ canvas }) => {
+    const presto = await canvas.findByRole('link', { name: /^View the Presto booking Storybook/ });
+    await waitFor(() => expect(presto).toBeVisible());
+    await expect(presto).toHaveAttribute('href', 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs');
+    await expect(canvas.getByRole('link', { name: /^View the EventPipe design system Storybook/ })).toHaveAttribute(
+      'href',
+      'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs',
+    );
+    const pictures = canvas.getAllByRole('button', { name: /^EventPipe, picture \d+ of 9/ });
+    await expect(pictures).toHaveLength(9);
+    await waitFor(() => expectInTheMiddle(canvas.getByRole('button', { name: /^EventPipe, picture 1 of 9/ }), pictures));
   },
 });

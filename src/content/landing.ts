@@ -177,6 +177,8 @@ const WORK_KINDS: Record<string, string[]> = {
   // The four projects of Dec 7 2026 (see work-dec-2026.ts): Nimbus is a product and its blog, Meraki a
   // website and an inventory app, ROAR an app, Rollin' Asia a website with its brand system.
   'nimbus-design-systems': ['applications', 'websites'],
+  // EventPipe (Dec 8 2026): the Presto booking engine, the Admin app and Banner Lab.
+  eventpipe: ['applications'],
   // Branding since Dec 8 2026 (Justin: "meraki is a branding project, remove tower iq and cheers, replace
   // with meraki, rollin asia and roar"): ROAR, Meraki and Rollin' Asia carry it; TowerIQ and Cheers Cash no longer do.
   roar: ['applications', 'branding'],

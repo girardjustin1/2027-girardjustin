@@ -29,9 +29,9 @@ export const Default = meta.story({
     await expect(getComputedStyle(bar).position).toBe('fixed');
     await expect(within(bar).getByRole('link', { name: 'Justin Girard' })).toHaveTextContent(/^GJ$/);
     await expect(canvas.getAllByRole('link', { name: 'Resume' })).toHaveLength(1);
-    // Ten projects, four across (4, 4, 2). No tabs above them for now (off since Dec 8 2026).
+    // Eleven projects, four across (4, 4, 3): EventPipe joined on Dec 8 2026. No tabs above them for now (off since Dec 8 2026).
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
-    await expect(work).toHaveLength(10);
+    await expect(work).toHaveLength(11);
     await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
     // Every "See …" link in "What I do" opens one of those projects.
     const open = new Set(work.map((card) => card.getAttribute('href')));
@@ -112,13 +112,13 @@ export const WorkTabsNarrowTheProjects = meta.story({
     const cards = () => within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(tabs.getAllByRole('button').map((tab) => tab.textContent)).toEqual(['All projects', 'Websites', 'Applications', 'Branding']);
     await expect(tabs.getByRole('button', { name: 'All projects' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(cards()).toHaveLength(10);
+    await expect(cards()).toHaveLength(11);
     await userEvent.click(tabs.getByRole('button', { name: 'Websites' }));
     await expect(tabs.getByRole('button', { name: 'Websites' })).toHaveAttribute('aria-pressed', 'true');
     await waitFor(() => expect(cards()).toHaveLength(5));
     await expect(cards()[0]).toHaveAttribute('href', '#/showcase/nimbus-design-systems');
     await userEvent.click(tabs.getByRole('button', { name: 'Applications' }));
-    await waitFor(() => expect(cards()).toHaveLength(8));
+    await waitFor(() => expect(cards()).toHaveLength(9));
     await userEvent.click(tabs.getByRole('button', { name: 'Branding' }));
     await waitFor(() => expect(cards()).toHaveLength(4));
     // Branding since Dec 8 2026: ROAR, Meraki, Rollin' Asia and Fusion Worldwide (not TowerIQ or Cheers Cash).
@@ -126,7 +126,7 @@ export const WorkTabsNarrowTheProjects = meta.story({
       new Set(['#/showcase/roar', '#/showcase/meraki-spa', '#/showcase/rollin-asia', '#/showcase/fusion-worldwide']),
     );
     await userEvent.click(tabs.getByRole('button', { name: 'All projects' }));
-    await waitFor(() => expect(cards()).toHaveLength(10));
+    await waitFor(() => expect(cards()).toHaveLength(11));
   },
 });
 
