@@ -89,7 +89,7 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
     lead: 'I design products and build the design systems behind them.',
     // new
     intro:
-      "I've worked in design and technology for over a decade, most of it in sports. I do user experience, interface design, brand and design systems. These days I build the design systems as working code too.",
+      "I've worked in design and technology for over a decade. I do user experience, interface design, brand and design systems. These days I build the design systems as working code too.",
     heroArt: aboutArt(sets.hero, 'hero-kit-of-parts'),
 
     // new
@@ -172,7 +172,7 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
       // Was "20 / years in technology"; changed at Justin's request on Dec 5 2026.
       label: 'Over a decade in design and technology',
       points: [
-        'Mostly in sports: fantasy sports, sports media and golf',
+        'Sports, insurance, events and advertising',
         'Design systems built as working code',
         'Remote, based in the Boston area',
       ],

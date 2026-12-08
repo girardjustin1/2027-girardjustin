@@ -24,7 +24,7 @@ export const HOME_DRAFT_ORDER: AboutSectionKey[] = ['work', 'process', 'design',
 
 /** For the page's <meta name="description"> when this becomes the home page. 152 characters. */
 export const HOME_DRAFT_META =
-  'Justin Girard is a product designer who builds design systems as working code. Over a decade in design and technology, mostly in sports. Open to remote roles.';
+  'Justin Girard is a product designer who builds design systems as working code. Over a decade in design and technology. Open to remote roles.';
 
 export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
   return {
@@ -37,7 +37,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     ],
 
     title: 'Design systems, built as working code',
-    lead: "I'm Justin Girard, a product designer with over a decade in design and technology, most of it in sports.",
+    lead: "I'm Justin Girard, a product designer with over a decade in design and technology.",
     heroArt: aboutArt(art, 'hero-kit-of-parts'),
     // Justin's pick for the hero (Dec 3 2026): the black-and-white beach photo.
     heroPhoto: JUSTIN_ABOUT_PHOTO_BW && {
@@ -53,7 +53,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     // The Showcase's projects; a card opens its project there. `#/work` is this section of the page.
     work: {
       title: 'Selected work',
-      text: 'Apps, platforms and design systems for startups and product teams, mostly in sports, insurance and events.',
+      text: 'Apps, platforms and design systems for startups and product teams.',
       items: SHOWCASE_PROJECTS.map((p) => ({
         id: p.id,
         name: p.name,
@@ -143,7 +143,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
     facts: {
       // Was "20 / years in technology"; changed at Justin's request on Dec 5 2026.
       label: 'Over a decade in design and technology',
-      points: ['Started in high school', 'Mostly in sports: fantasy sports, sports media and golf', 'Now building design systems as working code'],
+      points: ['Started in high school', 'Sports, insurance, events and advertising', 'Now building design systems as working code'],
     },
 
     audiences: {

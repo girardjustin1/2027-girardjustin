@@ -211,7 +211,7 @@ export const LANDING: LandingPageProps = {
     links: NAV_LINKS,
     // The first fact is Justin's wording (Dec 3 2026).
     // "Design systems" added Dec 4 2026 (Justin, in chat), so a laptop's first screen names the specialty.
-    meta: ['Portfolio — 2027', 'Justin Girard', 'Everett, MA', 'Design systems', 'Open to remote roles'],
+    meta: ['Portfolio — 2027', 'Justin Girard', 'Everett, MA', 'Design systems'],
     headline: 'Product Designer',
     // On load the headline deciphers itself, then the avatar comes out from behind its last letter.
     reveal: 'cipher',
@@ -342,7 +342,7 @@ export const LANDING: LandingPageProps = {
   // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
   why: {
     label: 'Why Justin',
-    text: "My background is mostly in sports, and I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
+    text: "I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
     cards: [
       // Every card leads to About (Justin, Dec 3 2026: "link to the about section ... for all of them").
       // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
@@ -390,7 +390,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'What industries have you worked in?',
         answer:
-          "Mostly sports: fantasy sports at DraftKings, sports media at Barstool Sports and golf at TenFore Golf. I've also worked in pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, and with enterprise clients in healthcare, financial services and education through an agency.",
+          "Pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, as well as fantasy sports at DraftKings, sports media at Barstool Sports and golf at TenFore Golf. I've also worked with enterprise clients in healthcare, financial services and education through an agency.",
       },
       {
         question: 'How do you work with product and engineering?',
