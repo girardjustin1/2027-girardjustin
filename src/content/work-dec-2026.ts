@@ -68,8 +68,8 @@ export const NIMBUS_WORK = project({
   years: '2026',
   folder: 'nimbus',
   links: [
-    { label: 'Product Storybook', href: 'https://girardjustin1.github.io/nimbus-v1/' },
-    { label: 'Blog Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' },
+    { label: 'View the Nimbus product Storybook', href: 'https://girardjustin1.github.io/nimbus-v1/' },
+    { label: 'View the Nimbus blog Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' },
   ],
   pictures: [
     { file: 'nimbus-blog-kit-03', alt: 'Nimbus blog pages on a laptop, a display and a tablet, among them the SDK 3.0 article' },
@@ -93,8 +93,8 @@ export const MERAKI_WORK = project({
   years: '2026',
   folder: 'meraki',
   links: [
-    { label: 'Website Storybook', href: 'https://girardjustin1.github.io/meraki-website/storybook/' },
-    { label: 'Inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
+    { label: 'View the Meraki website Storybook', href: 'https://girardjustin1.github.io/meraki-website/storybook/' },
+    { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
   pictures: [
     { file: 'meraki-inventory-device-03', alt: 'The Meraki inventory app on a laptop and two phones' },
@@ -117,8 +117,8 @@ export const ROLLIN_ASIA_WORK = project({
   folder: 'rollin-asia',
   // The restaurant's live site, beside its Storybook (Justin, Dec 8 2026).
   links: [
-    { label: 'Visit site', href: 'https://rollinasiarestaurant.com/' },
-    { label: 'View the Storybook', href: 'https://rollinasia-storybook.vercel.app/' },
+    { label: 'Visit Rollin’ Asia', href: 'https://rollinasiarestaurant.com/' },
+    { label: 'View the Rollin’ Asia Storybook', href: 'https://rollinasia-storybook.vercel.app/' },
   ],
   pictures: [
     { file: 'rollin-asia-now-open-03', alt: 'A Rollin’ Asia “Now Open” sidewalk sign with the mascot waving' },
@@ -141,7 +141,7 @@ export const ROAR_WORK = project({
   category: 'Sports Picks',
   years: '2026',
   folder: 'roar',
-  links: [{ label: 'View the Storybook', href: 'https://girardjustin1.github.io/roar/' }],
+  links: [{ label: 'View the ROAR Storybook', href: 'https://girardjustin1.github.io/roar/' }],
   pictures: [
     // The middle picture (Justin, Dec 7 2026), after roar-middle, roar-cappers-scene-03 and roar-brand-01.
     // From Assets/image-production/roar/brand-library-2026-12-06: ROAR's own wordmark; the brush backdrop is

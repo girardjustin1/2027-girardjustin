@@ -95,7 +95,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     role: 'Freelance Product Designer',
     cover: 0,
     // The company's live site (Justin, Dec 8 2026).
-    links: [{ label: 'Visit site', href: 'https://www.fusionww.com/' }],
+    links: [{ label: 'Visit Fusion Worldwide', href: 'https://www.fusionww.com/' }],
     // The sitemap diagram (02), the input field components (04) and the search overlay (08) are off
     // (Justin, Dec 7 2026: "can you remove this image", of #/showcase/fusion-worldwide/2, /8 and then /3).
     leaveOut: ['02', '04', '08'],
@@ -119,7 +119,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2019–2020',
     role: 'Principal Designer',
     // The company's live site (Justin, Dec 8 2026).
-    links: [{ label: 'Visit site', href: 'https://www.pawlicy.com/' }],
+    links: [{ label: 'Visit Pawlicy Advisor', href: 'https://www.pawlicy.com/' }],
     // The printed mailer box (slide 08), fifth now that 04, 05 and 07 are left out.
     cover: 4,
     // The illustrated icon set (04), the illustrated dog breed avatars (05), the checkout screens (07)
@@ -149,7 +149,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     role: '',
     cover: 0,
     // The company's live site (Justin, Dec 8 2026).
-    links: [{ label: 'Visit site', href: 'https://cheerscash.com/' }],
+    links: [{ label: 'Visit Cheers Cash', href: 'https://cheerscash.com/' }],
     // The Cheers logo on blue (02) in the middle of the mosaic (Justin, Dec 7 2026: "can you put this in the
     // middle of the grid", of #/showcase/cheers-cash/2).
     middle: '02',
@@ -176,7 +176,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     cover: 0,
     // ReSource Pro's news of the 2022 acquisition (master profile: "TowerIQ was acquired by ReSource Pro
     // in 2022"), at Justin's request, Dec 8 2026.
-    links: [{ label: 'Read the acquisition news', href: 'https://www.resourcepro.com/news/resource-pro-acquires-boston-based-insurtech-startup-toweriq/' }],
+    links: [{ label: 'Read about the ReSource Pro acquisition', href: 'https://www.resourcepro.com/news/resource-pro-acquires-boston-based-insurtech-startup-toweriq/' }],
     // The earlier app with the old logo (03), the workflow diagram (05), the research spreadsheet (06),
     // the broker and client messaging (09), the application review with carrier logos (11) and the angled
     // about page collage (15) are off (Justin, Dec 7 2026: "can you remove this", of
@@ -228,7 +228,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     role: 'Principal Designer',
     cover: 0,
     // The company's live site (Justin, Dec 8 2026).
-    links: [{ label: 'Visit site', href: 'https://www.tablelistpro.com/' }],
+    links: [{ label: 'Visit TablelistPro', href: 'https://www.tablelistpro.com/' }],
     // The home and city pages (03), the event series and venue pages (05) and the promoter app (09) are
     // off (Justin, Dec 7 2026: "can you remove this", of #/showcase/tablelist/3, then /4 and /7).
     leaveOut: ['03', '05', '09'],
