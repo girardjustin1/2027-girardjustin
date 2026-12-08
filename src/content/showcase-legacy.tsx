@@ -27,6 +27,7 @@ export const LEGACY_SHOWCASE_PROJECTS: ShowcaseProject[] = LEGACY_PROJECTS.map((
   },
   shots: p.shots.map((s) => ({ id: s.id, kind: s.kind, src: s.src, thumb: s.thumb, w: s.w, h: s.h, alt: s.alt })),
   middle: p.middle ? p.shots.findIndex((s) => s.n === p.middle) : undefined,
+  links: p.links,
   sections: [
     { label: 'Outcomes', kind: 'list', items: p.outcomes },
     { label: 'Services', kind: 'pills', items: p.services },

@@ -53,6 +53,8 @@ export type LegacyProject = {
   cover: number;
   coverPosition?: string;
   shots: LegacyShot[];
+  /** Links under the project's pictures (the company's live site, say). Never a code repository. */
+  links?: { label: string; href: string }[];
   outcomes: string[];
   services: string[];
   engagement: string;
@@ -92,6 +94,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2023–2024',
     role: 'Freelance Product Designer',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit site', href: 'https://www.fusionww.com/' }],
     // The sitemap diagram (02), the input field components (04) and the search overlay (08) are off
     // (Justin, Dec 7 2026: "can you remove this image", of #/showcase/fusion-worldwide/2, /8 and then /3).
     leaveOut: ['02', '04', '08'],
@@ -114,6 +118,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     category: 'Pet Insurance',
     years: '2019–2020',
     role: 'Principal Designer',
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit site', href: 'https://www.pawlicy.com/' }],
     // The printed mailer box (slide 08), fifth now that 04, 05 and 07 are left out.
     cover: 4,
     // The illustrated icon set (04), the illustrated dog breed avatars (05), the checkout screens (07)
