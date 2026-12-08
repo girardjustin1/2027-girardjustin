@@ -177,13 +177,15 @@ const WORK_KINDS: Record<string, string[]> = {
   // The four projects of Dec 7 2026 (see work-dec-2026.ts): Nimbus is a product and its blog, Meraki a
   // website and an inventory app, ROAR an app, Rollin' Asia a website with its brand system.
   'nimbus-design-systems': ['applications', 'websites'],
-  roar: ['applications'],
-  'meraki-spa': ['websites', 'applications'],
+  // Branding since Dec 8 2026 (Justin: "meraki is a branding project, remove tower iq and cheers, replace
+  // with meraki, rollin asia and roar"): ROAR, Meraki and Rollin' Asia carry it; TowerIQ and Cheers Cash no longer do.
+  roar: ['applications', 'branding'],
+  'meraki-spa': ['websites', 'applications', 'branding'],
   'rollin-asia': ['websites', 'branding'],
   'fusion-worldwide': ['websites', 'branding'],
   'pawlicy-advisor': ['applications'],
-  'cheers-cash': ['applications', 'branding'],
-  toweriq: ['applications', 'websites', 'branding'],
+  'cheers-cash': ['applications'],
+  toweriq: ['applications', 'websites'],
   'one-bite': ['applications'],
   tablelist: ['applications'],
   placeholder: ['applications', 'websites', 'branding'],
@@ -198,6 +200,9 @@ const LINIQO_ART = Object.values(import.meta.glob<{ WHAT_I_DO_ART?: ComponentTyp
 
 /** The About page. */
 const ABOUT = '#/about';
+
+/** The tabs above the project cards, off on the page since Dec 8 2026 (still shown in Storybook). */
+export const WORK_TABS = [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }];
 
 export const LANDING: LandingPageProps = {
   // The bar that stays at the top of the window (Justin, Dec 3 2026): "GJ", which under the pointer
@@ -264,7 +269,8 @@ export const LANDING: LandingPageProps = {
     perRow: 4,
     // A small button beside the name on the grown card (Justin, Dec 3 2026: "make sure to add in a View Project").
     action: 'View Project',
-    filters: [{ label: 'All projects' }, { label: 'Websites', tag: 'websites' }, { label: 'Applications', tag: 'applications' }, { label: 'Branding', tag: 'branding' }],
+    // The tabs are off for now (Justin, Dec 8 2026: "lets get rid of these for the time being"). To bring them
+    // back, set `filters: WORK_TABS`; the projects keep their kinds in WORK_KINDS.
     // No links under the cards (Justin, Dec 3 2026: "remove these links", of the design system case studies).
     more: undefined,
   },

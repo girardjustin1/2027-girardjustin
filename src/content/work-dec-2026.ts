@@ -78,9 +78,9 @@ export const NIMBUS_WORK = project({
     { file: 'nimbus-middle', h: 1080, alt: 'The Nimbus wordmark over pink clouds on a teal sky' },
     { file: 'dark-funnel', alt: 'A five-stage funnel drawn in points of light in the Nimbus palette' },
     { file: 'nimbus-ds-dark-01', alt: 'Nimbus design system pages: colour tokens, the type scale and brand icons' },
-    // Full product screens turned 30 degrees, like ROAR's roar-screens-03, in place of nimbus-mosaic-angle30-01
-    // (Justin, Dec 8 2026). From Assets/image-production/nimbus/screens-angle30-2026-12-08: exact captures.
-    { file: 'nimbus-screens-angle30-01', alt: 'Nimbus product screens turned at an angle on dark teal: dashboards, charts and the floor settings' },
+    // The blog components turned 30 degrees on dark teal (Justin, Dec 8 2026), in place of
+    // nimbus-screens-angle30-01. From Assets/image-production/nimbus/mosaic-angles-2026-12-06: exact captures.
+    { file: 'nimbus-mosaic-angle30-02', alt: 'Nimbus blog components laid at an angle on dark teal: charts, stat cards with the blog’s sample figures, callouts and a code sample' },
     { file: 'nimbus-dark-03', h: 1080, alt: 'Points of light in the Nimbus palette drifting on a dark ground' },
     // The home page card (Justin, Dec 7 2026: "can we put this as the thumbnail on the homepage", of picture 9).
     { file: 'nimbus-product-07', h: 1080, thumbnail: true, alt: 'Two laptops showing the Nimbus dashboard, floating over pink clouds' },
@@ -144,7 +144,7 @@ export const ROAR_WORK = project({
   years: '2026',
   folder: 'roar',
   // Every ROAR picture on ROAR blue #2F4BFF since Dec 8 2026 (Justin; Assets/image-production/roar/blue-ground-2026-12-08).
-  links: [{ label: 'View the ROAR Storybook', href: 'https://girardjustin1.github.io/roar/' }],
+  links: [{ label: 'Read the ROAR case study', href: 'https://girardjustin1.github.io/roar/?path=/docs/case-study-the-problem--docs' }],
   pictures: [
     // The middle picture (Justin, Dec 7 2026), after roar-middle, roar-cappers-scene-03 and roar-brand-01.
     // From Assets/image-production/roar/brand-library-2026-12-06: ROAR's own wordmark; the brush backdrop is

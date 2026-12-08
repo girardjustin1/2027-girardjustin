@@ -110,15 +110,16 @@ export const Default = meta.story({
     await expect(args.experience.roles.every((role) => Boolean(role.about))).toBe(true);
     const timeline = canvasElement.querySelector<HTMLElement>('[data-experience-timeline]')!.textContent ?? '';
     await expect(timeline).not.toMatch(/%|\$\d|\d,\d{3}|Portnoy|Nardini/);
-    // Personal Projects: a card each, with one link, to its Storybook, that opens in a new tab.
+    // Personal Projects: a card each, with one link, to the case study in its Storybook, that opens in a new tab.
     const projects = within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-projects"]')!);
     await expect(projects.getAllByRole('heading', { level: 3 }).map((name) => name.textContent)).toEqual(['SEA Cup 2026', 'ROAR', 'MA Ticket Winners']);
     // Each card carries its project's logo: the event's own badge, and two marks in the text colour.
     await expect(projects.getByRole('img', { name: /SEA Cup 2026 logo/ })).toBeInTheDocument();
-    // Each card links only its Storybook (no site, no code).
+    // Each card links only the case study in its Storybook (no site, no code).
     await expect(projects.getByRole('heading', { level: 2, name: 'Personal Projects' })).toBeInTheDocument();
     await expect(projects.queryAllByRole('link', { name: 'View code' })).toHaveLength(0);
-    await expect(projects.getAllByRole('link', { name: 'View Storybook' })).toHaveLength(3);
+    await expect(projects.getAllByRole('link', { name: 'Read the case study' })).toHaveLength(3);
+    for (const link of projects.getAllByRole('link', { name: 'Read the case study' })) await expect(link.getAttribute('href')).toMatch(/\?path=\/docs\/case-study-/);
     await expect(projects.queryAllByRole('link', { name: 'Visit site' })).toHaveLength(0);
   },
 });
