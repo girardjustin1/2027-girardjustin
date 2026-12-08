@@ -8,6 +8,7 @@ import { HAIRLINE_OPTIONS } from './about-summary';
 import { HOME_DRAFT } from './home-draft';
 import { JUSTIN_HEADER_PHOTO } from './justin-about';
 import { LOGOS } from './logos';
+import { OFF_SITE } from './legacy-site';
 import { WORK_DEC_2026 } from './work-dec-2026';
 
 /**
@@ -266,7 +267,8 @@ export const LANDING: LandingPageProps = {
     // "for selected work thumbnails, can we do 4 case studies per row ?").
     items: [
       ...WORK_DEC_2026.map((p) => ({ id: p.id, name: p.name, category: p.category, href: `#/showcase/${p.id}`, image: { src: p.cover.src, alt: p.cover.alt, position: p.cover.position } })),
-      ...HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder'),
+      // Cheers Cash is off the site since Dec 8 2026 (OFF_SITE in legacy-site.ts).
+      ...HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder' && !OFF_SITE.has(item.id)),
     ].map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
     perRow: 4,
     // A small button beside the name on the grown card (Justin, Dec 3 2026: "make sure to add in a View Project").
@@ -312,16 +314,16 @@ export const LANDING: LandingPageProps = {
       {
         title: 'Design systems',
         text: 'I build these as working code in Storybook: tokens, components, full screens. What gets designed and what gets built start from the same components.',
-        // Every link here opens one of the six case studies in Selected work (Justin, Dec 3 2026). He chose
+        // Every link here opens one of the case studies in Selected work (Justin, Dec 3 2026). He chose
         // Fusion Worldwide for this card and Cheers Cash for the next, in place of TenFore Golf and EventPipe,
-        // which are not among the six yet.
+        // which were not on the site then. Since Dec 8 2026 the next card opens EventPipe: Cheers Cash came off the site.
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'exploded',
       },
       {
         title: 'Prototypes and apps',
         text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code.',
-        link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
+        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
         figure: 'laptop',
       },
       {

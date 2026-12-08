@@ -163,7 +163,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
       'I led branding, user experience and product development for Cheers Cash, a sports cashback company. The work covered several minimum viable products: a desktop web app, a Chrome extension and an iPhone app. We ran pilots with brands, and the work resulted in a Shopify app piloted by 25 brands.',
     flags: [
       'Title, dates and whether this was freelance are still [CONFIRM] in the master profile, so no role or years are shown.',
-      'Standing decision: Cheers Cash is left off the resume. Justin decides whether it belongs on the new site.',
+      'Standing decision: Cheers Cash is left off the resume, and off the new site since Dec 8 2026 (Justin; it stays in Storybook).',
       'Old copy names two pilot brands. Imagery shows third-party brands: a baseball team, a furniture retailer, a TV news still and retailer logos.',
     ],
   }),
@@ -281,3 +281,6 @@ export const LEGACY_FLAGS: string[] = [
 ];
 
 export { LEGACY_COPY };
+
+/** Projects kept off the site (they stay in Storybook): Cheers Cash since Dec 8 2026 (Justin: "remove … cheers-cash from my case studies"). */
+export const OFF_SITE = new Set(['cheers-cash']);
