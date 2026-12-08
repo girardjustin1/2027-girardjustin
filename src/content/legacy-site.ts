@@ -53,6 +53,8 @@ export type LegacyProject = {
   cover: number;
   coverPosition?: string;
   shots: LegacyShot[];
+  /** Links under the project's pictures (the company's live site, say). Never a code repository. */
+  links?: { label: string; href: string }[];
   outcomes: string[];
   services: string[];
   engagement: string;
@@ -92,6 +94,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2023–2024',
     role: 'Freelance Product Designer',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit Fusion Worldwide', href: 'https://www.fusionww.com/' }],
     // The sitemap diagram (02), the input field components (04) and the search overlay (08) are off
     // (Justin, Dec 7 2026: "can you remove this image", of #/showcase/fusion-worldwide/2, /8 and then /3).
     leaveOut: ['02', '04', '08'],
@@ -114,6 +118,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     category: 'Pet Insurance',
     years: '2019–2020',
     role: 'Principal Designer',
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit Pawlicy Advisor', href: 'https://www.pawlicy.com/' }],
     // The printed mailer box (slide 08), fifth now that 04, 05 and 07 are left out.
     cover: 4,
     // The illustrated icon set (04), the illustrated dog breed avatars (05), the checkout screens (07)
@@ -142,6 +148,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '',
     role: '',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit Cheers Cash', href: 'https://cheerscash.com/' }],
     // The Cheers logo on blue (02) in the middle of the mosaic (Justin, Dec 7 2026: "can you put this in the
     // middle of the grid", of #/showcase/cheers-cash/2).
     middle: '02',
@@ -166,6 +174,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2017–2018',
     role: 'Principal Designer (Freelance)',
     cover: 0,
+    // ReSource Pro's news of the 2022 acquisition (master profile: "TowerIQ was acquired by ReSource Pro
+    // in 2022"), at Justin's request, Dec 8 2026.
+    links: [{ label: 'Read about the ReSource Pro acquisition', href: 'https://www.resourcepro.com/news/resource-pro-acquires-boston-based-insurtech-startup-toweriq/' }],
     // The earlier app with the old logo (03), the workflow diagram (05), the research spreadsheet (06),
     // the broker and client messaging (09), the application review with carrier logos (11) and the angled
     // about page collage (15) are off (Justin, Dec 7 2026: "can you remove this", of
@@ -192,6 +203,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2017–2019',
     role: 'Interdisciplinary Art Director',
     cover: 5,
+    // The app on the App Store, with the words Justin gave for the About page (Dec 3 2026; here Dec 8).
+    links: [{ label: 'Download One Bite App', href: 'https://apps.apple.com/us/app/one-bite-by-barstool-sports/id1356660515' }],
     outcomes: [
       'Launched the iOS app in six weeks',
       '175,000 downloads in the first few months',
@@ -214,6 +227,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2014–2017',
     role: 'Principal Designer',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit TablelistPro', href: 'https://www.tablelistpro.com/' }],
     // The home and city pages (03), the event series and venue pages (05) and the promoter app (09) are
     // off (Justin, Dec 7 2026: "can you remove this", of #/showcase/tablelist/3, then /4 and /7).
     leaveOut: ['03', '05', '09'],

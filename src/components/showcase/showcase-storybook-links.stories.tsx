@@ -33,11 +33,11 @@ async function expectInTheMiddle(picture: HTMLElement, others: HTMLElement[]) {
 export const OneStorybook = meta.story({
   args: { location: { project: 'rollin-asia', shot: null, overlay: null } },
   play: async ({ canvas }) => {
-    const link = await canvas.findByRole('link', { name: /^View the Storybook/ });
+    const link = await canvas.findByRole('link', { name: /^View the Rollin’ Asia Storybook/ });
     await waitFor(() => expect(link).toBeVisible());
     await expect(link).toHaveAttribute('href', 'https://rollinasia-storybook.vercel.app/');
     await expect(link).toHaveAttribute('target', '_blank');
-    const site = canvas.getByRole('link', { name: /^Visit site/ });
+    const site = canvas.getByRole('link', { name: /^Visit Rollin’ Asia/ });
     await expect(site).toHaveAttribute('href', 'https://rollinasiarestaurant.com/');
     await expect(site).toHaveAttribute('target', '_blank');
     // No details sheet: nothing under the pictures but the links.
@@ -52,9 +52,9 @@ export const OneStorybook = meta.story({
 export const TwoStorybooks = meta.story({
   args: { location: { project: 'nimbus-design-systems', shot: null, overlay: null } },
   play: async ({ canvas }) => {
-    const product = await canvas.findByRole('link', { name: /^Product Storybook/ });
+    const product = await canvas.findByRole('link', { name: /^View the Nimbus product Storybook/ });
     await waitFor(() => expect(product).toBeVisible());
     await expect(product).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-v1/');
-    await expect(canvas.getByRole('link', { name: /^Blog Storybook/ })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
+    await expect(canvas.getByRole('link', { name: /^View the Nimbus blog Storybook/ })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
   },
 });

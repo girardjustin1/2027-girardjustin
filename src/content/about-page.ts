@@ -74,9 +74,10 @@ const SKILL_GROUPS = [
  * eventpipe the most recent job at the top"): EventPipe first, TenFore Golf left off, the rest as
  * the resume has them.
  */
-// EventPipe stays at the top (Justin, chat Dec 4 2026, "EventPipe first"), then his freelance work (Resume
-// Agent, Revision 25), then the rest as the resume has them.
-const FIRST = ['EventPipe', 'Self-employed'];
+// His freelance work (2026 to present) now leads, then EventPipe (Justin, Dec 8 2026: "can you change the
+// order of these", of those two; until then EventPipe was first, his Dec 4 call), then the rest as the
+// resume has them.
+const FIRST = ['Self-employed', 'EventPipe'];
 const ON_THE_PAGE = [
   ...FIRST.flatMap((company) => JUSTIN_RESUME.experience.filter((role) => role.company === company)),
   ...JUSTIN_RESUME.experience.filter((role) => !FIRST.includes(role.company) && role.company !== 'TenFore Golf'),

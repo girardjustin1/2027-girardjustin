@@ -87,9 +87,17 @@ const landingAt = { route: HOME_ROUTE };
 /** The landing page's smooth scroller (GSAP ScrollSmoother), while that page is up and motion is wanted. */
 const smooth = { current: null as ScrollSmoother | null };
 
+/**
+ * The smoother that is running: GSAP's own, when there is one. After a hot reload in development
+ * `smooth.current` can point at a different one than GSAP keeps, and a smoother left paused blocks
+ * the wheel on the whole page (Dec 8 2026: stuck after closing a project).
+ */
+const liveSmoother = () => ScrollSmoother.get() ?? smooth.current;
+
 /** Scrolls the page to an element's top, or to the very top: through the smooth scroller when there is one. */
 function scrollPageTo(target: HTMLElement | null, glide: boolean, at = 'top top') {
-  if (smooth.current) smooth.current.scrollTo(target ?? 0, glide, at);
+  const smoother = liveSmoother();
+  if (smoother) smoother.scrollTo(target ?? 0, glide, at);
   else if (target) target.scrollIntoView({ block: 'start', behavior: glide ? 'smooth' : 'auto' });
   else window.scrollTo({ top: 0, behavior: glide ? 'smooth' : 'auto' });
 }
@@ -170,12 +178,15 @@ function SmoothPage({ held, children }: { held: boolean; children: ReactNode }) 
     const smoother = ScrollSmoother.create({ wrapper: wrapper.current, content: content.current, smooth: 0.9, smoothTouch: false, effects: false });
     smooth.current = smoother;
     return () => {
+      // Let go of a pause first: a smoother killed while paused leaves the wheel blocked on the page
+      // (seen when the app reloads with a project open, Dec 8 2026).
+      smoother.paused(false);
       smoother.kill();
       smooth.current = null;
     };
   }, []);
   useLayoutEffect(() => {
-    smooth.current?.paused(held);
+    liveSmoother()?.paused(held);
   }, [held]);
   return (
     <div ref={wrapper}>

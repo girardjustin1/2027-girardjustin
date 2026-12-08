@@ -68,8 +68,8 @@ export const NIMBUS_WORK = project({
   years: '2026',
   folder: 'nimbus',
   links: [
-    { label: 'Product Storybook', href: 'https://girardjustin1.github.io/nimbus-v1/' },
-    { label: 'Blog Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' },
+    { label: 'View the Nimbus product Storybook', href: 'https://girardjustin1.github.io/nimbus-v1/' },
+    { label: 'View the Nimbus blog Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' },
   ],
   pictures: [
     { file: 'nimbus-blog-kit-03', alt: 'Nimbus blog pages on a laptop, a display and a tablet, among them the SDK 3.0 article' },
@@ -78,7 +78,9 @@ export const NIMBUS_WORK = project({
     { file: 'nimbus-middle', h: 1080, alt: 'The Nimbus wordmark over pink clouds on a teal sky' },
     { file: 'dark-funnel', alt: 'A five-stage funnel drawn in points of light in the Nimbus palette' },
     { file: 'nimbus-ds-dark-01', alt: 'Nimbus design system pages: colour tokens, the type scale and brand icons' },
-    { file: 'nimbus-mosaic-angle30-01', alt: 'Nimbus components laid at an angle: charts, cards, tables, buttons and inputs' },
+    // Full product screens turned 30 degrees, like ROAR's roar-screens-03, in place of nimbus-mosaic-angle30-01
+    // (Justin, Dec 8 2026). From Assets/image-production/nimbus/screens-angle30-2026-12-08: exact captures.
+    { file: 'nimbus-screens-angle30-01', alt: 'Nimbus product screens turned at an angle on dark teal: dashboards, charts and the floor settings' },
     { file: 'nimbus-dark-03', h: 1080, alt: 'Points of light in the Nimbus palette drifting on a dark ground' },
     // The home page card (Justin, Dec 7 2026: "can we put this as the thumbnail on the homepage", of picture 9).
     { file: 'nimbus-product-07', h: 1080, thumbnail: true, alt: 'Two laptops showing the Nimbus dashboard, floating over pink clouds' },
@@ -93,8 +95,8 @@ export const MERAKI_WORK = project({
   years: '2026',
   folder: 'meraki',
   links: [
-    { label: 'Website Storybook', href: 'https://girardjustin1.github.io/meraki-website/storybook/' },
-    { label: 'Inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
+    { label: 'View the Meraki website Storybook', href: 'https://girardjustin1.github.io/meraki-website/storybook/' },
+    { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
   pictures: [
     { file: 'meraki-inventory-device-03', alt: 'The Meraki inventory app on a laptop and two phones' },
@@ -117,8 +119,8 @@ export const ROLLIN_ASIA_WORK = project({
   folder: 'rollin-asia',
   // The restaurant's live site, beside its Storybook (Justin, Dec 8 2026).
   links: [
-    { label: 'Visit site', href: 'https://rollinasiarestaurant.com/' },
-    { label: 'View the Storybook', href: 'https://rollinasia-storybook.vercel.app/' },
+    { label: 'Visit Rollin’ Asia', href: 'https://rollinasiarestaurant.com/' },
+    { label: 'View the Rollin’ Asia Storybook', href: 'https://rollinasia-storybook.vercel.app/' },
   ],
   pictures: [
     { file: 'rollin-asia-now-open-03', alt: 'A Rollin’ Asia “Now Open” sidewalk sign with the mascot waving' },
@@ -141,25 +143,29 @@ export const ROAR_WORK = project({
   category: 'Sports Picks',
   years: '2026',
   folder: 'roar',
-  links: [{ label: 'View the Storybook', href: 'https://girardjustin1.github.io/roar/' }],
+  // Every ROAR picture on ROAR blue #2F4BFF since Dec 8 2026 (Justin; Assets/image-production/roar/blue-ground-2026-12-08).
+  links: [{ label: 'View the ROAR Storybook', href: 'https://girardjustin1.github.io/roar/' }],
   pictures: [
     // The middle picture (Justin, Dec 7 2026), after roar-middle, roar-cappers-scene-03 and roar-brand-01.
     // From Assets/image-production/roar/brand-library-2026-12-06: ROAR's own wordmark; the brush backdrop is
     // AI-generated (that run's manifest).
-    { file: 'roar-brand-04', middle: true, alt: 'The ROAR wordmark in white over blue brush strokes on black' },
+    { file: 'roar-brand-04', middle: true, alt: 'The ROAR wordmark in white over dark brush strokes on ROAR blue' },
     // In place of roar-flows-01 (Justin, Dec 7 2026). From Assets/image-production/roar/case-study-2026-12-06.
-    { file: 'roar-system-03', alt: 'ROAR screens laid at an angle as a wall on lime: the feed, bet ideas, cappers and the sign-up screen' },
+    { file: 'roar-system-03', alt: 'ROAR screens laid at an angle as a wall on ROAR blue: the feed, bet ideas, cappers and the sign-up screen' },
     // From the brand library set (Assets/image-production/roar/brand-library-2026-12-06), in place of roar-hero-03 (Justin, Dec 7 2026).
-    { file: 'roar-architecture-01', alt: 'ROAR’s system overview on a laptop: sources, engine, data and experience' },
+    { file: 'roar-architecture-01', alt: 'ROAR’s system overview on a laptop on ROAR blue: sources, engine, data and experience' },
     // In place of roar-assets-01 (Justin, Dec 7 2026). From Assets/image-production/roar/cappers-record-2026-12-07:
     // the phone screens are exact captures; the paint-stroke backdrop is AI-generated (that run's manifest).
-    { file: 'roar-cappers-scene-03', alt: 'Two phones showing ROAR’s cappers list and a capper’s record by league and bet type, between blue and lime paint strokes' },
+    { file: 'roar-cappers-scene-03', alt: 'Two phones showing ROAR’s cappers list and a capper’s record by league and bet type, between dark and lime paint strokes on ROAR blue' },
     // In place of roar-cappers-03 (Justin, Dec 7 2026). From Assets/image-production/roar/brand-library-2026-12-06:
     // ROAR's finished ads and their backdrops; the brush backdrops are AI-generated (that run's manifest).
     { file: 'roar-brand-03', alt: 'A wall of ROAR ads on blue: “Tail it. Or fade it.”, “Said by a guest. On their record.” and “3 of 4 legs hit. Lost by one leg.”' },
     { file: 'roar-system-02', alt: 'ROAR design library pages in columns: logo, colours, type and components' },
-    { file: 'roar-assets-02', alt: 'ROAR screens stepping down under a blue light: favorites, a game and the board' },
-    { file: 'roar-mosaic-01', alt: 'ROAR components laid flat: score cards, pick cards and buttons' },
+    { file: 'roar-assets-02', alt: 'ROAR screens in a row on ROAR blue: favorites, a game and the board' },
+    { file: 'roar-mosaic-01', alt: 'ROAR components laid flat on ROAR blue: score cards, pick cards and buttons' },
+    // The ninth picture (Justin, Dec 8 2026). From Assets/image-production/roar/brand-library-2026-12-06:
+    // exact screen captures, turned 30 degrees on the light ground (that run's manifest).
+    { file: 'roar-screens-03', alt: 'ROAR screens turned at an angle on ROAR blue: the feed, saved bets, the review queue, cappers and a bet idea' },
   ],
 });
 
