@@ -160,6 +160,9 @@ export const ROAR_WORK = project({
     { file: 'roar-system-02', alt: 'ROAR design library pages in columns: logo, colours, type and components' },
     { file: 'roar-assets-02', alt: 'ROAR screens stepping down under a blue light: favorites, a game and the board' },
     { file: 'roar-mosaic-01', alt: 'ROAR components laid flat: score cards, pick cards and buttons' },
+    // The ninth picture (Justin, Dec 8 2026). From Assets/image-production/roar/brand-library-2026-12-06:
+    // exact screen captures, turned 30 degrees on the light ground (that run's manifest).
+    { file: 'roar-screens-03', alt: 'ROAR screens turned at an angle on a light ground: the feed, saved bets, the review queue, cappers and a bet idea' },
   ],
 });
 
