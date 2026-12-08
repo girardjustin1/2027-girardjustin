@@ -227,6 +227,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2014–2017',
     role: 'Principal Designer',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit site', href: 'https://www.tablelistpro.com/' }],
     // The home and city pages (03), the event series and venue pages (05) and the promoter app (09) are
     // off (Justin, Dec 7 2026: "can you remove this", of #/showcase/tablelist/3, then /4 and /7).
     leaveOut: ['03', '05', '09'],
