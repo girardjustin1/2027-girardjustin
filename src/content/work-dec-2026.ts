@@ -115,7 +115,11 @@ export const ROLLIN_ASIA_WORK = project({
   category: 'Restaurant',
   years: '2026',
   folder: 'rollin-asia',
-  links: [{ label: 'View the Storybook', href: 'https://rollinasia-storybook.vercel.app/' }],
+  // The restaurant's live site, beside its Storybook (Justin, Dec 8 2026).
+  links: [
+    { label: 'Visit site', href: 'https://rollinasiarestaurant.com/' },
+    { label: 'View the Storybook', href: 'https://rollinasia-storybook.vercel.app/' },
+  ],
   pictures: [
     { file: 'rollin-asia-now-open-03', alt: 'A Rollin’ Asia “Now Open” sidewalk sign with the mascot waving' },
     { file: 'rollin-asia-print-02', alt: 'Rollin’ Asia mascot stickers in red ink on an orange ground' },

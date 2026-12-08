@@ -29,7 +29,7 @@ async function expectInTheMiddle(picture: HTMLElement, others: HTMLElement[]) {
   await expect(Math.round(box.top)).toBe(tops[1]);
 }
 
-/** One Storybook: Rollin’ Asia's nine pictures in three rows of three, and one link under them. */
+/** One Storybook: Rollin’ Asia's nine pictures in three rows of three, with the restaurant's site and its Storybook linked under them. */
 export const OneStorybook = meta.story({
   args: { location: { project: 'rollin-asia', shot: null, overlay: null } },
   play: async ({ canvas }) => {
@@ -37,7 +37,10 @@ export const OneStorybook = meta.story({
     await waitFor(() => expect(link).toBeVisible());
     await expect(link).toHaveAttribute('href', 'https://rollinasia-storybook.vercel.app/');
     await expect(link).toHaveAttribute('target', '_blank');
-    // No details sheet: nothing under the pictures but the link.
+    const site = canvas.getByRole('link', { name: /^Visit site/ });
+    await expect(site).toHaveAttribute('href', 'https://rollinasiarestaurant.com/');
+    await expect(site).toHaveAttribute('target', '_blank');
+    // No details sheet: nothing under the pictures but the links.
     await expect(canvas.queryByRole('button', { name: 'Scroll for details' })).toBeNull();
     const pictures = canvas.getAllByRole('button', { name: /^Rollin’ Asia, picture \d of 9/ });
     await expect(pictures).toHaveLength(9);
