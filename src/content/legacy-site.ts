@@ -174,6 +174,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2017–2018',
     role: 'Principal Designer (Freelance)',
     cover: 0,
+    // ReSource Pro's news of the 2022 acquisition (master profile: "TowerIQ was acquired by ReSource Pro
+    // in 2022"), at Justin's request, Dec 8 2026.
+    links: [{ label: 'Read the acquisition news', href: 'https://www.resourcepro.com/news/resource-pro-acquires-boston-based-insurtech-startup-toweriq/' }],
     // The earlier app with the old logo (03), the workflow diagram (05), the research spreadsheet (06),
     // the broker and client messaging (09), the application review with carrier logos (11) and the angled
     // about page collage (15) are off (Justin, Dec 7 2026: "can you remove this", of
