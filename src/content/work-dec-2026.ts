@@ -144,7 +144,7 @@ export const ROAR_WORK = project({
   years: '2026',
   folder: 'roar',
   // Every ROAR picture on ROAR blue #2F4BFF since Dec 8 2026 (Justin; Assets/image-production/roar/blue-ground-2026-12-08).
-  links: [{ label: 'View the ROAR Storybook', href: 'https://girardjustin1.github.io/roar/' }],
+  links: [{ label: 'Read the ROAR case study', href: 'https://girardjustin1.github.io/roar/?path=/docs/case-study-the-problem--docs' }],
   pictures: [
     // The middle picture (Justin, Dec 7 2026), after roar-middle, roar-cappers-scene-03 and roar-brand-01.
     // From Assets/image-production/roar/brand-library-2026-12-06: ROAR's own wordmark; the brush backdrop is
