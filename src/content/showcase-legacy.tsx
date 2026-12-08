@@ -5,7 +5,7 @@ import type { ShowcaseAboutBlock, ShowcaseProject, ShowcaseProps } from '@/compo
 
 import { ABOUT_OPTIONS } from './about-options';
 import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_FILE, JUSTIN_RESUME_PAGE, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from './justin-resume-sheets';
-import { LEGACY_COPY, LEGACY_PROJECTS } from './legacy-site';
+import { LEGACY_COPY, LEGACY_PROJECTS, OFF_SITE } from './legacy-site';
 import { ROLL_LOGOS } from './logos';
 import { WORK_DEC_2026 } from './work-dec-2026';
 
@@ -129,4 +129,7 @@ export const LEGACY_SHOWCASE: ShowcaseProps = {
  * studies of the launch, without the placeholder (Justin, Dec 3 2026: "i want to do 6 case studies to
  * start for this launch").
  */
-export const SITE_SHOWCASE: ShowcaseProps = { ...LEGACY_SHOWCASE, projects: [...WORK_DEC_2026, ...LEGACY_SHOWCASE_PROJECTS] };
+export const SITE_SHOWCASE: ShowcaseProps = {
+  ...LEGACY_SHOWCASE,
+  projects: [...WORK_DEC_2026, ...LEGACY_SHOWCASE_PROJECTS.filter((p) => !OFF_SITE.has(p.id))],
+};
