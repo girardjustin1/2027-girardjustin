@@ -29,7 +29,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "Hands-on and on the team",
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
-      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade, most of it in sports. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
+      "I started early with technology, in high school, and haven't looked back. That's over a decade in design and technology now. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
       "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
     ] },
   },
@@ -45,7 +45,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     name: "The maker",
     hero: { title: "I love making things", text: "I'm Justin Girard, a product designer, husband and dad of two who has been building with technology since high school." },
     intro: { label: "About me", paragraphs: [
-      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade. Most of my work has been in sports: fantasy sports, sports media and, these days, golf.",
+      "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade.",
       "I love making things, so if I get an idea for an app I build it to try it out. I work the same way on a team. I build the design system and the prototypes as working code, so people get something they can click early, and I run the reviews where we decide what to change.",
     ] },
   },

@@ -61,7 +61,7 @@ export const LEGACY_SHOWCASE_ABOUT: ShowcaseAboutBlock[] = [
     kind: 'columns',
     columns: [
       { label: 'Approach', items: APPROACH },
-      { label: 'Mostly sports', items: ['Fantasy sports', 'Sports media', 'Golf'] },
+      { label: 'Industries', items: ['Sports', 'Insurance', 'Event booking', 'Advertising', 'E-commerce'] },
     ],
   },
   { kind: 'pills', label: 'Services', items: ['Product design', 'Design systems', 'Advertising', 'Motion graphics', 'Visual branding'] },
