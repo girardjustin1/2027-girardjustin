@@ -150,7 +150,8 @@ export const ROAR_WORK = project({
     // From Assets/image-production/roar/brand-library-2026-12-06: ROAR's own wordmark; the brush backdrop is
     // AI-generated (that run's manifest).
     { file: 'roar-brand-04', middle: true, alt: 'The ROAR wordmark in white over dark brush strokes on ROAR blue' },
-    // In place of roar-flows-01 (Justin, Dec 7 2026). From Assets/image-production/roar/case-study-2026-12-06.
+    // In place of roar-flows-01 (Justin, Dec 7 2026). From Assets/image-production/roar/case-study-2026-12-06;
+    // turned 30 degrees the same way as roar-screens-03, same 28 screens (Justin, Dec 8 2026; roar/angle-match-2026-12-08).
     { file: 'roar-system-03', alt: 'ROAR screens laid at an angle as a wall on ROAR blue: the feed, bet ideas, cappers and the sign-up screen' },
     // From the brand library set (Assets/image-production/roar/brand-library-2026-12-06), in place of roar-hero-03 (Justin, Dec 7 2026).
     { file: 'roar-architecture-01', alt: 'ROAR’s system overview on a laptop on ROAR blue: sources, engine, data and experience' },
