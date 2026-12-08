@@ -2,7 +2,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { LANDING, LANDING_QUOTES, LANDING_STEPS } from '@/content/landing';
+import { LANDING, LANDING_QUOTES, LANDING_STEPS, WORK_TABS } from '@/content/landing';
 
 import { LandingPage } from './landing-page';
 import { LANDING_SECTIONS, landingSectionElement } from './landing-sections';
@@ -29,10 +29,10 @@ export const Default = meta.story({
     await expect(getComputedStyle(bar).position).toBe('fixed');
     await expect(within(bar).getByRole('link', { name: 'Justin Girard' })).toHaveTextContent(/^GJ$/);
     await expect(canvas.getAllByRole('link', { name: 'Resume' })).toHaveLength(1);
-    // Ten projects, four across (4, 4, 2), with the tabs above them (back since Dec 7 2026).
+    // Ten projects, four across (4, 4, 2). No tabs above them for now (off since Dec 8 2026).
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(work).toHaveLength(10);
-    await expect(canvas.getByRole('list', { name: 'Show projects' })).toBeVisible();
+    await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
     // Every "See …" link in "What I do" opens one of those projects.
     const open = new Set(work.map((card) => card.getAttribute('href')));
     const see = canvas.getAllByRole('link', { name: /^See / });
@@ -103,9 +103,10 @@ export const ReportsTheSectionInView = meta.story({
 /**
  * Tabs above the project cards narrow them to one kind of work (websites, applications, branding);
  * "All projects" brings them all back. The kinds come from what each project covered. (Hidden from
- * Dec 3 2026, back on the page since Dec 7 with the four new projects.)
+ * Dec 3 2026, back on the page Dec 7 with the four new projects, off again since Dec 8: shown here only.)
  */
 export const WorkTabsNarrowTheProjects = meta.story({
+  args: { work: { ...LANDING.work, filters: WORK_TABS } },
   play: async ({ canvas, userEvent }) => {
     const tabs = within(canvas.getByRole('list', { name: 'Show projects' }));
     const cards = () => within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
@@ -120,6 +121,10 @@ export const WorkTabsNarrowTheProjects = meta.story({
     await waitFor(() => expect(cards()).toHaveLength(8));
     await userEvent.click(tabs.getByRole('button', { name: 'Branding' }));
     await waitFor(() => expect(cards()).toHaveLength(4));
+    // Branding since Dec 8 2026: ROAR, Meraki, Rollin' Asia and Fusion Worldwide (not TowerIQ or Cheers Cash).
+    await expect(new Set(cards().map((card) => card.getAttribute('href')))).toEqual(
+      new Set(['#/showcase/roar', '#/showcase/meraki-spa', '#/showcase/rollin-asia', '#/showcase/fusion-worldwide']),
+    );
     await userEvent.click(tabs.getByRole('button', { name: 'All projects' }));
     await waitFor(() => expect(cards()).toHaveLength(10));
   },
