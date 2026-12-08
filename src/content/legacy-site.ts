@@ -148,6 +148,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '',
     role: '',
     cover: 0,
+    // The company's live site (Justin, Dec 8 2026).
+    links: [{ label: 'Visit site', href: 'https://cheerscash.com/' }],
     // The Cheers logo on blue (02) in the middle of the mosaic (Justin, Dec 7 2026: "can you put this in the
     // middle of the grid", of #/showcase/cheers-cash/2).
     middle: '02',
@@ -198,6 +200,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     years: '2017–2019',
     role: 'Interdisciplinary Art Director',
     cover: 5,
+    // The app on the App Store, with the words Justin gave for the About page (Dec 3 2026; here Dec 8).
+    links: [{ label: 'Download One Bite App', href: 'https://apps.apple.com/us/app/one-bite-by-barstool-sports/id1356660515' }],
     outcomes: [
       'Launched the iOS app in six weeks',
       '175,000 downloads in the first few months',
