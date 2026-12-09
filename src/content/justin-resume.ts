@@ -30,7 +30,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Dec 2026",
       "location": "Remote",
       "bullets": [
-        "Delivered 19 base components, 23 application UI components and 17 app screens for adsbynimbus.com by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
+        "Delivered 19 base components, 23 application UI components and 17 app screens for nimbus.co by building the Nimbus design system in React 19, TypeScript, Tailwind CSS v4, React Aria, Recharts and Storybook 10.",
         "Prototyped a 43-screen Deal Activation System, plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
         "Kept design and code on one set of values by theming the entire system from a Figma token export.",
         "Launched the Nimbus blog at nimbus.co/news by doing all of its design and Webflow development, from an 11-template design system.",
@@ -66,7 +66,7 @@ export const JUSTIN_RESUME: ResumeData = {
       "bullets": [
         "Supported five departments as the only designer by setting up design systems and automating design work.",
         "Gave EventPipe a single source of truth for UI and style by building EventPipe Design System v2, a shared TypeScript component library.",
-        "Prototyped three booking flows by building the Presto 2026 ticketing design system in Vue 3, Quasar and Storybook.",
+        "Prototyped three booking flows by building the Presto 2026 design system in Vue 3, Quasar and Storybook.",
         "Gave sales a way to demo branded booking pages by building Presto Brand Studio, an AI-assisted page creator.",
         "Produced 33 slide templates that export to editable Google Slides by building a slide design system with brand tokens and slide components.",
         "Mapped 33 WCAG 2.1 AA accessibility issues, grouped in six epics, to proposed fixes for the EventPipe design system and Storybook."
