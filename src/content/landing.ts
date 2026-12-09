@@ -108,7 +108,7 @@ export const WHAT_I_DO_TEN = {
       {
         title: 'Prototyping',
         text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot.',
-        link: { label: 'See EventPipe', href: '#/work/eventpipe' },
+        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
       },
       {
         title: 'Web platforms',
@@ -308,7 +308,9 @@ export const LANDING: LandingPageProps = {
       {
         title: 'Strategy and product',
         text: 'I work with founders and executives on product strategy, then design it end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
-        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+        // Links point to the newer case study work since Dec 9 2026 (Justin: "update all the links ... with all new more
+        // up to date case study work"). ROAR: a full working app he took from strategy to release (master profile).
+        link: { label: 'See ROAR', href: '#/showcase/roar' },
         figure: 'loupe',
       },
       {
@@ -317,7 +319,8 @@ export const LANDING: LandingPageProps = {
         // Every link here opens one of the case studies in Selected work (Justin, Dec 3 2026). He chose
         // Fusion Worldwide for this card and Cheers Cash for the next, in place of TenFore Golf and EventPipe,
         // which were not on the site then. Since Dec 8 2026 the next card opens EventPipe: Cheers Cash came off the site.
-        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
+        // Nimbus since Dec 9 2026: he led its design systems, product and blog, both as working code in Storybook.
+        link: { label: 'See Nimbus', href: '#/showcase/nimbus-design-systems' },
         figure: 'exploded',
       },
       {
@@ -329,18 +332,22 @@ export const LANDING: LandingPageProps = {
       {
         title: 'Web and mobile',
         text: 'Booking flows, point of sale, a pet insurance marketplace and a publisher ad platform. On mobile, iOS and Android apps, from a first release to the component library behind one.',
-        link: { label: 'See One Bite', href: '#/showcase/one-bite' },
+        // Meraki Spa since Dec 9 2026: its website and its inventory app.
+        link: { label: 'See Meraki Spa', href: '#/showcase/meraki-spa' },
         figure: 'phone',
       },
       {
         title: 'Design operations',
         text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. At Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints as well.",
+        // Stays Fusion Worldwide: the card's own words name Fusion Worldwide and Pawlicy Advisor.
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
       {
         title: 'SEO and research',
         text: "For search, I do keyword research, on-page changes and technical fixes. For the product, I run customer surveys and user interviews, then test the design before it's built.",
+        // Stays Pawlicy Advisor, where the surveys and interviews were: the master profile names no client for SEO
+        // work, so no newer project is linked as SEO.
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'hub',
       },
