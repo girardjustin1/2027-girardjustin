@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, with AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Cut ticket processing time 95% at Fusion Worldwide, and supported five departments as EventPipe's only designer. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, and uses AI agents in Claude Code for review and audits.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
