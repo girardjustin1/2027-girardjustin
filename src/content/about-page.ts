@@ -64,7 +64,7 @@ const COMPANY_LINE: Record<string, string> = Object.fromEntries(RESUME_TWO_PAGE.
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
-  { label: 'Strategy and research', items: ['User research', 'User interviews', 'Workshop facilitation', 'Design sprints', 'Design reviews', 'Story mapping', 'Service design', 'Design thinking', 'SEO'] },
+  { label: 'Strategy and research', items: ['User research', 'User interviews', 'Workshop facilitation', 'Design sprints', 'Design reviews', 'Service design', 'Design thinking', 'SEO'] },
   { label: 'Design', items: ['Design systems', 'Interaction design', 'Prototyping and testing', 'UI/UX', 'Visual design', 'Mobile design (iOS and Android)', 'Responsive design', 'Accessibility (WCAG AA)'] },
   { label: 'Build and AI', items: ['AI-assisted development with Claude Code', 'Storybook', 'React 19', 'TypeScript', 'Vue 3', 'Tailwind CSS v4', 'Design tokens', 'Figma', 'Webflow', 'Optimizely', 'Heap Analytics'] },
 ];
@@ -93,7 +93,7 @@ const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
   // live sites of Fusion Worldwide and Pawlicy Advisor.
   // The case study came first on Dec 9 2026 (Justin: "link to new case study work"), from the Eventpipe Case Study
   // session's new public Storybook (girardjustin1/eventpipe-design-work-2026), which uses invented sample data. It is the
-  // only link since then: the two epprestodesign Storybooks show real names and Justin is losing that account (his pick, Dec 9).
+  // only link since then: the two epprestodesign Storybooks show real names, so they stay unlinked (his pick, Dec 9).
   EventPipe: [
     { label: 'Read the EventPipe case study', href: 'https://girardjustin1.github.io/eventpipe-design-work-2026/?path=/docs/start-here-overview--docs' },
   ],
