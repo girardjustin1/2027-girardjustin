@@ -182,6 +182,9 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     // about page collage (15) are off (Justin, Dec 7 2026: "can you remove this", of
     // #/showcase/toweriq/5, /15, /8, /5 and /9, then /3).
     leaveOut: ['03', '05', '06', '09', '11', '15'],
+    // The TowerIQ logo on blue (02) in the middle of the mosaic (Justin, Dec 9 2026: "can you make this the middle
+    // image", of #/showcase/toweriq/2). The home card keeps the dashboard (01).
+    middle: '02',
     outcomes: [
       'Helped secure $2M in seed funding',
       'Overhauled version one of the brokerage app',

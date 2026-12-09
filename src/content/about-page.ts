@@ -91,9 +91,11 @@ const ON_THE_PAGE = [
 const ROLE_LINKS: Record<string, { label: string; href: string }[]> = {
   // Justin gave these on Dec 3 2026: EventPipe's two design systems as hosted Storybooks, and the
   // live sites of Fusion Worldwide and Pawlicy Advisor.
+  // The case study came first on Dec 9 2026 (Justin: "link to new case study work"), from the Eventpipe Case Study
+  // session's new public Storybook (girardjustin1/eventpipe-design-work-2026), which uses invented sample data. It is the
+  // only link since then: the two epprestodesign Storybooks show real names and Justin is losing that account (his pick, Dec 9).
   EventPipe: [
-    { label: 'View Presto 2026 Storybook', href: 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs' },
-    { label: 'View EventPipe Storybook', href: 'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs' },
+    { label: 'Read the EventPipe case study', href: 'https://girardjustin1.github.io/eventpipe-design-work-2026/?path=/docs/start-here-overview--docs' },
   ],
   'Fusion Worldwide': [{ label: 'Visit site', href: 'https://www.fusionww.com/' }],
   'Pawlicy Advisor': [{ label: 'Visit site', href: 'https://www.pawlicy.com/' }],

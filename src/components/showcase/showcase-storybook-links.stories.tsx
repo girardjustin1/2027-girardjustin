@@ -59,17 +59,14 @@ export const TwoStorybooks = meta.story({
   },
 });
 
-/** Nine pictures (EventPipe, Dec 8 2026): three rows round the middle, the logo picture in the exact middle, and its two Storybooks linked under them. */
+/** Nine pictures (EventPipe, Dec 8 2026): three rows round the middle, the logo picture in the exact middle, and its case study linked under them (the only link since Dec 9 2026). */
 export const NinePictures = meta.story({
   args: { projects: [EVENTPIPE_WORK, NIMBUS_WORK], location: { project: 'eventpipe', shot: null, overlay: null } },
   play: async ({ canvas }) => {
-    const presto = await canvas.findByRole('link', { name: /^View the Presto booking Storybook/ });
-    await waitFor(() => expect(presto).toBeVisible());
-    await expect(presto).toHaveAttribute('href', 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs');
-    await expect(canvas.getByRole('link', { name: /^View the EventPipe design system Storybook/ })).toHaveAttribute(
-      'href',
-      'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs',
-    );
+    const caseStudy = await canvas.findByRole('link', { name: /^Read the EventPipe case study/ });
+    await waitFor(() => expect(caseStudy).toBeVisible());
+    await expect(caseStudy).toHaveAttribute('href', 'https://girardjustin1.github.io/eventpipe-design-work-2026/?path=/docs/start-here-overview--docs');
+    await expect(canvas.queryByRole('link', { name: /Storybook/ })).toBeNull();
     const pictures = canvas.getAllByRole('button', { name: /^EventPipe, picture \d+ of 9/ });
     await expect(pictures).toHaveLength(9);
     await waitFor(() => expectInTheMiddle(canvas.getByRole('button', { name: /^EventPipe, picture 1 of 9/ }), pictures));
