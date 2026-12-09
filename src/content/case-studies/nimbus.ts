@@ -24,7 +24,8 @@ import sgReportTable from '@/assets/case-studies/nimbus/sg-report-table.jpg';
  * draft: 17 overall, likely human, no sentence above 15.
  *
  * Numbers confirmed by Justin one by one on Dec 9 2026: 6 review rounds, 92 screens, 44 PI screens,
- * about 150 assets / a thousand apps, used seven times, 101 of 140 commits. Start date: the profile
+ * about 150 assets / a thousand apps, used seven times. The commit figure (101 of 140) was withdrawn the
+ * same day: he wasn't sure what the 140 covered. Start date: the profile
  * says July 2026. (Justin, Dec 9 2026: the Nimbus work may be shown in public, audit F-08.)
  */
 const NIMBUS = 'https://girardjustin1.github.io/nimbus-v1';
@@ -314,7 +315,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
             },
             {
               title: 'AI as a build partner',
-              text: 'I built most of it with Claude Code; 101 of the 140 commits are co-authored. That speed meant each review came back as a new, clickable round.',
+              text: 'I built most of it with Claude Code. That speed meant each review came back as a new, clickable round.',
             },
           ],
         },

@@ -207,7 +207,7 @@ export const ABOUT_PAGE: AboutPageProps = {
       },
       {
         name: "ROAR",
-        text: "A sports picks app I built to pull expert picks, live odds and community takes into one place, so you can tail or fade a call. It's a working app you can sign up for.",
+        text: "A sports picks app I built to pull expert picks, live odds and community takes into one place, so people could tail or fade a call. It ran as a private friends beta, and its design library is public.",
         stack: "Built with: React, MUI, Clerk, Supabase, Storybook",
         logoId: "roar",
         // ROAR's own blue (the app's primary colour, read from roarbet.app), as Justin asked.
