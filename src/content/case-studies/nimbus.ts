@@ -23,7 +23,7 @@ import sgReportTable from '@/assets/case-studies/nimbus/sg-report-table.jpg';
  * frozen prototype round, 15px floor, the four-step path) and was not used. walter_detect on the
  * draft: 17 overall, likely human, no sentence above 15.
  *
- * NEW NUMBERS needing Justin's OK before publishing: 6 review rounds, 92 screens, 44 PI screens,
+ * Numbers confirmed by Justin one by one on Dec 9 2026: 6 review rounds, 92 screens, 44 PI screens,
  * about 150 assets / a thousand apps, used seven times, 101 of 140 commits. Start date: the profile
  * says July 2026. (Justin, Dec 9 2026: the Nimbus work may be shown in public, audit F-08.)
  */
