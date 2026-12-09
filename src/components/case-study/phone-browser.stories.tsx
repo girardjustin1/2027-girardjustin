@@ -30,7 +30,7 @@ export const Landing = meta.story({
   decorators: [single],
   play: async ({ canvas }) => {
     await expect(await canvas.findByTitle('01 · Landing')).toBeInTheDocument();
-    await expect(canvas.getByText('epprestodesign.github.io')).toBeVisible();
+    await expect(canvas.getByText('girardjustin1.github.io')).toBeVisible();
   },
 });
 
