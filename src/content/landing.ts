@@ -309,7 +309,7 @@ export const LANDING: LandingPageProps = {
         title: 'Strategy and product',
         text: 'I work with founders and executives on product strategy, then design it end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
         // Links point to the newer case study work since Dec 9 2026 (Justin: "update all the links ... with all new more
-        // up to date case study work"). ROAR: a full working app he took from strategy to release (master profile).
+        // up to date case study work"). ROAR: an app he took from strategy to a friends beta (Oct 9 – Nov 25 2026).
         link: { label: 'See ROAR', href: '#/showcase/roar' },
         figure: 'loupe',
       },
@@ -331,8 +331,9 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Web and mobile',
-        text: 'Booking flows, point of sale, a pet insurance marketplace and a publisher ad platform. On mobile, iOS and Android apps, from a first release to the component library behind one.',
-        // Meraki Spa since Dec 9 2026: its website and its inventory app.
+        // Rewritten for the project it opens (Justin, Dec 9 2026: "Rewrite the card for Meraki"). The GJ Copywriter
+        // Agent's text, as written (Profile and Team/what-i-do-web-mobile-meraki-2026-12-09.md).
+        text: 'For Meraki Spa, a spa and nail salon, I designed and built the website on a design system of its own. I also made an inventory app for the salon that works on a phone or a laptop.',
         link: { label: 'See Meraki Spa', href: '#/showcase/meraki-spa' },
         figure: 'phone',
       },
