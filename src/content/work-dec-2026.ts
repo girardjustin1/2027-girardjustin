@@ -201,14 +201,15 @@ export const EVENTPIPE_WORK = project({
     // on an AI-generated ground.
     { file: 'eventpipe-admin-05', alt: 'EventPipe Admin screens laid at an angle: editing a contracted event, its fees and settings, and a hotel’s reservations list' },
     // On bannerlab-02's pale teal ground, then remade with the Welcome screen once (it showed twice) (Justin, Dec 8 2026;
-    // storybook-walls-2026-12-08, revision_bannerlab_04_ground and revision_look_alikes).
+    // storybook-walls-2026-12-08, revision_bannerlab_04_ground and revision_look_alikes), then without image-model names.
     { file: 'eventpipe-bannerlab-04', alt: 'Banner Lab screens laid at an angle on a pale teal ground: the welcome page and branded event banners' },
     // Middle row: Banner Lab either side of the logo (pictures 4 and 5 switched, Justin, Dec 8 2026).
-    // Added after picture 3, then switched with picture 5 (Justin, Dec 8 2026). Assets/image-production/eventpipe/storybook-walls-2026-12-08: exact Banner Lab
+    // Added after picture 3, then switched with picture 5, then remade without image-model names (Justin, Dec 8 2026). Assets/image-production/eventpipe/storybook-walls-2026-12-08: exact Banner Lab
     // captures on an AI-generated ground.
     { file: 'eventpipe-bannerlab-01', alt: 'Banner Lab canvases and page text dialogs laid at an angle on deep blue: brand kits, landing pages and banners for sample events' },
     // In place of bannerlab-concept-d2-2-prompt-to-page (Justin, Dec 8 2026). From Assets/image-production/eventpipe/
-    // banner-lab-concepts-case-study-2026-12-08/final.
+    // banner-lab-concepts-case-study-2026-12-08/final, the -v2-nomodel version (no image-model names on screen: Justin's
+    // "Name Higgsfield, not models" rule, applied to the site on Dec 8 2026).
     { file: 'bannerlab-concept-d2-1-canvas-to-page', alt: 'Banner Lab on a laptop, its canvas holding a brand kit, page mockups and three sets of banners, beside a phone showing the branded booking page' },
     // The middle picture and home page card (Justin, Dec 8 2026), after eventpipe-windows-middle (the logo on a hotel front
     // at night) and the light logo pictures (logo-light-09, -15, -08, -07). EventPipe's real logo SVG over an AI-generated
