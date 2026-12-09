@@ -61,6 +61,8 @@ export const RESUME_TWO_PAGE = {
       "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[tool|design systems]] and automating design work.",
+        "[[win|[[action|Turned]] design feedback around in [[metric|hours, down from weeks]]]], by sharing working [[tool|Storybook]] prototypes [[soft|with product owners and developers]] in place of static designs.",
+        "[[action|Designed]] [[win|[[metric|two]] admin features that went to production]], GB Reminder Controls and most of Teams Management Communications, as working [[tool|Storybook]] prototypes [[soft|that engineering built from]].",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
         "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator.",

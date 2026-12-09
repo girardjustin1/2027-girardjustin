@@ -28,68 +28,70 @@ import { EVENTPIPE_ADMIN_COLLAGE, EVENTPIPE_COLLAGE, EVENTPIPE_GUEST_COLLAGE } f
  * commit times), and whether customers saw prototypes (copy says "partner-facing teams").
  */
 
-const PRESTO = 'https://epprestodesign.github.io/presto-2026/iframe.html';
-const ADMIN = 'https://epprestodesign.github.io/eventpipe-prototype-ds/iframe.html';
-const pDocs = (id: string) => `${PRESTO}?viewMode=docs&id=${id}`;
-const pStory = (id: string) => `${PRESTO}?id=${id}&viewMode=story`;
-const aDocs = (id: string) => `${ADMIN}?viewMode=docs&id=${id}`;
-const aStory = (id: string) => `${ADMIN}?id=${id}&viewMode=story`;
+// Since Dec 9 2026 every live view comes from the public case study Storybook (made-up sample data), not the
+// epprestodesign Storybooks, which show real names (Justin: "Swap to the case study"). It holds both
+// systems, their story ids prefixed with presto-booking- and eventpipe-admin-.
+const CASE_STUDY = 'https://girardjustin1.github.io/eventpipe-design-work-2026/iframe.html';
+const pDocs = (id: string) => `${CASE_STUDY}?viewMode=docs&id=presto-booking-${id}`;
+const pStory = (id: string) => `${CASE_STUDY}?id=presto-booking-${id}&viewMode=story`;
+const aDocs = (id: string) => `${CASE_STUDY}?viewMode=docs&id=eventpipe-admin-${id}`;
+const aStory = (id: string) => `${CASE_STUDY}?id=eventpipe-admin-${id}&viewMode=story`;
 
 /* ------------------------------------------------------------------ */
 /* Live slides (public Storybook pages, sample data only)              */
 /* ------------------------------------------------------------------ */
 
 export const EP_FOUNDATION_SLIDES: LiveTab[] = [
-  { title: 'Admin · Foundations', url: 'eventpipe-prototype-ds · Design System / Foundations', src: aDocs('design-system-foundations-overview--docs') },
-  { title: 'Presto · Colors', url: 'presto-2026 · Foundations / Colors', src: pDocs('foundations-colors--docs') },
-  { title: 'Presto · Typography', url: 'presto-2026 · Foundations / Typography', src: pDocs('foundations-typography--docs') },
+  { title: 'Admin · Foundations', url: 'EventPipe Admin · Design System / Foundations', src: aDocs('design-system-foundations-overview--docs') },
+  { title: 'Presto · Colors', url: 'Presto Booking · Foundations / Colors', src: pDocs('foundations-colors--docs') },
+  { title: 'Presto · Typography', url: 'Presto Booking · Foundations / Typography', src: pDocs('foundations-typography--docs') },
 ];
 
 export const EP_COMPONENT_SLIDES: LiveTab[] = [
-  { title: 'Admin · All 97 components', url: 'eventpipe-prototype-ds · Design System / Components', src: aDocs('design-system-components-overview--docs') },
-  { title: 'Admin · Charts', url: 'eventpipe-prototype-ds · Components / Charts', src: aDocs('design-system-components-charts-overview--docs') },
-  { title: 'Admin · Metric cards', url: 'eventpipe-prototype-ds · Charts / Metric Card', src: aStory('components-charts-metric-card--dashboard-row'), designWidth: 880 },
-  { title: 'Admin · Line chart', url: 'eventpipe-prototype-ds · Charts / Line', src: aStory('components-charts-line--multiple-series'), designWidth: 880 },
-  { title: 'Admin · Sign up and login', url: 'eventpipe-prototype-ds · App Screens / Sign up, Login', src: aStory('sign-up-login-full-flow--interactive-flow') },
+  { title: 'Admin · All 97 components', url: 'EventPipe Admin · Design System / Components', src: aDocs('design-system-components-overview--docs') },
+  { title: 'Admin · Charts', url: 'EventPipe Admin · Components / Charts', src: aDocs('design-system-components-charts-overview--docs') },
+  { title: 'Admin · Metric cards', url: 'EventPipe Admin · Charts / Metric Card', src: aStory('components-charts-metric-card--dashboard-row'), designWidth: 880 },
+  { title: 'Admin · Line chart', url: 'EventPipe Admin · Charts / Line', src: aStory('components-charts-line--multiple-series'), designWidth: 880 },
+  { title: 'Admin · Sign up and login', url: 'EventPipe Admin · App Screens / Sign up, Login', src: aStory('sign-up-login-full-flow--interactive-flow') },
 ];
 
 export const EP_JOURNEY_SLIDES: LiveTab[] = [
-  { title: 'Journey map', url: 'presto-2026 · User Journey / Journey map', src: pDocs('user-journey-journey-map--docs') },
-  { title: '01 · Landing', url: 'presto-2026 · 01 Landing / Book Reservation', src: pStory('landing-page-book-reservation--teams-booking-widget') },
-  { title: '02 · Browse hotels', url: 'presto-2026 · 02 Browse Hotels / Book Reservation', src: pStory('browse-hotels-book-reservation--teams-booking-widget') },
-  { title: '03 · Hotel details', url: 'presto-2026 · 03 Hotel Details / Book Reservation', src: pStory('hotel-details-book-reservation--page') },
-  { title: '04 · Checkout, group block', url: 'presto-2026 · 04 Checkout / Group Block', src: pStory('checkout-experience-group-block--page') },
-  { title: '05 · Confirmation', url: 'presto-2026 · 05 Confirmation / Book Reservation', src: pStory('confirmation-book-reservation--single-reservation') },
+  { title: 'Journey map', url: 'Presto Booking · User Journey / Journey map', src: pDocs('user-journey-journey-map--docs') },
+  { title: '01 · Landing', url: 'Presto Booking · 01 Landing / Book Reservation', src: pStory('landing-page-book-reservation--teams-booking-widget') },
+  { title: '02 · Browse hotels', url: 'Presto Booking · 02 Browse Hotels / Book Reservation', src: pStory('browse-hotels-book-reservation--teams-booking-widget') },
+  { title: '03 · Hotel details', url: 'Presto Booking · 03 Hotel Details / Book Reservation', src: pStory('hotel-details-book-reservation--page') },
+  { title: '04 · Checkout, group block', url: 'Presto Booking · 04 Checkout / Group Block', src: pStory('checkout-experience-group-block--page') },
+  { title: '05 · Confirmation', url: 'Presto Booking · 05 Confirmation / Book Reservation', src: pStory('confirmation-book-reservation--single-reservation') },
 ];
 
 export const EP_EDGE_SLIDES: LiveTab[] = [
-  { title: 'Edge cases overview', url: 'presto-2026 · Edge Cases / Overview', src: pDocs('edge-cases-overview--docs') },
-  { title: 'Empty states', url: 'presto-2026 · Edge Cases / Empty States', src: pDocs('browse-hotels-components-results-empty-states--docs') },
-  { title: 'Hold timer, under a minute', url: 'presto-2026 · Edge Cases / Hold Timer', src: pStory('edge-cases-checkout-hold-timer--under-a-minute') },
+  { title: 'Edge cases overview', url: 'Presto Booking · Edge Cases / Overview', src: pDocs('edge-cases-overview--docs') },
+  { title: 'Empty states', url: 'Presto Booking · Edge Cases / Empty States', src: pDocs('browse-hotels-components-results-empty-states--docs') },
+  { title: 'Hold timer, under a minute', url: 'Presto Booking · Edge Cases / Hold Timer', src: pStory('edge-cases-checkout-hold-timer--under-a-minute') },
 ];
 
 export const EP_SPEC_SLIDES: LiveTab[] = [
-  { title: 'Build Spec', url: 'presto-2026 · User Journey / Build Spec', src: pDocs('user-journey-build-spec--docs') },
-  { title: 'Journey map', url: 'presto-2026 · User Journey / Journey map', src: pDocs('user-journey-journey-map--docs') },
-  { title: 'Edge cases overview', url: 'presto-2026 · Edge Cases / Overview', src: pDocs('edge-cases-overview--docs') },
+  { title: 'Build Spec', url: 'Presto Booking · User Journey / Build Spec', src: pDocs('user-journey-build-spec--docs') },
+  { title: 'Journey map', url: 'Presto Booking · User Journey / Journey map', src: pDocs('user-journey-journey-map--docs') },
+  { title: 'Edge cases overview', url: 'Presto Booking · Edge Cases / Overview', src: pDocs('edge-cases-overview--docs') },
 ];
 
 export const EP_LABS_SLIDES: LiveTab[] = [
-  { title: 'Presto · Labs', url: 'presto-2026 · Eventpipe Labs / Overview', src: pDocs('eventpipe-labs-overview--docs') },
-  { title: 'Presto · Start here', url: 'presto-2026 · Start Here / Overview', src: pDocs('start-here-overview--docs') },
-  { title: 'Admin · Start here', url: 'eventpipe-prototype-ds · Start Here / Overview', src: aDocs('start-here-overview--docs') },
+  { title: 'Presto · Labs', url: 'Presto Booking · Eventpipe Labs / Overview', src: pDocs('eventpipe-labs-overview--docs') },
+  { title: 'Presto · Start here', url: 'Presto Booking · Start Here / Overview', src: pDocs('start-here-overview--docs') },
+  { title: 'Admin · Start here', url: 'EventPipe Admin · Start Here / Overview', src: aDocs('start-here-overview--docs') },
 ];
 
 export const EP_REVIEW_SLIDES: LiveTab[] = [
   {
     title: 'Unsaved Changes bar · Unsaved',
-    url: 'eventpipe-prototype-ds · Unsaved Changes Bar',
+    url: 'EventPipe Admin · Unsaved Changes Bar',
     src: aStory('design-requests-aug-19-components-notification-preferences-unsaved-changes-bar--unsaved'),
     designWidth: 960,
   },
   {
     title: 'Unsaved Changes bar · Clean',
-    url: 'eventpipe-prototype-ds · Unsaved Changes Bar',
+    url: 'EventPipe Admin · Unsaved Changes Bar',
     src: aStory('design-requests-aug-19-components-notification-preferences-unsaved-changes-bar--clean'),
     designWidth: 960,
   },
@@ -97,9 +99,9 @@ export const EP_REVIEW_SLIDES: LiveTab[] = [
 
 /** Presto on a phone: live mobile stories, each inside a mobile browser frame. */
 export const EP_MOBILE_SCREENS: PhoneScreen[] = [
-  { title: '01 · Landing', domain: 'epprestodesign.github.io', src: pStory('landing-page-mobile--landing-page') },
-  { title: '03 · Hotel details', domain: 'epprestodesign.github.io', src: pStory('hotel-details-mobile--hotel-detail-page') },
-  { title: '04 · Checkout', domain: 'epprestodesign.github.io', src: pStory('checkout-experience-mobile--checkout') },
+  { title: '01 · Landing', domain: 'girardjustin1.github.io', src: pStory('landing-page-mobile--landing-page') },
+  { title: '03 · Hotel details', domain: 'girardjustin1.github.io', src: pStory('hotel-details-mobile--hotel-detail-page') },
+  { title: '04 · Checkout', domain: 'girardjustin1.github.io', src: pStory('checkout-experience-mobile--checkout') },
 ];
 
 /** The four placement options from the 43-minute request, as static crops of the live stories. */
