@@ -176,7 +176,8 @@ export const ROAR_WORK = project({
  * exact captures of the Presto, EventPipe Admin and Banner Lab Storybooks, in ls.graphics device mockups
  * or laid out in code. Hotel names on the screens stay (Justin's decision, Dec 8 2026). Admin is desktop-only.
  * Name, category and years: the master profile (event hotel booking; Lead Product Designer, Feb 2024 - Dec 2026).
- * Links: the two Storybooks Justin gave for EventPipe on Dec 3 2026 (about-page.ts); neither has a case study section.
+ * Link: the case study's own Storybook (Justin, Dec 9 2026: "link to new case study work"), alone: the two epprestodesign
+ * Storybooks he gave on Dec 3 2026 came off the same day (real names on them, and he is losing that account).
  */
 export const EVENTPIPE_WORK = project({
   id: 'eventpipe',
@@ -185,8 +186,7 @@ export const EVENTPIPE_WORK = project({
   years: '2024–2026',
   folder: 'eventpipe',
   links: [
-    { label: 'View the Presto booking Storybook', href: 'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs' },
-    { label: 'View the EventPipe design system Storybook', href: 'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs' },
+    { label: 'Read the EventPipe case study', href: 'https://girardjustin1.github.io/eventpipe-design-work-2026/?path=/docs/start-here-overview--docs' },
   ],
   // Twelve pictures at first; eventpipe-ops-04 (the Admin screens in a grid), eventpipe-pages-01 (three
   // documentation pages), eventpipe-skyline-03 (the dashboard before a night skyline), eventpipe-flow-01 (five phones in

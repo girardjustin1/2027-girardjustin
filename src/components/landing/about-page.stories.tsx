@@ -82,8 +82,7 @@ export const Default = meta.story({
     // Roles link to where the work can be seen: live sites and hosted Storybooks, opening in a new tab, never code.
     const role = (slug: string) => within(canvasElement.querySelector<HTMLElement>(`#role-${slug}`)!);
     await expect(role('eventpipe').getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
-      'https://epprestodesign.github.io/presto-2026/?path=/docs/start-here-overview--docs',
-      'https://epprestodesign.github.io/eventpipe-prototype-ds/?path=/docs/start-here-overview--docs',
+      'https://girardjustin1.github.io/eventpipe-design-work-2026/?path=/docs/start-here-overview--docs',
     ]);
     await expect(role('fusion-worldwide').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.fusionww.com/');
     await expect(role('pawlicy-advisor').getByRole('link', { name: 'Visit site' })).toHaveAttribute('href', 'https://www.pawlicy.com/');
