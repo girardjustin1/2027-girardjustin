@@ -19,7 +19,6 @@ import { ResumePage } from '@/components/resume/resume-page';
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
-import { EVENTPIPE_CASE_STUDY } from '@/content/case-studies/eventpipe';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 import { ABOUT_PAGE } from '@/content/about-page';
@@ -246,8 +245,12 @@ const workBar = (
   />
 );
 
-/** Case studies with pages of their own. */
-const CASE_STUDY_IDS = ['nimbus', 'eventpipe', 'tenfore-golf'];
+/**
+ * Case studies with pages of their own. EventPipe's came off on Dec 9 2026 (Justin: "ill go with whetever you
+ * recommend"): it embedded the epprestodesign Storybooks, which show real names; its public case study now lives at
+ * girardjustin1.github.io/eventpipe-design-work-2026, linked from the EventPipe project. #/work/eventpipe goes home.
+ */
+const CASE_STUDY_IDS = ['nimbus', 'tenfore-golf'];
 /**
  * A work address with a case study behind it. Only the local first-build home links the other featured
  * projects (their placeholder pages stay on Justin's machine); in production they go home.
@@ -256,7 +259,6 @@ const knownWork = (route: string) => CASE_STUDY_IDS.includes(route.slice('/work/
 
 function Work({ id }: { id: string }) {
   if (id === 'nimbus') return <CaseStudyPage study={NIMBUS_CASE_STUDY} workHref="#/" topBar={workBar} />;
-  if (id === 'eventpipe') return <CaseStudyPage study={EVENTPIPE_CASE_STUDY} workHref="#/" topBar={workBar} />;
   if (id === 'tenfore-golf') return <CaseStudyPage study={TENFORE_CASE_STUDY} workHref="#/" topBar={workBar} />;
   const project = FEATURED_PROJECTS.find((p) => p.id === id);
   return (

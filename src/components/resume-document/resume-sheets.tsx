@@ -13,7 +13,12 @@ const PAD_Y = 52;
 const CONTENT_W = SHEET_W - PAD_X * 2;
 const CONTENT_H = SHEET_H - PAD_Y * 2;
 
-export type SheetContact = { label: string; href?: string };
+export type SheetContact = {
+  label: string;
+  href?: string;
+  /** Also on the one line that heads every page after the first. Default true; `false` keeps it to page 1's header. */
+  runner?: boolean;
+};
 
 export type ResumeSheetsProps = {
   data: ResumeData;
@@ -153,7 +158,7 @@ function Runner({ data, contacts }: { data: ResumeData; contacts: SheetContact[]
         <Space />
       </span>
       <span>
-        {contacts.map((contact, i) => (
+        {contacts.filter((contact) => contact.runner !== false).map((contact, i) => (
           <span key={contact.label}>
             {i > 0 ? <Dot /> : null}
             <Contact contact={contact} />

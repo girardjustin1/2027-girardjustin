@@ -123,7 +123,7 @@ export const WHAT_I_DO_TEN = {
       {
         title: 'New products',
         text: 'Minimum viable products and first releases, from concept to launch.',
-        link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
+        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
       },
       {
         title: 'Full applications',

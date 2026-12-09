@@ -215,7 +215,7 @@ export const ABOUT_PAGE: AboutPageProps = {
         // Justin's two ROAR addresses (checklist doc, Dec 4 2026): the production app and the Storybook's
         // welcome page. The Storybook asked for a Vercel login on Dec 4 2026; it opens without one on Dec 7.
         // Its case study since Dec 8 2026 (was the welcome page).
-        links: [{ label: 'Read the case study', href: 'https://roar-storybook.vercel.app/?path=/docs/case-study-the-problem--docs' }],
+        links: [{ label: 'Read the case study', href: 'https://girardjustin1.github.io/roar/?path=/docs/case-study-the-problem--docs' }],
       },
       {
         name: "MA Ticket Winners",
