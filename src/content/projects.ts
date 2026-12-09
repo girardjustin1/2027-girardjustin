@@ -113,8 +113,7 @@ export const PROJECTS: Project[] = [
 /**
  * Home page case studies: design-system work. Covers are ls.graphics mockups of the live work
  * on simple colour backgrounds (carlthomasiv.com style).
- * Meraki Spa is client work (Justin, Dec 9 2026, audit F-54). Rollin' Asia is still labelled Concept until
- * Justin says how to describe it.
+ * Meraki Spa and Rollin' Asia are client work (Justin, Dec 9 2026, audit F-54).
  */
 export const FEATURED_PROJECTS: Project[] = [
   {
@@ -168,7 +167,7 @@ export const FEATURED_PROJECTS: Project[] = [
   {
     id: 'rollin-asia',
     name: "Rollin' Asia",
-    kind: 'Concept',
+    kind: 'Client',
     year: '2026',
     logo: 'nimbus',
     cover: '#f6eedd',

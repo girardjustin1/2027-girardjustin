@@ -177,7 +177,7 @@ export const ROAR_WORK = project({
  * or laid out in code. Hotel names on the screens stay (Justin's decision, Dec 8 2026). Admin is desktop-only.
  * Name, category and years: the master profile (event hotel booking; Lead Product Designer, Feb 2024 - Dec 2026).
  * Link: the case study's own Storybook (Justin, Dec 9 2026: "link to new case study work"), alone: the two epprestodesign
- * Storybooks he gave on Dec 3 2026 came off the same day (real names on them, and he is losing that account).
+ * Storybooks he gave on Dec 3 2026 came off the same day (real names on them; they stay public, unlinked).
  */
 export const EVENTPIPE_WORK = project({
   id: 'eventpipe',
