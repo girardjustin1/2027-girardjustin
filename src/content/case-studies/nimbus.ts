@@ -25,7 +25,7 @@ import sgReportTable from '@/assets/case-studies/nimbus/sg-report-table.jpg';
  *
  * NEW NUMBERS needing Justin's OK before publishing: 6 review rounds, 92 screens, 44 PI screens,
  * about 150 assets / a thousand apps, used seven times, 101 of 140 commits. Start date: the profile
- * says July 2026, but design files and an NDA are dated March 2026.
+ * says July 2026. (Justin, Dec 9 2026: the Nimbus work may be shown in public, audit F-08.)
  */
 const NIMBUS = 'https://girardjustin1.github.io/nimbus-v1';
 const das = (round: number, screen: string) => `${NIMBUS}/das/v${round}/#/${screen}`;

@@ -57,7 +57,7 @@ export const WithCompanyLines = meta.story({
     roles: JUSTIN_RESUME.experience.slice(0, 2).map((role, i) => ({
       ...role,
       bullets: [],
-      about: ['Concurrent contract; publisher ad platform, design systems for its product and blog.', 'Concurrent contract; event hotel booking platform with Presto ticketing.'][i],
+      about: ['Concurrent contract; publisher ad platform, design systems for its product and blog.', 'Concurrent contract; event hotel booking platform.'][i],
     })),
   },
   play: async ({ canvas, canvasElement }) => {

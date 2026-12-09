@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, with AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Cut ticket processing time 95% at Fusion Worldwide, and supported five departments as EventPipe's only designer. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, and uses AI agents in Claude Code for review and audits.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -46,7 +46,7 @@ export const RESUME_TWO_PAGE = {
       "dates": "Jul 2026 – Dec 2026",
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
-        "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for adsbynimbus.com]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
+        "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
@@ -58,11 +58,11 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Lead Product Designer",
       "dates": "Feb 2024 – Dec 2026",
-      "about": "Full-time; event hotel booking platform with Presto ticketing. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use.",
+      "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
       "bullets": [
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[tool|design systems]] and automating design work.",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
-        "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 ticketing [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
+        "[[win|[[action|Prototyped]] [[metric|three]] booking flows]] by building the Presto 2026 [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI-assisted]] page creator.",
         "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components.",
         "[[win|[[action|Mapped]] [[metric|33]] [[tool|WCAG 2.1 AA]] accessibility issues]], grouped in [[metric|six]] epics, to proposed fixes for the EventPipe [[tool|design system]] and [[tool|Storybook]]."
@@ -80,7 +80,7 @@ export const RESUME_TWO_PAGE = {
         "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]].",
         "[[win|[[action|Delivered]] the Fusion Worldwide rebrand]] [[soft|in partnership with the creative lead at the agency Big Human]].",
         "[[win|[[action|Improved]] the design system behind Rocketchips' B2B e-commerce site and sister websites]] while overseeing [[tool|e-commerce design]].",
-        "[[action|Worked]] [[soft|with developers]] on design handoff."
+        "[[win|[[action|Shortened]] the feedback loop from [[metric|weeks to days]]]] by using the [[tool|design system]] to ideate on in-scope solutions [[soft|with product owners]] and hand them off [[soft|to developers]]."
       ]
     },
     {
@@ -104,7 +104,7 @@ export const RESUME_TWO_PAGE = {
       "bullets": [
         "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
         "[[win|[[action|Redesigned]] the full working purchase flow in a month and had it in production within [[metric|three]]]], as one of two people doing the work.",
-        "[[action|Owned]] the end-to-end user experience of the marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]].",
+        "[[action|Owned]] the end-to-end user experience of the marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]], and [[soft|ran the design reviews, stakeholder workshops and design sprints]] behind it.",
         "[[win|[[action|Built out]] the veterinary channel]], a growth driver identified in [[tool|customer surveys]], with marketing materials and a YouTube series."
       ]
     },
@@ -164,7 +164,7 @@ export const RESUME_TWO_PAGE = {
   "skills": [
     {
       "label": "Strategy and research",
-      "items": "Product strategy, User research, User interviews, Workshop facilitation, Design sprints, Design reviews, Story mapping, SEO"
+      "items": "Product strategy, User research, User interviews, Workshop facilitation, Design sprints, Design reviews, SEO"
     },
     {
       "label": "Design",

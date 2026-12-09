@@ -127,7 +127,7 @@ export const FEATURED_PROJECTS: Project[] = [
     aspect: '4 / 3',
     image: nimbusCover,
     tags: ['Design system', 'Ad tech', 'Prototypes'],
-    summary: 'Design system and clickable product prototypes for adsbynimbus.com.',
+    summary: 'Design system and clickable product prototypes for nimbus.co.',
   },
   {
     id: 'tenfore-golf',
