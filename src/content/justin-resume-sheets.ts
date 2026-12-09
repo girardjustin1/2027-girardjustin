@@ -85,10 +85,12 @@ export const JUSTIN_SKILL_LINES = RESUME_TWO_PAGE.skills.map((line) => ({ label:
  * "· Remote" was added on Dec 5 2026 (Resume Revision 30).
  */
 export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
-  { label: 'Everett, MA · Remote' },
+  // The line heading page 2 keeps the name, title, phone and email only, so it fits on one line (Justin, Dec 9 2026,
+  // on the Resume Agent's advice: page 1 already carries everything).
+  { label: 'Everett, MA · Remote', runner: false },
   { label: '617-470-7879', href: 'tel:+16174707879' },
-  { label: 'girardjustin.com', href: 'https://www.girardjustin.com/' },
-  { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/' },
+  { label: 'girardjustin.com', href: 'https://www.girardjustin.com/', runner: false },
+  { label: 'linkedin.com/in/girardjustin', href: 'https://www.linkedin.com/in/girardjustin/', runner: false },
   { label: 'hello@girardjustin.com', href: 'mailto:hello@girardjustin.com' },
 ];
 

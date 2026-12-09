@@ -95,7 +95,16 @@ export const Default = meta.story({
     await expect(canvasElement.querySelectorAll('[data-resume-top-skills] li')).toHaveLength(args.topSkills!.length);
     // The second page opens with one line: the name, the title and the ways to reach him.
     await expect(pages[0].querySelector('[data-resume-runner]')).toBeNull();
-    await expect(pages[1].querySelector('[data-resume-runner]')).toHaveTextContent(/Justin Girard · Product Designer.*girardjustin\.com/);
+    // Since Dec 9 2026 only the phone and email follow the name and title there, so the line never wraps.
+    const runner = pages[1].querySelector<HTMLElement>('[data-resume-runner]')!;
+    await expect(runner).toHaveTextContent(/Justin Girard · Product Designer.*617-470-7879.*hello@girardjustin\.com/);
+    await expect(runner).not.toHaveTextContent(/linkedin|Everett/);
+    // Each side of it (name and title; phone and email) sits on a single line.
+    for (const side of runner.children) {
+      const lines = document.createRange();
+      lines.selectNodeContents(side);
+      await expect(new Set([...lines.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size).toBe(1);
+    }
     // As it prints: no marks, and no mark's markup left in the words.
     await expect(canvasElement.querySelectorAll('mark')).toHaveLength(0);
     await expect(canvasElement.textContent).not.toContain('[[');

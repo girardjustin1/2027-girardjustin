@@ -132,7 +132,7 @@ export function homeDraft(art: AboutArtSet = 'hairline'): AboutSummaryProps {
           title: 'New products',
           text: 'Minimum viable products and first releases, from concept to launch.',
           art: aboutArt(art, 'design-new-products'),
-          link: { label: 'See Cheers Cash', href: '#/showcase/cheers-cash' },
+          link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
         },
       ],
     },
