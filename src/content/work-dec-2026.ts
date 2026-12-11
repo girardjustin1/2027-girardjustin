@@ -96,7 +96,9 @@ export const MERAKI_WORK = project({
   category: 'Spa and Nail Salon',
   years: '2026',
   folder: 'meraki',
+  // The live site first: Justin launched merakispainc.com on Dec 10 2026 and asked for it here on Dec 11.
   links: [
+    { label: 'Visit merakispainc.com', href: 'https://www.merakispainc.com/' },
     { label: 'View the Meraki website Storybook', href: 'https://girardjustin1.github.io/meraki-website/storybook/' },
     { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
