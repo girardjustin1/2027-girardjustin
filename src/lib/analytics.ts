@@ -30,7 +30,26 @@ export function trackPage(route: string) {
   last = page;
   window.gtag?.('event', 'page_view', {
     page_path: page,
-    page_location: `${window.location.origin}${window.location.pathname}#${page}`,
+    // The part after the ? stays: a tagged link (?utm_source=linkedin) tells Analytics where the visit came from.
+    page_location: `${window.location.origin}${window.location.pathname}${window.location.search}#${page}`,
     page_title: document.title,
   });
+}
+
+/**
+ * Counts a click on an email or phone link as `contact_click`, with `method` "email" or "phone".
+ * The address itself is never sent (Analytics does not allow personal details). Analytics does not
+ * see these links on its own: they open a mail or phone app, not another site. Listens once, on
+ * the whole document, so every such link on any page counts. Returns a function that stops it.
+ */
+export function listenForContactClicks(): () => void {
+  const onClick = (event: MouseEvent) => {
+    const link = (event.target as Element | null)?.closest?.('a[href]');
+    const href = link?.getAttribute('href') ?? '';
+    const method = href.startsWith('mailto:') ? 'email' : href.startsWith('tel:') ? 'phone' : null;
+    if (!method) return;
+    window.gtag?.('event', 'contact_click', { method, page_path: pageOf(window.location.hash.slice(1) || '/') });
+  };
+  document.addEventListener('click', onClick, true);
+  return () => document.removeEventListener('click', onClick, true);
 }
