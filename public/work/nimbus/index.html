@@ -25,7 +25,8 @@
     <meta name="twitter:image" content="https://www.girardjustin.com/work/nimbus/og.jpg" />
     <script>
       // The site's root is two folders up on either host (girardjustin.com or the GitHub Pages copy).
-      location.replace(location.pathname.replace(/work\/nimbus\/?(index\.html)?$/, '') + '#/work/nimbus');
+      // The part after the ? goes along, so a tagged link (?utm_source=linkedin) still tells Analytics where it came from.
+      location.replace(location.pathname.replace(/work\/nimbus\/?(index\.html)?$/, '') + location.search + '#/work/nimbus');
     </script>
   </head>
   <body style="font-family: system-ui, sans-serif; padding: 2rem">
