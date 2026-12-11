@@ -95,6 +95,15 @@ export const JUSTIN_SHEET_CONTACTS: SheetContact[] = [
 ];
 
 /**
+ * The same line for the PDF only (#/resume/print): its site link is tagged, so Analytics can tell a visit
+ * that came from the resume (Justin, Dec 11 2026). The words stay "girardjustin.com". The site's own
+ * resume page keeps the plain link, because a tag on a link inside the site would mislabel its visitors.
+ */
+export const JUSTIN_PDF_CONTACTS: SheetContact[] = JUSTIN_SHEET_CONTACTS.map((contact) =>
+  contact.href === 'https://www.girardjustin.com/' ? { ...contact, href: 'https://www.girardjustin.com/?utm_source=resume&utm_medium=pdf' } : contact,
+);
+
+/**
  * The words round the resume: the GJ Copywriter Agent's (Profile and Team/portfolio-resume-page-copy-2026-12-03.md),
  * as written. A visitor sees only the pages and the download link (Justin, Dec 3 2026: "just the two
  * resume pages ... for end user"); the heading, the line and the switches' labels are for his own tool.
