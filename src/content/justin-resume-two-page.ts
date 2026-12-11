@@ -26,8 +26,20 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Freelance Designer and Developer",
       "dates": "2026 – Present",
-      "about": "Website design and development for several clients.",
-      "bullets": []
+      "links": [
+        {
+          "label": "merakispainc.com",
+          "url": "https://www.merakispainc.com/"
+        },
+        {
+          "label": "rollinasiarestaurant.com",
+          "url": "https://rollinasiarestaurant.com/"
+        }
+      ],
+      "about": "Website design and development for several clients; an inventory app for Meraki Spa is in progress.",
+      "bullets": [
+        "[[win|[[action|Launched]] websites for [[metric|two]] clients, Meraki Spa (merakispainc.com) and the new restaurant Rollin' Asia]], by designing and building each site with [[tool|SEO]], [[soft|user interviews]] and testing, and creating Rollin' Asia's brand and marketing from the owner's logo."
+      ]
     },
     {
       "company": "Nimbus",
@@ -47,7 +59,7 @@ export const RESUME_TWO_PAGE = {
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Prototyped]] a [[metric|43-screen]] Deal Activation System]], plus Performance Insights and DAS Studio, as clickable flows on the Nimbus system.",
+        "[[win|[[action|Prototyped]] the full Nimbus application in [[metric|92]] screens]], including a Deal Activation System refined over [[metric|six]] review rounds, as clickable flows on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
         "[[win|[[action|Kept]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
@@ -60,7 +72,7 @@ export const RESUME_TWO_PAGE = {
       "dates": "Feb 2024 – Dec 2026",
       "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
       "bullets": [
-        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[tool|design systems]] and automating design work.",
+        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[metric|five]] [[tool|design systems]] and automating design work.",
         "[[win|[[action|Turned]] design feedback around in [[metric|hours, down from weeks]]]], by sharing working [[tool|Storybook]] prototypes [[soft|with product owners and developers]] in place of static designs.",
         "[[action|Designed]] [[win|[[metric|two]] admin features that went to production]], GB Reminder Controls and most of Teams Management Communications, as working [[tool|Storybook]] prototypes [[soft|that engineering built from]].",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] [[tool|component library]].",
