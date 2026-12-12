@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with over a decade in design and technology, specializing in design systems built as working code. Cut ticket processing time 95% at Fusion Worldwide, and supported five departments as EventPipe's only designer. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, and uses AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer with over a decade in design and technology, specializing in user-centered design and design systems built as working code. Cut ticket processing time 95% at Fusion Worldwide, and supported five departments as EventPipe's only designer in a cross-functional role. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, runs usability testing, and uses AI agents in Claude Code for review and audits.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -182,7 +182,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Design",
-      "items": "UX and UI design, Design systems, Design tokens, Component libraries, Interaction design, Wireframes, Prototyping and testing, Visual design, Mobile design (iOS and Android), Brand identity, Accessibility (WCAG AA)"
+      "items": "UX and UI design, Design systems, Design tokens, Component libraries, Interaction design, Wireframes, Prototyping and usability testing, Visual design, Mobile design (iOS and Android), Brand identity, Accessibility (WCAG AA)"
     },
     {
       "label": "Build and tools",
