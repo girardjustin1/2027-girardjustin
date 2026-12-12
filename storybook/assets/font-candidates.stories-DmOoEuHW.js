@@ -1,0 +1,14 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{E as t,G as n,K as r,n as i,r as a}from"./iframe-BkyBu1WO.js";import{r as o,t as s}from"./home-draft-Bl-nUPdX.js";function c({name:e,family:t,note:n}){return(0,l.jsxs)(`section`,{"aria-label":e,className:`border-t border-border py-10`,style:{fontFamily:t},children:[(0,l.jsxs)(`p`,{className:`m-0 font-mono text-xs text-muted-foreground`,children:[e,` · `,n]}),(0,l.jsxs)(`ul`,{className:`m-0 mt-6 flex list-none gap-8 p-0 text-[14px] leading-4 font-medium`,children:[s.links.map(e=>(0,l.jsx)(`li`,{children:e.label},e.label)),(0,l.jsx)(`li`,{children:`Design systems`}),(0,l.jsx)(`li`,{children:`Case studies`})]}),(0,l.jsxs)(`p`,{className:`m-0 mt-6 max-w-[62ch] text-[20px] leading-7`,children:[s.lead,` `,s.work.text]}),(0,l.jsx)(`p`,{className:`m-0 mt-4 text-[20px] leading-7`,children:`AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz 0123456789`})]})}var l,u,d,f,p,m;function h(){return(h=e((()=>{n(),i(),o(),l=t(),r(),{expect:u}=__STORYBOOK_MODULE_TEST__,d=[{name:`DM Sans`,family:`'DM Sans Variable', sans-serif`,note:`The site’s typeface since Dec 3 2026. Open source, by Colophon Foundry, who also drew the reference site’s custom typeface. On Google Fonts and Adobe Fonts.`},{name:`Plus Jakarta Sans`,family:`'Plus Jakarta Sans Variable', sans-serif`,note:`The body typeface until Dec 3 2026.`},{name:`Inter`,family:`'Inter Variable', sans-serif`,note:`The heading typeface until Dec 3 2026.`}],f=a.meta({title:`Showcase (new base)/Drafts/Font Candidates`,parameters:{layout:`fullscreen`,controls:{disable:!0}}}),p=f.story({render:()=>(0,l.jsx)(`div`,{className:`min-h-svh bg-background px-[clamp(20px,5vw,80px)] py-12 text-foreground`,children:d.map(e=>(0,l.jsx)(c,{...e},e.name))}),play:async({canvas:e})=>{await u(e.getAllByRole(`region`)).toHaveLength(3),await document.fonts.ready,await u(document.fonts.check(`20px 'DM Sans Variable'`)).toBe(!0)}}),m=[`NavAndBody`],p.input.parameters={...p.input.parameters,docs:{...p.input.parameters?.docs,source:{originalSource:`meta.story({
+  render: () => (
+    <div className="min-h-svh bg-background px-[clamp(20px,5vw,80px)] py-12 text-foreground">
+      {FACES.map((face) => (
+        <Specimen key={face.name} {...face} />
+      ))}
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    await expect(canvas.getAllByRole('region')).toHaveLength(3);
+    await document.fonts.ready;
+    await expect(document.fonts.check("20px 'DM Sans Variable'")).toBe(true);
+  },
+})`,...p.input.parameters?.docs?.source},description:{story:`DM Sans beside the two typefaces the site used before, with the same words.`,...p.input.parameters?.docs?.description}}}})))()}h();export{p as NavAndBody,m as __namedExportsOrder};

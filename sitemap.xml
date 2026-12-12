@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The site's own addresses. Pages after a # (About, a project) are one page to a search engine,
+  the home page, so they are not listed: a page earns a line here once it has a real address,
+  as /work/nimbus/ does.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://www.girardjustin.com/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.girardjustin.com/work/nimbus/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.girardjustin.com/work/eventpipe/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.girardjustin.com/work/roar/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.girardjustin.com/work/meraki-spa/</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+  <url>
+    <loc>https://www.girardjustin.com/Justin-Girard-Resume.pdf</loc>
+    <lastmod>2026-12-11</lastmod>
+  </url>
+</urlset>

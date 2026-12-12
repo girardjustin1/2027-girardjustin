@@ -1,0 +1,13 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{E as t,G as n,K as r,n as i,r as a}from"./iframe-BkyBu1WO.js";import{n as o,r as s,t as c}from"./phone-browser-DxIMC1Be.js";import{n as l,o as u}from"./eventpipe-C8zvUDxs.js";var d,f,p,m,h,g,_,v,y;function b(){return(b=e((()=>{n(),i(),u(),s(),d=t(),r(),{expect:f}=__STORYBOOK_MODULE_TEST__,p=a.meta({title:`Shared Parts/Media/Phone Browser`,component:c,parameters:{layout:`fullscreen`},args:{screen:l[0]}}),m=e=>(0,d.jsx)(`div`,{className:`flex justify-center bg-muted p-10`,children:(0,d.jsx)(`div`,{className:`w-[300px]`,children:(0,d.jsx)(e,{})})}),h=p.story({decorators:[m],play:async({canvas:e})=>{await f(await e.findByTitle(`01 · Landing`)).toBeInTheDocument(),await f(e.getByText(`girardjustin1.github.io`)).toBeVisible()}}),g=p.story({args:{screen:l[1]},decorators:[m]}),_=p.story({args:{screen:l[2]},decorators:[m]}),v=p.story({render:()=>(0,d.jsx)(`div`,{className:`mx-auto max-w-3xl p-10`,children:(0,d.jsx)(o,{screens:l,caption:`The Presto journey on a phone, live from the Storybook.`})})}),y=[`Landing`,`HotelDetails`,`Checkout`,`Row`],h.input.parameters={...h.input.parameters,docs:{...h.input.parameters?.docs,source:{originalSource:`meta.story({
+  decorators: [single],
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByTitle('01 · Landing')).toBeInTheDocument();
+    await expect(canvas.getByText('girardjustin1.github.io')).toBeVisible();
+  },
+})`,...h.input.parameters?.docs?.source},description:{story:`Presto landing page, live at phone width. The page starts below the status bar.`,...h.input.parameters?.docs?.description}}},g.input.parameters={...g.input.parameters,docs:{...g.input.parameters?.docs,source:{originalSource:`meta.story({ args: { screen: EP_MOBILE_SCREENS[1] }, decorators: [single] })`,...g.input.parameters?.docs?.source}}},_.input.parameters={..._.input.parameters,docs:{..._.input.parameters?.docs,source:{originalSource:`meta.story({ args: { screen: EP_MOBILE_SCREENS[2] }, decorators: [single] })`,..._.input.parameters?.docs?.source}}},v.input.parameters={...v.input.parameters,docs:{...v.input.parameters?.docs,source:{originalSource:`meta.story({
+  render: () => (
+    <div className="mx-auto max-w-3xl p-10">
+      <PhoneRow screens={EP_MOBILE_SCREENS} caption="The Presto journey on a phone, live from the Storybook." />
+    </div>
+  ),
+})`,...v.input.parameters?.docs?.source},description:{story:`Three phones in a row on the warm container, as case studies use them.`,...v.input.parameters?.docs?.description}}}})))()}b();export{_ as Checkout,g as HotelDetails,h as Landing,v as Row,y as __namedExportsOrder};
