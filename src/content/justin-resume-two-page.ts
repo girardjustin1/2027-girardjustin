@@ -18,7 +18,7 @@ export const RESUME_TWO_PAGE = {
     "Interaction design",
     "Figma and design tokens",
     "Storybook and React",
-    "AI-assisted development (Claude Code)"
+    "AI-assisted design and development (Claude Code)"
   ],
   "experience": [
     {
@@ -178,7 +178,7 @@ export const RESUME_TWO_PAGE = {
   "skills": [
     {
       "label": "Strategy and research",
-      "items": "Product strategy, User research, User interviews, Workshop facilitation, Design sprints, Design reviews, SEO"
+      "items": "Product strategy, User research, User interviews, Personas, Workshop facilitation, Design sprints, Design reviews, Agile, SEO"
     },
     {
       "label": "Design",
@@ -186,7 +186,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Build and tools",
-      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, Claude Code, Jira"
+      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, HTML and CSS, Claude Code, Jira"
     }
   ]
 } as const;
