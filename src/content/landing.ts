@@ -307,7 +307,7 @@ export const LANDING: LandingPageProps = {
     items: [
       {
         title: 'Strategy and product',
-        text: 'I work with founders and executives on product strategy, then design it end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
+        text: 'I work with founders and executives on product strategy, then own the user experience end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
         // Links point to the newer case study work since Dec 9 2026 (Justin: "update all the links ... with all new more
         // up to date case study work"). ROAR: an app he took from strategy to a friends beta (Oct 9 – Nov 25 2026).
         link: { label: 'See ROAR', href: '#/showcase/roar' },
@@ -315,7 +315,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Design systems',
-        text: 'I build these as working code in Storybook: tokens, components, full screens. What gets designed and what gets built start from the same components.',
+        text: 'I build these as working code in Storybook: tokens, reusable components and patterns, full screens. What gets designed and what gets built start from the same components, so the product stays consistent.',
         // Every link here opens one of the case studies in Selected work (Justin, Dec 3 2026). He chose
         // Fusion Worldwide for this card and Cheers Cash for the next, in place of TenFore Golf and EventPipe,
         // which were not on the site then. Since Dec 8 2026 the next card opens EventPipe: Cheers Cash came off the site.
@@ -325,12 +325,13 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Prototypes and apps',
-        text: 'Clickable prototypes made from the real components, so people review a link instead of a screenshot. I also build full working apps with AI agents, in Claude Code.',
+        text: "Prototypes in code, made from the real components, so product and engineering can try an idea before it's built. I also build full working apps with AI agents, in Claude Code.",
         link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
         figure: 'laptop',
       },
       {
         title: 'Web and mobile',
+        // Market-language edits by the GJ Copywriter Agent approved by Justin on Dec 12 2026 (Profile and Team/site-copy-market-language-2026-12-12.md) on the Design systems, Prototypes and apps, Strategy and product, and SEO and research cards.
         // Rewritten for the project it opens (Justin, Dec 9 2026: "Rewrite the card for Meraki"). The GJ Copywriter
         // Agent's text, as written (Profile and Team/what-i-do-web-mobile-meraki-2026-12-09.md).
         text: 'For Meraki Spa, a spa and nail salon, I designed and built the website on a design system of its own. I also made an inventory app for the salon that works on a phone or a laptop.',
@@ -346,7 +347,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'SEO and research',
-        text: "For search, I do keyword research, on-page changes and technical fixes. For the product, I run customer surveys and user interviews, then test the design before it's built.",
+        text: 'For search, I do keyword research, on-page changes and technical fixes. For the product, I run customer surveys and user interviews, then check the design with usability testing.',
         // Stays Pawlicy Advisor, where the surveys and interviews were: the master profile names no client for SEO
         // work, so no newer project is linked as SEO.
         link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
