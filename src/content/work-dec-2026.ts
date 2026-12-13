@@ -89,11 +89,16 @@ export const NIMBUS_WORK = project({
   ],
 });
 
-/** Meraki's pictures in a shuffled order (Justin, Dec 7 2026: "can you randomize these", then "again"), set so the white ones alternate with the tinted ones. */
+/**
+ * Meraki's pictures in a shuffled order (Justin, Dec 7 2026: "can you randomize these", then "again"), set so the white ones alternate with the tinted ones.
+ * Product first since Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Reframe Meraki only"): the label names the
+ * inventory app, the inventory app on a laptop and two phones is the home-page card, and the social ads picture made way
+ * for the inventory pages on dark green (his pick, "9: desktop on dark green").
+ */
 export const MERAKI_WORK = project({
   id: 'meraki-spa',
   name: 'Meraki Spa',
-  category: 'Spa and Nail Salon',
+  category: 'Inventory App and Website',
   years: '2026',
   folder: 'meraki',
   // The live site first: Justin launched merakispainc.com on Dec 10 2026 and asked for it here on Dec 11.
@@ -103,8 +108,9 @@ export const MERAKI_WORK = project({
     { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
   pictures: [
-    { file: 'meraki-inventory-device-03', alt: 'The Meraki inventory app on a laptop and two phones' },
-    { file: 'meraki-social-01', alt: 'Meraki social posts and ads on dark green: a seasonal pedicure, salon hours and gift cards' },
+    { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
+    // From Assets/image-production/meraki-inventory/interface-system-2026-12-06/final (exact captures), in place of meraki-social-01.
+    { file: 'meraki-inventory-backdrop-03', alt: 'Meraki inventory pages fanned out on dark green: the Stock list, a purchase order and Insights' },
     { file: 'meraki-inventory-system-03', alt: 'Meraki inventory app screens laid at an angle' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
