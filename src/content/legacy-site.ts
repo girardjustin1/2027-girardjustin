@@ -106,7 +106,7 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     ],
     services: ['Design System', 'Style Guide', 'E-commerce Design', 'Rebrand'],
     engagement:
-      'I worked freelance for Fusion Worldwide and its sister brands, Rocketchips and Prosemi. I moved the design files from Sketch to Figma, wrote a style guide and set up one design system across all three sites. On the Fusion Worldwide rebrand I partnered with the creative lead at the agency Big Human.',
+      'Fusion Worldwide is an independent distributor of electronic components. Its buyers, OEMs and contract manufacturers, often come to it during a parts shortage. I worked freelance for Fusion and its sister brands Rocketchips and Prosemi, and set up one design system for all three websites. I also moved the design files from Sketch to Figma, wrote a style guide and partnered with the creative lead at the agency Big Human on the Fusion Worldwide rebrand.',
     flags: [
       'Old copy says "As the internal UX/UI designer". The master profile settles this as freelance (Freelance Product Designer).',
       '"cut ticket processing times by 95%" is in the master profile. The "2–6 weeks to 1–2 days" range is from raw LinkedIn only and needs Justin\'s OK before it is used.',

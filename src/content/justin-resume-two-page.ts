@@ -89,7 +89,7 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Freelance Product Designer",
       "dates": "May 2023 – Feb 2024",
-      "about": "Fusion Worldwide and its sister brands Rocketchips and Prosemi, three websites in all.",
+      "about": "Electronic components distributor for OEMs and contract manufacturers, with sister brands Rocketchips and Prosemi.",
       "bullets": [
         "[[win|[[action|Cut]] ticket processing time [[metric|95%]]]] by streamlining the ticket process [[soft|with project managers]] and setting weekly review cycles.",
         "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
