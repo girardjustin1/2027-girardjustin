@@ -249,8 +249,10 @@ const workBar = (
  * Case studies with pages of their own. EventPipe's came off on Dec 9 2026 (Justin: "ill go with whetever you
  * recommend"): it embedded the epprestodesign Storybooks, which show real names; its public case study now lives at
  * girardjustin1.github.io/eventpipe-design-work-2026, linked from the EventPipe project. #/work/eventpipe goes home.
+ * TenFore's came off on Dec 13 2026 (Justin: "Take the route down"): TenFore is off his resume and boards, and no card
+ * linked it. #/work/tenfore-golf now goes home in production; it still opens locally.
  */
-const CASE_STUDY_IDS = ['nimbus', 'tenfore-golf'];
+const CASE_STUDY_IDS = ['nimbus'];
 /**
  * A work address with a case study behind it. Only the local first-build home links the other featured
  * projects (their placeholder pages stay on Justin's machine); in production they go home.
