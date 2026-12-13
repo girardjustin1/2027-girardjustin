@@ -36,11 +36,15 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  * (Dec 3 2026: six drawings used on his own site, not a pack). Never commit the licence key or a
  * liniqo.com/api URL carrying it.
  */
+// Card order since Dec 13 2026 (Justin: "Yes, but Meraki first"); each drawing moved with the card it was chosen for:
+// 0 Tools teams are missing (was Web and mobile), 1 Product design, end to end (was Strategy and product),
+// 2 Design systems in code, 3 Prototypes people can test (was Prototypes and apps), 4 Working across product and
+// engineering (was Design operations), 5 Brand and web (was the SEO card).
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
+  ResponsiveBreakpoints,
   GoalProgressLadder,
   DesignSystemComponents,
   MobileAppBuilderLayers,
-  ResponsiveBreakpoints,
   SaasHeroTeamBoard,
   CtaButtonClick,
 ];

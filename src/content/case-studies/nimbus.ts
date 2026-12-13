@@ -15,7 +15,7 @@ import sgReportTable from '@/assets/case-studies/nimbus/sg-report-table.jpg';
  * Nimbus case study (DRAFT, Dec 1 2026).
  *
  * Facts: Nimbus repo (nimbus-ds-v1: README, versions.ts, review folders, git log), research report
- * Dec 1 2026, and justin-master-profile.md. Product decisions are attributed to the product lead;
+ * Dec 1 2026, and justin-master-profile.md. Product decisions are attributed to the chief product officer (the product lead until Dec 13 2026, Justin: "Chief product officer");
  * no names, no internal revenue figures, no staging screenshots (real publisher data).
  * Screenshots: the repo's own public images (fictional data).
  *
@@ -77,7 +77,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
   hero: { src: dasV6Setup, background: blue, aspect: '16 / 10', inset: true, caption: 'DAS setup on one page, round 6.' },
   meta: [
     { label: 'Role', values: ['Design Systems Lead (Contract)'] },
-    { label: 'Worked with', values: ['Product lead', 'Engineering'] },
+    { label: 'Worked with', values: ['Chief product officer', 'Engineering'] },
     { label: 'Built with', values: ['React 19, TypeScript', 'Tailwind CSS v4, React Aria', 'Recharts, Storybook'] },
   ],
   sections: [
@@ -102,11 +102,8 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
         { type: 'heading', text: 'A dashboard with no design source of truth' },
         {
           type: 'paragraph',
-          text: 'Nimbus is a publisher ad platform. Until the Deal Activation System (DAS), Nimbus only handled programmatic, so publishers with direct-sold deals had to run them in another ad server. DAS was meant to change that by adding keyword targeting and new standard targets, so publishers could run high-value direct campaigns through Nimbus.',
-        },
-        {
-          type: 'paragraph',
-          text: 'I joined on contract as Design Systems Lead in July 2026. The dashboard had no design source of truth. My job was to build one in Storybook, then use it to redesign DAS setup and Performance Insights, the reporting page, with the product lead and engineering.',
+          // The business stake moved into "The problem" (Dec 13 2026, Justin's WEF pass, then "Approve as drafted").
+          text: 'Nimbus is a publisher ad platform. I joined on contract as Design Systems Lead in July 2026, and the dashboard had no design source of truth. My job was to build one in Storybook, then use it to redesign Deal Activation System (DAS) setup and Performance Insights, the reporting page, with the chief product officer and engineering.',
         },
       ],
     },
@@ -114,10 +111,14 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
       id: 'problem',
       label: 'The problem',
       blocks: [
-        { type: 'heading', text: 'Five pages for one form' },
+        { type: 'heading', text: 'Direct deals ran somewhere else' },
         {
           type: 'paragraph',
-          text: "Setting up a direct campaign took a five-step wizard, and errors only showed up at the Review step. The product lead's feedback was simple: make it a one-pager.",
+          text: "Nimbus only handled programmatic. Publishers with direct-sold deals ran them in another ad server, and the Deal Activation System was how they'd bring those high-value campaigns into Nimbus, with keyword targeting and new standard targets.",
+        },
+        {
+          type: 'paragraph',
+          text: "Setup was a five-step wizard, though, and you didn't see an error until Review. The chief product officer asked for a one-pager.",
         },
         {
           type: 'steps',
@@ -145,7 +146,7 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
           items: [
             { title: 'One page, not five', text: 'Setup lives on one page, with a rail that tracks what is done.' },
             { title: 'Search first', text: 'Every picker starts with search, because real libraries are long.' },
-            { title: 'State the data', text: "The product lead's rule from the Nov 6 review: never coach." },
+            { title: 'State the data', text: "The chief product officer's rule from the Nov 6 review: never coach." },
             { title: 'Storybook is the source of truth', text: 'Review once, in Storybook, before anything is ported.' },
           ],
         },
@@ -199,6 +200,18 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
       ],
     },
     {
+      // Dec 13 2026 (Justin, his WEF pass: usability testing and data states, then "Approve as drafted").
+      id: 'evidence',
+      label: 'Evidence',
+      blocks: [
+        { type: 'heading', text: 'Evidence for every call' },
+        {
+          type: 'paragraph',
+          text: "Final calls on DAS were the chief product officer's. My part was giving her the evidence to make them. I set up usability testing with publishers and with Nimbus's ad ops and sales teams, and walked stakeholders through the prototypes in reviews. The prototypes took data from the minimal case to the worst case, so the screens were judged on more than a tidy demo. She turned what she heard into a case, and I turned her case into requirements and new prototypes within minutes and hours.",
+        },
+      ],
+    },
+    {
       id: 'motion',
       label: 'Motion',
       blocks: [
@@ -222,18 +235,18 @@ export const NIMBUS_CASE_STUDY: CaseStudy = {
         {
           type: 'decision',
           title: 'Search is the way in',
-          text: 'The product lead told us to plan for long, searchable lists. A real publisher library holds about 150 assets and can have a thousand apps, so round 3 made search the way into every picker: one pattern, used seven times.',
+          text: 'The chief product officer told us to plan for long, searchable lists. A real publisher library holds about 150 assets and can have a thousand apps, so round 3 made search the way into every picker: one pattern, used seven times.',
         },
         {
           type: 'decision',
           title: 'One spend number',
-          text: 'The product lead decided to stop calling spend real time. Every spend figure became the trued-up number Performance Insights uses, and pacing, shown as a percentage, replaced Campaign Health.',
+          text: 'The chief product officer decided to stop calling spend real time. Every spend figure became the trued-up number Performance Insights uses, and pacing, shown as a percentage, replaced Campaign Health.',
           figure: {
             src: concepta,
             background: pink,
             aspect: '16 / 9',
             inset: true,
-            caption: 'Delivery chart, concept A, chosen by the product lead on Nov 6.',
+            caption: 'Delivery chart, concept A, chosen by the chief product officer on Nov 6.',
           },
         },
       ],
