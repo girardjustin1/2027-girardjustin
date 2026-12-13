@@ -30,7 +30,7 @@ export const ABOUT_ANGLES: AboutAngle[] = [
     hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
     intro: { label: "About me", paragraphs: [
       "I started early with technology, in high school, and haven't looked back. That's over a decade in design and technology now. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
-      "So I'm used to doing the work myself: the flows, the screens, the design system and the prototypes, built as working code. I'm also the one who runs the design reviews, the stakeholder workshops and the design sprints, so the team sees the work early.",
+      "On those teams I did the work myself: the flows, the screens, the design system and prototypes in working code. I ran the design reviews, stakeholder workshops and design sprints too, so everyone saw the work early.",
     ] },
   },
   {
