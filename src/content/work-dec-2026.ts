@@ -92,9 +92,10 @@ export const NIMBUS_WORK = project({
 /**
  * Meraki's pictures in a shuffled order (Justin, Dec 7 2026: "can you randomize these", then "again"), set so the white ones alternate with the tinted ones.
  * Product first since Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Reframe Meraki only"): the label names the
- * inventory app, the inventory app on a laptop and two phones is the home-page card, and the social ads picture made way
+ * inventory app, the social ads picture made way
  * for the inventory pages on dark green (his pick, "9: desktop on dark green"), since replaced by two iPhone 18 Pros (Dec 13).
  */
+// Home-page card: the middle picture, the tablet on the desk (Justin, Dec 13 2026: back "with the original" after the laptop cover).
 export const MERAKI_WORK = project({
   id: 'meraki-spa',
   name: 'Meraki Spa',
@@ -114,7 +115,7 @@ export const MERAKI_WORK = project({
     // short so its nav floated; he chose three straight phones, "the color that I circled" #65C5C2). Exact captures of the live
     // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
     { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
-    { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
+    { file: 'meraki-inventory-device-03', alt: 'The Meraki inventory app on a laptop and two phones' },
     // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel"). The scan screen is
     // the staged one with a generated camera photo of a generic bottle ("put the barcode in this image"); its barcode is invented.
     { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, a barcode in the scanner and receiving a delivery' },
