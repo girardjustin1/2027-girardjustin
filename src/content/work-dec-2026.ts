@@ -93,7 +93,7 @@ export const NIMBUS_WORK = project({
  * Meraki's pictures in a shuffled order (Justin, Dec 7 2026: "can you randomize these", then "again"), set so the white ones alternate with the tinted ones.
  * Product first since Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Reframe Meraki only"): the label names the
  * inventory app, the inventory app on a laptop and two phones is the home-page card, and the social ads picture made way
- * for the inventory pages on dark green (his pick, "9: desktop on dark green").
+ * for the inventory pages on dark green (his pick, "9: desktop on dark green"), since replaced by two iPhone 18 Pros (Dec 13).
  */
 export const MERAKI_WORK = project({
   id: 'meraki-spa',
@@ -108,16 +108,22 @@ export const MERAKI_WORK = project({
     { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
   pictures: [
+    // Order since Dec 13 2026 (Justin: "teal, then white color, teal, then white color for each background frame"): on a phone the
+    // middle picture comes first, then these in order, so the grounds alternate light, teal, light, teal... (5 light, 4 teal).
+    // Three straight iPhone 18 Pros on the Meraki teal (Justin, Dec 13 2026: the pages in meraki-inventory-backdrop-03 were cut
+    // short so its nav floated; he chose three straight phones, "the color that I circled" #65C5C2). Exact captures of the live
+    // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
+    { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
     { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
-    // From Assets/image-production/meraki-inventory/interface-system-2026-12-06/final (exact captures), in place of meraki-social-01.
-    { file: 'meraki-inventory-backdrop-03', alt: 'Meraki inventory pages fanned out on dark green: the Stock list, a purchase order and Insights' },
-    { file: 'meraki-inventory-system-03', alt: 'Meraki inventory app screens laid at an angle' },
+    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel").
+    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, the barcode scanner and receiving a delivery' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
     { file: 'meraki-early-booking-phones-01', alt: 'Two phones on aqua showing the Meraki booking flow' },
     { file: 'meraki-system-02', alt: 'Meraki design system pages in columns: illustrations, colours, type and spacing' },
+    // In place of meraki-inventory-system-03 (Justin, Dec 13 2026: three more mobile frames "in the same look and feel").
+    { file: 'meraki-inventory-three-phones-03', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: a polish in stock with its swatch, Chrome Base out of stock, and Reports' },
     { file: 'meraki-system-03', alt: 'Every Meraki page as phone screens laid at an angle' },
-    { file: 'meraki-inventory-device-02', alt: 'Three phones showing the Meraki inventory app: a barcode scan and a product list' },
   ],
 });
 

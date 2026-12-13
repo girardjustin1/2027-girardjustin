@@ -296,7 +296,7 @@ export const LANDING: LandingPageProps = {
   // line figures (`figure`).
   design: {
     title: 'What I do',
-    intro: 'I work with founders and product teams as a design partner for the whole job: product strategy, brand, product design, design systems and the build.',
+    intro: 'I work with founders and product teams as a design partner for the whole job, from strategy, brand and design systems to the working product people use.',
     label: 'End-to-end product designer',
     statement:
       "I'd rather start from a goal than a list of screens. Tell me you need a first version in front of customers, and I'll propose the plan. Once you approve it, I carry it from brand direction to a deployed application, building with AI agents.",
@@ -304,53 +304,45 @@ export const LANDING: LandingPageProps = {
     tools: { title: 'Tools I use' },
     // Pictures by card, when there are any: they take the place of each card's `figure`.
     art: LINIQO_ART,
+    // Rebuilt Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Yes, but Meraki first", then "Approve as drafted").
+    // Order follows what the Dec 12 board market tests found postings ask for most (Profile and Team/market-test-2026-12-12/),
+    // with the tools he builds first. Copy by the GJ Copywriter Agent (Profile and Team/gj-voice-pass/wef-copy-drafts-2026-12-13.md,
+    // section 4). No numbers, no SEO card, no AI tool named but Claude Code.
     items: [
       {
-        title: 'Strategy and product',
-        text: 'I work with founders and executives on product strategy, then own the user experience end to end: user flows, information architecture, wireframes and visual design. That includes minimum viable products and first releases.',
-        // Links point to the newer case study work since Dec 9 2026 (Justin: "update all the links ... with all new more
-        // up to date case study work"). ROAR: an app he took from strategy to a friends beta (Oct 9 – Nov 25 2026).
-        link: { label: 'See ROAR', href: '#/showcase/roar' },
-        figure: 'loupe',
-      },
-      {
-        title: 'Design systems',
-        text: 'I build these as working code in Storybook: tokens, reusable components and patterns, full screens. What gets designed and what gets built start from the same components, so the product stays consistent.',
-        // Every link here opens one of the case studies in Selected work (Justin, Dec 3 2026). He chose
-        // Fusion Worldwide for this card and Cheers Cash for the next, in place of TenFore Golf and EventPipe,
-        // which were not on the site then. Since Dec 8 2026 the next card opens EventPipe: Cheers Cash came off the site.
-        // Nimbus since Dec 9 2026: he led its design systems, product and blog, both as working code in Storybook.
-        link: { label: 'See Nimbus', href: '#/showcase/nimbus-design-systems' },
-        figure: 'exploded',
-      },
-      {
-        title: 'Prototypes and apps',
-        text: "Prototypes in code, made from the real components, so product and engineering can try an idea before it's built. I also build full working apps with AI agents, in Claude Code.",
-        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
-        figure: 'laptop',
-      },
-      {
-        title: 'Web and mobile',
-        // Market-language edits by the GJ Copywriter Agent approved by Justin on Dec 12 2026 (Profile and Team/site-copy-market-language-2026-12-12.md) on the Design systems, Prototypes and apps, Strategy and product, and SEO and research cards.
-        // Rewritten for the project it opens (Justin, Dec 9 2026: "Rewrite the card for Meraki"). The GJ Copywriter
-        // Agent's text, as written (Profile and Team/what-i-do-web-mobile-meraki-2026-12-09.md).
-        text: 'For Meraki Spa, a spa and nail salon, I designed and built the website on a design system of its own. I also made an inventory app for the salon that works on a phone or a laptop.',
+        title: 'Tools teams are missing',
+        text: "When a team runs its work off a spreadsheet, I plan, design and build the app that takes its place, working with AI agents in Claude Code, and it has to work on a phone as well as a laptop. Nobody relies on it until it's been tested, I've been through every screen, the numbers match real data and staff have tried it. Meraki Spa's inventory app is in testing with staff now.",
         link: { label: 'See Meraki Spa', href: '#/showcase/meraki-spa' },
         figure: 'phone',
       },
       {
-        title: 'Design operations',
-        text: "A ticket process worked out with project managers, weekly review cycles and handoff to developers: that's how I kept the design work moving at Fusion Worldwide. At Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints as well.",
-        // Stays Fusion Worldwide: the card's own words name Fusion Worldwide and Pawlicy Advisor.
+        title: 'Product design, end to end',
+        text: 'I work with founders and executives on product strategy, then own the user experience end to end: user flows, information architecture, wireframes and visual design. At Pawlicy Advisor, that meant redesigning how people compare and buy pet insurance.',
+        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+        figure: 'loupe',
+      },
+      {
+        title: 'Design systems in code',
+        text: "I build design systems as working code in Storybook: tokens, reusable components and patterns, full screens. What gets designed and what gets built start from the same components, so the product stays consistent. Nimbus's publisher dashboard had no design source of truth until I built one.",
+        link: { label: 'See Nimbus', href: '#/showcase/nimbus-design-systems' },
+        figure: 'exploded',
+      },
+      {
+        title: 'Prototypes people can test',
+        text: "I prototype in code, from the real components, with empty states and edge cases designed in, so people can try an idea before it's built. At EventPipe, product checked requirements against those prototypes, leadership made decisions on them, sales demoed them and clients tested them. User interviews and usability testing check the design along the way.",
+        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
+        figure: 'laptop',
+      },
+      {
+        title: 'Working across product and engineering',
+        text: 'I keep design moving with product and engineering: review cycles, a ticket process worked out with project managers, and a handoff developers can build from. At Fusion Worldwide we tried solutions in the design system before they reached developers, and at Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints.',
         link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
       {
-        title: 'SEO and research',
-        text: 'For search, I do keyword research, on-page changes and technical fixes. For the product, I run customer surveys and user interviews, then check the design with usability testing.',
-        // Stays Pawlicy Advisor, where the surveys and interviews were: the master profile names no client for SEO
-        // work, so no newer project is linked as SEO.
-        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
+        title: 'Brand and web',
+        text: "Rollin' Asia was a new restaurant. I built the brand out from the owner's logo, then designed and built the website and the marketing to go with it. I got the site live before the doors opened, so partners and the town could see what kind of place it would be.",
+        link: { label: "See Rollin' Asia", href: '#/showcase/rollin-asia' },
         figure: 'hub',
       },
     ],

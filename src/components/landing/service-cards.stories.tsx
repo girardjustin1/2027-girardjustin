@@ -58,12 +58,13 @@ export const Default = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards).toHaveLength(6);
     await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      'Strategy and product',
-      'Design systems',
-      'Prototypes and apps',
-      'Web and mobile',
-      'Design operations',
-      'SEO and research',
+      // Since Dec 13 2026: the tools he builds first, then the order postings ask for (Justin: "Yes, but Meraki first").
+      'Tools teams are missing',
+      'Product design, end to end',
+      'Design systems in code',
+      'Prototypes people can test',
+      'Working across product and engineering',
+      'Brand and web',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     const box = (i: number) => cards[i].getBoundingClientRect();
