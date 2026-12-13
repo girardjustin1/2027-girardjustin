@@ -64,7 +64,7 @@ export const LEGACY_SHOTS: Record<string, LegacyShotData[]> = {
     { n: '01', kind: 'image', w: 2560, h: 1440, layer: "Ob-06", alt: "One Bite app: feed, video review, reviewer profile and merchandise" },
     { n: '02', kind: 'image', w: 2560, h: 1440, layer: "Ob-07", alt: "Map, score filter and restaurant screens" },
     { n: '03', kind: 'image', w: 2560, h: 1440, layer: "Ob-01", alt: "App Store rating badge and a user review next to the One Bite launch screen" },
-    { n: '04', kind: 'image', w: 2560, h: 1440, layer: "Ob-02", alt: "Press article about the app reaching 175,000 downloads in a month" },
+    { n: '04', kind: 'image', w: 2560, h: 1440, layer: "Ob-02", alt: "Press article about the app reaching 175,000 downloads in its first few months" },
     { n: '05', kind: 'image', w: 2560, h: 1440, layer: "Ob-03", alt: "User flow diagram of the app" },
     { n: '06', kind: 'image', w: 2560, h: 1440, layer: "Ob-04", alt: "Angled collage of app wireframes in blue" },
     { n: '07', kind: 'image', w: 2560, h: 1440, layer: "Ob-05", alt: "App icon explorations" },
