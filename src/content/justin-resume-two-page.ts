@@ -36,7 +36,7 @@ export const RESUME_TWO_PAGE = {
           "url": "https://rollinasiarestaurant.com/"
         }
       ],
-      "about": "Website design and development for several clients; an inventory app for Meraki Spa is in progress.",
+      "about": "Client websites, started alongside EventPipe and Nimbus; a Meraki Spa inventory app is in progress.",
       "bullets": [
         "[[win|[[action|Launched]] websites for [[metric|two]] clients, Meraki Spa (merakispainc.com) and the new restaurant Rollin' Asia]], by designing and building each site with [[tool|SEO]], [[soft|user interviews]] and testing, and creating Rollin' Asia's brand and marketing from the owner's logo."
       ]
@@ -142,9 +142,9 @@ export const RESUME_TWO_PAGE = {
       "dates": "Dec 2017 – Aug 2019",
       "about": "Sports media company; the One Bite iOS app, incubator projects and e-commerce.",
       "bullets": [
-        "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]].",
+        "[[action|Directed]] production design and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign.",
         "[[win|[[action|Reached]] [[metric|175,000]] downloads and [[metric|10,000+]] pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot]].",
-        "[[action|Directed]] production design and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign."
+        "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]]."
       ]
     },
     {
