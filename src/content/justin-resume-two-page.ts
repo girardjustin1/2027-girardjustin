@@ -131,8 +131,8 @@ export const RESUME_TWO_PAGE = {
       "dates": "Dec 2017 – Nov 2018",
       "about": "Freelance, alongside Barstool; insurance brokerage, acquired by ReSource Pro in 2022.",
       "bullets": [
-        "[[win|[[action|Helped]] TowerIQ secure [[metric|$2M]] in seed funding from investors including Hyperplane and Vestigo Ventures]] by overhauling the first version of its commercial insurance brokerage app [[soft|as interim design partner]].",
-        "[[win|[[action|Equipped]] the founders for partner and venture capital pitches]] by creating a new [[tool|brand identity]], [[tool|marketing website]] and [[tool|sales pitch decks]]."
+        "[[win|[[action|Equipped]] the founders for partner and venture capital pitches]] by creating a new [[tool|brand identity]], [[tool|marketing website]] and [[tool|sales pitch decks]].",
+        "[[win|[[action|Contributed]] to TowerIQ's [[metric|$2M]] seed round]], from investors including Hyperplane and Vestigo Ventures, by overhauling the first version of its commercial insurance brokerage app [[soft|as interim design partner]]."
       ]
     },
     {
