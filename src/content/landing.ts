@@ -385,7 +385,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'What kind of role are you looking for?',
         answer:
-          "A remote product design or design systems role: full-time, contract, fractional or contract-to-hire. The titles I'm looking at are Senior Product Designer, Product Designer, Design Technologist, Design Systems Designer and Founding Designer. I want a role that covers the whole run from concept to launch.",
+          "A remote product design or design systems role: full-time, contract, fractional or contract-to-hire. The titles I'm looking at are Senior Product Designer, Product Designer, UX Designer, Design Technologist and Design Systems Designer. I want a role that covers the whole run from concept to launch.",
       },
       {
         question: 'Where are you based, and do you work remotely?',
