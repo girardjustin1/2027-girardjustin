@@ -119,8 +119,8 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Nov 2018",
       "location": "Remote",
       "bullets": [
-        "Helped TowerIQ secure $2M in seed funding from investors including Hyperplane and Vestigo Ventures by overhauling the first version of its commercial insurance brokerage app as interim design partner.",
-        "Equipped the founders for partner and venture capital pitches by creating a new brand identity, marketing website and sales pitch decks."
+        "Equipped the founders for partner and venture capital pitches by creating a new brand identity, marketing website and sales pitch decks.",
+        "Contributed to TowerIQ's $2M seed round, from investors including Hyperplane and Vestigo Ventures, by overhauling the first version of its commercial insurance brokerage app as interim design partner."
       ]
     },
     {
