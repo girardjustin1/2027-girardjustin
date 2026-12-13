@@ -185,8 +185,8 @@ export const LEGACY_PROJECTS: LegacyProject[] = [
     // The TowerIQ logo on blue (02) in the middle of the mosaic (Justin, Dec 9 2026: "can you make this the middle
     // image", of #/showcase/toweriq/2). The home card keeps the dashboard (01).
     middle: '02',
+    // The funding outcome came off (Justin, Dec 13 2026): no "secured" wording, and the seed round never leads.
     outcomes: [
-      'Helped secure $2M in seed funding',
       'Overhauled version one of the brokerage app',
       'New brand identity, marketing website and pitch decks',
     ],
