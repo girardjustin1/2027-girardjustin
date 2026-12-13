@@ -93,7 +93,7 @@ export const NIMBUS_WORK = project({
  * Meraki's pictures in a shuffled order (Justin, Dec 7 2026: "can you randomize these", then "again"), set so the white ones alternate with the tinted ones.
  * Product first since Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Reframe Meraki only"): the label names the
  * inventory app, the inventory app on a laptop and two phones is the home-page card, and the social ads picture made way
- * for the inventory pages on dark green (his pick, "9: desktop on dark green").
+ * for the inventory pages on dark green (his pick, "9: desktop on dark green"), since replaced by two iPhone 18 Pros (Dec 13).
  */
 export const MERAKI_WORK = project({
   id: 'meraki-spa',
@@ -109,8 +109,10 @@ export const MERAKI_WORK = project({
   ],
   pictures: [
     { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
-    // From Assets/image-production/meraki-inventory/interface-system-2026-12-06/final (exact captures), in place of meraki-social-01.
-    { file: 'meraki-inventory-backdrop-03', alt: 'Meraki inventory pages fanned out on dark green: the Stock list, a purchase order and Insights' },
+    // Two iPhone 18 Pros on dark green (Justin, Dec 13 2026: the pages in meraki-inventory-backdrop-03 were cut short, so its
+    // nav floated; he picked iPhone 18 Pro Isolated Scene 1, "12 looks fine", on "Dark green"). Exact captures of the live
+    // prototype in ls.graphics (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13, manifest.json).
+    { file: 'meraki-inventory-phones-01', h: 1081, alt: 'Two phones on dark green showing the Meraki inventory app: Home with what to reorder, review and receive, and the Stock list' },
     { file: 'meraki-inventory-system-03', alt: 'Meraki inventory app screens laid at an angle' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
