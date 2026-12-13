@@ -66,7 +66,7 @@ export const LEGACY_COPY = {
         "headline": "Cracking the Insurance Code: Leading TowerIQ’s App Redesign as Principal Designer",
         "paragraphs": [
           "Stepping in as Principal Designer at TowerIQ was like tackling an insurance version of App Annie. My task? Overhaul their brokerage app’s UX/UI, streamline workflows, and build a brand that could cut through the complexity of the commercial insurance space. I didn’t just focus on looks—I worked closely with the founders to revamp the user experience from the ground up, making the app intuitive, scalable, and ready for growth.",
-          "This complete redesign didn’t just turn heads—it helped secure $2M in seed funding from investors like Hyperplane and Vestigo Ventures. TowerIQ’s streamlined user experience and revamped brand identity positioned it for rapid success, ultimately leading to its acquisition by ReSource Pro in 2022. The app’s transformation became the backbone of ReSource Pro’s enhanced data management capabilities, proving the design wasn’t just cosmetic—it was a key driver of business growth."
+          "This complete redesign contributed to its $2M seed round, from investors including Hyperplane and Vestigo Ventures. [Changed Dec 13 2026: Justin asked for no funding-credit wording; this replaces the old sentence.] TowerIQ’s streamlined user experience and revamped brand identity positioned it for rapid success, ultimately leading to its acquisition by ReSource Pro in 2022. The app’s transformation became the backbone of ReSource Pro’s enhanced data management capabilities, proving the design wasn’t just cosmetic—it was a key driver of business growth."
         ]
       },
       "one-bite": {
@@ -131,7 +131,7 @@ export const LEGACY_COPY = {
       },
       {
         "tag": "h2",
-        "text": "Over the last 10+ years, I’ve worked with startups to build products from scratch, creating design systems that scale and deliver results. [Changed Dec 4 2026: the old site said this work helped TowerIQ and Pawlicy Advisor raise $2M in seed funding and $6.5M in Series A. Approved wording: the TowerIQ redesign helped secure $2M in seed funding; the Pawlicy Advisor work contributed to a $6.5M Series A.]"
+        "text": "Over the last 10+ years, I’ve worked with startups to build products from scratch, creating design systems that scale and deliver results. [Changed Dec 4 2026: the old site said this work helped TowerIQ and Pawlicy Advisor raise $2M in seed funding and $6.5M in Series A. Approved wording (Dec 13 2026): the TowerIQ redesign contributed to its $2M seed round; the Pawlicy Advisor work contributed to a $6.5M Series A.]"
       },
       {
         "tag": "h2",
