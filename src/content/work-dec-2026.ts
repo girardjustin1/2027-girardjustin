@@ -113,7 +113,8 @@ export const MERAKI_WORK = project({
     // short so its nav floated; he chose three straight phones, "the color that I circled" #65C5C2). Exact captures of the live
     // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
     { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
-    { file: 'meraki-inventory-system-03', alt: 'Meraki inventory app screens laid at an angle' },
+    // In place of meraki-inventory-system-03 (Justin, Dec 13 2026: three more mobile frames "in the same look and feel").
+    { file: 'meraki-inventory-three-phones-03', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: a polish in stock with its swatch, Chrome Base out of stock, and Reports' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
     { file: 'meraki-early-booking-phones-01', alt: 'Two phones on aqua showing the Meraki booking flow' },
