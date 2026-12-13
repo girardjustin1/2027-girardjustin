@@ -115,8 +115,9 @@ export const MERAKI_WORK = project({
     // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
     { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
     { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
-    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel").
-    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, the barcode scanner and receiving a delivery' },
+    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel"). The scan screen is
+    // the staged one with a generated camera photo of a generic bottle ("put the barcode in this image"); its barcode is invented.
+    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, a barcode in the scanner and receiving a delivery' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
     { file: 'meraki-early-booking-phones-01', alt: 'Two phones on aqua showing the Meraki booking flow' },
