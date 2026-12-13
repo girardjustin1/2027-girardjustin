@@ -108,20 +108,22 @@ export const MERAKI_WORK = project({
     { label: 'View the Meraki inventory Storybook', href: 'https://girardjustin1.github.io/meraki-inventory-mgmt/storybook/' },
   ],
   pictures: [
-    { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
+    // Order since Dec 13 2026 (Justin: "teal, then white color, teal, then white color for each background frame"): on a phone the
+    // middle picture comes first, then these in order, so the grounds alternate light, teal, light, teal... (5 light, 4 teal).
     // Three straight iPhone 18 Pros on the Meraki teal (Justin, Dec 13 2026: the pages in meraki-inventory-backdrop-03 were cut
     // short so its nav floated; he chose three straight phones, "the color that I circled" #65C5C2). Exact captures of the live
     // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
     { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
-    // In place of meraki-inventory-system-03 (Justin, Dec 13 2026: three more mobile frames "in the same look and feel").
-    { file: 'meraki-inventory-three-phones-03', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: a polish in stock with its swatch, Chrome Base out of stock, and Reports' },
+    { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
+    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel").
+    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, the barcode scanner and receiving a delivery' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
     { file: 'meraki-early-booking-phones-01', alt: 'Two phones on aqua showing the Meraki booking flow' },
     { file: 'meraki-system-02', alt: 'Meraki design system pages in columns: illustrations, colours, type and spacing' },
+    // In place of meraki-inventory-system-03 (Justin, Dec 13 2026: three more mobile frames "in the same look and feel").
+    { file: 'meraki-inventory-three-phones-03', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: a polish in stock with its swatch, Chrome Base out of stock, and Reports' },
     { file: 'meraki-system-03', alt: 'Every Meraki page as phone screens laid at an angle' },
-    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel").
-    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, the barcode scanner and receiving a delivery' },
   ],
 });
 
