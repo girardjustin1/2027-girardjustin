@@ -109,17 +109,18 @@ export const MERAKI_WORK = project({
   ],
   pictures: [
     { file: 'meraki-inventory-device-03', thumbnail: true, alt: 'The Meraki inventory app on a laptop and two phones' },
-    // Two iPhone 18 Pros on dark green (Justin, Dec 13 2026: the pages in meraki-inventory-backdrop-03 were cut short, so its
-    // nav floated; he picked iPhone 18 Pro Isolated Scene 1, "12 looks fine", on "Dark green"). Exact captures of the live
-    // prototype in ls.graphics (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13, manifest.json).
-    { file: 'meraki-inventory-phones-01', h: 1081, alt: 'Two phones on dark green showing the Meraki inventory app: Home with what to reorder, review and receive, and the Stock list' },
+    // Three straight iPhone 18 Pros on the Meraki teal (Justin, Dec 13 2026: the pages in meraki-inventory-backdrop-03 were cut
+    // short so its nav floated; he chose three straight phones, "the color that I circled" #65C5C2). Exact captures of the live
+    // prototype in ls.graphics, laid out three across (Assets/image-production/meraki-inventory/full-screen-macbook-2026-12-13).
+    { file: 'meraki-inventory-three-phones-01', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: Home, the Stock list and Insights' },
     { file: 'meraki-inventory-system-03', alt: 'Meraki inventory app screens laid at an angle' },
     { file: 'meraki-screens-03', alt: 'The Meraki services page beside two phone pages: gift cards and a signature pedicure' },
     { file: 'meraki-middle', alt: 'The Meraki home page on a tablet on a wooden desk beside a vase' },
     { file: 'meraki-early-booking-phones-01', alt: 'Two phones on aqua showing the Meraki booking flow' },
     { file: 'meraki-system-02', alt: 'Meraki design system pages in columns: illustrations, colours, type and spacing' },
     { file: 'meraki-system-03', alt: 'Every Meraki page as phone screens laid at an angle' },
-    { file: 'meraki-inventory-device-02', alt: 'Three phones showing the Meraki inventory app: a barcode scan and a product list' },
+    // In place of meraki-inventory-device-02 (Justin, Dec 13 2026: "Do 3 more screens in the same look and feel").
+    { file: 'meraki-inventory-three-phones-02', h: 1081, alt: 'Three phones on teal showing the Meraki inventory app: shelf counts, the barcode scanner and receiving a delivery' },
   ],
 });
 
