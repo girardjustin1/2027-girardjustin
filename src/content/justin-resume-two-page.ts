@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer with over a decade in design and technology, specializing in user-centered design and design systems built as working code. Cut ticket processing time 95% at Fusion Worldwide, and supported five departments as EventPipe's only designer in a cross-functional role. Delivers working prototypes, not static images, to speed up PRD reviews and product validation, runs usability testing, and uses AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and uses AI agents in Claude Code for review and audits.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -59,7 +59,7 @@ export const RESUME_TWO_PAGE = {
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Prototyped]] the Nimbus application end to end in [[metric|92]] high-fidelity screens]], including the Deal Activation System, a [[tool|complex B2B workflow]] refined over [[metric|six]] review rounds, as clickable flows on the Nimbus system.",
+        "[[win|[[action|Prototyped]] the Nimbus application end to end in [[metric|92]] high-fidelity screens]], including the Deal Activation System, a [[tool|complex B2B workflow]] cut from a five-step wizard to one page over [[metric|six]] review rounds, as clickable flows on the Nimbus system.",
         "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes built on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
@@ -73,7 +73,7 @@ export const RESUME_TWO_PAGE = {
       "dates": "Feb 2024 – Dec 2026",
       "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
       "bullets": [
-        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[metric|five]] [[tool|design systems]] and automating design work.",
+        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[metric|five]] [[tool|design systems]] as working code [[soft|that product and engineering built from]].",
         "[[win|[[action|Turned]] design feedback around in [[metric|hours, down from weeks]]]], by [[tool|prototyping in code]] and sharing working [[tool|Storybook]] links [[soft|with product owners and developers]] in place of static designs.",
         "[[win|[[action|Shipped]] [[metric|two]] admin features to production]], GB Reminder Controls and most of Teams Management Communications, by designing them as working [[tool|Storybook]] prototypes [[soft|that engineering built from]].",
         "[[win|[[action|Drove]] adoption of EventPipe's design systems across [[metric|five]] teams and [[metric|eight]] engineers]] by writing [[tool|Storybook]] usage docs for the components and [[tool|interaction patterns]] and [[soft|reviewing their builds against the designs]].",
