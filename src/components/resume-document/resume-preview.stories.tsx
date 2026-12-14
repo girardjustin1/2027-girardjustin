@@ -140,17 +140,3 @@ export const TooLong = meta.story({
     await waitFor(() => expect(canvasElement.querySelector('[data-resume-preview]')).toHaveAttribute('data-over'));
   },
 });
-
-/** Draft for Justin (Dec 14 2026): Revision 44 with the shorter summary ending, option B. The site shows option A. */
-export const Revision44SummaryB = meta.story({
-  name: 'Revision 44, summary option B',
-  args: {
-    data: {
-      ...JUSTIN_RESUME_SHEETS,
-      summary: JUSTIN_RESUME_SHEETS.summary?.replace(
-        'Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.',
-        'Runs usability testing and pairs building agents with review agents in Claude Code, reviewing every screen himself before anyone sees it.',
-      ),
-    },
-  },
-});
