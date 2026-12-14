@@ -60,9 +60,9 @@ export const Default = meta.story({
     await expect(cards).toHaveLength(6);
     await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
       // Since Dec 14 2026: one project in order (round 17, V4; Justin: "I like V4 let's go with that").
-      'What has to change',
+      'The right problem',
       'A shared memory',
-      'Choose with your hands',
+      'Feel the difference',
       'The honest version',
       'Decided on evidence',
       'Further ahead each time',
@@ -316,8 +316,8 @@ export const PhoneCarousel = meta.story({
     const first = shown();
     await expect(cards[0].querySelector('svg')?.checkVisibility()).toBeFalsy();
     // The third dot brings the third card to the middle and its drawing above.
-    await userEvent.click(canvas.getByRole('button', { name: 'Show "Choose with your hands"' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Choose with your hands"' })).toHaveAttribute('aria-current', 'true'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Show "Feel the difference"' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Feel the difference"' })).toHaveAttribute('aria-current', 'true'));
     await expect(shown()).not.toBe(first);
     // Once the row has stopped, the third card is in its middle.
     await waitFor(() => {

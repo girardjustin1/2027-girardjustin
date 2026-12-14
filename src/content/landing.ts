@@ -299,7 +299,9 @@ export const LANDING: LandingPageProps = {
     // Since Dec 14 2026: round 17, V4 "Leaning strategy-first" by the GJ Copywriter Agent
     // (Profile and Team/gj-voice-pass/what-i-do-section-copy-round17-2026-12-14.md), pasted as written. Justin:
     // "I like V4 let's go with that". No tools named (Justin: "Can we not name drop storybook and ai agents"),
-    // no clients, no numbers; the code is a working reference, never said to ship.
+    // no clients, no numbers; the code is a working reference, never said to ship. Later that morning Justin picked new
+    // headlines for cards 1 and 3 ("The right problem", "Feel the difference") and a shorter card 6 (option A), from the
+    // Copywriter's what-i-do-v4-card6-length-fix-2026-12-14.md.
     intro: 'Every product decision is a business decision. I help founders and product teams make theirs with something they can actually use.',
     label: 'Product design partner',
     statement:
@@ -312,7 +314,7 @@ export const LANDING: LandingPageProps = {
     // No case-study links on the cards since Dec 13 2026 (Justin: "remove the links from these cards ... I wanna make them more high level").
     items: [
       {
-        title: 'What has to change',
+        title: 'The right problem',
         text: 'We start by agreeing who your product is for and what it has to change for the business, and I map the flows from that before anyone looks at a screen.',
         figure: 'loupe',
       },
@@ -322,7 +324,7 @@ export const LANDING: LandingPageProps = {
         figure: 'exploded',
       },
       {
-        title: 'Choose with your hands',
+        title: 'Feel the difference',
         text: 'Teams choose differently when they can click. I give yours several working directions to try, and the one it keeps is the one it has used.',
         figure: 'laptop',
       },
@@ -338,7 +340,7 @@ export const LANDING: LandingPageProps = {
       },
       {
         title: 'Further ahead each time',
-        text: 'I write what each project teaches us into the system before we close it out, and the next build picks up from there. Your engineers get the code as a working reference.',
+        text: 'Whatever a project teaches us goes back into the system, so the next build starts ahead. Your engineers get the code as a working reference.',
         figure: 'hub',
       },
     ],

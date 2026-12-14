@@ -28,9 +28,9 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  *   5 Brand and web                         business-website-storefront (replaced cta-button-click)
  *
  * Dec 14 2026: six new drawings for the round 17 V4 cards, Justin's picks from three options per card ("1C, 2B, 3B, 4A, 5C, 6B"):
- *   0 What has to change        attribution-paths-to-a-goal (several paths to one green flag)
+ *   0 The right problem         attribution-paths-to-a-goal (several paths to one green flag)
  *   1 A shared memory           team-wiki-bookshelf (knowledge on a shelf, one green volume)
- *   2 Choose with your hands    a-b-test-split (two working phone directions, the kept one green; Liniqo's name only)
+ *   2 Feel the difference       a-b-test-split (two working phone directions, the kept one green; Liniqo's name only)
  *   3 The honest version        import-conveyor-db (real data carried in from a database)
  *   4 Decided on evidence       weighing-options-scale (the call made on the heavier evidence)
  *   5 Further ahead each time   reasoning-steps-stairs (each build a step higher)
