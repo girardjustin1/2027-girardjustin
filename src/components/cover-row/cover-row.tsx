@@ -12,6 +12,8 @@ export type CoverRowItem = {
   image: { src: string; alt: string; position?: string };
   /** Kinds of work the project covers (for a filter above the row), e.g. `websites`, `branding`. */
   tags?: string[];
+  /** A small tag that always shows in the card's top corner, e.g. "Personal project". */
+  badge?: string;
 };
 
 export type CoverRowProps = {
@@ -207,6 +209,12 @@ export function CoverRow({ label, items, perRow = 4, hiddenId, still = false, gr
                 className="size-full object-cover"
                 style={{ objectPosition: item.image.position ?? '50% 50%' }}
               />
+              {item.badge ? (
+                // Always in view, so side projects aren't taken for client work (Justin, Dec 14 2026).
+                <span data-cover-badge="" className="pointer-events-none absolute top-[6%] left-[6%] rounded-full bg-[rgb(96_96_96/0.55)] px-3 py-1 text-[11px] leading-4 font-semibold text-white backdrop-blur-md">
+                  {item.badge}
+                </span>
+              ) : null}
               {/* The name, on a pill: on a settled hover and on focus, and always where there is no hover. */}
               <span
                 className={cn(

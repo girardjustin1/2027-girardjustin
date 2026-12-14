@@ -166,25 +166,10 @@ export function LandingPage({ nav, navOutside = false, header, work, steps, logo
       <LandingHeader {...header} bar={header.bar ?? !nav} />
 
       <main>
-        <ServiceCards
-          title={design.title}
-          titleId="about-design"
-          intro={design.intro}
-          label={design.label}
-          statement={design.statement}
-          items={design.items}
-          renderArt={(i) => {
-            const Art = design.art?.[i];
-            // Wide or tall, a picture keeps inside the same middle part of its card, so none looms over the others.
-            if (Art) return <Art className="h-auto max-h-full w-auto max-w-[62%] text-white/80" />;
-            const figure = design.items[i].figure;
-            return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
-          }}
-        >
-          {design.tools && <ToolsDock title={design.tools.title} />}
-        </ServiceCards>
-
-        <section aria-labelledby="about-work" className={SECTION}>
+        {/* The work, straight under the hero on a dark sheet (Justin, Dec 14 2026: "right under the hero is good, lets use
+            the black section ... keep the alternating contrasts"). From here down the sections alternate: dark work, light
+            Why Justin, dark What I do, light logos, then the dark close. */}
+        <section aria-labelledby="about-work" className={cn(SECTION, 'dark mx-[clamp(6px,0.8vw,14px)] rounded-[clamp(32px,5vw,72px)] bg-background py-[clamp(72px,10vw,176px)] text-foreground')}>
           <div className={CONTAINER}>
             <div className="text-center">
               <h2 id="about-work" className={H2}>
@@ -253,6 +238,27 @@ export function LandingPage({ nav, navOutside = false, header, work, steps, logo
         )}
 
         <WhyGrid label={why.label} labelId="about-why" text={why.text} cards={why.cards} />
+
+        <ServiceCards
+          title={design.title}
+          titleId="about-design"
+          intro={design.intro}
+          label={design.label}
+          statement={design.statement}
+          items={design.items}
+          // Phones only (Justin, Dec 13 2026: "This would just be for mobile"): one large drawing above a
+          // row of cards to swipe, changing to the card in the middle. Two across, the cards are as before.
+          carouselOnPhone={!!design.art}
+          renderArt={(i, where) => {
+            const Art = design.art?.[i];
+            // Wide or tall, a picture keeps inside the same middle part of its card, so none looms over the others.
+            if (Art) return <Art className={cn('h-auto max-h-full w-auto', where === 'carousel' ? 'max-w-[88%] text-white/85' : 'max-w-[62%] text-white/80')} />;
+            const figure = design.items[i].figure;
+            return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
+          }}
+        >
+          {design.tools && <ToolsDock title={design.tools.title} />}
+        </ServiceCards>
 
         <LogoGrid title={logos.title} titleId="about-logos" logos={logos.logos} />
 

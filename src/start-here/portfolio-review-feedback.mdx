@@ -1,0 +1,181 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import homeFull from './review-shots/home-full-page.jpg';
+import homeWork from './review-shots/home-selected-work.jpg';
+import homeFullNew from './review-shots/home-full-page-new.jpg';
+import homeWorkNew from './review-shots/home-work-new.jpg';
+import showEventpipe from './review-shots/showcase-eventpipe.jpg';
+import showNimbus from './review-shots/showcase-nimbus.jpg';
+import nimbusTop from './review-shots/nimbus-case-top.jpg';
+import nimbusProblem from './review-shots/nimbus-problem.jpg';
+import nimbusDecisions from './review-shots/nimbus-decisions.jpg';
+import phoneWhatIDo from './review-shots/phone-what-i-do-head.jpg';
+import whyJustin from './review-shots/why-justin.jpg';
+
+export const Shot = ({ src, good, title, children, where, href }) => (
+  <figure style={{ margin: 0, border: `2px solid ${good ? '#21bd78' : '#e5484d'}`, borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
+    <div style={{ padding: '10px 14px', background: good ? '#e9f8f0' : '#fdecec', fontWeight: 600 }}>
+      {good ? '✓ Good' : '✗ Bad'}: {title}
+    </div>
+    <img src={src} alt={title} style={{ display: 'block', width: '100%', maxHeight: 520, objectFit: 'cover', objectPosition: 'top' }} />
+    <figcaption style={{ padding: '10px 14px', fontSize: 14, lineHeight: 1.5 }}>
+      {children}
+      {where && (
+        <div style={{ marginTop: 6, color: '#666' }}>
+          On the site: {href ? <a href={href} target="_blank" rel="noreferrer">{where}</a> : where}
+        </div>
+      )}
+    </figcaption>
+  </figure>
+);
+
+export const Tile = ({ n, title, status, line }) => {
+  const c = { Gap: ['#fdecec', '#e5484d'], Partly: ['#fff6e5', '#d98a00'], Done: ['#e9f8f0', '#21bd78'] }[status];
+  return (
+    <div style={{ background: c[0], border: `2px solid ${c[1]}`, borderRadius: 16, padding: 18 }}>
+      <div style={{ fontSize: 13, color: '#666' }}>Point {n}</div>
+      <div style={{ fontSize: 18, fontWeight: 700, margin: '4px 0 8px' }}>{title}</div>
+      <div style={{ display: 'inline-block', background: c[1], color: '#fff', borderRadius: 999, padding: '2px 10px', fontSize: 13, fontWeight: 700 }}>{status}</div>
+      <div style={{ marginTop: 10, fontSize: 14, lineHeight: 1.45 }}>{line}</div>
+    </div>
+  );
+};
+
+export const Grade = ({ grade, label, note, color }) => (
+  <div style={{ border: `2px solid ${color}`, borderRadius: 16, padding: 16, textAlign: 'center', background: '#fff' }}>
+    <div style={{ fontSize: 44, fontWeight: 800, color, lineHeight: 1 }}>{grade}</div>
+    <div style={{ fontWeight: 700, marginTop: 6 }}>{label}</div>
+    <div style={{ fontSize: 13, color: '#666', marginTop: 4, lineHeight: 1.4 }}>{note}</div>
+  </div>
+);
+
+export const Fix = ({ children }) => <p style={{ background: '#111', color: '#fff', borderRadius: 12, padding: '12px 16px', fontWeight: 600 }}>Fix: {children}</p>;
+
+export const Pair = ({ children }) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, margin: '16px 0 32px' }}>{children}</div>;
+
+<Meta title="Start Here/Portfolio review feedback" />
+
+# Portfolio review: where the site stands
+
+A hiring manager's four reasons for closing a portfolio tab, checked against girardjustin.com. Screenshots are from the `what-i-do-carousel` branch (localhost:5180, Dec 14 2026). Green is working; red is what they warn about.
+
+<p><strong>Re-run Dec 14, after the reorder</strong>, on the `what-i-do-carousel` branch: the work now sits straight under the hero, and the sections alternate dark and light.</p>
+
+<div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', background: '#111', color: '#fff', borderRadius: 20, padding: '24px 28px', margin: '20px 0' }}>
+  <div style={{ textAlign: 'center' }}>
+    <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1, color: '#ffb020' }}>B−</div>
+    <div style={{ fontSize: 13, opacity: 0.7 }}>was C+</div>
+  </div>
+  <div style={{ flex: 1, minWidth: 260 }}>
+    <div style={{ fontSize: 20, fontWeight: 700 }}>Overall grade on the branch</div>
+    <div style={{ marginTop: 6, lineHeight: 1.5, opacity: 0.85 }}>The biggest problem is half fixed: the work is 1,608px down instead of 5,544px, on a laptop. What still holds the grade back is a story problem. The cards open galleries, Nimbus has no way in for now, and no case study has an Impact section.</div>
+    <div style={{ marginTop: 10, opacity: 0.85 }}>The hiring-auditor's re-grade: <strong>C</strong> (was C−). By role: a recruiter would move him forward. A hiring manager is now <strong>borderline</strong> (was reject) on the branch, but still rejects on the live site until it ships. HR stays borderline.</div>
+    <div style={{ marginTop: 10, fontWeight: 700, color: '#21bd78' }}>Biggest lifts left: a way into Nimbus, cards that lead with the story, then the two Nimbus copy fixes.</div>
+  </div>
+</div>
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, margin: '0 0 28px' }}>
+  <Grade grade="B" label="1. Not AI-generic" color="#d98a00" note="No change. The EventPipe and ROAR covers, which are logos on generated art, now sit in the first row." />
+  <Grade grade="C−" label="2. Easy to find (was D)" color="#d98a00" note="The work is right under the hero now. Still galleries, not stories, and no way into Nimbus." />
+  <Grade grade="C+" label="3. One clear story" color="#d98a00" note="Nimbus has three of the four parts. EventPipe and ROAR stories are off-site; the other seven cards have none." />
+  <Grade grade="B−" label="4. Readable on a scan" color="#d98a00" note="Nimbus and the home cards scan well. The rest has no text to scan." />
+</div>
+
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, margin: '20px 0 36px' }}>
+  <Tile n="1" title="Looks AI-generic" status="Partly" line="The copy is his own. Some of the gallery art looks generated." />
+  <Tile n="2" title="Case studies hard to find" status="Partly" line="It now starts right under the hero. The cards still open galleries." />
+  <Tile n="3" title="One clear story" status="Partly" line="Nimbus has the problem and the decisions, but no Impact section." />
+  <Tile n="4" title="Readable on a scan" status="Partly" line="Nimbus headings say something. Most cards have no text." />
+</div>
+
+## 1. Looks AI-generic: Partly
+
+<Pair>
+  <Shot src={phoneWhatIDo} good title="His own point of view" where="Home › What I do" href="http://localhost:5180/#/">
+    "Every product decision is a business decision."
+  </Shot>
+  <Shot src={nimbusTop} good title="The real product leads" where="Nimbus case study" href="http://localhost:5180/#/work/nimbus">
+    The real DAS setup screen as the hero.
+  </Shot>
+  <Shot src={showNimbus} title="Generated mood art" where="Nimbus gallery" href="http://localhost:5180/#/showcase/nimbus-design-systems">
+    Four of nine tiles are generated atmosphere, such as the clouds and the points of light.
+  </Shot>
+</Pair>
+
+<Fix>let real product screens lead every gallery, and match the case study header ("JG") to the home page ("GJ").</Fix>
+
+## 2. Case studies hard to find: Partly (was Gap)
+
+<Pair>
+  <Shot src={homeFullNew} good title="Work right under the hero" where="Home" href="http://localhost:5180/#/">
+    Hero, then Selected work on dark, then the sections alternating light and dark. It starts at 1,608px, down from 5,544px.
+  </Shot>
+  <Shot src={homeWorkNew} good title="The first thing after the hero" where="Home › Selected work" href="http://localhost:5180/#/">
+    Ten real project covers on the dark section.
+  </Shot>
+  <Shot src={showEventpipe} title="A gallery, not a story" where="EventPipe" href="http://localhost:5180/#/showcase/eventpipe">
+    Nine pictures and a link that leaves the site. No change, at Justin's call, until the details pages are reworked.
+  </Shot>
+</Pair>
+
+<Fix>next, give Nimbus a way in again, and lead with the story when the project details pages are rebuilt.</Fix>
+
+## 3. One clear story: Partly
+
+<Pair>
+  <Shot src={nimbusProblem} good title="Opportunity and investigation" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    The business stake, then the finding: errors appeared only at Review.
+  </Shot>
+  <Shot src={nimbusDecisions} good title="Decisions, with reasons" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Search is the way in" and "One spend number".
+  </Shot>
+  <Shot src={nimbusProblem} title="No Impact section" where="Nimbus contents (left-hand list)" href="http://localhost:5180/#/work/nimbus">
+    The contents end at What shipped, What we cut and Reflection.
+  </Shot>
+</Pair>
+
+<div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '8px 0 16px', fontWeight: 600 }}>
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Opportunity ✓</span> →
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Investigation ✓</span> →
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Decisions ✓</span> →
+  <span style={{ background: '#fdecec', border: '2px solid #e5484d', borderRadius: 999, padding: '6px 14px' }}>Impact ✗</span>
+</div>
+
+<Fix>add a written "What came out of it" section, using only facts he has on record. No big-number row, keeping his Dec 13 rule.</Fix>
+
+## 4. Readable on a scan: Partly
+
+<Pair>
+  <Shot src={nimbusProblem} good title="A heading that says something" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    "Direct deals ran somewhere else."
+  </Shot>
+  <Shot src={whyJustin} good title="One line per card" where="Home › Why Justin" href="http://localhost:5180/#/">
+    Five single statements, read in a second.
+  </Shot>
+  <Shot src={nimbusDecisions} title="A generic heading" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Key decisions" tells a scanner nothing.
+  </Shot>
+</Pair>
+
+<Fix>give every case study Nimbus's pattern, a label over a heading that says something, starting with EventPipe.</Fix>
+
+## Decisions so far (Dec 14)
+
+1. **Work straight under the hero:** yes, done on the branch, on a dark section with alternating backgrounds.
+2. **Section name:** keep "Selected work".
+3. **What a card opens:** no change for now. It waits for the project details pages.
+4. **The Nimbus facts behind the auditor's questions:**
+   - Nimbus released the DAS one-page setup design, used components from his design system in the live dashboard, and the blog is live. Performance Insights was not released.
+   - "Search is the way in" was Justin's decision; "One spend number" was the chief product officer's.
+
+## Parked for the project details pages
+
+Justin asked to save these until he reworks the project pages:
+- **Nimbus goal:** what the DAS setup was meant to move for the business. A goal or target is enough.
+- **Nimbus outcomes:** what came of it, for an Impact or Outcomes section. Fix "At a glance", which shows effort, not results.
+- **"What shipped":** reword it from the release facts above. Say the design was released, not that his code shipped.
+- **Mood art:** generated images lead the EventPipe, Nimbus and ROAR galleries.
+- **Project names:** What I do V4 names none of his projects.
+- **Which projects get written stories:** the auditor suggests Nimbus, EventPipe and Pawlicy.
+
+The hiring-auditor's full review, with 12 questions for Justin, is in `.audit/portfolio-review-vs-hm-advice-2026-12-14.md`.

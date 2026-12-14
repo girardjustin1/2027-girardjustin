@@ -5,12 +5,14 @@ import { sectionElement, sectionInView, useSectionInView } from './page-sections
  * `#/faq`, …) and the id of its heading. The page may leave some out (process and quotes, for now).
  */
 export const LANDING_SECTIONS = [
-  { slug: 'what-i-do', titleId: 'about-design' },
-  // The dock of tools at the foot of "What I do": a section inside that one.
-  { slug: 'tools', titleId: 'about-tools' },
+  // In page order (the section in view is the last one whose top has passed the mark). Since Dec 14 2026 the work
+  // comes first, straight under the hero, and What I do follows Why Justin.
   { slug: 'work', titleId: 'about-work' },
   { slug: 'process', titleId: 'about-process' },
   { slug: 'why', titleId: 'about-why' },
+  { slug: 'what-i-do', titleId: 'about-design' },
+  // The dock of tools at the foot of "What I do": a section inside that one.
+  { slug: 'tools', titleId: 'about-tools' },
   { slug: 'clients', titleId: 'about-logos' },
   { slug: 'quotes', titleId: 'about-quotes' },
   { slug: 'faq', titleId: 'about-faq' },

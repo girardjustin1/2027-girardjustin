@@ -2,7 +2,7 @@ import { createElement, useEffect, useRef, useSyncExternalStore, type CSSPropert
 
 import { cn } from '@/lib/utils';
 
-export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype' | 'show' | 'decide' | 'plain' | 'lean' | 'learn' | 'team' | 'partner';
+export type WhyIconName = 'years' | 'founders' | 'layers' | 'components' | 'triangle' | 'prototype' | 'show' | 'decide' | 'plain' | 'lean' | 'learn' | 'team' | 'partner' | 'agents' | 'teach';
 
 /**
  * How one shape of an icon keeps moving once the icon is drawn, over and over: turning about a
@@ -33,6 +33,12 @@ type Shape = ['path' | 'line' | 'rect' | 'circle', Record<string, number | strin
  * from above with five seats, one of them ticked (`team`: for whoever is building a team), and a
  * pencil at the start of a dashed path that leads past two milestones to a flag (`partner`: tell me
  * the goal, I propose the plan).
+ * Two more on Dec 14 2026 for the rewritten "Why Justin" cards (Version B): three robot heads, the front one
+ * larger (`agents`: "I bring my own team of AI agents"), and an open book over two layers with a dotted line
+ * out to a robot head (`teach`: "The agents learn from a design system I keep teaching"). Higgsfield generated
+ * candidates for both, but its results couldn't be fetched that day, so these were drawn by hand on the same
+ * 48 grid and line weight as `years`: antenna tips that light in turn and eyes that blink; a dot carried from
+ * the book to the robot.
  */
 const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[] }> = {
   years: {
@@ -113,6 +119,55 @@ const ICONS: Record<WhyIconName, { scale: number; stroke: number; shapes: Shape[
       ['line', { x1: 512, y1: 619, x2: 480, y2: 597 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
       ['line', { x1: 579, y1: 557, x2: 575, y2: 522 }, { attr: 'stroke-opacity', values: '0.2; 0.2; 1; 0.2', dur: 2.4 }],
       ['path', { d: 'M869 77L891 139L939 160L891 181L869 245L848 181L789 160L848 139Z' }, { spin: [866, 160], dur: 7 }],
+    ],
+  },
+  agents: {
+    scale: 21.3333,
+    stroke: 2.0,
+    shapes: [
+      // The two behind, each hidden where the front one stands.
+      ['path', { d: 'M13 28H6a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3' }],
+      ['path', { d: 'M35 28h7a3 3 0 0 0 3-3v-8a3 3 0 0 0-3-3h-8a3 3 0 0 0-3 3v3' }],
+      ['line', { x1: 10, y1: 14, x2: 10, y2: 10 }],
+      ['line', { x1: 38, y1: 14, x2: 38, y2: 10 }],
+      // The one in front, larger.
+      ['rect', { x: 13, y: 20, width: 22, height: 20, rx: 4 }],
+      ['line', { x1: 24, y1: 20, x2: 24, y2: 13.5 }],
+      ['line', { x1: 20.5, y1: 34.5, x2: 27.5, y2: 34.5 }],
+      // Eyes that blink, the front pair a beat after the others.
+      ['circle', { cx: 7.5, cy: 21, r: 1.1 }, { attr: 'r', values: '1.1; 1.1; 0.2; 1.1; 1.1', dur: 4.2, begin: 0.6 }],
+      ['circle', { cx: 11.5, cy: 21, r: 1.1 }, { attr: 'r', values: '1.1; 1.1; 0.2; 1.1; 1.1', dur: 4.2, begin: 0.6 }],
+      ['circle', { cx: 36.5, cy: 21, r: 1.1 }, { attr: 'r', values: '1.1; 1.1; 0.2; 1.1; 1.1', dur: 4.2, begin: 2.2 }],
+      ['circle', { cx: 40.5, cy: 21, r: 1.1 }, { attr: 'r', values: '1.1; 1.1; 0.2; 1.1; 1.1', dur: 4.2, begin: 2.2 }],
+      ['circle', { cx: 19.5, cy: 28.5, r: 1.6 }, { attr: 'r', values: '1.6; 1.6; 0.3; 1.6; 1.6', dur: 4.2, begin: 1.4 }],
+      ['circle', { cx: 28.5, cy: 28.5, r: 1.6 }, { attr: 'r', values: '1.6; 1.6; 0.3; 1.6; 1.6', dur: 4.2, begin: 1.4 }],
+      // Antenna tips that light up in turn.
+      ['circle', { cx: 10, cy: 8.5, r: 1.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2 }],
+      ['circle', { cx: 24, cy: 11.5, r: 2, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2, begin: 0.8 }],
+      ['circle', { cx: 38, cy: 8.5, r: 1.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 1; 0; 0; 0', dur: 3.2, begin: 1.6 }],
+    ],
+  },
+  teach: {
+    scale: 21.3333,
+    stroke: 2.0,
+    shapes: [
+      // An open book over two layers: the system, written down.
+      ['path', { d: 'M15 12c-3-3-7-3.5-11-2v21c4-1.5 8-1 11 2Z' }],
+      ['path', { d: 'M15 12c3-3 7-3.5 11-2v21c-4-1.5-8-1-11 2Z' }],
+      ['line', { x1: 18, y1: 16, x2: 23, y2: 15 }],
+      ['line', { x1: 18, y1: 20.5, x2: 23, y2: 19.5 }],
+      ['line', { x1: 18, y1: 25, x2: 21.5, y2: 24.5 }],
+      ['line', { x1: 4, y1: 37, x2: 26, y2: 37 }],
+      ['line', { x1: 6, y1: 41.5, x2: 24, y2: 41.5 }],
+      // The robot that learns from it.
+      ['rect', { x: 33, y: 15, width: 12, height: 12, rx: 3 }],
+      ['line', { x1: 39, y1: 15, x2: 39, y2: 11 }],
+      ['circle', { cx: 36.8, cy: 21, r: 1.1 }],
+      ['circle', { cx: 41.2, cy: 21, r: 1.1 }],
+      ['circle', { cx: 39, cy: 9.5, r: 1.5, fill: 'currentColor', 'fill-opacity': 0 }, { attr: 'fill-opacity', values: '0; 0; 1; 0; 0', dur: 2.4 }],
+      // The line between them, and what travels along it.
+      ['line', { x1: 28.5, y1: 21, x2: 32, y2: 21, 'stroke-dasharray': '0.1 1.75' }],
+      ['circle', { cx: 28.5, cy: 21, r: 1.1, fill: 'currentColor', stroke: 'none' }, { attr: 'cx', values: '28.5; 28.5; 32; 32', dur: 2.4 }],
     ],
   },
   // The five drawings for the About page's convictions (see the note above the set).

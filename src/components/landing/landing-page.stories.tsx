@@ -33,24 +33,23 @@ export const Default = meta.story({
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(work).toHaveLength(10);
     await expect(work.map((card) => card.getAttribute('href'))).not.toContain('#/showcase/cheers-cash');
+    // Only the personal project carries a tag: ROAR.
+    await expect([...canvasElement.querySelectorAll('[data-cover-badge]')].map((tag) => tag.closest('a')!.getAttribute('data-cover-id'))).toEqual(['roar']);
     await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
-    // Every "See …" link in "What I do" opens one of those projects.
-    const open = new Set(work.map((card) => card.getAttribute('href')));
-    const see = canvas.getAllByRole('link', { name: /^See / });
-    await expect(see).toHaveLength(6);
-    for (const link of see) await expect(open.has(link.getAttribute('href'))).toBe(true);
+    // The "What I do" cards carry no links since Dec 13 2026 (Justin: "remove the links from these cards").
+    await expect(canvas.queryAllByRole('link', { name: /^See / })).toHaveLength(0);
     if (window.innerWidth >= 1100) {
       await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
       await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(3);
     }
-    // Sections in order.
+    // Sections in order: the work straight under the hero, then light and dark alternating (Dec 14 2026).
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
     await expect(ids).toEqual([
       'landing-title',
-      'about-design',
-      'about-tools',
       'about-work',
       'about-why',
+      'about-design',
+      'about-tools',
       'about-logos',
       'about-faq',
       'about-booking',
@@ -62,7 +61,7 @@ export const Default = meta.story({
     // "How I work" and the client quotes are off the page for now.
     await expect(canvas.queryByRole('heading', { name: 'How I work' })).toBeNull();
     await expect(canvas.queryByRole('heading', { name: 'What clients say' })).toBeNull();
-    await expect(canvas.getByRole('heading', { level: 3, name: 'Design systems in code' })).toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Feel the difference' })).toBeInTheDocument();
     // At the foot of "What I do": the dock of the tools he works in, each named for a pointer or a screen reader.
     const tools = within(canvas.getByRole('group', { name: 'Tools I use' }));
     await expect(tools.getByRole('button', { name: 'Adobe Creative Cloud' })).toBeInTheDocument();
@@ -93,9 +92,11 @@ export const ReportsTheSectionInView = meta.story({
     // The dock of tools has an address of its own, inside "What I do".
     landingSectionElement('tools', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('tools'), { timeout: 4000 });
-    // "What I do" comes first, straight after the header.
     landingSectionElement('what-i-do', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('what-i-do'), { timeout: 4000 });
+    // The work comes first, straight after the header (since Dec 14 2026).
+    landingSectionElement('work', canvasElement)!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('work'), { timeout: 4000 });
     window.scrollTo(0, 0);
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith(null), { timeout: 4000 });
   },
@@ -136,7 +137,7 @@ export const WithParkedSections = meta.story({
   args: { steps: LANDING_STEPS, quotes: LANDING_QUOTES },
   play: async ({ canvasElement }) => {
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
-    await expect(ids).toEqual(['landing-title', 'about-design', 'about-tools', 'about-work', 'about-process', 'about-why', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
+    await expect(ids).toEqual(['landing-title', 'about-work', 'about-process', 'about-why', 'about-design', 'about-tools', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
   },
 });
 

@@ -1,0 +1,41 @@
+// Liniqo illustration "agent-memory-drawers" (liniqo.com, paid library), an option for the "What I do" card "A shared memory" (Dec 14 2026),
+// converted like the picked drawings: Liniqo's classes became currentColor lines, the brand green accent and the card
+// colour for faces; title, styles, ids and size removed; the drawing floats over its dashed floor; viewBox 4:3.
+// Path data is Liniqo's, unchanged. Licence notes: src/content/what-i-do-art.ts.
+
+type Props = { className?: string };
+
+export function AgentMemoryDrawers({ className }: Props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-89 103 1195 896" aria-hidden="true" focusable="false" className={className}>
+      <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path stroke="currentColor" d="M508.2,544.6 L105.4,746 M911.1,746 L508.2,947.4 M396.3,544.6 L911.1,801.9 M105.4,690 L620.1,947.4" strokeOpacity={0.5} strokeWidth="2.1" strokeDasharray="3 9" data-role="decor" />
+        <g data-float="">
+          <path stroke="currentColor" d="M215.9,293.2 L217.7,288.6 L222.9,284.8 L435.5,178.5 L443.2,175.9 L452.3,175 L461.4,175.9 L469.1,178.5 L659.3,273.6 L664.4,277.4 L666.2,282 L666.2,706.8 L664.4,711.4 L659.3,715.2 L446.7,821.5 L439,824.1 L429.9,825 L420.8,824.1 L413.1,821.5 L222.9,726.4 L217.7,722.6 L215.9,718 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M656.8,282 L655.7,284.7 L652.6,287 L440,393.3 L435.3,394.9 L429.9,395.4 L424.4,394.9 L419.8,393.3 L229.6,298.2 L226.5,295.9 L225.4,293.2" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M452.5,435.1 L453,430.6 L454.6,426 L457.1,421.7 L460.2,418.2 L463.7,415.8 L642.7,326.3 L646.1,325.2 L649.2,325.6 L651.7,327.4 L653.3,330.4 L653.9,334.4 L653.9,402.9 L653.3,407.4 L651.7,412 L649.2,416.3 L646.1,419.8 L642.7,422.2 L463.7,511.7 L460.2,512.8 L457.1,512.4 L454.6,510.6 L453,507.6 L452.5,503.6 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M586.8,381.7 L519.7,415.3" strokeOpacity={0.5} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M452.5,695.5 L453,691 L454.6,686.3 L457.1,682.1 L460.2,678.6 L463.7,676.2 L642.7,586.6 L646.1,585.6 L649.2,586 L651.7,587.8 L653.3,590.8 L653.9,594.8 L653.9,677 L653.3,681.5 L651.7,686.1 L649.2,690.4 L646.1,693.9 L642.7,696.3 L463.7,785.8 L460.2,786.9 L457.1,786.5 L454.6,784.7 L453,781.7 L452.5,777.7 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M586.8,642.1 L519.7,675.7" strokeOpacity={0.5} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M373.8,445.7 L373.2,441.2 L371.7,436.6 L369.2,432.3 L366.1,428.8 L362.6,426.4 L273.1,381.7 L269.6,380.6 L266.5,381 L264,382.8 L262.4,385.8 L261.9,389.8 L261.9,458.3 L262.4,462.8 L264,467.4 L266.5,471.7 L269.6,475.2 L273.1,477.6 L362.6,522.3 L366.1,523.4 L369.2,523 L371.7,521.2 L373.2,518.2 L373.8,514.2 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M284.3,435.2 L351.4,468.8" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M401.2,601.4 L402.2,599.1 L404.7,597.2 L567,516.1 L570.8,514.8 L575.4,514.4 L579.9,514.8 L583.8,516.1 L768.4,608.4 L771,610.3 L771.9,612.6 L771.9,626.3 L771,628.6 L768.4,630.5 L606.2,711.6 L602.3,712.9 L597.7,713.4 L593.2,712.9 L589.4,711.6 L404.7,619.3 L402.2,617.4 L401.2,615.1 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M765.5,612.6 L765.1,613.6 L763.9,614.5 L601.7,695.7 L599.9,696.3 L597.7,696.5 L595.6,696.3 L593.8,695.7 L409.2,603.4 L408,602.5 L407.6,601.4" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M566.1,435.3 L566.5,434.4 L567.5,433.6 L572,431.3 L573.6,430.8 L575.4,430.7 L577.2,430.8 L578.7,431.3 L773.4,528.7 L774.5,529.5 L774.8,530.4 L774.8,612.6 L774.5,613.5 L773.4,614.3 L769,616.5 L767.4,617 L765.6,617.2 L763.8,617 L762.2,616.5 L567.5,519.2 L566.5,518.4 L566.1,517.5 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M771.3,530.4 L771.2,530.8 L770.6,531.2 L767.3,532.9 L766.5,533.1 L765.6,533.2 L764.7,533.1 L763.9,532.9 L570.3,436.1 L569.8,435.7 L569.7,435.3" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M452.3,555.6 L452.7,552.2 L453.9,548.8 L455.7,545.6 L458.1,542.9 L460.7,541.1 L578.2,482.4 L580.8,481.6 L583.1,481.9 L589.8,485.2 L591.7,486.6 L592.9,488.8 L593.3,491.8 L593.3,532.9 L592.9,536.3 L591.7,539.8 L589.8,543 L587.5,545.6 L584.9,547.4 L467.4,606.2 L464.8,607 L462.5,606.7 L455.7,603.3 L453.9,602 L452.7,599.7 L452.3,596.7 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M459,559 L459.4,555.6 L460.6,552.1 L462.5,548.9 L464.8,546.3 L467.4,544.5 L584.9,485.7 L587.5,485 L589.8,485.2 L591.7,486.6 L592.9,488.8 L593.3,491.8 L593.3,532.9 L592.9,536.3 L591.7,539.8 L589.8,543 L587.5,545.6 L584.9,547.4 L467.4,606.2 L464.8,607 L462.5,606.7 L460.6,605.3 L459.4,603.1 L459,600.1 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M497,578 L497.5,574.6 L498.6,571.1 L500.5,567.9 L502.8,565.3 L505.4,563.5 L622.9,504.8 L625.5,504 L627.9,504.3 L634.6,507.6 L636.4,509 L637.6,511.2 L638,514.2 L638,555.3 L637.6,558.7 L636.4,562.2 L634.6,565.4 L632.2,568 L629.6,569.8 L512.1,628.5 L509.6,629.3 L507.2,629.1 L500.5,625.7 L498.6,624.3 L497.5,622.1 L497,619.1 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M503.8,581.3 L504.2,577.9 L505.4,574.5 L507.2,571.3 L509.6,568.7 L512.1,566.9 L629.6,508.1 L632.2,507.3 L634.6,507.6 L636.4,509 L637.6,511.2 L638,514.2 L638,555.3 L637.6,558.7 L636.4,562.2 L634.6,565.4 L632.2,568 L629.6,569.8 L512.1,628.5 L509.6,629.3 L507.2,629.1 L505.4,627.7 L504.2,625.4 L503.8,622.5 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M541.8,600.4 L542.2,597 L543.4,593.5 L545.3,590.3 L547.6,587.7 L550.2,585.9 L667.7,527.2 L670.3,526.3 L672.6,526.7 L679.3,530 L681.2,531.3 L682.4,533.6 L682.8,536.6 L682.8,577.7 L682.4,581.1 L681.2,584.5 L679.3,587.7 L677,590.4 L674.4,592.2 L556.9,650.9 L554.3,651.7 L552,651.4 L545.3,648.1 L543.4,646.7 L542.2,644.5 L541.8,641.5 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M548.5,603.7 L548.9,600.3 L550.1,596.9 L552,593.7 L554.3,591.1 L556.9,589.3 L674.4,530.5 L677,529.7 L679.3,530 L681.2,531.3 L682.4,533.6 L682.8,536.6 L682.8,577.7 L682.4,581.1 L681.2,584.5 L679.3,587.7 L677,590.4 L674.4,592.2 L556.9,650.9 L554.3,651.7 L552,651.4 L550.1,650.1 L548.9,647.8 L548.5,644.8 Z" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M398.3,519.2 L398.7,518.3 L399.7,517.5 L404.2,515.3 L405.7,514.8 L407.5,514.6 L409.3,514.8 L410.9,515.3 L605.6,612.6 L606.6,613.4 L607,614.3 L607,696.5 L606.6,697.4 L605.6,698.2 L601.1,700.4 L599.6,700.9 L597.7,701.1 L595.9,700.9 L594.4,700.4 L399.7,603.1 L398.7,602.3 L398.3,601.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M603.5,614.3 L603.3,614.7 L602.8,615.1 L599.4,616.8 L598.7,617.1 L597.7,617.2 L596.8,617.1 L596.1,616.8 L402.5,520 L402,519.6 L401.8,519.2" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path d="M590.5,600.6 L591.2,598.8 L593.3,597.2 L758.9,514.4 L762,513.4 L765.6,513 L769.2,513.4 L772.3,514.4 L781.3,518.9 L783.3,520.4 L784.1,522.2 L784.1,631.9 L783.3,633.7 L781.3,635.2 L615.7,718.1 L612.6,719.1 L609,719.5 L605.3,719.1 L602.2,718.1 L593.3,713.6 L591.2,712 L590.5,710.2 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)', stroke: 'var(--color-brand, #21bd78)' }} />
+          <path stroke="currentColor" d="M777.7,522.2 L777.5,522.9 L776.8,523.4 L611.2,606.2 L610.2,606.5 L609,606.7 L607.7,606.5 L606.7,606.2 L597.7,601.7 L597.1,601.2 L596.8,600.6" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path d="M732.2,591.4 L665.1,625" strokeWidth="2.1" style={{ stroke: 'var(--color-brand, #21bd78)' }} />
+        </g>
+      </g>
+    </svg>
+  );
+}

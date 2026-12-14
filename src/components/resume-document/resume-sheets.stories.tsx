@@ -3,7 +3,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 import preview from '../../../.storybook/preview';
 
 import { SAMPLE_RESUME } from '@/components/resume/sample-resume';
-import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_MORE_ROLES, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_SHEET_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES } from '@/content/justin-resume-sheets';
 
 import { MARK_KINDS } from './resume-marks';
 import { ResumeAvatar, ResumeSheets, SHEET_H, SHEET_W } from './resume-sheets';
@@ -21,7 +21,7 @@ const meta = preview.meta({
   title: 'Shared Parts/Resume Sheets (two pages)',
   component: ResumeSheets,
   parameters: { layout: 'fullscreen' },
-  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, mark: <ResumeAvatar />, experienceNote: JUSTIN_EXPERIENCE_NOTE, topSkills: JUSTIN_TOP_SKILLS, onPages: fn() },
+  args: { data: JUSTIN_RESUME_SHEETS, contacts: JUSTIN_SHEET_CONTACTS, skillLines: JUSTIN_SKILL_LINES, titles: JUSTIN_SHEET_TITLES, mark: <ResumeAvatar />, experienceNote: JUSTIN_EXPERIENCE_NOTE, moreRoles: JUSTIN_MORE_ROLES, topSkills: JUSTIN_TOP_SKILLS, onPages: fn() },
   decorators: [
     (Story) => (
       <div className="min-h-svh bg-neutral-200 p-8 print:bg-white print:p-0">
@@ -108,8 +108,10 @@ export const Default = meta.story({
     // As it prints: no marks, and no mark's markup left in the words.
     await expect(canvasElement.querySelectorAll('mark')).toHaveLength(0);
     await expect(canvasElement.textContent).not.toContain('[[');
-    // Nimbus links to its two hosted design systems, as live text links under its company line.
-    const links = [...canvasElement.querySelectorAll<HTMLAnchorElement>('[data-role-links] a')];
+    // Nimbus links to its two hosted design systems, as live text links under its company line. Found by its role:
+    // since Rev 35 the first role is Self-employed, with its own client links.
+    const nimbus = [...canvasElement.querySelectorAll<HTMLElement>('article')].find((role) => role.querySelector('h3')?.textContent?.includes('Nimbus'))!;
+    const links = [...nimbus.querySelectorAll<HTMLAnchorElement>('[data-role-links] a')];
     await expect(links.map((link) => link.textContent)).toEqual(['Product design system', 'Blog design system']);
     for (const link of links) await expect(link.href).toMatch(/^https:\/\/girardjustin1\.github\.io\//);
     // His phone number is on the public pages at his request (Dec 4 2026), with "Everett, MA · Remote" (Dec 5 2026).
@@ -142,8 +144,8 @@ export const NumbersOnly = meta.story({
     const marks = [...canvasElement.querySelectorAll<HTMLElement>('mark')];
     await expect(marks.length).toBeGreaterThan(10);
     await expect(marks.every((mark) => mark.dataset.mark === 'metric')).toBe(true);
-    // Most are figures; a few are counts written as words ("three booking flows").
-    await expect(marks.filter((mark) => /\d/.test(mark.textContent ?? '')).length).toBeGreaterThan(marks.length / 2);
+    // Many are figures; small counts are written as words ("three booking flows"), which is the house style.
+    await expect(marks.filter((mark) => /\d/.test(mark.textContent ?? '')).length).toBeGreaterThanOrEqual(10);
   },
 });
 

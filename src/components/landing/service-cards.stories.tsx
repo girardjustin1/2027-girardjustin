@@ -4,6 +4,7 @@ import preview from '../../../.storybook/preview';
 
 import { HairlineFigure } from '@/components/about-summary/hairline-figure';
 import { LANDING } from '@/content/landing';
+import { WHAT_I_DO_ART } from '@/content/what-i-do-art';
 
 import { PluckLine } from './pluck-line';
 import { ServiceCards } from './service-cards';
@@ -11,7 +12,7 @@ import { ServiceCards } from './service-cards';
 /**
  * "What I do" as a dark sheet: a very large title, a sentence, a pill, a vertical line that rings
  * like a guitar string when plucked, a statement in large type, then six cards two across with a
- * heading, a sentence or two, a link to a case study and a picture (layout reference: the Services
+ * heading, a sentence or two, an optional link to a case study and a picture (layout reference: the Services
  * section of outcrowd.io). Copy by the GJ Copywriter Agent. The pictures are stand-ins, the site's
  * own line figures, until illustrations are chosen. Nothing changes size as the page scrolls; each
  * card fades up once and its picture draws itself in.
@@ -46,25 +47,25 @@ export const Default = meta.story({
     const title = canvas.getByRole('heading', { level: 2, name: 'What I do' });
     await expect(title).toBeVisible();
     // Under the title, in this order: the sentence, the pill, the line, the statement.
-    const intro = canvas.getByText(/^I work with founders and product teams as a design partner/);
-    const pill = canvas.getByText('End-to-end product designer');
+    const intro = canvas.getByText(/^Every product decision is a business decision\./);
+    const pill = canvas.getByText('Product design partner');
     const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
     // The statement's words are separate elements (they fade in one by one); together they read as written.
     const statement = canvasElement.querySelector<HTMLElement>('[data-cascade]')!;
-    await expect(statement.textContent).toMatch(/^I'd rather start from a goal than a list of screens\./);
+    await expect(statement.textContent).toMatch(/^The hardest part of a product is deciding what it should be\./);
     const tops = [title, intro, pill, line, statement].map((el) => el.getBoundingClientRect().top);
     await expect([...tops].sort((a, b) => a - b)).toEqual(tops);
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(150);
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards).toHaveLength(6);
     await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      // Since Dec 13 2026: the tools he builds first, then the order postings ask for (Justin: "Yes, but Meraki first").
-      'Tools teams are missing',
-      'Product design, end to end',
-      'Design systems in code',
-      'Prototypes people can test',
-      'Working across product and engineering',
-      'Brand and web',
+      // Since Dec 14 2026: one project in order (round 17, V4; Justin: "I like V4 let's go with that").
+      'The right problem',
+      'A shared memory',
+      'Feel the difference',
+      'The honest version',
+      'Decided on evidence',
+      'Further ahead each time',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     const box = (i: number) => cards[i].getBoundingClientRect();
@@ -73,9 +74,15 @@ export const Default = meta.story({
     await expect(box(1).top).toBeGreaterThan(box(0).top + 20);
     await expect(box(2).top).toBeGreaterThan(box(0).bottom - 1);
     await expect(Math.abs(box(2).left - box(0).left)).toBeLessThan(1);
-    // Every card has a link to a case study and a picture.
+    // "Further ahead each time" sets on two lines, broken after "ahead", and still reads as one title.
+    const last = within(cards[5]).getByRole('heading', { level: 3 });
+    await expect(last.textContent).toBe('Further ahead each time');
+    await expect(last.querySelectorAll('br')).toHaveLength(1);
+    // Headlines set tight: a two-line heading's lines sit close (line height 1.05 of the size, not the 1.5 default).
+    const h3 = within(cards[0]).getByRole('heading', { level: 3 });
+    await expect(parseFloat(getComputedStyle(h3).lineHeight) / parseFloat(getComputedStyle(h3).fontSize)).toBeLessThan(1.1);
+    // Every card has a picture. Links are optional: the landing page's cards have none since Dec 13 2026.
     for (const card of cards) {
-      await expect(within(card).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^#\/(showcase|work)\//));
       await expect(card.querySelector('svg')).not.toBeNull();
     }
     // The sheet is dark on the light page.
@@ -220,7 +227,7 @@ export const BareHeadNoPictures = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards[0].querySelector('svg')).toBeNull();
     await waitFor(() => expect(cards[0].getBoundingClientRect().height).toBeGreaterThan(300));
-    await expect(canvas.queryByText('End-to-end product designer')).toBeNull();
+    await expect(canvas.queryByText('Product design partner')).toBeNull();
   },
 });
 
@@ -247,5 +254,99 @@ export const OnPhone = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     await expect(cards[1].getBoundingClientRect().top).toBeGreaterThan(cards[0].getBoundingClientRect().bottom - 1);
+  },
+});
+
+/** The Liniqo drawing for each card, as on the landing page */
+const liniqo = (i: number) => {
+  const Art = WHAT_I_DO_ART[i];
+  return Art ? <Art className="h-auto max-h-full w-auto max-w-[88%] text-white/85" /> : null;
+};
+
+/** Picture on top (`artAt="top"`): each card opens with its drawing, larger, above the heading, as the landing page shows them since Dec 13 2026. */
+export const PictureOnTop = meta.story({
+  args: { artAt: 'top', renderArt: liniqo },
+  play: async ({ canvas }) => {
+    const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
+    await waitFor(() => expect(cards[0].querySelector('[data-art] svg')).not.toBeNull());
+    for (const card of cards) {
+      const art = card.querySelector<HTMLElement>('[data-art]')!;
+      const heading = within(card).getByRole('heading', { level: 3 });
+      await expect(card.firstElementChild).toBe(art);
+      await expect(art.getBoundingClientRect().bottom).toBeLessThanOrEqual(heading.getBoundingClientRect().top + 1);
+    }
+  },
+});
+
+/** Picture on top at phone width (390px): the drawing fills most of the card's width. */
+export const PictureOnTopOnPhone = meta.story({
+  args: { artAt: 'top', renderArt: liniqo },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const card = within(canvas.getByRole('list')).getAllByRole('listitem')[0];
+    await waitFor(() => expect(card.querySelector('[data-art] svg')).not.toBeNull());
+    const svg = card.querySelector('[data-art] svg')!;
+    await waitFor(() => expect(svg.getBoundingClientRect().width).toBeGreaterThan(card.getBoundingClientRect().width * 0.6));
+  },
+});
+
+/**
+ * Phone carousel (`carouselOnPhone`, 390px): one large drawing above a row of cards to swipe. The
+ * drawing changes to the card in the middle; the dots show where the row is and jump to any card.
+ */
+export const PhoneCarousel = meta.story({
+  args: { artAt: 'top', carouselOnPhone: true, renderArt: liniqo },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const row = canvas.getByRole('list');
+    const cards = within(row).getAllByRole('listitem');
+    const shown = () => document.querySelector('[data-active] svg');
+    // Every headline sits on two lines in the phone carousel.
+    for (const card of cards) {
+      const h = within(card).getByRole('heading', { level: 3 });
+      await expect(Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))).toBe(2);
+    }
+    // Each card is a stop a fast swipe can't fly past.
+    await expect(getComputedStyle(cards[1]).scrollSnapStop).toBe('always');
+    // One row: the second card sits beside the first, not under it.
+    await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(Math.abs(cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().top)).toBeLessThan(2);
+    // The first card's drawing shows above the row; the cards carry no drawing of their own.
+    await waitFor(() => expect(shown()).not.toBeNull());
+    const first = shown();
+    await expect(cards[0].querySelector('svg')?.checkVisibility()).toBeFalsy();
+    // The third dot brings the third card to the middle and its drawing above.
+    await userEvent.click(canvas.getByRole('button', { name: 'Show "Feel the difference"' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Feel the difference"' })).toHaveAttribute('aria-current', 'true'));
+    await expect(shown()).not.toBe(first);
+    // Once the row has stopped, the third card is in its middle.
+    await waitFor(() => {
+      const box = cards[2].getBoundingClientRect();
+      const rowBox = row.getBoundingClientRect();
+      expect(Math.abs(box.left + box.width / 2 - (rowBox.left + rowBox.width / 2))).toBeLessThan(4);
+    });
+    // Dragged with a mouse, like a finger swipe, the row moves one card along: here to the fourth.
+    const middle = cards[2].getBoundingClientRect();
+    const y = middle.top + middle.height / 2;
+    const x = middle.left + middle.width / 2;
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: cards[2], coords: { clientX: x, clientY: y } },
+      { target: cards[2], coords: { clientX: x - 60, clientY: y } },
+      { target: cards[2], coords: { clientX: x - 120, clientY: y } },
+      { keys: '[/MouseLeft]', target: cards[2], coords: { clientX: x - 120, clientY: y } },
+    ]);
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "The honest version"' })).toHaveAttribute('aria-current', 'true'));
   },
 });

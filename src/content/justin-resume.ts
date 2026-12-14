@@ -41,23 +41,6 @@ export const JUSTIN_RESUME: ResumeData = {
       ]
     },
     {
-      "company": "TenFore Golf",
-      "title": "Design Systems Designer (Contract)",
-      "start": "Feb 2025",
-      "end": "Present",
-      "location": "Remote",
-      "bullets": [
-        "Designed the Crane iPhone design system for TenFore's white-label app.",
-        "Covered the TenFore platform, two partner venues (Sagamore Spring Golf Club and FloGolf Lounge) and operator and admin emails with 48 email templates and 58 shared components by building a React and Storybook email design system.",
-        "Backed the Birdie POS (register, tee sheet, check-in and payments) with 1,149 stories, 772 unit tests and a working prototype by mapping 18 as-is screens, then building a v2 design system in React 19 and MUI v9.",
-        "Mapped five kiosk flows in 118 Storybook flow stories by building the JackRabbit kiosk design system.",
-        "Organized 18 back-office screen groups into the Buck design system.",
-        "Covered tee-time booking, indoor golf simulator, pro shop and restaurant reservations in one system by building the Fox design system in Untitled UI React and Tailwind v4.",
-        "Let the TenFore Grill kitchen display and its live-service prototype run from one component source by building the Goose KDS design system in React and MUI.",
-        "Ran a user flow audit of the Fox experience."
-      ]
-    },
-    {
       "company": "EventPipe",
       "title": "Lead Product Designer",
       "start": "Feb 2024",
