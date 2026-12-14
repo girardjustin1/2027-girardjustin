@@ -1,11 +1,13 @@
 import type { ComponentType } from 'react';
 
-import { BarcodeScanner } from '@/components/what-i-do-art/barcode-scanner';
-import { BusinessWebsiteStorefront } from '@/components/what-i-do-art/business-website-storefront';
-import { DesignSystemComponents } from '@/components/what-i-do-art/design-system-components';
-import { PrototypeFlowFrames } from '@/components/what-i-do-art/prototype-flow-frames';
-import { SaasHeroTeamBoard } from '@/components/what-i-do-art/saas-hero-team-board';
-import { WireframeSketchFrames } from '@/components/what-i-do-art/wireframe-sketch-frames';
+// Justin's picks for the round 17 V4 cards (Dec 14 2026): "1C, 2B, 3B, 4A, 5C, 6B", from the three options per card in
+// src/content/what-i-do-art-options.ts (Storybook: Landing Page/Drafts/What I Do (V4 art options)).
+import { AttributionPathsToAGoal } from '@/components/what-i-do-art/options/attribution-paths-to-a-goal';
+import { ABTestSplit } from '@/components/what-i-do-art/options/a-b-test-split';
+import { ImportConveyorDb } from '@/components/what-i-do-art/options/import-conveyor-db';
+import { ReasoningStepsStairs } from '@/components/what-i-do-art/options/reasoning-steps-stairs';
+import { TeamWikiBookshelf } from '@/components/what-i-do-art/options/team-wiki-bookshelf';
+import { WeighingOptionsScale } from '@/components/what-i-do-art/options/weighing-options-scale';
 // The float loop for every picture (and its pause and reduced-motion rules).
 import '@/components/what-i-do-art/what-i-do-art.css';
 
@@ -25,13 +27,13 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  *   4 Working across product and engineering saas-hero-team-board (kept, Dec 3 pick)
  *   5 Brand and web                         business-website-storefront (replaced cta-button-click)
  *
- * Dec 14 2026: the same six drawings, reordered for the round 17 V4 cards (Justin: "I like V4 let's go with that"):
- *   0 What has to change        wireframe-sketch-frames
- *   1 A shared memory           design-system-components
- *   2 Choose with your hands    prototype-flow-frames
- *   3 The honest version        barcode-scanner-2 (real data going in)
- *   4 Decided on evidence       saas-hero-team-board (the one with people)
- *   5 Further ahead each time   business-website-storefront (a placeholder fit; a new drawing may suit better)
+ * Dec 14 2026: six new drawings for the round 17 V4 cards, Justin's picks from three options per card ("1C, 2B, 3B, 4A, 5C, 6B"):
+ *   0 What has to change        attribution-paths-to-a-goal (several paths to one green flag)
+ *   1 A shared memory           team-wiki-bookshelf (knowledge on a shelf, one green volume)
+ *   2 Choose with your hands    a-b-test-split (two working phone directions, the kept one green; Liniqo's name only)
+ *   3 The honest version        import-conveyor-db (real data carried in from a database)
+ *   4 Decided on evidence       weighing-options-scale (the call made on the heavier evidence)
+ *   5 Further ahead each time   reasoning-steps-stairs (each build a step higher)
  *
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
  * plan, no attribution needed. All six are from the paid library and rely on Justin's
@@ -41,10 +43,10 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  * liniqo.com/api URL carrying it.
  */
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
-  WireframeSketchFrames,
-  DesignSystemComponents,
-  PrototypeFlowFrames,
-  BarcodeScanner,
-  SaasHeroTeamBoard,
-  BusinessWebsiteStorefront,
+  AttributionPathsToAGoal,
+  TeamWikiBookshelf,
+  ABTestSplit,
+  ImportConveyorDb,
+  WeighingOptionsScale,
+  ReasoningStepsStairs,
 ];
