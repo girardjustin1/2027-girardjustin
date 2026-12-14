@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, Undo2, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { wipeNow } from '@/components/site/page-wipe';
 
 /**
  * What the follower does over an element. Set with `data-cursor` on the element (or an ancestor):
@@ -159,7 +160,8 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
         // rises on load), the dot goes out where it is and the avatar slides out at its place.
         const key = `${Math.round(box.left + window.scrollX)},${Math.round(box.top + window.scrollY)},${Math.round(box.width)}`;
         // A home marked `data-cursor-wait` is not ready for its avatar yet (its headline is still arriving).
-        if (key !== stoodKey || home?.hasAttribute('data-cursor-wait')) {
+        // Nor while a page wipe's guide is still on its way there: it hands the place over once it stands on it.
+        if (key !== stoodKey || home?.hasAttribute('data-cursor-wait') || (wipeNow.active && !wipeNow.arrived)) {
           stoodKey = key;
           stoodAt = now;
         }
@@ -174,10 +176,14 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
           const gap = home ? parseFloat(getComputedStyle(home).marginLeft) || 0 : 0;
           slideAt = now;
           slideEdge = box.width / 2 + gap;
-          avatarSlideRef.current?.animate([{ transform: `translate3d(${(-box.width - gap).toFixed(1)}px, 0, 0)` }, { transform: 'none' }], {
-            duration: SLIDE,
-            easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
-          });
+          // A page wipe's guide is already standing on the spot: it simply hands over, with no slide out of the R.
+          if (!wipeNow.active) {
+            avatarSlideRef.current?.animate([{ transform: `translate3d(${(-box.width - gap).toFixed(1)}px, 0, 0)` }, { transform: 'none' }], {
+              duration: SLIDE,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+            });
+          }
+          if (home) home.dataset.cursorLanded = '';
           awakeUntil = Math.max(awakeUntil, now + SLIDE + 80);
         } else {
           if (inView) awakeUntil = Math.max(awakeUntil, now + SETTLE + 60);
@@ -200,7 +206,10 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
         // As the avatar, the dot under it is the size of the avatar's body, not of its box.
         size = acts ? box.width * AVATAR_BODY : box.width;
         mode = 'home';
-      } else locked = false;
+      } else {
+        locked = false;
+        if (home) delete home.dataset.cursorLanded;
+      }
       const shown = box != null || (seen && inside);
       if (!placed && shown) {
         // First position: start where it belongs, not at the corner.
@@ -304,7 +313,10 @@ export function CursorFollower({ speed = 13, stretch = 0.5, homeSelector = '[dat
     window.addEventListener('hashchange', onPage);
     return () => {
       cancelAnimationFrame(frame);
-      if (home) delete home.dataset.cursorTaken;
+      if (home) {
+        delete home.dataset.cursorTaken;
+        delete home.dataset.cursorLanded;
+      }
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);

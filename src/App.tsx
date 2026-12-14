@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BotAvatar } from 'bot-avatars';
+import { BotAvatar, autoInk } from 'bot-avatars';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
@@ -524,9 +524,11 @@ function useShownRoute(at: { route: string; nav: number }) {
         window.scrollTo(0, 0);
         setShown(latest.current);
       },
-      // Arriving home, the avatar lands on the headline's full stop, and waits there until the real one shows.
+      // Arriving home, the avatar bounces in the middle and leaves off the left, and the headline makes its own
+      // entrance, avatar and all (Justin, Dec 14 2026: "just bounce in the middle and then go left ... I just
+      // wanted to leave an exit to the left").
       home
-        ? { landOn: () => document.querySelector<HTMLElement>('#landing-title [data-cursor-home]'), landed: (spot) => !spot.hasAttribute('data-cursor-wait') }
+        ? { bounce: true, exit: 'left' as const }
         : // Arriving on About, it spins down onto the avatar above the headline.
           about
           ? { landOn: () => document.querySelector<HTMLElement>('[data-avatar-crew] [data-crew-lead]'), spin: true, tone: 'light' as const }
@@ -621,7 +623,7 @@ export default function App() {
     <>
       <Pages route={shown.route} nav={shown.nav} />
       {/* The wipe between About and the landing page (Dec 14 2026). */}
-      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" brightness={1} state="default" />} />
+      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink={autoInk('#ffffff')} brightness={1} state="default" />} guideLight={<BotAvatar {...AVATAR} state="default" />} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>

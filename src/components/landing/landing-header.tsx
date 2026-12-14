@@ -63,9 +63,14 @@ export type LandingHeaderProps = {
   className?: string;
 };
 
-/** Deciphering: seconds one word takes, and the gap between one word beginning and the next (ms). */
-const CIPHER_TIME = 1.15;
-const CIPHER_GAP = 420;
+/**
+ * Deciphering: seconds one word takes, and the gap between one word beginning and the next (ms). Quicker since
+ * Dec 14 2026 (Justin: "make sure that product designer, the animation, goes a lot faster"); it was 1.15 s and 420 ms.
+ */
+const CIPHER_TIME = 0.62;
+const CIPHER_GAP = 210;
+/** How far through the last word's deciphering the full stop comes out of the R (Justin: "towards the tail end"). */
+const STOP_AT = 0.85;
 
 /**
  * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
@@ -90,7 +95,10 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
   /** Deciphering: how many words have begun. They wait for the headline's font, then go one after the other. */
   const [begun, setBegun] = useState(0);
   /** The full stop may come: the headline is in, or (deciphering) its last word is under way, so the stop is not long in coming. */
-  const stopReady = settled || (cipher && begun >= words.length);
+  // Deciphering, the full stop waits until the last word is nearly in (it was let out as soon as that word began,
+  // and rushed out before "Designer" had loaded: Justin, Dec 14 2026).
+  const [tail, setTail] = useState(false);
+  const stopReady = settled || (cipher && tail);
 
   // Fit the widest word to the width: measured at 100px, then scaled.
   useLayoutEffect(() => {
@@ -136,10 +144,12 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
     if (replay > 0) {
       setBegun(0);
       setSettled(false);
+      setTail(false);
     }
     const start = () => {
       if (!live || timers.length) return;
       words.forEach((_, i) => timers.push(window.setTimeout(() => setBegun(i + 1), i * CIPHER_GAP)));
+      timers.push(window.setTimeout(() => setTail(true), (words.length - 1) * CIPHER_GAP + CIPHER_TIME * 1000 * STOP_AT));
       // The last word reports when it is done; this is only in case it cannot.
       timers.push(window.setTimeout(() => setSettled(true), (words.length - 1) * CIPHER_GAP + CIPHER_TIME * 1000 + 600));
     };

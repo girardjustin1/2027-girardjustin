@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
-import { whenUncovered } from '@/components/site/page-wipe';
+import { whenWipeDone } from '@/components/site/page-wipe';
 import { cn } from '@/lib/utils';
 
 export type CheerWordProps = {
@@ -35,14 +35,18 @@ export function CheerWord({ children, colors, onCheer, autoAfter, className }: C
   useEffect(() => {
     if (autoAfter == null || !ready || fired.current) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    // After a wipe between pages, it waits for the panel to leave, so the celebration is seen.
+    // After a wipe between pages, it waits until the wipe has finished and the guide has handed over the page's own
+    // avatar, then goes almost at once, so the landing flows straight into the celebration (hiring-auditor, Dec 14 2026).
     let timer = 0;
-    const cancel = whenUncovered(() => {
-      timer = window.setTimeout(() => {
-        fired.current = true;
-        setShimmering(true);
-        if (self.current) told.current?.(self.current);
-      }, autoAfter);
+    const cancel = whenWipeDone((waited) => {
+      timer = window.setTimeout(
+        () => {
+          fired.current = true;
+          setShimmering(true);
+          if (self.current) told.current?.(self.current);
+        },
+        waited ? Math.min(autoAfter, 120) : autoAfter,
+      );
     });
     return () => {
       cancel();
