@@ -1,0 +1,90 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Start Here/Portfolio review feedback" />
+
+# How the site answers a hiring manager's portfolio feedback
+
+Written Dec 14 2026 by the GJ Portfolio Agent, from the `what-i-do-carousel` branch. Nothing here is live yet.
+
+A hiring manager who reviews portfolios for their network posted the four problems they keep seeing. Their point is that hiring managers scan first and read only when something earns it.
+
+This page takes each point in turn and says what the site already does, where it still falls short, and what Justin needs to decide. Status: **Done**, **Partly** or **Gap**.
+
+<table>
+  <thead>
+    <tr><th>Their point</th><th>Status</th><th>In one line</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1. AI-built portfolios look generic</td><td><strong>Partly</strong></td><td>The copy and the build are his own. Some of the imagery still looks stock.</td></tr>
+    <tr><td>2. Case studies are hard to find</td><td><strong>Gap</strong></td><td>The work comes third on the page, and four of five projects have no written story.</td></tr>
+    <tr><td>3. One story: opportunity, investigation, decisions, impact</td><td><strong>Partly</strong></td><td>Nimbus has most of it. Nothing has an Impact section yet.</td></tr>
+    <tr><td>4. The story should come through on a scan</td><td><strong>Partly</strong></td><td>Headings name a topic rather than what he did.</td></tr>
+  </tbody>
+</table>
+
+## 1. "If I can spot the template, so can every other hiring manager"
+
+**Already in place**
+- **Copy from his record only.** Every line comes from the master profile, and every claim is checked against it. Claims that aren't on record stay out until Justin confirms them. "Every state, including empty and error", "I review every screen" and "within hours" are all still waiting.
+- **No AI tells left unrefined.** Each piece is scored on its own with Walter Writes detect and has to score 25 or under. Lines that score high get rewritten, not just softened. Filler words (passionate, leverage, seamless, spearheaded, results-driven, utilized) are banned.
+- **A voice that is his.** Copy follows Justin's two influences: Fantasy's confident, technology-led tone and Work & Co's clever framing. It borrows their structure and tone only, never their words. What I do went through 17 rounds before he picked V4.
+- **A custom build, not a template.** The site is React and TypeScript, built component by component in this Storybook. The phone carousel, the drawn icons and the swipe were made for this site.
+- **Real work in the pictures.** Project pictures are exact captures of the products' own screens and Storybooks, placed in device mockups.
+
+**Where it still falls short**
+- **What I do drawings:** these come from a paid illustration library (Liniqo) that other sites can buy too. They are converted to the site's colours and chosen card by card, but a reviewer who knows the library could spot them.
+- **Mood pictures:** some project pictures are generated atmosphere, such as Nimbus's pink clouds and points of light. Next to the real screens they can read as AI imagery.
+- **Lines about the market:** a few lines describe the market rather than him, such as "Building got fast" in Why Justin. Used sparingly that's fine; repeated, it becomes a tell.
+
+**Next step:** a pass over the home page and the project mosaics that lets the real product screens lead, with any generated picture kept to a supporting role.
+
+## 2. "Your case studies are hard to find"
+
+**How it works today**
+- **Order:** the home page runs hero, What I do, the tools dock, then "Selected work". The work is the third block, behind a long section.
+- **The cards:** each project card's button says "View Project" and opens a mosaic of pictures. The written case study is one more click away, from a link under the mosaic.
+- **Written case studies:** only Nimbus has one on the site (`#/work/nimbus`). EventPipe's is in its own public Storybook. ROAR, Meraki Spa and Rollin' Asia have pictures only.
+
+**Proposed, for Justin to decide**
+- **Move the work up.** Put Selected work straight after the hero, with What I do after it.
+- **Name the section plainly.** "Case studies" says what's inside better than "Selected work".
+- **Lead with the strongest story.** Put the case study he most wants read first: EventPipe or Nimbus.
+- **Open the story, not the gallery.** Where a project has a written case study, make its card open the story first and the pictures second.
+
+## 3. "One story: the business opportunity, the investigation, the design decisions, then Impact"
+
+**Where Nimbus stands:** its case study is the closest. It runs At a glance, Overview, The problem, Principles, The system, Process, Evidence, Motion, Decisions, What shipped, What we cut and Reflection.
+
+**Covered:**
+- **The problem:** what was broken.
+- **Evidence:** the testing.
+- **Decisions, with reasons:** "Search is the way in", "One spend number".
+- **The constraints:** What we cut.
+
+**Missing:**
+- **The business opportunity in metric terms.** What was the dashboard meant to move?
+- **An Impact or Outcomes section.**
+
+**Why the site has no Impact section yet**
+- **His own rule:** Justin decided on Dec 13 that there would be no big-number "Outcomes" row. Numbers sit inside sentences instead.
+- **No data for some projects:** for EventPipe, no impact data exists on record. The feedback allows aspirational metrics ("existing or aspirational"), so a prose section such as "What it set out to change" and "What came out of it", meaning what was learned and decided, would fit both his rule and the feedback. That's his call.
+
+**Next step, if he agrees:** the Copywriter writes the Nimbus and EventPipe stories in the shape opportunity → investigation → decisions → impact, using only numbers already on record, with one question to Justin for each gap.
+
+## 4. "I should get the story just by scanning"
+
+**Already in place**
+- **Cards built for scanning:** the home page cards are short. What I do cards have a two-to-four-word headline and a 140-character body. Why Justin cards are one line each.
+- **FAQ:** it now answers the questions a design or product leader asks before an interview ("Before the interview"), so a scan finds the role, remote, how he works with AI agents and his design systems experience.
+
+**Where it still falls short:** the case study headings are topic labels ("Overview", "Process", "Evidence"). On a scan they don't say what he did, why, or what came of it.
+
+**Next step:** keep the short labels as small eyebrows, and put a heading that says it under each one. Each section's first two lines should carry what he did, why, and what came of it.
+
+## What Justin needs to decide, one at a time
+
+1. Move Selected work up to straight after the hero?
+2. Rename "Selected work" to "Case studies"?
+3. Have the cards open the written story first?
+4. Add a prose "What came out of it" section to the case studies, alongside the no-outcomes-row rule?
+5. Write the EventPipe case study onto the site, and decide which of ROAR, Meraki Spa and Rollin' Asia get a written story?
