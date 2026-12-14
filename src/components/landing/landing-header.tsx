@@ -2,6 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import CipherReveal from '@/components/react-bits/cipher-reveal';
+import { whenUncovered } from '@/components/site/page-wipe';
 import { cn } from '@/lib/utils';
 
 import { PhotoFan, type FanPhoto } from './photo-fan';
@@ -40,6 +41,8 @@ export type LandingHeaderProps = {
    * the other. Either way the full stop comes last. Default `rise`.
    */
   reveal?: 'rise' | 'cipher';
+  /** Change it to play the headline's entrance again (the home page does each time it is arrived at). */
+  replay?: number;
   photo?: { src: string; alt: string; position?: string };
   /** More than one photo: they are laid out as a fan of prints (`PhotoFan`) in place of the single `photo`. */
   photos?: FanPhoto[];
@@ -60,9 +63,14 @@ export type LandingHeaderProps = {
   className?: string;
 };
 
-/** Deciphering: seconds one word takes, and the gap between one word beginning and the next (ms). */
-const CIPHER_TIME = 1.15;
-const CIPHER_GAP = 420;
+/**
+ * Deciphering: seconds one word takes, and the gap between one word beginning and the next (ms). Quicker since
+ * Dec 14 2026 (Justin: "make sure that product designer, the animation, goes a lot faster"); it was 1.15 s and 420 ms.
+ */
+const CIPHER_TIME = 0.62;
+const CIPHER_GAP = 210;
+/** How far through the last word's deciphering the full stop comes out of the R (Justin: "towards the tail end"). */
+const STOP_AT = 0.85;
 
 /**
  * The landing page's header: a name and nav, a ruled row of short facts, a headline in a heavy
@@ -74,7 +82,7 @@ const CIPHER_GAP = 420;
  * Layout reference: a designer's portfolio Justin picked (uplifted-mars-897484.framer.app, seen
  * Dec 3 2026). Nothing of theirs is used.
  */
-export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', photo, photos, caption, line, statement, more, actions = [], className }: LandingHeaderProps) {
+export function LandingHeader({ name, links = [], bar = true, meta = [], headline, stop, stopSize = stop ? 0.3 : 0.19, stopDrop = 0, reveal = 'rise', replay = 0, photo, photos, caption, line, statement, more, actions = [], className }: LandingHeaderProps) {
   const words = headline.trim().split(/\s+/);
   /** Several photos are laid out as a fan; one is shown on its own. */
   const fan = photos && photos.length > 1 ? photos : null;
@@ -87,7 +95,10 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
   /** Deciphering: how many words have begun. They wait for the headline's font, then go one after the other. */
   const [begun, setBegun] = useState(0);
   /** The full stop may come: the headline is in, or (deciphering) its last word is under way, so the stop is not long in coming. */
-  const stopReady = settled || (cipher && begun >= words.length);
+  // Deciphering, the full stop waits until the last word is nearly in (it was let out as soon as that word began,
+  // and rushed out before "Designer" had loaded: Justin, Dec 14 2026).
+  const [tail, setTail] = useState(false);
+  const stopReady = settled || (cipher && tail);
 
   // Fit the widest word to the width: measured at 100px, then scaled.
   useLayoutEffect(() => {
@@ -129,21 +140,34 @@ export function LandingHeader({ name, links = [], bar = true, meta = [], headlin
     }
     const timers: number[] = [];
     let live = true;
+    // Played again: back to the scrambled start before the first word begins.
+    if (replay > 0) {
+      setBegun(0);
+      setSettled(false);
+      setTail(false);
+    }
     const start = () => {
       if (!live || timers.length) return;
       words.forEach((_, i) => timers.push(window.setTimeout(() => setBegun(i + 1), i * CIPHER_GAP)));
+      timers.push(window.setTimeout(() => setTail(true), (words.length - 1) * CIPHER_GAP + CIPHER_TIME * 1000 * STOP_AT));
       // The last word reports when it is done; this is only in case it cannot.
       timers.push(window.setTimeout(() => setSettled(true), (words.length - 1) * CIPHER_GAP + CIPHER_TIME * 1000 + 600));
     };
-    // Wait for the headline's own font, but not for long.
-    const late = window.setTimeout(start, 900);
-    document.fonts?.ready.then(() => requestAnimationFrame(start)).catch(() => {});
+    // Wait for the headline's own font, but not for long; and, after a wipe between pages, for the panel to leave,
+    // so the entrance is seen (Justin, Dec 14 2026: "everytime we go into #/ ... make sure the product designer
+    // text into transition happens with the avatar").
+    let late = 0;
+    const cancel = whenUncovered(() => {
+      late = window.setTimeout(start, 900);
+      document.fonts?.ready.then(() => requestAnimationFrame(start)).catch(() => {});
+    });
     return () => {
       live = false;
+      cancel();
       window.clearTimeout(late);
       timers.forEach((timer) => window.clearTimeout(timer));
     };
-  }, [cipher, words.length]);
+  }, [cipher, words.length, replay]);
 
   return (
     <div className={className}>

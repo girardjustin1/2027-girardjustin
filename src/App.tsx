@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BotAvatar } from 'bot-avatars';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
@@ -17,12 +18,13 @@ import { isLandingSection, landingSectionElement, type LandingSection } from '@/
 import { LogoRoll } from '@/components/logos/logo-roll';
 import { ResumePage } from '@/components/resume/resume-page';
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
+import { PageWipe, runWipe } from '@/components/site/page-wipe';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 import { ABOUT_PAGE } from '@/content/about-page';
-import { LANDING } from '@/content/landing';
+import { AVATAR, LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { listenForContactClicks, trackPage } from '@/lib/analytics';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
@@ -78,6 +80,17 @@ const inShowcase = (route: string) => {
 /** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
 const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
 const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/first-build/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
+/** Which page an address shows, for the wipe between pages: About, the landing page (with the showcase over it), or another. */
+const pageOf = (route: string) => (onAbout(route) ? 'about' : onLanding(route) || inShowcase(route) ? 'landing' : 'other');
+/**
+ * Whether moving from one address to another wipes (Justin, Dec 14 2026: About to Work "gets stuck and then tries to
+ * go back to the top and then scroll down"): between About and the landing page, either way, when motion is wanted.
+ */
+const wipes = (from: string, to: string) => {
+  const a = pageOf(from);
+  const b = pageOf(to);
+  return a !== b && a !== 'other' && b !== 'other' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -116,9 +129,11 @@ function useRoute() {
       // jump the page: the landing page scrolls itself where it needs to.
       // Nor does moving about inside the About page: it scrolls itself to the section named.
       const stays = ((onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next))) || (onAbout(last) && onAbout(next));
+      // Between About and the landing page the wipe covers the window first, and puts the page at the top under it.
+      const wiped = wipes(last, next);
       last = next;
       setAt((was) => ({ route: next, nav: was.nav + 1 }));
-      if (!stays) window.scrollTo(0, 0);
+      if (!stays && !wiped) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -131,6 +146,10 @@ function useRoute() {
  * nothing drawn again. The page is not told, so scrolling across a section's edge costs nothing.
  */
 function followSection(section: LandingSection | null) {
+  // Only while the address is the landing page's own: on the way to About (under the wipe) the page may still be
+  // up and see itself at the top, and must not write #/ over #/about (Justin, Dec 14 2026: the GJ link then
+  // stopped going home).
+  if (!onLanding(window.location.hash.replace(/^#/, '') || HOME_ROUTE)) return;
   const route = section ? `/${section}` : HOME_ROUTE;
   if (`#${route}` === (window.location.hash || `#${HOME_ROUTE}`)) return;
   try {
@@ -401,8 +420,12 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   }, []);
   // The first card is shown grown when the row arrives, to show that the cards answer the pointer (Justin, Dec 3 2026).
   const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered, grownOnArrival: 0 }), [hiddenId, covered]);
+  // Each arrival at the home address, after the first, plays the headline's entrance again (Dec 14 2026).
+  const [arrivals, setArrivals] = useState({ nav, count: 0 });
+  if (route === HOME_ROUTE && nav !== arrivals.nav) setArrivals({ nav, count: arrivals.count + 1 });
+  const header = useMemo(() => ({ ...LANDING.header, replay: arrivals.count }), [arrivals.count]);
   // The address follows the page as it scrolls, except while the showcase holds it still.
-  return <LandingPage {...LANDING} navOutside work={work} onSection={covered ? null : followSection} />;
+  return <LandingPage {...LANDING} header={header} navOutside work={work} onSection={covered ? null : followSection} />;
 }
 
 /** Where the About page's address leads: a section, and in the work history a role. */
@@ -421,6 +444,8 @@ function aboutTarget(route: string): { section: AboutPageSection | null; element
 function followAbout(section: AboutPageSection | null) {
   const route = section ? `/about/${section}` : '/about';
   const now = window.location.hash.replace(/^#/, '');
+  // Only while the address is the About page's own (the same guard as the landing page's).
+  if (!onAbout(now)) return;
   if (now === route || (section != null && now.startsWith(`${route}/`))) return;
   try {
     window.history.replaceState(null, '', `#${route}`);
@@ -473,8 +498,56 @@ function AboutLanding({ route, nav }: { route: string; nav: number }) {
   );
 }
 
-function Pages() {
-  const { route, nav } = useRoute();
+/**
+ * The address the pages show. Between About and the landing page it changes only once the wipe covers the window:
+ * the old page stays put while the panel rises, and the new one is placed (at the top, or at its section) out of sight.
+ */
+function useShownRoute(at: { route: string; nav: number }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(at);
+  const latest = useRef(at);
+  const busy = useRef(false);
+  useEffect(() => {
+    latest.current = at;
+    if (at.route === shown.route && at.nav === shown.nav) return;
+    if (busy.current) return;
+    if (!wipes(shown.route, at.route)) {
+      setShown(at);
+      return;
+    }
+    busy.current = true;
+    // The avatar on the page being left, for the wipe's avatar to take off from.
+    const leaving = pageOf(shown.route);
+    const takeOff = () =>
+      document.querySelector<HTMLElement>(leaving === 'about' ? '[data-avatar-crew] [data-crew-lead]' : '#landing-title [data-cursor-home]');
+    const home = latest.current.route === HOME_ROUTE;
+    const about = onAbout(latest.current.route) && latest.current.route === '/about';
+    void runWipe(
+      panel.current,
+      () => {
+        window.scrollTo(0, 0);
+        setShown(latest.current);
+      },
+      // Arriving home, the avatar bounces in the middle and leaves off the left, and the headline makes its own
+      // entrance, avatar and all (Justin, Dec 14 2026: "just bounce in the middle and then go left ... I just
+      // wanted to leave an exit to the left").
+      home
+        ? { takeOff, bounce: true, exit: 'left' as const }
+        : // Arriving on About, it spins down onto the avatar above the headline.
+          about
+          ? { takeOff, landOn: () => document.querySelector<HTMLElement>('[data-avatar-crew] [data-crew-lead]'), spin: true, tone: 'light' as const }
+          : { takeOff },
+    ).finally(() => {
+      busy.current = false;
+      // A move made while the panel was up is shown now, without another wipe.
+      setShown((was) => (was.route === latest.current.route && was.nav === latest.current.nav ? was : latest.current));
+    });
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [at.route, at.nav]);
+  return { shown, panel };
+}
+
+function Pages({ route, nav }: { route: string; nav: number }) {
   // Analytics: one page view each time the visitor moves to another page (not for sections within one).
   useEffect(() => trackPage(route), [route]);
   // Analytics: a click on an email or phone link, anywhere on the site.
@@ -549,9 +622,12 @@ function Pages() {
 
 /** Every page, with the dot that follows the pointer over all of them. */
 export default function App() {
+  const { shown, panel } = useShownRoute(useRoute());
   return (
     <>
-      <Pages />
+      <Pages route={shown.route} nav={shown.nav} />
+      {/* The wipe between About and the landing page (Dec 14 2026). */}
+      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink="#000000" brightness={1} state="default" interactive={false} />} guideLight={<BotAvatar {...AVATAR} state="default" interactive={false} />} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>

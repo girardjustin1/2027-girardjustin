@@ -153,6 +153,8 @@ export const AVATAR = {
   state: 'working',
   size: '100%',
   color: '#000000',
+  // Pure white eyes: the library's own light ink is a cream, which read as "not white" (Justin, Dec 14 2026).
+  ink: '#ffffff',
   brightness: 0.5,
   saturation: 0.5,
   shading: 'crisp',
