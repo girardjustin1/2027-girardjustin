@@ -48,12 +48,12 @@ export const OneStorybook = meta.story({
   },
 });
 
-/** Two Storybooks side by side: Nimbus has one for the product and one for the blog, after its written case study. */
+/** Two Storybooks side by side: Nimbus has one for the product and one for the blog (its case study link is off for now, Dec 14 2026). */
 export const TwoStorybooks = meta.story({
   args: { location: { project: 'nimbus-design-systems', shot: null, overlay: null } },
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole('link', { name: /^Read the Nimbus case study/ })).toHaveAttribute('href', '#/work/nimbus');
     const product = await canvas.findByRole('link', { name: /^View the Nimbus product Storybook/ });
+    await expect(canvas.queryByRole('link', { name: /^Read the Nimbus case study/ })).toBeNull();
     await waitFor(() => expect(product).toBeVisible());
     await expect(product).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-v1/');
     await expect(canvas.getByRole('link', { name: /^View the Nimbus blog Storybook/ })).toHaveAttribute('href', 'https://girardjustin1.github.io/nimbus-webflow/');
