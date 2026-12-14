@@ -67,9 +67,9 @@ export const NIMBUS_WORK = project({
   category: 'Publisher Ad Platform',
   years: '2026',
   folder: 'nimbus',
-  // The written case study first (Justin, Dec 9 2026: "Link it and publish", once he had confirmed its numbers).
+  // The written case study link is off for now (Justin, Dec 14 2026: "remove the read the nimbus case study for now"),
+  // while the project details pages are reworked; the page itself (#/work/nimbus) still exists.
   links: [
-    { label: 'Read the Nimbus case study', href: '#/work/nimbus' },
     { label: 'View the Nimbus product Storybook', href: 'https://girardjustin1.github.io/nimbus-v1/' },
     { label: 'View the Nimbus blog Storybook', href: 'https://girardjustin1.github.io/nimbus-webflow/' },
   ],
