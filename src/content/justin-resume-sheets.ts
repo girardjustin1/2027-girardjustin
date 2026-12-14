@@ -73,6 +73,10 @@ export const JUSTIN_SHEET_TITLES = { summary, experience, education, skills };
  *  "Work Experience". The summary already opens with "over a decade in design and technology". */
 export const JUSTIN_EXPERIENCE_NOTE: string | undefined = undefined;
 
+/** After the last role, a link to the rest of his history (Justin, Dec 14 2026, from the hiring-auditor's note that the
+ *  roles start in 2017 while the summary says "over a decade in design and technology"). */
+export const JUSTIN_MORE_ROLES = { label: 'Earlier roles on LinkedIn →', href: 'https://www.linkedin.com/in/girardjustin/' };
+
 /** His strongest skills, for beside the summary. */
 export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
 
