@@ -63,13 +63,14 @@ A hiring manager's four reasons for closing a portfolio tab, checked against gir
     <div style={{ fontSize: 20, fontWeight: 700 }}>Overall grade today</div>
     <div style={{ marginTop: 6, lineHeight: 1.5, opacity: 0.85 }}>The voice, the craft and the build are strong. But a hiring manager who scans has to get through about six screens before any work, and then finds galleries, not stories. Findability counts most, because it decides whether they read anything else.</div>
     <div style={{ marginTop: 10, fontWeight: 700, color: '#21bd78' }}>With the five decisions below done: an A− is in reach.</div>
+    <div style={{ marginTop: 10, opacity: 0.85 }}>The hiring-auditor's independent grade is lower, a <strong>C−</strong> (1 C+, 2 D−, 3 C, 4 C+): recruiter advance, hiring manager reject, HR borderline. Report: <code>.audit/portfolio-review-vs-hm-advice-2026-12-14.md</code>.</div>
   </div>
 </div>
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, margin: '0 0 28px' }}>
   <Grade grade="B" label="1. Not AI-generic" color="#d98a00" note="Copy and build are his own. Some gallery art looks generated." />
   <Grade grade="D" label="2. Easy to find" color="#e5484d" note="The work is about six screens down. Galleries, not stories. Nimbus is unlinked for now." />
-  <Grade grade="C+" label="3. One clear story" color="#d98a00" note="Nimbus has three of the four parts. The other four projects have no written story." />
+  <Grade grade="C+" label="3. One clear story" color="#d98a00" note="Nimbus has three of the four parts. EventPipe and ROAR stories are off-site; the other seven cards have none." />
   <Grade grade="B−" label="4. Readable on a scan" color="#d98a00" note="Nimbus and the home cards scan well. The rest has no text to scan." />
 </div>
 
@@ -77,7 +78,7 @@ A hiring manager's four reasons for closing a portfolio tab, checked against gir
   <Tile n="1" title="Looks AI-generic" status="Partly" line="The copy is his own. Some of the gallery art looks generated." />
   <Tile n="2" title="Case studies hard to find" status="Gap" line="The work starts about six screens down, and the cards open galleries." />
   <Tile n="3" title="One clear story" status="Partly" line="Nimbus has the problem and the decisions, but no Impact section." />
-  <Tile n="4" title="Readable on a scan" status="Partly" line="Nimbus headings say something. The other projects have no text." />
+  <Tile n="4" title="Readable on a scan" status="Partly" line="Nimbus headings say something. Most cards have no text." />
 </div>
 
 ## 1. Looks AI-generic: Partly
@@ -111,6 +112,8 @@ A hiring manager's four reasons for closing a portfolio tab, checked against gir
 </Pair>
 
 <Fix>move the work right under the hero, call it "Case studies", and have each card open the story.</Fix>
+
+**In progress (Dec 14):** on the branch the work now sits straight under the hero on a dark section, at 1,608px instead of 5,544px. Sections alternate dark and light from there down. There are 10 cards, not 5.
 
 Since Dec 14 the Nimbus gallery's "Read the Nimbus case study" link is off the live site at Justin's request, while the project details pages are reworked. That makes point 2 the next job.
 

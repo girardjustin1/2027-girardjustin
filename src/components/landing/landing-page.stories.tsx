@@ -40,14 +40,14 @@ export const Default = meta.story({
       await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
       await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(3);
     }
-    // Sections in order.
+    // Sections in order: the work straight under the hero, then light and dark alternating (Dec 14 2026).
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
     await expect(ids).toEqual([
       'landing-title',
-      'about-design',
-      'about-tools',
       'about-work',
       'about-why',
+      'about-design',
+      'about-tools',
       'about-logos',
       'about-faq',
       'about-booking',
@@ -90,9 +90,11 @@ export const ReportsTheSectionInView = meta.story({
     // The dock of tools has an address of its own, inside "What I do".
     landingSectionElement('tools', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('tools'), { timeout: 4000 });
-    // "What I do" comes first, straight after the header.
     landingSectionElement('what-i-do', canvasElement)!.scrollIntoView({ block: 'start' });
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('what-i-do'), { timeout: 4000 });
+    // The work comes first, straight after the header (since Dec 14 2026).
+    landingSectionElement('work', canvasElement)!.scrollIntoView({ block: 'start' });
+    await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith('work'), { timeout: 4000 });
     window.scrollTo(0, 0);
     await waitFor(() => expect(args.onSection).toHaveBeenLastCalledWith(null), { timeout: 4000 });
   },
@@ -133,7 +135,7 @@ export const WithParkedSections = meta.story({
   args: { steps: LANDING_STEPS, quotes: LANDING_QUOTES },
   play: async ({ canvasElement }) => {
     const ids = [...canvasElement.querySelectorAll('section[aria-labelledby]')].map((section) => section.getAttribute('aria-labelledby'));
-    await expect(ids).toEqual(['landing-title', 'about-design', 'about-tools', 'about-work', 'about-process', 'about-why', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
+    await expect(ids).toEqual(['landing-title', 'about-work', 'about-process', 'about-why', 'about-design', 'about-tools', 'about-logos', 'about-quotes', 'about-faq', 'about-booking']);
   },
 });
 
