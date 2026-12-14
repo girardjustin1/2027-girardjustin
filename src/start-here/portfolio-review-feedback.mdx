@@ -2,6 +2,8 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 import homeFull from './review-shots/home-full-page.jpg';
 import homeWork from './review-shots/home-selected-work.jpg';
+import homeFullNew from './review-shots/home-full-page-new.jpg';
+import homeWorkNew from './review-shots/home-work-new.jpg';
 import showEventpipe from './review-shots/showcase-eventpipe.jpg';
 import showNimbus from './review-shots/showcase-nimbus.jpg';
 import nimbusTop from './review-shots/nimbus-case-top.jpg';
@@ -57,26 +59,31 @@ export const Pair = ({ children }) => <div style={{ display: 'grid', gridTemplat
 
 A hiring manager's four reasons for closing a portfolio tab, checked against girardjustin.com. Screenshots are from the `what-i-do-carousel` branch (localhost:5180, Dec 14 2026). Green is working; red is what they warn about.
 
+<p><strong>Re-run Dec 14, after the reorder</strong>, on the `what-i-do-carousel` branch: the work now sits straight under the hero, and the sections alternate dark and light.</p>
+
 <div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', background: '#111', color: '#fff', borderRadius: 20, padding: '24px 28px', margin: '20px 0' }}>
-  <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1, color: '#ffb020' }}>C+</div>
+  <div style={{ textAlign: 'center' }}>
+    <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1, color: '#ffb020' }}>B−</div>
+    <div style={{ fontSize: 13, opacity: 0.7 }}>was C+</div>
+  </div>
   <div style={{ flex: 1, minWidth: 260 }}>
-    <div style={{ fontSize: 20, fontWeight: 700 }}>Overall grade today</div>
-    <div style={{ marginTop: 6, lineHeight: 1.5, opacity: 0.85 }}>The voice, the craft and the build are strong. But a hiring manager who scans has to get through about six screens before any work, and then finds galleries, not stories. Findability counts most, because it decides whether they read anything else.</div>
-    <div style={{ marginTop: 10, fontWeight: 700, color: '#21bd78' }}>With the five decisions below done: an A− is in reach.</div>
-    <div style={{ marginTop: 10, opacity: 0.85 }}>The hiring-auditor's independent grade is lower, a <strong>C−</strong> (1 C+, 2 D−, 3 C, 4 C+): recruiter advance, hiring manager reject, HR borderline. Report: <code>.audit/portfolio-review-vs-hm-advice-2026-12-14.md</code>.</div>
+    <div style={{ fontSize: 20, fontWeight: 700 }}>Overall grade on the branch</div>
+    <div style={{ marginTop: 6, lineHeight: 1.5, opacity: 0.85 }}>The biggest problem is half fixed: the work is 1,608px down instead of 5,544px, on a laptop. What still holds the grade back is a story problem. The cards open galleries, Nimbus has no way in for now, and no case study has an Impact section.</div>
+    <div style={{ marginTop: 10, opacity: 0.85 }}>The hiring-auditor's re-grade: <strong>C</strong> (was C−). By role: a recruiter would move him forward. A hiring manager is now <strong>borderline</strong> (was reject) on the branch, but still rejects on the live site until it ships. HR stays borderline.</div>
+    <div style={{ marginTop: 10, fontWeight: 700, color: '#21bd78' }}>Biggest lifts left: a way into Nimbus, cards that lead with the story, then the two Nimbus copy fixes.</div>
   </div>
 </div>
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, margin: '0 0 28px' }}>
-  <Grade grade="B" label="1. Not AI-generic" color="#d98a00" note="Copy and build are his own. Some gallery art looks generated." />
-  <Grade grade="D" label="2. Easy to find" color="#e5484d" note="The work is about six screens down. Galleries, not stories. Nimbus is unlinked for now." />
+  <Grade grade="B" label="1. Not AI-generic" color="#d98a00" note="No change. The EventPipe and ROAR covers, which are logos on generated art, now sit in the first row." />
+  <Grade grade="C−" label="2. Easy to find (was D)" color="#d98a00" note="The work is right under the hero now. Still galleries, not stories, and no way into Nimbus." />
   <Grade grade="C+" label="3. One clear story" color="#d98a00" note="Nimbus has three of the four parts. EventPipe and ROAR stories are off-site; the other seven cards have none." />
   <Grade grade="B−" label="4. Readable on a scan" color="#d98a00" note="Nimbus and the home cards scan well. The rest has no text to scan." />
 </div>
 
 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, margin: '20px 0 36px' }}>
   <Tile n="1" title="Looks AI-generic" status="Partly" line="The copy is his own. Some of the gallery art looks generated." />
-  <Tile n="2" title="Case studies hard to find" status="Gap" line="The work starts about six screens down, and the cards open galleries." />
+  <Tile n="2" title="Case studies hard to find" status="Partly" line="It now starts right under the hero. The cards still open galleries." />
   <Tile n="3" title="One clear story" status="Partly" line="Nimbus has the problem and the decisions, but no Impact section." />
   <Tile n="4" title="Readable on a scan" status="Partly" line="Nimbus headings say something. Most cards have no text." />
 </div>
@@ -97,25 +104,21 @@ A hiring manager's four reasons for closing a portfolio tab, checked against gir
 
 <Fix>let real product screens lead every gallery, and match the case study header ("JG") to the home page ("GJ").</Fix>
 
-## 2. Case studies hard to find: Gap
+## 2. Case studies hard to find: Partly (was Gap)
 
 <Pair>
-  <Shot src={homeFull} title="About six screens to the first project" where="Home" href="http://localhost:5180/#/">
-    Selected work starts 5,544px down, after What I do and the tools dock.
+  <Shot src={homeFullNew} good title="Work right under the hero" where="Home" href="http://localhost:5180/#/">
+    Hero, then Selected work on dark, then the sections alternating light and dark. It starts at 1,608px, down from 5,544px.
+  </Shot>
+  <Shot src={homeWorkNew} good title="The first thing after the hero" where="Home › Selected work" href="http://localhost:5180/#/">
+    Ten real project covers on the dark section.
   </Shot>
   <Shot src={showEventpipe} title="A gallery, not a story" where="EventPipe" href="http://localhost:5180/#/showcase/eventpipe">
-    Nine pictures and a link that leaves the site.
-  </Shot>
-  <Shot src={homeWork} good title="Strong cards, wrong place" where="Home › Selected work" href="http://localhost:5180/#/">
-    Real covers. They belong straight after the hero.
+    Nine pictures and a link that leaves the site. No change, at Justin's call, until the details pages are reworked.
   </Shot>
 </Pair>
 
-<Fix>move the work right under the hero, call it "Case studies", and have each card open the story.</Fix>
-
-**In progress (Dec 14):** on the branch the work now sits straight under the hero on a dark section, at 1,608px instead of 5,544px. Sections alternate dark and light from there down. There are 10 cards, not 5.
-
-Since Dec 14 the Nimbus gallery's "Read the Nimbus case study" link is off the live site at Justin's request, while the project details pages are reworked. That makes point 2 the next job.
+<Fix>next, give Nimbus a way in again, and lead with the story when the project details pages are rebuilt.</Fix>
 
 ## 3. One clear story: Partly
 
