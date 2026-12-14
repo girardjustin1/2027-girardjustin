@@ -374,51 +374,48 @@ export const LANDING: LandingPageProps = {
   },
 
   faq: {
-    // Justin's wording (Dec 3 2026).
-    title: 'Questions and Answers',
-    // The GJ Copywriter Agent's pick, pasted as written (section 4e of its file; two alternates are there).
-    intro: 'The questions I get asked most. Sadly, none of them are about my golf game.',
+    // Rebuilt Dec 14 2026 in the agent-enabled direction: Version 3, "Before the interview" (the hiring-manager lens), of the
+    // GJ Copywriter Agent's FAQ round 1 (Profile and Team/gj-voice-pass/faq-copy-round1-2026-12-14.md), pasted as written.
+    // Justin: "i like version 3". Claude Code is the only AI tool named; no numbers; TenFore Golf left out.
+    title: "Before the interview",
+    intro: "What a design or product leader usually wants to know before we talk.",
     // The first answer opens by itself when the section arrives, to show that the rows open (Justin, Dec 3 2026).
     openOnArrival: 0,
     items: [
       {
-        question: 'What kind of role are you looking for?',
+        question: "What role are you after, and where?",
         answer:
-          "A remote product design or design systems role: full-time, contract, fractional or contract-to-hire. The titles I'm looking at are Senior Product Designer, Product Designer, UX Designer, Design Technologist and Design Systems Designer. I want a role that covers the whole run from concept to launch.",
+          "A remote product design or design systems role, full-time, contract, fractional or contract-to-hire, and I'm only looking at remote roles. The titles I'm looking at are Senior Product Designer, Product Designer, UX Designer, Design Technologist and Design Systems Designer. I live in the Boston area, and earlier in my career I worked on-site in Boston, at DraftKings.",
       },
       {
-        question: 'Where are you based, and do you work remotely?',
-        answer: "I live in the Boston area and work remotely, and I'm only looking at remote roles. Earlier in my career I worked on-site in Boston, at DraftKings.",
+        question: "How do you fit into a product team?",
+        answer:
+          "As an individual contributor who's happy working alone and better with a team. I take product something it can click, feed the comments back into the prototype, and once a design is approved I'm with the developers for handoff and design QA. With project managers, my part is keeping the quality where it should be inside the scope, cost and time they've set.",
       },
       {
-        question: 'Do you design in code?',
+        question: "How do AI agents change your work?",
         answer:
-          "Yes. I prototype and build design systems as working code, documented in Storybook. Depending on the team, that's React and TypeScript with Tailwind CSS, MUI or Untitled UI, or Vue with Quasar. Design tokens come out of Figma and into the code, so design and code share one set of values.",
+          "They let one designer cover a lot more ground. I work with AI agents in Claude Code, where they write prototype code from the design system and run reviews, audits and analysis, while I direct the art and the interaction design. The design calls, and owning them, stay with me.",
       },
       {
-        question: 'How do you use AI tools?',
+        question: "What do you do with a vague brief?",
         answer:
-          "I build with AI assistance, in Claude Code. That's how I turn a design system into working components and clickable prototypes, and how I've built full apps of my own. For EventPipe I prototyped an AI-assisted tool for creating branded booking pages.",
+          "Every project starts with what has to change and for whom. I agree that with the team before any screen exists, then map the flows and information architecture to match.",
       },
       {
         question: "What's your design systems experience?",
         answer:
-          "It's most of my recent work. I've built design systems for EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
+          "It's most of my recent work, and these days the design system is also what the AI agents learn from. I've built design systems for EventPipe and Nimbus, with clickable prototypes made from the same components. Before that I set up one design system across the Fusion Worldwide, Rocketchips and Prosemi websites, and built the component library for the DraftKings Android Fantasy Sports app on Material Design.",
       },
       {
-        question: 'What industries have you worked in?',
+        question: "Do you design in code?",
         answer:
-          "Pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, as well as fantasy sports at DraftKings, sports media at Barstool Sports and golf at TenFore Golf. I've also worked with enterprise clients in healthcare, financial services and education through an agency.",
+          "Yes. A design is easier to judge when it runs, so I prototype and build design systems as working code, documented in Storybook. Depending on the team, that's React and TypeScript with Tailwind CSS, MUI or Untitled UI, or Vue with Quasar, and design tokens come out of Figma into the code so both share one set of values.",
       },
       {
-        question: 'How do you work with product and engineering?',
+        question: "What industries have you worked in?",
         answer:
-          'I start with whoever owns the product and bring them something they can click. Feedback goes into the prototype, and once product approves a design, I work with the developers on handoff. At Fusion Worldwide I also worked with project managers to streamline the design ticket process and set up weekly review cycles.',
-      },
-      {
-        question: 'Do you do brand work too?',
-        answer:
-          'Yes. Through an agency I made brand identities, style guides and component libraries for enterprise clients. For TowerIQ, a commercial insurance startup, I created a new brand identity, marketing website and pitch decks.',
+          "Pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, plus fantasy sports at DraftKings and sports media at Barstool Sports. Through an agency I've also worked with enterprise clients in healthcare, financial services and education.",
       },
     ],
   },

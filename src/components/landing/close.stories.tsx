@@ -22,11 +22,11 @@ const meta = preview.meta({
   ],
 });
 
-/** Eight questions, all closed, under a centred title, in a column in the middle of the page. */
+/** Seven questions, all closed, under a centred title, in a column in the middle of the page. */
 export const Default = meta.story({
   play: async ({ canvas, canvasElement }) => {
-    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(8);
-    const title = canvas.getByRole('heading', { level: 2, name: 'Questions and Answers' });
+    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(7);
+    const title = canvas.getByRole('heading', { level: 2, name: 'Before the interview' });
     await expect(getComputedStyle(title).textAlign).toBe('center');
     // The list is as far from the left edge as from the right.
     const list = canvasElement.querySelector('ul')!.getBoundingClientRect();
@@ -69,7 +69,7 @@ export const OpensOneOnArrival = meta.story({
     // In view, it is still closed for a moment.
     await new Promise((done) => setTimeout(done, 400));
     await expect(canvas.queryAllByRole('button', { expanded: true })).toHaveLength(0);
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'What kind of role are you looking for?' })).toHaveAttribute('aria-expanded', 'true'), { timeout: 3000 });
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'What role are you after, and where?' })).toHaveAttribute('aria-expanded', 'true'), { timeout: 3000 });
     await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(1);
   },
 });
@@ -77,10 +77,10 @@ export const OpensOneOnArrival = meta.story({
 /** One button under the title opens every answer; once all are open it reads "Collapse all" and closes them. */
 export const ExpandAndCollapseAll = meta.story({
   play: async ({ canvas, userEvent }) => {
-    await expect(canvas.getByText('The questions I get asked most. Sadly, none of them are about my golf game.')).toBeVisible();
+    await expect(canvas.getByText('What a design or product leader usually wants to know before we talk.')).toBeVisible();
     const all = canvas.getByRole('button', { name: 'Expand all' });
     await userEvent.click(all);
-    await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(8);
+    await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(7);
     await expect(all).toHaveTextContent('Collapse all');
     // Closing one answer by hand turns the button back into "Expand all".
     await userEvent.click(canvas.getByRole('button', { name: 'Do you design in code?' }));
@@ -88,17 +88,17 @@ export const ExpandAndCollapseAll = meta.story({
     await userEvent.click(all);
     await expect(all).toHaveTextContent('Collapse all');
     await userEvent.click(all);
-    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(8);
+    await expect(canvas.getAllByRole('button', { expanded: false })).toHaveLength(7);
   },
 });
 
 /** A question opens its answer; opening another leaves the first open. */
 export const OpenAnAnswer = meta.story({
   play: async ({ canvas, userEvent }) => {
-    const role = canvas.getByRole('button', { name: 'What kind of role are you looking for?' });
+    const role = canvas.getByRole('button', { name: 'What role are you after, and where?' });
     await userEvent.click(role);
     await expect(role).toHaveAttribute('aria-expanded', 'true');
-    await waitFor(() => expect(canvas.getByText(/A remote product design or design systems role: full-time, contract, fractional or contract-to-hire/)).toBeVisible());
+    await waitFor(() => expect(canvas.getByText(/A remote product design or design systems role, full-time, contract, fractional or contract-to-hire/)).toBeVisible());
     await userEvent.click(canvas.getByRole('button', { name: 'Do you design in code?' }));
     await expect(canvas.getAllByRole('button', { expanded: true })).toHaveLength(2);
   },
