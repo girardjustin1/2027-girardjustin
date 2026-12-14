@@ -6,6 +6,7 @@ import type { ResumeData } from '@/components/resume/resume';
  * Source of truth: Resume-Master/master-experience.md (Dec 1 2026), copied verbatim by script.
  * Do not edit wording here: change master-experience.md first, then re-import.
  * Locations are only set where they are on record; the rest await confirmation.
+ * The TenFore Golf role is left out (Justin, Dec 14 2026: remove it so the public code matches his resume; he never lists it).
  */
 export const JUSTIN_RESUME: ResumeData = {
   "name": "Justin Girard",
@@ -38,23 +39,6 @@ export const JUSTIN_RESUME: ResumeData = {
         "Let one edit update all 11 templates by structuring real Nimbus articles as typed content blocks that a single renderer maps to 20+ reusable body components.",
         "Made the blog rebrandable from one theme file by building its foundations: light and dark color tokens, the Proxima Nova type scale, icons, shape, elevation, logos and imagery.",
         "Published both systems on GitHub Pages: the product system with a Netlify mirror (girardjustin1.github.io/nimbus-v1) and the blog system (girardjustin1.github.io/nimbus-webflow)."
-      ]
-    },
-    {
-      "company": "TenFore Golf",
-      "title": "Design Systems Designer (Contract)",
-      "start": "Feb 2025",
-      "end": "Present",
-      "location": "Remote",
-      "bullets": [
-        "Designed the Crane iPhone design system for TenFore's white-label app.",
-        "Covered the TenFore platform, two partner venues (Sagamore Spring Golf Club and FloGolf Lounge) and operator and admin emails with 48 email templates and 58 shared components by building a React and Storybook email design system.",
-        "Backed the Birdie POS (register, tee sheet, check-in and payments) with 1,149 stories, 772 unit tests and a working prototype by mapping 18 as-is screens, then building a v2 design system in React 19 and MUI v9.",
-        "Mapped five kiosk flows in 118 Storybook flow stories by building the JackRabbit kiosk design system.",
-        "Organized 18 back-office screen groups into the Buck design system.",
-        "Covered tee-time booking, indoor golf simulator, pro shop and restaurant reservations in one system by building the Fox design system in Untitled UI React and Tailwind v4.",
-        "Let the TenFore Grill kitchen display and its live-service prototype run from one component source by building the Goose KDS design system in React and MUI.",
-        "Ran a user flow audit of the Fox experience."
       ]
     },
     {
