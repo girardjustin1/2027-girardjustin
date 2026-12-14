@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -27,6 +27,18 @@ export type ServiceCardsProps = {
   items: ServiceCard[];
   /** The picture for a card: an illustration that fills the lower part of it. Decorative. */
   renderArt?: (index: number) => ReactNode;
+  /**
+   * Where the picture sits: under the text (the default), or above the heading, larger, so it leads
+   * the card (Justin, Dec 13 2026, after the card carousel on hashouttech.com; layout only, none of their art).
+   */
+  artAt?: 'bottom' | 'top';
+  /**
+   * Where there is room for one card only (phones): the cards become a row to swipe through, with
+   * one large picture above it that changes to the card in the middle (Justin, Dec 13 2026, after
+   * the "How we build" carousel on hashouttech.com; layout and behaviour only, none of their art).
+   * Two across, nothing changes.
+   */
+  carouselOnPhone?: boolean;
   /** Anything to close the sheet with, under the cards (the landing page puts the tools Justin uses here). */
   children?: ReactNode;
   className?: string;
@@ -84,7 +96,11 @@ function drawTo(art: Element, done: number) {
  * One across where there is no room for two (it follows its own width, not the window's). Layout reference: the Services section of outcrowd.io (seen Dec 3 2026).
  * Their code, text and pictures are not used.
  */
-export function ServiceCards({ title, titleId, intro, label, statement, items, renderArt, children, className }: ServiceCardsProps) {
+export function ServiceCards({ title, titleId, intro, label, statement, items, renderArt, artAt = 'bottom', carouselOnPhone = false, children, className }: ServiceCardsProps) {
+  const top = artAt === 'top';
+  const carousel = carouselOnPhone;
+  // In the phone carousel: the card in the middle of the row, whose picture shows above it.
+  const [active, setActive] = useState(0);
   const list = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
@@ -128,6 +144,45 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
     });
   }, [items.length]);
 
+  // The phone carousel: whichever card is nearest the middle of the row is the one shown above it.
+  useEffect(() => {
+    const el = list.current;
+    if (!carousel || !el) return;
+    let frame = 0;
+    const pick = () => {
+      frame = 0;
+      if (el.scrollWidth <= el.clientWidth + 1) return;
+      const middle = el.getBoundingClientRect().left + el.clientWidth / 2;
+      let best = 0;
+      let gap = Infinity;
+      [...el.children].forEach((card, i) => {
+        const box = card.getBoundingClientRect();
+        const d = Math.abs(box.left + box.width / 2 - middle);
+        if (d < gap) [gap, best] = [d, i];
+      });
+      setActive(best);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(pick);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      cancelAnimationFrame(frame);
+    };
+  }, [carousel, items.length]);
+
+  /** Brings a card to the middle of the phone carousel. */
+  const goTo = (i: number) => {
+    const el = list.current;
+    const card = el?.children[i] as HTMLElement | undefined;
+    if (!el || !card) return;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // Measured against the row itself, wherever the row sits on the page.
+    const left = el.scrollLeft + card.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - card.offsetWidth) / 2;
+    el.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
+  };
+
   // Pictures that keep moving (a float, say) rest while the sheet is out of sight: they pause on
   // `data-art-paused`, set here on the section whenever none of it is on screen.
   const sheet = useRef<HTMLElement>(null);
@@ -165,11 +220,39 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
           </p>
         )}
 
-        <ul ref={list} className="m-0 mt-[clamp(48px,7vw,120px)] grid list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]">
+        {carousel && renderArt && (
+          // The phone carousel's picture: every card's, stacked, the middle card's showing. Each layer is
+          // drawn by the scroll like any card picture. Hidden where the cards sit two across.
+          <div aria-hidden="true" className="relative mt-[clamp(40px,7vw,120px)] h-[clamp(240px,64vw,380px)] @3xl:hidden">
+            {items.map((item, i) => (
+              <div
+                key={item.title}
+                data-art=""
+                data-active={i === active ? '' : undefined}
+                className="absolute inset-0 flex scale-95 items-center justify-center opacity-0 transition-[opacity,scale] duration-500 ease-out data-[active]:scale-100 data-[active]:opacity-100 motion-reduce:transition-none"
+              >
+                {renderArt(i)}
+              </div>
+            ))}
+          </div>
+        )}
+        <ul
+          ref={list}
+          className={cn(
+            'm-0 list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]',
+            carousel
+              ? // A row to swipe, edge to edge, each card stopping in the middle with the next ones peeking in.
+                '-mx-[clamp(20px,5vw,80px)] mt-[clamp(16px,3vw,32px)] flex snap-x snap-mandatory overflow-x-auto px-[11%] [scrollbar-width:none] @3xl:mx-0 @3xl:mt-[clamp(48px,7vw,120px)] @3xl:overflow-visible @3xl:px-0 [&::-webkit-scrollbar]:hidden'
+              : 'mt-[clamp(48px,7vw,120px)] grid',
+          )}
+        >
           {items.map((item, i) => (
             <li
               key={item.title}
+              // In the phone carousel, a tap on a card peeking in at the side brings it to the middle.
+              onClick={carousel && i !== active ? (e) => !(e.target as Element).closest('a') && goTo(i) : undefined}
               className={cn(
+                carousel && 'w-full shrink-0 snap-center @3xl:w-auto',
                 'flex flex-col overflow-hidden rounded-[clamp(24px,3vw,44px)] text-center ring-1 ring-white/[0.06] ring-inset',
                 // Fades up once, when it comes into view. Only opacity and place: nothing reflows.
                 'translate-y-8 opacity-0 transition-[opacity,translate] duration-700 ease-out data-[in]:translate-y-0 data-[in]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none',
@@ -178,7 +261,13 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
               )}
               style={{ backgroundColor: CARD, ['--hairline-surface' as string]: CARD }}
             >
-              <div className="px-[clamp(24px,4vw,72px)] pt-[clamp(40px,5.5vw,96px)]">
+              {top && (
+                // The picture first, larger: it leads the card.
+                <div aria-hidden="true" data-art="" className={cn('flex h-[clamp(240px,30vw,440px)] items-center justify-center px-[5%] pt-[clamp(28px,3.5vw,56px)]', carousel && 'hidden @3xl:flex')}>
+                  {renderArt?.(i)}
+                </div>
+              )}
+              <div className={cn('px-[clamp(24px,4vw,72px)]', top ? cn('pb-[clamp(40px,5.5vw,96px)]', carousel ? 'pt-[clamp(36px,8vw,48px)] @3xl:pt-[clamp(8px,1vw,16px)]' : 'pt-[clamp(8px,1vw,16px)]') : 'pt-[clamp(40px,5.5vw,96px)]')}>
                 <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{item.title}</h3>
                 <p className="mx-auto mt-[clamp(14px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(16px,1.45vw,21px)] leading-[1.5] text-foreground/60">{item.text}</p>
                 {item.link && (
@@ -191,12 +280,30 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
                 )}
               </div>
               {/* The picture. Its room is kept whether or not there is one, so the cards line up. */}
-              <div aria-hidden="true" data-art="" className="mt-auto flex h-[clamp(220px,25vw,400px)] items-center justify-center px-[8%] pt-[clamp(20px,2.5vw,40px)] pb-[clamp(24px,3vw,48px)]">
-                {renderArt?.(i)}
-              </div>
+              {!top && (
+                <div aria-hidden="true" data-art="" className="mt-auto flex h-[clamp(220px,25vw,400px)] items-center justify-center px-[8%] pt-[clamp(20px,2.5vw,40px)] pb-[clamp(24px,3vw,48px)]">
+                  {renderArt?.(i)}
+                </div>
+              )}
             </li>
           ))}
         </ul>
+        {carousel && (
+          // Where the row is, and a way to any card in it.
+          <div className="mt-[clamp(18px,4vw,28px)] flex justify-center gap-2 @3xl:hidden">
+            {items.map((item, i) => (
+              <button
+                key={item.title}
+                type="button"
+                aria-label={`Show "${item.title}"`}
+                aria-current={i === active ? 'true' : undefined}
+                onClick={() => goTo(i)}
+                // Small to look at, but with a finger-sized area to tap.
+                className={cn('relative h-2 cursor-pointer rounded-full transition-[width,background-color] duration-300 after:absolute after:-inset-x-1 after:-inset-y-4 motion-reduce:transition-none', i === active ? 'w-6 bg-foreground' : 'w-2 bg-foreground/25')}
+              />
+            ))}
+          </div>
+        )}
         {children}
       </div>
     </section>

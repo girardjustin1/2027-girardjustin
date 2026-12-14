@@ -4,6 +4,7 @@ import preview from '../../../.storybook/preview';
 
 import { HairlineFigure } from '@/components/about-summary/hairline-figure';
 import { LANDING } from '@/content/landing';
+import { WHAT_I_DO_ART } from '@/content/what-i-do-art';
 
 import { PluckLine } from './pluck-line';
 import { ServiceCards } from './service-cards';
@@ -247,5 +248,83 @@ export const OnPhone = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     await expect(cards[1].getBoundingClientRect().top).toBeGreaterThan(cards[0].getBoundingClientRect().bottom - 1);
+  },
+});
+
+/** The Liniqo drawing for each card, as on the landing page */
+const liniqo = (i: number) => {
+  const Art = WHAT_I_DO_ART[i];
+  return Art ? <Art className="h-auto max-h-full w-auto max-w-[88%] text-white/85" /> : null;
+};
+
+/** Picture on top (`artAt="top"`): each card opens with its drawing, larger, above the heading, as the landing page shows them since Dec 13 2026. */
+export const PictureOnTop = meta.story({
+  args: { artAt: 'top', renderArt: liniqo },
+  play: async ({ canvas }) => {
+    const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
+    await waitFor(() => expect(cards[0].querySelector('[data-art] svg')).not.toBeNull());
+    for (const card of cards) {
+      const art = card.querySelector<HTMLElement>('[data-art]')!;
+      const heading = within(card).getByRole('heading', { level: 3 });
+      await expect(card.firstElementChild).toBe(art);
+      await expect(art.getBoundingClientRect().bottom).toBeLessThanOrEqual(heading.getBoundingClientRect().top + 1);
+    }
+  },
+});
+
+/** Picture on top at phone width (390px): the drawing fills most of the card's width. */
+export const PictureOnTopOnPhone = meta.story({
+  args: { artAt: 'top', renderArt: liniqo },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas }) => {
+    const card = within(canvas.getByRole('list')).getAllByRole('listitem')[0];
+    await waitFor(() => expect(card.querySelector('[data-art] svg')).not.toBeNull());
+    const svg = card.querySelector('[data-art] svg')!;
+    await waitFor(() => expect(svg.getBoundingClientRect().width).toBeGreaterThan(card.getBoundingClientRect().width * 0.6));
+  },
+});
+
+/**
+ * Phone carousel (`carouselOnPhone`, 390px): one large drawing above a row of cards to swipe. The
+ * drawing changes to the card in the middle; the dots show where the row is and jump to any card.
+ */
+export const PhoneCarousel = meta.story({
+  args: { artAt: 'top', carouselOnPhone: true, renderArt: liniqo },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-[390px] max-w-full overflow-hidden border-x border-border">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvas, userEvent }) => {
+    const row = canvas.getByRole('list');
+    const cards = within(row).getAllByRole('listitem');
+    const shown = () => document.querySelector('[data-active] svg');
+    // One row: the second card sits beside the first, not under it.
+    await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
+    await expect(Math.abs(cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().top)).toBeLessThan(2);
+    // The first card's drawing shows above the row; the cards carry no drawing of their own.
+    await waitFor(() => expect(shown()).not.toBeNull());
+    const first = shown();
+    await expect(cards[0].querySelector('svg')?.checkVisibility()).toBeFalsy();
+    // The third dot brings the third card to the middle and its drawing above.
+    await userEvent.click(canvas.getByRole('button', { name: 'Show "Design systems in code"' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Design systems in code"' })).toHaveAttribute('aria-current', 'true'));
+    await expect(shown()).not.toBe(first);
+    // Once the row has stopped, the third card is in its middle.
+    await waitFor(() => {
+      const box = cards[2].getBoundingClientRect();
+      const rowBox = row.getBoundingClientRect();
+      expect(Math.abs(box.left + box.width / 2 - (rowBox.left + rowBox.width / 2))).toBeLessThan(4);
+    });
+    // Each card keeps its link.
+    await expect(within(cards[2]).getByRole('link', { name: 'See Nimbus' })).toBeVisible();
   },
 });
