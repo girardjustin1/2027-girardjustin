@@ -65,10 +65,10 @@ export type AboutPageProps = {
    * avatars, or `mark`, anything small.
    * `cheer` names one word of the headline: the pointer coming onto it runs the crew's colours through
    * its letters, and the first time since the page was loaded the crew jump and confetti in their
-   * colours is thrown (`once: false` celebrates every time). With reduced motion the word only takes
-   * the colours.
+   * colours is thrown (`once: false` celebrates every time; `onLoad` plays it once by itself as the line
+   * loads). With reduced motion the word only takes the colours.
    */
-  hero: { title: string; text?: string; mark?: ReactNode; crew?: Omit<AvatarCrewProps, 'cheer' | 'onCrew'>; cheer?: { word: string; once?: boolean } };
+  hero: { title: string; text?: string; mark?: ReactNode; crew?: Omit<AvatarCrewProps, 'cheer' | 'onCrew'>; cheer?: { word: string; once?: boolean; onLoad?: boolean } };
   /** Photos under the headline, as a large fan of prints that can be dragged into another order, with a caption. */
   photos?: FanPhoto[];
   photosCaption?: string;
@@ -157,7 +157,7 @@ export function AboutPage({ nav, navOutside = false, hero, photos = [], photosCa
     word && found ? (
       <>
         {hero.title.slice(0, found.index)}
-        <CheerWord colors={crewColors} onCheer={celebrate}>
+        <CheerWord colors={crewColors} onCheer={celebrate} autoAfter={hero.cheer?.onLoad ? 900 : undefined}>
           {word}
         </CheerWord>
         {hero.title.slice(found.index + word.length)}

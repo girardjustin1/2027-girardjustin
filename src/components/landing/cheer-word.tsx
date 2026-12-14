@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -9,6 +9,8 @@ export type CheerWordProps = {
   colors: string[];
   /** Called each time the pointer comes onto the word, or it is tapped, with the word's element. */
   onCheer?: (word: HTMLElement) => void;
+  /** Shimmer (and cheer) once by itself, this long (ms) after the colours are known, as the line loads. */
+  autoAfter?: number;
   className?: string;
 };
 
@@ -18,8 +20,27 @@ export type CheerWordProps = {
  * passed. It tells whoever holds it each time, so they can celebrate too. With reduced motion the
  * letters simply take the colours while the pointer is on the word.
  */
-export function CheerWord({ children, colors, onCheer, className }: CheerWordProps) {
+export function CheerWord({ children, colors, onCheer, autoAfter, className }: CheerWordProps) {
   const [shimmering, setShimmering] = useState(false);
+  const self = useRef<HTMLSpanElement>(null);
+  const fired = useRef(false);
+  const told = useRef(onCheer);
+  useEffect(() => {
+    told.current = onCheer;
+  });
+  const ready = colors.length > 0;
+  // As the line loads: once the colours are known, the band runs through by itself and the celebration plays
+  // (Justin, Dec 14 2026: "when the line loads can we do the rainbow gradient effect with the celebration").
+  useEffect(() => {
+    if (autoAfter == null || !ready || fired.current) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setTimeout(() => {
+      fired.current = true;
+      setShimmering(true);
+      if (self.current) told.current?.(self.current);
+    }, autoAfter);
+    return () => window.clearTimeout(timer);
+  }, [autoAfter, ready]);
   // Three words wide: ink, the colours across the middle third, ink. Sliding it through shows each in turn.
   const band = colors.map((color, i) => `${color} ${(36 + (28 * (i + 0.5)) / colors.length).toFixed(1)}%`);
   const image = `linear-gradient(90deg, var(--foreground) 0%, var(--foreground) 33.4%, ${band.join(', ')}, var(--foreground) 66.6%, var(--foreground) 100%)`;
@@ -27,6 +48,7 @@ export function CheerWord({ children, colors, onCheer, className }: CheerWordPro
 
   return (
     <span
+      ref={self}
       data-cheer-word=""
       data-shimmering={shimmering ? '' : undefined}
       onPointerEnter={(event) => {

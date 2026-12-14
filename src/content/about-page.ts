@@ -128,6 +128,8 @@ const ROLES = ON_THE_PAGE.map((role) => ({
  * site, word for word (src/content/justin-resume.ts, from Resume-Master/master-experience.md), less
  * the bullets held back above.
  */
+// The rest of the page (reader blocks, two convictions, the side projects line) rewritten Dec 14 2026 for the agent-enabled
+// direction: option A of the GJ Copywriter Agent's about-rest round 1 (Profile and Team/gj-voice-pass/about-rest-copy-round1-2026-12-14.md).
 export const ABOUT_PAGE: AboutPageProps = {
   nav: LANDING.nav,
   // Above the headline: his avatar, and four friends who pop out round it, different on every visit
@@ -135,7 +137,10 @@ export const ABOUT_PAGE: AboutPageProps = {
   // characters ... randomize the looks however you like but just colors and shapes in the same style").
   // Hovering "team" in the headline (Justin, Dec 3 2026: "a gradient shimmer matching these avatars ... have
   // them jump up in the air ... show confetti as well ... only do this once per page load").
-  hero: { ...ABOUT_ANGLES[0].hero, crew: { lead: AVATAR }, cheer: { word: 'team' } },
+  // Since Dec 14 2026 the page opens on angle 3, "The maker", as written (Justin: "i like angle three - lets deploy it",
+  // pointing at the Angle three story). Its title has no "team", so the cheer on that word is off; angle 1 keeps it in Storybook.
+  // "making things" takes the crew's rainbow and the celebration as the line loads (Justin, Dec 14 2026); hovering replays the shimmer.
+  hero: { ...ABOUT_ANGLES[2].hero, crew: { lead: AVATAR }, cheer: { word: 'making things', onLoad: true } },
   // Six prints at the top (Justin, Dec 3 2026: "Lets go with 6 aimegs and allow me to drag the photos and
   // leave them wherever i want in this hero"): each can be moved anywhere on the table and left there.
   // The caption is the deck's, from section F.
@@ -143,7 +148,7 @@ export const ABOUT_PAGE: AboutPageProps = {
   photosCaption: "The Girard family",
   // Things that say who he is, cut out and scattered on the page round the prints; each can be moved.
   objects: JUSTIN_TABLE_OBJECTS,
-  intro: ABOUT_ANGLES[0].intro,
+  intro: ABOUT_ANGLES[2].intro,
   // Convictions (Justin, Dec 3 2026: "can we change What you get working with me to convictions"):
   // the deck's section C2, which replaced C. Each has a drawing made with Higgsfield from the picture the
   // Copywriter Agent wrote for it.
@@ -152,14 +157,14 @@ export const ABOUT_PAGE: AboutPageProps = {
     items: [
       { name: "Show it early", text: "Work gets better when the team sees it while it can still change. I share a link people can click through, and I run the reviews, workshops and design sprints where we change it.", icon: CONVICTION_ART[0] },
       { name: "The decision is yours", text: "The people who own the product make the decisions. I bring options and a recommendation, and I say which one I'd pick.", icon: CONVICTION_ART[1] },
-      { name: "Say it plainly", text: "Nobody should have to guess what they're looking at. I say what's a prototype and what's production, where AI helped me build it, and when something won't fit the scope, cost or time.", icon: CONVICTION_ART[2] },
+      { name: "Say it plainly", text: "Nobody should have to guess what they're looking at. I say what's a prototype and what's production, what the AI agents built and what I checked, and when something won't fit the scope, cost or time.", icon: CONVICTION_ART[2] },
       { name: "Keep it lean", text: "A very small team can get a lot done if the design stays lean. I've worked alone on early-stage products, so I plan for what's easiest for developers to build.", icon: CONVICTION_ART[3] },
-      { name: "Build to learn", text: "The way to learn a tool is to build something with it. I test new AI tools on my own projects first, then bring what works into the job.", icon: CONVICTION_ART[4] },
+      { name: "Build to learn", text: "I'd rather build something with a new tool than read about it. I try new AI tools on my own projects, keep it simple at first, and only bring the ones that hold up into my work with a team.", icon: CONVICTION_ART[4] },
     ],
   },
   readers: [
-    { icon: drawnIcon('team'), title: "If you're building a team", text: "You get an individual contributor who is happy working alone and better with a team. I do the flows, screens, design system and prototypes myself, and I run reviews, workshops and sprints with product, project managers and engineering. I'm open to a full-time, remote role." },
-    { icon: drawnIcon('partner'), title: "If you need a design partner", text: "You get a designer who covers product strategy, brand, product design, design systems and prototypes in working code. Tell me the goal, I'll propose the plan, and you approve it before I build. I take contract and fractional work, remotely." },
+    { icon: drawnIcon('team'), title: "If you're building a team", text: "You get an individual contributor who is happy working alone and better with a team. I design the flows and the system, AI agents build the prototypes and other agents check them, and I run reviews, workshops and sprints with product, project managers and engineering. I'm open to a full-time, remote role." },
+    { icon: drawnIcon('partner'), title: "If you need a design partner", text: "You get a designer who covers product strategy, brand, product design, design systems and working prototypes, with AI agents doing the building and the checking. Tell me the goal, I'll propose the plan, and you approve it before anything gets built. I take contract and fractional work, remotely." },
   ],
   experience: {
     title: "Experience",
@@ -195,7 +200,7 @@ export const ABOUT_PAGE: AboutPageProps = {
   // projects' own deployments, all three public (ROAR's was behind a Vercel login on Dec 4 2026, open on Dec 7).
   projects: {
     title: "Personal Projects",
-    text: "Apps I designed and built on my own time, with AI assistance, to try an idea out.",
+    text: "Apps I designed and built on my own time with AI agents, to try an idea out.",
     items: [
       {
         name: "SEA Cup 2026",
@@ -237,3 +242,15 @@ export const ABOUT_PAGE: AboutPageProps = {
   // The title and the line under it are this page's own (deck, section G): they speak to a project as well as a role.
   booking: { ...LANDING.booking, title: "Have a role or a project in mind?", text: "Pick a time on my calendar and we can talk through what you're building and where I'd fit." },
 };
+
+/**
+ * Option B of the GJ Copywriter Agent's about-rest round 1 (Dec 14 2026), for comparing in Storybook only
+ * ("About Page / Rest of page, option B"). The page uses option A, the Copywriter's recommended set.
+ */
+export const ABOUT_REST_B = {
+  "team": "You get an individual contributor who is happy working alone and better with a team. I bring the design, the design system in Storybook and a set of AI agents that build and check the prototypes, then I run reviews, workshops and sprints with product, project managers and engineering. I'm open to a full-time, remote role.",
+  "partner": "You get a designer who covers product strategy, brand, product design and design systems, and who builds your website from the same components as your product. Tell me the goal, I'll propose the plan, and you approve it before the agents build anything. I take contract and fractional work, remotely.",
+  "plainly": "Nobody should have to guess what they're looking at. I label a prototype as a prototype, I say where the agents did the building, and I flag it early when something won't fit the scope, cost or time.",
+  "learn": "I'd rather build something with a new tool than read about it. My own projects are where I try new AI agents out, keeping things simple at first, and the ones that work well end up in my work with a team.",
+  "projects": "Ideas I wanted to try, designed on my own time and built with AI agents."
+} as const;
