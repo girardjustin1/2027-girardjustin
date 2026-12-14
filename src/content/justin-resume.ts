@@ -6,7 +6,6 @@ import type { ResumeData } from '@/components/resume/resume';
  * Source of truth: Resume-Master/master-experience.md (Dec 1 2026), copied verbatim by script.
  * Do not edit wording here: change master-experience.md first, then re-import.
  * Locations are only set where they are on record; the rest await confirmation.
- * The TenFore Golf role is left out (Justin, Dec 14 2026: remove it so the public code matches his resume; he never lists it).
  */
 export const JUSTIN_RESUME: ResumeData = {
   "name": "Justin Girard",
