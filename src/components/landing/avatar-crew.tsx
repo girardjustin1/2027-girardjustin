@@ -119,7 +119,7 @@ export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four
   return (
     <div ref={row} role="img" aria-label={label} data-avatar-crew="" data-out={out ? '' : undefined} data-leaping={leaping ? '' : undefined} className={cn('group/crew mx-auto flex w-[clamp(280px,34vw,520px)] items-center justify-center gap-[2.5%]', className)}>
       {crew.slice(0, 2).map((member, i) => friend(member, i))}
-      <span className={cn(leaping && 'animate-leap motion-reduce:animate-none', 'relative z-10 block aspect-square w-[22%]')} style={leap(2)}>
+      <span data-crew-lead="" className={cn(leaping && 'animate-leap motion-reduce:animate-none', 'relative z-10 block aspect-square w-[22%]')} style={leap(2)}>
         <BotAvatar {...lead} size="100%" aria-hidden="true" />
       </span>
       {crew.slice(2, 4).map((member, i) => friend(member, i + 2))}

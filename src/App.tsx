@@ -516,10 +516,22 @@ function useShownRoute(at: { route: string; nav: number }) {
       return;
     }
     busy.current = true;
-    void runWipe(panel.current, () => {
-      window.scrollTo(0, 0);
-      setShown(latest.current);
-    }).finally(() => {
+    const home = latest.current.route === HOME_ROUTE;
+    const about = onAbout(latest.current.route) && latest.current.route === '/about';
+    void runWipe(
+      panel.current,
+      () => {
+        window.scrollTo(0, 0);
+        setShown(latest.current);
+      },
+      // Arriving home, the avatar lands on the headline's full stop, and waits there until the real one shows.
+      home
+        ? { landOn: () => document.querySelector<HTMLElement>('#landing-title [data-cursor-home]'), landed: (spot) => !spot.hasAttribute('data-cursor-wait') }
+        : // Arriving on About, it spins down onto the avatar above the headline.
+          about
+          ? { landOn: () => document.querySelector<HTMLElement>('[data-avatar-crew] [data-crew-lead]'), spin: true, tone: 'light' as const }
+          : {},
+    ).finally(() => {
       busy.current = false;
       // A move made while the panel was up is shown now, without another wipe.
       setShown((was) => (was.route === latest.current.route && was.nav === latest.current.nav ? was : latest.current));

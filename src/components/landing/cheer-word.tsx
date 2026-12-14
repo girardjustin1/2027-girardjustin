@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 
+import { whenUncovered } from '@/components/site/page-wipe';
 import { cn } from '@/lib/utils';
 
 export type CheerWordProps = {
@@ -34,12 +35,19 @@ export function CheerWord({ children, colors, onCheer, autoAfter, className }: C
   useEffect(() => {
     if (autoAfter == null || !ready || fired.current) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const timer = window.setTimeout(() => {
-      fired.current = true;
-      setShimmering(true);
-      if (self.current) told.current?.(self.current);
-    }, autoAfter);
-    return () => window.clearTimeout(timer);
+    // After a wipe between pages, it waits for the panel to leave, so the celebration is seen.
+    let timer = 0;
+    const cancel = whenUncovered(() => {
+      timer = window.setTimeout(() => {
+        fired.current = true;
+        setShimmering(true);
+        if (self.current) told.current?.(self.current);
+      }, autoAfter);
+    });
+    return () => {
+      cancel();
+      window.clearTimeout(timer);
+    };
   }, [autoAfter, ready]);
   // Three words wide: ink, the colours across the middle third, ink. Sliding it through shows each in turn.
   const band = colors.map((color, i) => `${color} ${(36 + (28 * (i + 0.5)) / colors.length).toFixed(1)}%`);
