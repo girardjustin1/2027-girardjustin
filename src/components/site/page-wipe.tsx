@@ -113,11 +113,18 @@ export type WipeOptions = {
   tone?: 'dark' | 'light';
   /** Bounce in the middle while the panel holds (Justin, Dec 14 2026, for home: "make the avatar bounce in the middle"). */
   bounce?: boolean;
+  /**
+   * The avatar on the page being left, asked before anything moves. When it is in view the guide starts exactly on
+   * it, at its size and in its colour, and that avatar steps aside, so it is the page's own one that goes to the
+   * middle (Justin, Dec 14 2026: "goes from the position of where the black circle is ... to the vertical center").
+   * Without one in view, the guide grows out of the cursor.
+   */
+  takeOff?: () => HTMLElement | null;
   /** Where the guide leaves when it has no spot to land on: off the top (the default) or off the left. */
   exit?: 'top' | 'left';
 };
 
-export async function runWipe(wipe: HTMLElement | null, swap: () => void, { hold = WIPE_HOLD_MS, landOn, landed, spin = false, tone = 'dark', bounce = false, exit = 'top' }: WipeOptions = {}) {
+export async function runWipe(wipe: HTMLElement | null, swap: () => void, { hold = WIPE_HOLD_MS, landOn, landed, spin = false, tone = 'dark', bounce = false, exit = 'top', takeOff }: WipeOptions = {}) {
   if (!wipe || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     swap();
     return;
@@ -148,7 +155,33 @@ export async function runWipe(wipe: HTMLElement | null, swap: () => void, { hold
   const cx = window.innerWidth / 2;
   const cy = window.innerHeight / 2;
   const middle = at(cx, cy);
-  const start = pointer.known ? at(pointer.x, pointer.y, 0.18) : at(cx, window.innerHeight + size);
+  // Taking off from the page's own avatar (a black one, on a light page), if it is in view.
+  const origin = takeOff?.() ?? null;
+  const from = origin?.getBoundingClientRect();
+  const fromSpot = guide && origin && from && from.width > 0 && from.bottom > 0 && from.top < window.innerHeight;
+  const start = fromSpot
+    ? at(from.left + from.width / 2, from.top + from.height / 2, from.width / size)
+    : pointer.known
+      ? at(pointer.x, pointer.y, 0.18)
+      : at(cx, window.innerHeight + size);
+  // That avatar steps aside: the spot itself, and the cursor follower's avatar where it stands on the spot.
+  const hidden: HTMLElement[] = [];
+  if (fromSpot) {
+    hidden.push(origin);
+    const face = origin.hasAttribute('data-cursor-landed') ? document.querySelector<HTMLElement>('[data-cursor-avatar]') : null;
+    if (face) hidden.push(face);
+    hidden.forEach((el) => (el.style.visibility = 'hidden'));
+  }
+  // A white guide taking off from a black avatar starts black and turns white as the dark panel reaches it.
+  const turnsWhite = fromSpot && !light;
+  const startFrames: Keyframe[] = turnsWhite
+    ? [
+        { transform: start, filter: 'invert(1)', offset: 0 },
+        { filter: 'invert(1)', offset: 0.35 },
+        { filter: 'invert(0)', offset: 0.7 },
+        { transform: middle, filter: 'invert(0)', offset: 1 },
+      ]
+    : [{ transform: start }, { transform: middle }];
   await Promise.all([
     panel.animate(
       [
@@ -157,7 +190,7 @@ export async function runWipe(wipe: HTMLElement | null, swap: () => void, { hold
       ],
       timing(WIPE_IN_MS),
     ).finished,
-    guide?.animate([{ transform: start }, { transform: middle }], timing(WIPE_IN_MS + 120)).finished,
+    guide?.animate(startFrames, timing(WIPE_IN_MS + 120)).finished,
   ]);
   wipe.dataset.pageWipe = 'covered';
   swap();
@@ -247,6 +280,7 @@ export async function runWipe(wipe: HTMLElement | null, swap: () => void, { hold
     el.style.opacity = '';
     el.style.display = '';
   });
+  hidden.forEach((el) => (el.style.visibility = ''));
   wipeNow.active = false;
   wipeNow.arrived = false;
   window.dispatchEvent(new Event(DONE));

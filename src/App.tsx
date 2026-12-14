@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { BotAvatar, autoInk } from 'bot-avatars';
+import { BotAvatar } from 'bot-avatars';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
@@ -516,6 +516,10 @@ function useShownRoute(at: { route: string; nav: number }) {
       return;
     }
     busy.current = true;
+    // The avatar on the page being left, for the wipe's avatar to take off from.
+    const leaving = pageOf(shown.route);
+    const takeOff = () =>
+      document.querySelector<HTMLElement>(leaving === 'about' ? '[data-avatar-crew] [data-crew-lead]' : '#landing-title [data-cursor-home]');
     const home = latest.current.route === HOME_ROUTE;
     const about = onAbout(latest.current.route) && latest.current.route === '/about';
     void runWipe(
@@ -528,11 +532,11 @@ function useShownRoute(at: { route: string; nav: number }) {
       // entrance, avatar and all (Justin, Dec 14 2026: "just bounce in the middle and then go left ... I just
       // wanted to leave an exit to the left").
       home
-        ? { bounce: true, exit: 'left' as const }
+        ? { takeOff, bounce: true, exit: 'left' as const }
         : // Arriving on About, it spins down onto the avatar above the headline.
           about
-          ? { landOn: () => document.querySelector<HTMLElement>('[data-avatar-crew] [data-crew-lead]'), spin: true, tone: 'light' as const }
-          : {},
+          ? { takeOff, landOn: () => document.querySelector<HTMLElement>('[data-avatar-crew] [data-crew-lead]'), spin: true, tone: 'light' as const }
+          : { takeOff },
     ).finally(() => {
       busy.current = false;
       // A move made while the panel was up is shown now, without another wipe.
@@ -623,7 +627,7 @@ export default function App() {
     <>
       <Pages route={shown.route} nav={shown.nav} />
       {/* The wipe between About and the landing page (Dec 14 2026). */}
-      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink={autoInk('#ffffff')} brightness={1} state="default" />} guideLight={<BotAvatar {...AVATAR} state="default" />} />
+      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink="#000000" brightness={1} state="default" />} guideLight={<BotAvatar {...AVATAR} state="default" />} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>
