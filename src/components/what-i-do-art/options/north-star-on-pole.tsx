@@ -1,0 +1,95 @@
+// Liniqo illustration "north-star-on-pole" (liniqo.com, paid library), an option for the "What I do" card "What has to change" (Dec 14 2026),
+// converted like the picked drawings: Liniqo's classes became currentColor lines, the brand green accent and the card
+// colour for faces; title, styles, ids and size removed; the drawing floats over its dashed floor; viewBox 4:3.
+// Path data is Liniqo's, unchanged. Licence notes: src/content/what-i-do-art.ts.
+
+type Props = { className?: string };
+
+export function NorthStarOnPole({ className }: Props) {
+  return (
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="-26 106 1142 857" aria-hidden="true" focusable="false" className={className}>
+      <g fill="none" strokeLinejoin="round" strokeLinecap="round">
+        <path stroke="currentColor" d="M427.8,595.5 L863.7,813.5 M327.6,645.6 L763.6,863.5 M227.5,695.6 L663.4,913.6 M569.2,595.5 L227.5,766.3 M716.4,669.2 L374.8,840 M863.7,742.8 L522.1,913.6" strokeOpacity={0.5} strokeWidth="2.1" strokeDasharray="3 9" data-role="decor" />
+        <g data-float="">
+          <path stroke="currentColor" d="M525.5,691.7 L526.1,690.1 L527.9,688.7 L563.3,671 L566,670.2 L569.2,669.8 L572.4,670.2 L575.1,671 L634,700.5 L635.8,701.9 L636.4,703.4 L636.4,725.1 L635.8,726.7 L634,728 L598.6,745.7 L595.9,746.6 L592.7,746.9 L589.5,746.6 L586.9,745.7 L527.9,716.3 L526.1,714.9 L525.5,713.3 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M632.3,703.4 L631.9,704.2 L631,704.9 L595.7,722.6 L594.3,723 L592.7,723.2 L591.2,723 L589.8,722.6 L530.9,693.1 L530,692.5 L529.6,691.7" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M574.3,329.6 L574.5,328.7 L575.2,327.9 L576.3,327.2 L577.6,326.7 L579.2,326.4 L580.9,326.2 L582.7,326.4 L584.3,326.7 L585.7,327.2 L586.7,327.9 L587.4,328.7 L587.6,329.6 L587.6,697.6 L587.4,698.4 L586.7,699.2 L585.7,699.9 L584.3,700.5 L582.7,700.8 L580.9,700.9 L579.2,700.8 L577.6,700.5 L576.3,699.9 L575.2,699.2 L574.5,698.4 L574.3,697.6 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M583.4,329.6 L583.4,329.9 L583.1,330.2 L582.7,330.5 L582.2,330.7 L581.6,330.8 L580.9,330.8 L580.3,330.8 L579.7,330.7 L579.2,330.5 L578.8,330.2 L578.5,329.9 L578.4,329.6" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path d="M590.6,176.8 L590.2,175.5 L589.8,175 L589.4,175.1 L589,176 L575,216.6 L574.5,217.6 L573.8,218.1 L572.9,218.2 L571.9,217.8 L530.5,198.8 L529.6,198.5 L529.2,198.6 L529.4,199.2 L530,200.3 L562.7,247.7 L563.5,249.1 L563.9,250.4 L564.1,251.7 L563.9,252.9 L552.4,295.7 L552.2,296.8 L552.4,297.4 L552.8,297.7 L553.7,297.5 L587.8,286.1 L588.8,286 L589.8,286.3 L590.8,287 L591.7,288.1 L625.9,333.7 L626.8,334.6 L627.3,334.8 L627.4,334.4 L627.2,333.2 L615.7,278.8 L615.5,277.3 L615.6,276.2 L616.1,275.4 L616.9,274.8 L649.6,260.1 L650.2,259.7 L650.4,259.2 L650,258.6 L649.1,258 L607.7,235.8 L606.6,235 L605.8,234.1 L605.1,232.8 L604.6,231.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)', stroke: 'var(--color-brand, #21bd78)' }} />
+          <path stroke="none" d="M590.6,176.8 L590.2,175.5 L578.4,181.4 L578.8,182.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M590.2,175.5 L589.8,175 L578,180.9 L578.4,181.4 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M589.8,175 L589.4,175.1 L577.6,181 L578,180.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M589.4,175.1 L589,176 L577.2,181.8 L577.6,181 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M589,176 L575,216.6 L563.2,222.5 L577.2,181.8 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M575,216.6 L574.5,217.6 L562.8,223.5 L563.2,222.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M574.5,217.6 L573.8,218.1 L562,224 L562.8,223.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M573.8,218.1 L572.9,218.2 L561.2,224.1 L562,224 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M572.9,218.2 L571.9,217.8 L560.1,223.8 L561.2,224.1 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M571.9,217.8 L530.5,198.8 L518.7,204.6 L560.1,223.8 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M530.5,198.8 L529.6,198.5 L517.8,204.3 L518.7,204.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M529.6,198.5 L529.2,198.6 L517.5,204.5 L517.8,204.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M529.2,198.6 L529.4,199.2 L517.6,205.1 L517.5,204.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M529.4,199.2 L530,200.3 L518.2,206.3 L517.6,205.1 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M530,200.3 L562.7,247.7 L551,253.6 L518.2,206.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M562.7,247.7 L563.5,249.1 L551.7,254.9 L551,253.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M563.5,249.1 L563.9,250.4 L552.2,256.3 L551.7,254.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M563.9,250.4 L564.1,251.7 L552.3,257.5 L552.2,256.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M564.1,251.7 L563.9,252.9 L552.1,258.8 L552.3,257.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M563.9,252.9 L552.4,295.7 L540.6,301.6 L552.1,258.8 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M552.4,295.7 L552.2,296.8 L540.4,302.6 L540.6,301.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M552.2,296.8 L552.4,297.4 L540.6,303.3 L540.4,302.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M552.4,297.4 L552.8,297.7 L541,303.5 L540.6,303.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M552.8,297.7 L553.7,297.5 L541.9,303.4 L541,303.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M553.7,297.5 L587.8,286.1 L576.1,292 L541.9,303.4 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M587.8,286.1 L588.8,286 L577,291.9 L576.1,292 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M588.8,286 L589.8,286.3 L578,292.2 L577,291.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M589.8,286.3 L590.8,287 L579,292.9 L578,292.2 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M590.8,287 L591.7,288.1 L580,294 L579,292.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M591.7,288.1 L625.9,333.7 L614.1,339.6 L580,294 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M625.9,333.7 L626.8,334.6 L615,340.5 L614.1,339.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M626.8,334.6 L627.3,334.8 L615.5,340.7 L615,340.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M627.3,334.8 L627.4,334.4 L615.6,340.2 L615.5,340.7 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M627.4,334.4 L627.2,333.2 L615.5,339 L615.6,340.2 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M627.2,333.2 L615.7,278.8 L603.9,284.6 L615.5,339 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M615.7,278.8 L615.5,277.3 L603.7,283.2 L603.9,284.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M615.5,277.3 L615.6,276.2 L603.8,282.1 L603.7,283.2 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M615.6,276.2 L616.1,275.4 L604.3,281.3 L603.8,282.1 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M616.1,275.4 L616.9,274.8 L605.1,280.7 L604.3,281.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M616.9,274.8 L649.6,260.1 L637.8,266 L605.1,280.7 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M649.6,260.1 L650.2,259.7 L638.4,265.6 L637.8,266 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M650.2,259.7 L650.4,259.2 L638.6,265.1 L638.4,265.6 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M650.4,259.2 L650,258.6 L638.2,264.5 L638.6,265.1 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M650,258.6 L649.1,258 L637.3,263.9 L638.2,264.5 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M649.1,258 L607.7,235.8 L595.9,241.7 L637.3,263.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M607.7,235.8 L606.6,235 L594.9,241 L595.9,241.7 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M606.6,235 L605.8,234.1 L594,239.9 L594.9,241 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M605.8,234.1 L605.1,232.8 L593.3,238.8 L594,239.9 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M605.1,232.8 L604.6,231.4 L592.8,237.3 L593.3,238.8 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="none" d="M604.6,231.4 L590.6,176.8 L578.8,182.6 L592.8,237.3 Z" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path d="M578.8,182.6 L578.4,181.4 L578,180.9 L577.6,181 L577.2,181.8 L563.2,222.5 L562.8,223.5 L562,224 L561.2,224.1 L560.1,223.8 L518.7,204.6 L517.8,204.3 L517.5,204.5 L517.6,205.1 L518.2,206.3 L551,253.6 L551.7,254.9 L552.2,256.3 L552.3,257.5 L552.1,258.8 L540.6,301.6 L540.4,302.6 L540.6,303.3 L541,303.5 L541.9,303.4 L576.1,292 L577,291.9 L578,292.2 L579,292.9 L580,294 L614.1,339.6 L615,340.5 L615.5,340.7 L615.6,340.2 L615.5,339 L603.9,284.6 L603.7,283.2 L603.8,282.1 L604.3,281.3 L605.1,280.7 L637.8,266 L638.4,265.6 L638.6,265.1 L638.2,264.5 L637.3,263.9 L595.9,241.7 L594.9,241 L594,239.9 L593.3,238.8 L592.8,237.3 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)', stroke: 'var(--color-brand, #21bd78)' }} />
+          <path stroke="currentColor" d="M380.2,648.6 L380.8,644.9 L382.5,641.6 L385.2,638.9 L388.5,637.2 L392.2,636.6 L395.9,637.2 L399.3,638.9 L401.9,641.6 L403.6,644.9 L404.2,648.6 L404.2,724.4 L403.6,728.1 L401.9,731.4 L399.3,734.1 L395.9,735.8 L392.2,736.4 L388.5,735.8 L385.2,734.1 L382.5,731.4 L380.8,728.1 L380.2,724.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M404.2,660.6 L404.8,656.9 L406.5,653.6 L409.2,650.9 L412.5,649.2 L416.2,648.6 L419.9,649.2 L423.3,650.9 L425.9,653.6 L427.6,656.9 L428.2,660.6 L428.2,736.4 L427.6,740.1 L425.9,743.4 L423.3,746.1 L419.9,747.8 L416.2,748.4 L412.5,747.8 L409.2,746.1 L406.5,743.4 L404.8,740.1 L404.2,736.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M349.6,630.1 L350.2,626.7 L367.3,568.7 L368.8,565.6 L371.3,563.2 L374.3,561.6 L377.7,561.1 L381.1,561.6 L384.2,563.2 L386.6,565.6 L388.2,568.7 L388.7,572.1 L388.2,575.5 L371.1,633.5 L369.5,636.5 L367.1,638.9 L364,640.5 L360.6,641 L357.2,640.5 L354.2,638.9 L351.7,636.5 L350.2,633.5 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M363.3,561.9 L365.2,557.1 L370.6,553 L374.2,551.2 L382.3,548.6 L391.9,547.6 L401.4,548.6 L409.5,551.2 L437.8,565.4 L443.2,569.4 L445.1,574.2 L445.1,665.2 L443.2,669.9 L437.8,674 L434.3,675.7 L426.2,678.5 L416.6,679.4 L407,678.5 L398.9,675.7 L370.6,661.6 L365.2,657.5 L363.3,652.8 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M435.1,574.2 L434,577.1 L430.7,579.5 L427.2,581.3 L422.3,582.9 L416.6,583.5 L410.9,582.9 L406,581.3 L377.7,567.2 L374.5,564.7 L373.3,561.9" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M419.8,598.6 L420.3,595.2 L421.8,592.2 L424.3,589.7 L427.3,588.2 L430.7,587.6 L434.1,588.2 L437.2,589.7 L439.6,592.2 L441.2,595.2 L441.7,598.6 L447,667.8 L446.5,671.2 L444.9,674.2 L442.5,676.7 L439.4,678.2 L436,678.8 L432.6,678.2 L429.6,676.7 L427.1,674.2 L425.6,671.2 L425,667.8 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M436.7,531.2 L435.9,538.5 L433.5,545.4 L429.6,551.5 L424.5,556.6 L418.3,560.5 L411.5,562.9 L404.2,563.7 L397,562.9 L390.1,560.5 L384,556.6 L378.8,551.5 L374.9,545.4 L372.5,538.5 L371.7,531.2 L372.5,524 L374.9,517.2 L378.8,511 L384,505.9 L390.1,502 L397,499.6 L404.2,498.8 L411.5,499.6 L418.3,502 L424.5,505.9 L429.6,511 L433.5,517.2 L435.9,524 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M450.9,695.7 L451.5,692 L453.2,688.7 L455.8,686 L459.2,684.3 L462.9,683.8 L466.6,684.3 L470,686 L472.6,688.7 L474.3,692 L474.9,695.7 L474.9,771.5 L474.3,775.2 L472.6,778.6 L470,781.2 L466.6,782.9 L462.9,783.5 L459.2,782.9 L455.8,781.2 L453.2,778.6 L451.5,775.2 L450.9,771.5 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M474.9,707.8 L475.5,704.1 L477.2,700.7 L479.9,698.1 L483.2,696.3 L486.9,695.8 L490.7,696.3 L494,698.1 L496.6,700.7 L498.3,704.1 L498.9,707.8 L498.9,783.5 L498.3,787.2 L496.6,790.6 L494,793.3 L490.7,794.9 L486.9,795.5 L483.2,794.9 L479.9,793.3 L477.2,790.6 L475.5,787.2 L474.9,783.5 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M420.3,677.2 L420.8,673.8 L438,615.8 L439.5,612.8 L441.9,610.4 L445,608.8 L448.4,608.2 L451.8,608.8 L454.9,610.4 L457.3,612.8 L458.9,615.8 L459.4,619.3 L458.9,622.6 L441.8,680.6 L440.2,683.7 L437.8,686.1 L434.7,687.7 L431.3,688.2 L427.9,687.7 L424.8,686.1 L422.4,683.7 L420.8,680.6 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M434,609 L435.9,604.2 L441.3,600.1 L444.9,598.4 L453,595.7 L462.6,594.7 L472.1,595.7 L480.2,598.4 L508.5,612.5 L513.9,616.6 L515.8,621.4 L515.8,712.3 L513.9,717 L508.5,721.1 L505,722.9 L496.8,725.6 L487.3,726.6 L477.7,725.6 L469.6,722.9 L441.3,708.8 L435.9,704.7 L434,699.9 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M505.8,621.4 L504.7,624.2 L501.4,626.7 L497.9,628.4 L493,630 L487.3,630.6 L481.5,630 L476.7,628.4 L448.4,614.3 L445.1,611.8 L444,609" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M490.4,645.7 L491,642.4 L492.5,639.3 L495,636.8 L498,635.3 L501.4,634.7 L504.8,635.3 L507.9,636.8 L510.3,639.3 L511.9,642.4 L512.4,645.7 L517.7,714.9 L517.2,718.3 L515.6,721.4 L513.2,723.8 L510.1,725.4 L506.7,725.9 L503.3,725.4 L500.3,723.8 L497.9,721.4 L496.3,718.3 L495.7,714.9 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M507.4,578.4 L506.6,585.6 L504.2,592.5 L500.3,598.6 L495.2,603.8 L489,607.6 L482.2,610 L474.9,610.9 L467.7,610 L460.8,607.6 L454.7,603.8 L449.5,598.6 L445.6,592.5 L443.3,585.6 L442.4,578.4 L443.3,571.1 L445.6,564.3 L449.5,558.1 L454.7,552.9 L460.8,549.1 L467.7,546.7 L474.9,545.9 L482.2,546.7 L489,549.1 L495.2,552.9 L500.3,558.1 L504.2,564.3 L506.6,571.1 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M557,725.2 L557.5,721.5 L559.2,718.1 L561.9,715.5 L565.2,713.8 L568.9,713.2 L572.7,713.8 L576,715.5 L578.7,718.1 L580.3,721.5 L580.9,725.2 L580.9,801 L580.3,804.7 L578.7,808 L576,810.7 L572.7,812.4 L568.9,813 L565.2,812.4 L561.9,810.7 L559.2,808 L557.5,804.7 L557,801 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M581,737.2 L581.6,733.5 L583.3,730.2 L585.9,727.5 L589.3,725.8 L593,725.2 L596.7,725.8 L600,727.5 L602.7,730.2 L604.4,733.5 L605,737.2 L605,813 L604.4,816.7 L602.7,820 L600,822.7 L596.7,824.4 L593,825 L589.3,824.4 L585.9,822.7 L583.3,820 L581.6,816.7 L581,813 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M526.4,706.6 L526.9,703.3 L544,645.3 L545.6,642.2 L548,639.8 L551,638.2 L554.5,637.7 L557.8,638.2 L560.9,639.8 L563.4,642.2 L564.9,645.3 L565.5,648.7 L564.9,652.1 L547.8,710.1 L546.3,713.1 L543.9,715.5 L540.8,717.1 L537.4,717.7 L534,717.1 L530.9,715.5 L528.5,713.1 L526.9,710.1 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M540.1,638.5 L542,633.7 L547.4,629.6 L550.9,627.8 L559,625.1 L568.6,624.2 L578.1,625.1 L586.3,627.8 L614.5,642 L620,646 L621.9,650.8 L621.9,741.7 L620,746.5 L614.5,750.6 L611,752.3 L602.9,755.1 L593.3,756 L583.8,755.1 L575.6,752.3 L547.4,738.2 L542,734.1 L540.1,729.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M611.9,650.8 L610.7,653.7 L607.5,656.1 L603.9,657.9 L599.1,659.5 L593.3,660.1 L587.6,659.5 L582.7,657.9 L554.5,643.8 L551.2,641.3 L550.1,638.5" strokeOpacity={0.28} strokeWidth="2.1" />
+          <path stroke="currentColor" d="M596.5,675.2 L597,671.8 L598.6,668.8 L601,666.3 L604.1,664.7 L607.5,664.2 L610.9,664.7 L613.9,666.3 L616.4,668.8 L617.9,671.8 L618.5,675.2 L623.8,744.4 L623.2,747.7 L621.7,750.8 L619.2,753.3 L616.2,754.8 L612.8,755.4 L609.4,754.8 L606.3,753.3 L603.9,750.8 L602.3,747.7 L601.8,744.4 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+          <path stroke="currentColor" d="M613.4,607.9 L612.7,615 L610.2,621.9 L606.4,628.1 L601.2,633.2 L595.1,637.1 L588.2,639.5 L580.9,640.3 L573.7,639.5 L566.9,637.1 L560.7,633.2 L555.6,628.1 L551.7,621.9 L549.3,615 L548.5,607.9 L549.3,600.6 L551.7,593.7 L555.6,587.6 L560.7,582.4 L566.9,578.6 L573.7,576.1 L580.9,575.4 L588.2,576.1 L595.1,578.6 L601.2,582.4 L606.4,587.6 L610.2,593.7 L612.7,600.6 Z" strokeWidth="2.1" style={{ fill: 'var(--hairline-surface, #121214)' }} />
+        </g>
+      </g>
+    </svg>
+  );
+}
