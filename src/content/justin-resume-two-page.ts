@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and uses AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -59,8 +59,8 @@ export const RESUME_TWO_PAGE = {
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Prototyped]] the Nimbus application end to end in [[metric|92]] high-fidelity screens]], including the Deal Activation System, a [[tool|complex B2B workflow]] cut from a five-step wizard to one page over [[metric|six]] review rounds, as clickable flows on the Nimbus system.",
-        "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes built on the Nimbus system.",
+        "[[win|[[action|Took]] Nimbus's Deal Activation System from a five-step wizard to a one-page setup, which Nimbus released]], over [[metric|six]] review rounds of clickable prototypes with search as the one way into every picker.",
+        "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes of the full application, [[metric|92]] screens built on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
         "[[win|[[action|Put]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
@@ -80,8 +80,7 @@ export const RESUME_TWO_PAGE = {
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] library of [[tool|reusable components]].",
         "[[win|[[action|Prototyped]] [[metric|three]] high-fidelity booking flows]] by building the Presto 2026 [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
         "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI]] page creator that builds them from a user's prompt.",
-        "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components.",
-        "[[win|[[action|Mapped]] [[metric|33]] [[tool|WCAG 2.1 AA]] accessibility issues]], grouped in [[metric|six]] epics, to proposed fixes for the EventPipe [[tool|design system]] and [[tool|Storybook]]."
+        "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
       ]
     },
     {
@@ -94,8 +93,6 @@ export const RESUME_TWO_PAGE = {
         "[[win|[[action|Cut]] ticket processing time [[metric|95%]]]] by streamlining the ticket process [[soft|with project managers]] and setting weekly review cycles.",
         "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
         "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]].",
-        "[[win|[[action|Delivered]] the Fusion Worldwide rebrand]] [[soft|in partnership with the creative lead at the agency Big Human]].",
-        "[[win|[[action|Improved]] the design system behind Rocketchips' B2B e-commerce site and sister websites]] while overseeing [[tool|e-commerce design]].",
         "[[win|[[action|Shortened]] the feedback loop from [[metric|weeks to days]]]] by [[soft|partnering with product owners]] to ideate on in-scope solutions in the [[tool|design system]], then handing them off [[soft|to developers]]."
       ]
     },
