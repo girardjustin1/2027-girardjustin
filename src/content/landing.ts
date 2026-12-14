@@ -354,21 +354,22 @@ export const LANDING: LandingPageProps = {
     ],
   },
 
-  // "Why Justin": the GJ Copywriter Agent's text and statement cards (section 10 of its file, "speed
-  // and small teams"), pasted as written. Justin asked for the change in that session on Dec 3 2026;
-  // it replaced the GJ Resume Agent's earlier text. The figure card is unchanged.
+  // "Why Justin", rebuilt Dec 14 2026 with agent-enabled design leading (Justin: "more agentic design and agent enabled
+  // focused - using the enablement from the fantasy interactive approaches with high level design approach"). Version B of
+  // the GJ Copywriter Agent's round 1 (Profile and Team/gj-voice-pass/why-justin-copy-round1-2026-12-14.md), pasted as
+  // written; Justin: "I like version b". No Claude, no Storybook, no numbers; the code is a prototype, never said to ship.
   why: {
     label: 'Why Justin',
-    text: "I've worked directly with founders and executives at early-stage companies, on very small teams. I know what it's like to work alone on an early-stage product. So I work fast, keep the design lean and research the engineering as well as the design. I plan for what's easiest for developers to build, and hand it over as components they can click.",
+    text: "Building got fast. Knowing what to build didn't, and that's where I spend my time. AI agents write the prototype code and run the reviews and audits from a design system I keep teaching, and I direct the art, the interaction design and the decisions behind the screens.",
     cards: [
       // Every card leads to About (Justin, Dec 3 2026: "link to the about section ... for all of them").
-      // The icons were made for these five cards with Higgsfield (Justin's request, Dec 3 2026) and draw themselves in.
-      // Was the figure card "20 / years in technology"; Justin chose this statement card on Dec 5 2026 (relayed by the hiring-auditor).
-      { kind: 'statement', text: "Over a decade in design and technology", icon: drawnIcon('years'), drawn: true, href: ABOUT },
-      { kind: 'statement', text: "I run the reviews, workshops and design sprints", icon: drawnIcon('founders'), drawn: true, href: ABOUT },
-      { kind: 'statement', text: "I help very small teams get a lot done", icon: drawnIcon('layers'), drawn: true, href: ABOUT },
-      { kind: 'statement', text: "I partner with project managers to protect quality within scope, cost and time", icon: drawnIcon('triangle'), drawn: true, href: ABOUT },
-      { kind: 'statement', text: "I prototype in code, fast, with the newest AI tools", icon: drawnIcon('prototype'), drawn: true, href: ABOUT },
+      // Icons draw themselves in, then keep moving: the years, project-manager and prototype icons were made with
+      // Higgsfield on Dec 3 2026; the two agent icons were added on Dec 14 2026 (see why-icons.tsx).
+      { kind: 'statement', text: 'Over a decade in design and technology', icon: drawnIcon('years'), drawn: true, href: ABOUT },
+      { kind: 'statement', text: 'I bring my own team of AI agents', icon: drawnIcon('agents'), drawn: true, href: ABOUT },
+      { kind: 'statement', text: 'The agents learn from a design system I keep teaching', icon: drawnIcon('teach'), drawn: true, href: ABOUT },
+      { kind: 'statement', text: 'Your users try it before your engineers build it', icon: drawnIcon('prototype'), drawn: true, href: ABOUT },
+      { kind: 'statement', text: 'Your project managers own scope, and I keep the quality inside it', icon: drawnIcon('triangle'), drawn: true, href: ABOUT },
     ],
   },
 

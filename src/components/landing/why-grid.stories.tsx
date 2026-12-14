@@ -31,7 +31,7 @@ export const Default = meta.story({
     await expect(canvasElement.querySelector('.tabular-nums')).toBeNull();
     await waitFor(() => expect(canvas.getByText('Over a decade in design and technology')).toBeVisible(), { timeout: 4000 });
     await expect(canvasElement.querySelector('section p')).toHaveTextContent(LANDING.why.text);
-    await waitFor(() => expect(canvas.getByText('I prototype in code, fast, with the newest AI tools')).toBeVisible(), { timeout: 4000 });
+    await waitFor(() => expect(canvas.getByText('Your project managers own scope, and I keep the quality inside it')).toBeVisible(), { timeout: 4000 });
   },
 });
 
@@ -159,7 +159,7 @@ export const OutlinedDarkOnHoverAndLinked = meta.story({
       await expect(ground.getBoundingClientRect().top).toBeGreaterThanOrEqual(card.getBoundingClientRect().bottom - 2);
     }
     // The card's name for a screen reader is what it says.
-    await expect(canvas.getByRole('link', { name: /I partner with project managers/ })).toBeInTheDocument();
+    await expect(canvas.getByRole('link', { name: /Your project managers own scope/ })).toBeInTheDocument();
   },
 });
 
