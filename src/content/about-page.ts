@@ -137,7 +137,10 @@ export const ABOUT_PAGE: AboutPageProps = {
   // characters ... randomize the looks however you like but just colors and shapes in the same style").
   // Hovering "team" in the headline (Justin, Dec 3 2026: "a gradient shimmer matching these avatars ... have
   // them jump up in the air ... show confetti as well ... only do this once per page load").
-  hero: { ...ABOUT_ANGLES[0].hero, crew: { lead: AVATAR }, cheer: { word: 'team' } },
+  // Since Dec 14 2026 the page opens on angle 3, "The maker", as written (Justin: "i like angle three - lets deploy it",
+  // pointing at the Angle three story). Its title has no "team", so the cheer on that word is off; angle 1 keeps it in Storybook.
+  // "making things" takes the crew's rainbow and the celebration as the line loads (Justin, Dec 14 2026); hovering replays the shimmer.
+  hero: { ...ABOUT_ANGLES[2].hero, crew: { lead: AVATAR }, cheer: { word: 'making things', onLoad: true } },
   // Six prints at the top (Justin, Dec 3 2026: "Lets go with 6 aimegs and allow me to drag the photos and
   // leave them wherever i want in this hero"): each can be moved anywhere on the table and left there.
   // The caption is the deck's, from section F.
@@ -145,7 +148,7 @@ export const ABOUT_PAGE: AboutPageProps = {
   photosCaption: "The Girard family",
   // Things that say who he is, cut out and scattered on the page round the prints; each can be moved.
   objects: JUSTIN_TABLE_OBJECTS,
-  intro: ABOUT_ANGLES[0].intro,
+  intro: ABOUT_ANGLES[2].intro,
   // Convictions (Justin, Dec 3 2026: "can we change What you get working with me to convictions"):
   // the deck's section C2, which replaced C. Each has a drawing made with Higgsfield from the picture the
   // Copywriter Agent wrote for it.

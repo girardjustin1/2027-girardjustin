@@ -156,6 +156,8 @@ export const ReportsTheSectionInView = meta.story({
  * (With reduced motion the word only takes the colours.)
  */
 export const TeamCelebratesOnce = meta.story({
+  // Angle 1 carries the cheer on "team"; the page opens on angle 3 since Dec 14 2026.
+  args: { hero: { ...ABOUT_ANGLES[0].hero, crew: ABOUT_PAGE.hero.crew, cheer: { word: 'team' } }, intro: ABOUT_ANGLES[0].intro },
   play: async ({ canvas, canvasElement, userEvent }) => {
     forgetCheer();
     const page = canvasElement.ownerDocument;
@@ -189,13 +191,32 @@ export const TeamCelebratesOnce = meta.story({
   },
 });
 
-/** The other angles on the opening (headline, the sentence under it and the introduction), one story each. */
+/** The other angles on the opening (headline, the sentence under it and the introduction), one story each. Angle 3 is the page's own since Dec 14 2026. */
+export const AngleOne = meta.story({
+  args: { hero: { ...ABOUT_ANGLES[0].hero, crew: ABOUT_PAGE.hero.crew, cheer: { word: 'team' } }, intro: ABOUT_ANGLES[0].intro },
+});
+
 export const AngleTwo = meta.story({
   args: ABOUT_ANGLES[1] ? { hero: { ...ABOUT_ANGLES[1].hero, crew: ABOUT_PAGE.hero.crew }, intro: ABOUT_ANGLES[1].intro } : {},
 });
 
 export const AngleThree = meta.story({
   args: ABOUT_ANGLES[2] ? { hero: { ...ABOUT_ANGLES[2].hero, crew: ABOUT_PAGE.hero.crew }, intro: ABOUT_ANGLES[2].intro } : {},
+});
+
+/**
+ * The page's own opening since Dec 14 2026: "I love making things", where "making things" runs the crew's rainbow
+ * through its letters by itself as the line loads, and the crew jump and throw confetti once.
+ */
+export const MakingThingsCelebratesOnLoad = meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    forgetCheer();
+    await expect(canvas.getByRole('heading', { level: 1, name: 'I love making things' })).toBeVisible();
+    const word = canvasElement.querySelector<HTMLElement>('h1 [data-cheer-word]')!;
+    await expect(word).toHaveTextContent('making things');
+    // With no pointer anywhere near it, the band runs through by itself.
+    await waitFor(() => expect(word).toHaveAttribute('data-shimmering'), { timeout: 5000 });
+  },
 });
 
 /** Without the blocks for each reader and without the photos: the page still holds together. */
