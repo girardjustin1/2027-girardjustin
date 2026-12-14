@@ -306,6 +306,8 @@ export const PhoneCarousel = meta.story({
     const row = canvas.getByRole('list');
     const cards = within(row).getAllByRole('listitem');
     const shown = () => document.querySelector('[data-active] svg');
+    // Each card is a stop a fast swipe can't fly past.
+    await expect(getComputedStyle(cards[1]).scrollSnapStop).toBe('always');
     // One row: the second card sits beside the first, not under it.
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     await expect(Math.abs(cards[1].getBoundingClientRect().top - cards[0].getBoundingClientRect().top)).toBeLessThan(2);
@@ -323,5 +325,16 @@ export const PhoneCarousel = meta.story({
       const rowBox = row.getBoundingClientRect();
       expect(Math.abs(box.left + box.width / 2 - (rowBox.left + rowBox.width / 2))).toBeLessThan(4);
     });
+    // Dragged with a mouse, like a finger swipe, the row moves one card along: here to the fourth.
+    const middle = cards[2].getBoundingClientRect();
+    const y = middle.top + middle.height / 2;
+    const x = middle.left + middle.width / 2;
+    await userEvent.pointer([
+      { keys: '[MouseLeft>]', target: cards[2], coords: { clientX: x, clientY: y } },
+      { target: cards[2], coords: { clientX: x - 60, clientY: y } },
+      { target: cards[2], coords: { clientX: x - 120, clientY: y } },
+      { keys: '[/MouseLeft]', target: cards[2], coords: { clientX: x - 120, clientY: y } },
+    ]);
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "The honest version"' })).toHaveAttribute('aria-current', 'true'));
   },
 });

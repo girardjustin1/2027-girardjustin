@@ -188,6 +188,75 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
     el.scrollTo({ left, behavior: smooth ? 'smooth' : 'auto' });
   };
 
+  // With a mouse or trackpad click the row can be dragged like a finger swipe (touch already swipes natively):
+  // the row follows the pointer, then a flick of more than a few pixels moves one card that way, and a small
+  // drag settles back. A drag doesn't count as a click, so it never also jumps to the card under the pointer.
+  const activeNow = useRef(0);
+  useEffect(() => {
+    activeNow.current = active;
+  }, [active]);
+  const dragged = useRef(false);
+  useEffect(() => {
+    const el = list.current;
+    if (!el || !carousel) return;
+    let start: { x: number; left: number; id: number } | null = null;
+    const down = (e: PointerEvent) => {
+      // Mouse only, and only while it's a row (two across, nothing moves).
+      if (e.pointerType !== 'mouse' || e.button !== 0 || el.scrollWidth <= el.clientWidth + 1) return;
+      start = { x: e.clientX, left: el.scrollLeft, id: e.pointerId };
+      dragged.current = false;
+    };
+    const move = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      if (!dragged.current && Math.abs(dx) < 4) return;
+      if (!dragged.current) {
+        dragged.current = true;
+        // Keeps the drag going when the pointer leaves the row (not every pointer can be captured).
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          /* nothing to capture */
+        }
+        el.style.scrollSnapType = 'none';
+        el.style.cursor = 'grabbing';
+      }
+      el.scrollLeft = start.left - dx;
+    };
+    const up = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const dx = e.clientX - start.x;
+      start = null;
+      if (!dragged.current) return;
+      el.style.scrollSnapType = '';
+      el.style.cursor = '';
+      const step = Math.abs(dx) > 40 ? (dx < 0 ? 1 : -1) : 0;
+      goTo(Math.min(items.length - 1, Math.max(0, activeNow.current + step)));
+    };
+    // A drag ends without the click that would follow it.
+    const click = (e: MouseEvent) => {
+      if (dragged.current) {
+        e.stopPropagation();
+        e.preventDefault();
+        dragged.current = false;
+      }
+    };
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('click', click, true);
+    return () => {
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', up);
+      el.removeEventListener('click', click, true);
+    };
+    // goTo reads the row afresh each time; it doesn't need to be a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carousel, items.length]);
+
   // Pictures that keep moving (a float, say) rest while the sheet is out of sight: they pause on
   // `data-art-paused`, set here on the section whenever none of it is on screen.
   const sheet = useRef<HTMLElement>(null);
@@ -247,7 +316,7 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
             'm-0 list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]',
             carousel
               ? // A row to swipe, edge to edge, each card stopping in the middle with the next ones peeking in.
-                '-mx-[clamp(20px,5vw,80px)] mt-[clamp(16px,3vw,32px)] flex snap-x snap-mandatory overflow-x-auto px-[15%] [scrollbar-width:none] @3xl:mx-0 @3xl:mt-[clamp(48px,7vw,120px)] @3xl:overflow-visible @3xl:px-0 [&::-webkit-scrollbar]:hidden'
+                '-mx-[clamp(20px,5vw,80px)] mt-[clamp(16px,3vw,32px)] flex cursor-grab snap-x snap-mandatory overflow-x-auto px-[15%] select-none [scrollbar-width:none] @3xl:cursor-auto @3xl:select-auto @3xl:mx-0 @3xl:mt-[clamp(48px,7vw,120px)] @3xl:overflow-visible @3xl:px-0 [&::-webkit-scrollbar]:hidden'
               : 'mt-[clamp(48px,7vw,120px)] grid',
           )}
         >
@@ -258,7 +327,8 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
               onClick={carousel && i !== active ? (e) => !(e.target as Element).closest('a') && goTo(i) : undefined}
               className={cn(
                 // In the phone carousel the content sits in the middle of the card, however tall the row makes it.
-                carousel && 'w-full shrink-0 snap-center justify-center @3xl:w-auto @3xl:justify-start',
+                // Every card is a stop a swipe can't fly past, however fast the flick: one swipe, one card (Justin, Dec 14 2026).
+                carousel && 'w-full shrink-0 snap-center snap-always justify-center @3xl:w-auto @3xl:justify-start',
                 'flex flex-col overflow-hidden rounded-[clamp(24px,3vw,44px)] text-center ring-1 ring-white/[0.06] ring-inset',
                 // Fades up once, when it comes into view. Only opacity and place: nothing reflows.
                 'translate-y-8 opacity-0 transition-[opacity,translate] duration-700 ease-out data-[in]:translate-y-0 data-[in]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none',
