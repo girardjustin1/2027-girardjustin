@@ -1,5 +1,34 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 
+import homeFull from './review-shots/home-full-page.jpg';
+import homeWork from './review-shots/home-selected-work.jpg';
+import showEventpipe from './review-shots/showcase-eventpipe.jpg';
+import showNimbus from './review-shots/showcase-nimbus.jpg';
+import nimbusTop from './review-shots/nimbus-case-top.jpg';
+import nimbusProblem from './review-shots/nimbus-problem.jpg';
+import nimbusDecisions from './review-shots/nimbus-decisions.jpg';
+import phoneWhatIDo from './review-shots/phone-what-i-do-head.jpg';
+import whyJustin from './review-shots/why-justin.jpg';
+
+export const Shot = ({ src, good, title, children, where, href }) => (
+  <figure style={{ margin: 0, border: `2px solid ${good ? '#21bd78' : '#e5484d'}`, borderRadius: 16, overflow: 'hidden', background: '#fff' }}>
+    <div style={{ padding: '10px 14px', background: good ? '#e9f8f0' : '#fdecec', fontWeight: 600 }}>
+      {good ? '✓ Good' : '✗ Bad'}: {title}
+    </div>
+    <img src={src} alt={title} style={{ display: 'block', width: '100%', maxHeight: 520, objectFit: 'cover', objectPosition: 'top' }} />
+    <figcaption style={{ padding: '10px 14px', fontSize: 14, lineHeight: 1.5 }}>
+      {children}
+      {where && (
+        <div style={{ marginTop: 6, color: '#666' }}>
+          On the site: {href ? <a href={href} target="_blank" rel="noreferrer">{where}</a> : where}
+        </div>
+      )}
+    </figcaption>
+  </figure>
+);
+
+export const Pair = ({ children }) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, margin: '16px 0 32px' }}>{children}</div>;
+
 <Meta title="Start Here/Portfolio review feedback" />
 
 # How the site answers a hiring manager's portfolio feedback
@@ -21,6 +50,68 @@ This page takes each point in turn and says what the site already does, where it
     <tr><td>4. The story should come through on a scan</td><td><strong>Partly</strong></td><td>Nimbus pairs each label with a heading that says something. The other projects have no text to scan.</td></tr>
   </tbody>
 </table>
+
+## Seen on the site: screenshots, good and bad
+
+Screenshots taken Dec 14 2026 from the `what-i-do-carousel` branch on `localhost:5180`, at laptop width (1440px) unless marked as a phone. A green border is working; a red border is what the feedback warns about. Every example comes from Justin's own site. The links open the local site, so the dev server has to be running.
+
+### 1. Generic AI work
+
+<Pair>
+  <Shot src={phoneWhatIDo} good title="Specific, in his own words (phone)" where="Home › What I do" href="http://localhost:5180/#/">
+    "Every product decision is a business decision." It's a clear point of view, with no filler words, and each line is checked against his record.
+  </Shot>
+  <Shot src={nimbusTop} good title="The real product leads" where="Nimbus case study" href="http://localhost:5180/#/work/nimbus">
+    The hero is the actual DAS setup screen, round 6, not a mood picture.
+  </Shot>
+  <Shot src={showNimbus} title="Generated mood art next to the real screens" where="Nimbus gallery" href="http://localhost:5180/#/showcase/nimbus-design-systems">
+    Four of the nine tiles are generated atmosphere: chart lines, a funnel of light, the wordmark over pink clouds, and points of light. A scanning hiring manager may read them as AI imagery. Let the product screens lead.
+  </Shot>
+</Pair>
+
+A small polish point is visible in the case study screenshots below: the case study header says **JG**, while the home page says **GJ**. Someone scanning notices that kind of mismatch.
+
+### 2. Finding the case studies
+
+<Pair>
+  <Shot src={homeFull} title="The work is about six screens down" where="Home, full page" href="http://localhost:5180/#/">
+    On a laptop, Selected work starts 5,544px down the page, after the hero, the whole of What I do and the tools dock. That's about six screens before any project.
+  </Shot>
+  <Shot src={showEventpipe} title="The card opens a gallery, and the story is a link to another site" where="EventPipe" href="http://localhost:5180/#/showcase/eventpipe">
+    Nine pictures and one link, "Read the EventPipe case study ↗", which leaves the site for its Storybook. There's no line saying what the project was or why it matters.
+  </Shot>
+  <Shot src={homeWork} good title="The cards themselves are strong" where="Home › Selected work" href="http://localhost:5180/#/">
+    Real product covers, four across. The fix is the position and the name: put this block straight after the hero, call it "Case studies", and have each card open the story.
+  </Shot>
+</Pair>
+
+### 3. The story: opportunity, investigation, decisions, impact
+
+<Pair>
+  <Shot src={nimbusProblem} good title="The business opportunity and the investigation" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    The opportunity: bring high-value direct-sold deals into Nimbus. The finding: a five-step wizard where "you didn't see an error until Review."
+  </Shot>
+  <Shot src={nimbusDecisions} good title="Decisions with reasons, within the team's constraints" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Search is the way in" and "One spend number". Each decision names who made the call and why.
+  </Shot>
+  <Shot src={nimbusProblem} title="No Impact section in the contents" where="Nimbus, the left-hand contents" href="http://localhost:5180/#/work/nimbus">
+    The contents end with What shipped, What we cut and Reflection. Nothing says what the work set out to move or what came of it, which is the step the feedback calls "Impact".
+  </Shot>
+</Pair>
+
+### 4. Scanning
+
+<Pair>
+  <Shot src={nimbusProblem} good title="A label, then a heading that says something" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    "The problem" in the contents, then "Direct deals ran somewhere else" as the heading. The first sentence gives the stake.
+  </Shot>
+  <Shot src={whyJustin} good title="One line per card" where="Home › Why Justin" href="http://localhost:5180/#/">
+    Five cards, each a single statement, such as "Your users try it before your engineers build it". They take a second to scan.
+  </Shot>
+  <Shot src={nimbusDecisions} title="A generic section heading" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Key decisions" says nothing on a scan. The sub-headings do the work, so lift one into the heading, or summarise them: "Search first, one spend number".
+  </Shot>
+</Pair>
 
 ## 1. "If I can spot the template, so can every other hiring manager"
 
