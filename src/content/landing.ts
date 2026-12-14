@@ -401,7 +401,7 @@ export const LANDING: LandingPageProps = {
       {
         question: 'What industries have you worked in?',
         answer:
-          "Pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, as well as fantasy sports at DraftKings, sports media at Barstool Sports and golf at TenFore Golf. I've also worked with enterprise clients in healthcare, financial services and education through an agency.",
+          "Pet and commercial insurance, event booking, publisher advertising and B2B e-commerce, as well as fantasy sports at DraftKings and sports media at Barstool Sports. I've also worked with enterprise clients in healthcare, financial services and education through an agency.",
       },
       {
         question: 'How do you work with product and engineering?',
