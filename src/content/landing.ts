@@ -315,31 +315,39 @@ export const LANDING: LandingPageProps = {
     items: [
       {
         title: 'The right problem',
+        titleLines: ['The right', 'problem'],
         text: 'We start by agreeing who your product is for and what it has to change for the business, and I map the flows from that before anyone looks at a screen.',
         figure: 'loupe',
       },
       {
         title: 'A shared memory',
+        titleLines: ['A shared', 'memory'],
         text: "I write what we learn into the design system as we go along, which means the next build doesn't depend on anybody's memory, mine included.",
         figure: 'exploded',
       },
       {
         title: 'Feel the difference',
+        titleLines: ['Feel the', 'difference'],
         text: 'Teams choose differently when they can click. I give yours several working directions to try, and the one it keeps is the one it has used.',
         figure: 'laptop',
       },
       {
         title: 'The honest version',
+        titleLines: ['The honest', 'version'],
         text: 'Real data is what makes a design honest, so I run the prototype from the thinnest case to the worst one while changes are still cheap to make.',
         figure: 'phone',
       },
       {
         title: 'Decided on evidence',
+        titleLines: ['Decided on', 'evidence'],
         text: "I'd rather your product and engineering leads make the call after watching real people use the working prototype, so that's how I set it up.",
         figure: 'format',
       },
       {
         title: 'Further ahead each time',
+        // Two lines everywhere, broken after "ahead" (Justin, Dec 14 2026); the other headlines break on phones only.
+        titleLines: ['Further ahead', 'each time'],
+        titleBreak: 'always',
         text: 'Whatever a project teaches us goes back into the system, so the next build starts ahead. Your engineers get the code as a working reference.',
         figure: 'hub',
       },

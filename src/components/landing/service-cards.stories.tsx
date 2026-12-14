@@ -74,6 +74,10 @@ export const Default = meta.story({
     await expect(box(1).top).toBeGreaterThan(box(0).top + 20);
     await expect(box(2).top).toBeGreaterThan(box(0).bottom - 1);
     await expect(Math.abs(box(2).left - box(0).left)).toBeLessThan(1);
+    // "Further ahead each time" sets on two lines, broken after "ahead", and still reads as one title.
+    const last = within(cards[5]).getByRole('heading', { level: 3 });
+    await expect(last.textContent).toBe('Further ahead each time');
+    await expect(last.querySelectorAll('br')).toHaveLength(1);
     // Headlines set tight: a two-line heading's lines sit close (line height 1.05 of the size, not the 1.5 default).
     const h3 = within(cards[0]).getByRole('heading', { level: 3 });
     await expect(parseFloat(getComputedStyle(h3).lineHeight) / parseFloat(getComputedStyle(h3).fontSize)).toBeLessThan(1.1);
@@ -309,6 +313,11 @@ export const PhoneCarousel = meta.story({
     const row = canvas.getByRole('list');
     const cards = within(row).getAllByRole('listitem');
     const shown = () => document.querySelector('[data-active] svg');
+    // Every headline sits on two lines in the phone carousel.
+    for (const card of cards) {
+      const h = within(card).getByRole('heading', { level: 3 });
+      await expect(Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight))).toBe(2);
+    }
     // Each card is a stop a fast swipe can't fly past.
     await expect(getComputedStyle(cards[1]).scrollSnapStop).toBe('always');
     // One row: the second card sits beside the first, not under it.
