@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and uses AI agents in Claude Code for review and audits.",
+  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -59,8 +59,8 @@ export const RESUME_TWO_PAGE = {
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Prototyped]] the Nimbus application end to end in [[metric|92]] high-fidelity screens]], including the Deal Activation System, a [[tool|complex B2B workflow]] cut from a five-step wizard to one page over [[metric|six]] review rounds, as clickable flows on the Nimbus system.",
-        "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes built on the Nimbus system.",
+        "[[win|[[action|Took]] Nimbus's Deal Activation System from a five-step wizard to a one-page setup, which Nimbus released]], over [[metric|six]] review rounds of clickable prototypes with search as the one way into every picker.",
+        "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes of the full application, [[metric|92]] screens built on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
         "[[win|[[action|Put]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
