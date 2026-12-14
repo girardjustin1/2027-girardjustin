@@ -344,8 +344,9 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
                 </div>
               )}
               <div className={cn('px-[clamp(24px,4vw,72px)]', top ? cn('pb-[clamp(40px,5.5vw,96px)]', carousel ? 'pt-[clamp(36px,8vw,48px)] @3xl:pt-[clamp(8px,1vw,16px)]' : 'pt-[clamp(8px,1vw,16px)]') : cn('pt-[clamp(40px,5.5vw,96px)]', carousel && 'py-8 @3xl:pt-[clamp(40px,5.5vw,96px)] @3xl:pb-0'))}>
-                {/* Heavier than the body so the two read apart (Justin, Dec 13 2026); a little smaller in the phone carousel's narrower cards. */}
-                <h3 className={cn('m-0 font-heading leading-[1.05] font-semibold tracking-[-0.03em]', carousel ? 'text-[26px] @3xl:text-[clamp(30px,3.8vw,60px)]' : 'text-[clamp(30px,3.8vw,60px)]')}>{item.title}</h3>
+                {/* Heavier than the body so the two read apart (Justin, Dec 13 2026); a little smaller in the phone carousel's narrower cards.
+                    Tight leading last, after the sizes, or the class merge drops it (Justin, Dec 14 2026: "make the leading tighter"). */}
+                <h3 className={cn('m-0 font-heading font-semibold tracking-[-0.03em]', carousel ? 'text-[26px] @3xl:text-[clamp(30px,3.8vw,60px)]' : 'text-[clamp(30px,3.8vw,60px)]', 'leading-[1.05]')}>{item.title}</h3>
                 <p className="mx-auto mt-[clamp(12px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(15px,1.45vw,21px)] leading-[1.55] font-light text-foreground/60">{item.text}</p>
                 {item.link && (
                   <a

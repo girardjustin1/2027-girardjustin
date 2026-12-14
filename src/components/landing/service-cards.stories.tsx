@@ -74,6 +74,9 @@ export const Default = meta.story({
     await expect(box(1).top).toBeGreaterThan(box(0).top + 20);
     await expect(box(2).top).toBeGreaterThan(box(0).bottom - 1);
     await expect(Math.abs(box(2).left - box(0).left)).toBeLessThan(1);
+    // Headlines set tight: a two-line heading's lines sit close (line height 1.05 of the size, not the 1.5 default).
+    const h3 = within(cards[0]).getByRole('heading', { level: 3 });
+    await expect(parseFloat(getComputedStyle(h3).lineHeight) / parseFloat(getComputedStyle(h3).fontSize)).toBeLessThan(1.1);
     // Every card has a picture. Links are optional: the landing page's cards have none since Dec 13 2026.
     for (const card of cards) {
       await expect(card.querySelector('svg')).not.toBeNull();
