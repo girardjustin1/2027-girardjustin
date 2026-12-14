@@ -308,41 +308,36 @@ export const LANDING: LandingPageProps = {
     // Order follows what the Dec 12 board market tests found postings ask for most (Profile and Team/market-test-2026-12-12/),
     // with the tools he builds first. Copy by the GJ Copywriter Agent (Profile and Team/gj-voice-pass/wef-copy-drafts-2026-12-13.md,
     // section 4). No numbers, no SEO card, no AI tool named but Claude Code.
+    // No case-study links on the cards since Dec 13 2026 (Justin: "remove the links from these cards ... I wanna make them more high level").
     items: [
       {
         title: 'Tools teams are missing',
         text: "When a team runs its work off a spreadsheet, I plan, design and build the app that takes its place, working with AI agents in Claude Code, and it has to work on a phone as well as a laptop. Nobody relies on it until it's been tested, I've been through every screen, the numbers match real data and staff have tried it. Meraki Spa's inventory app is in testing with staff now.",
-        link: { label: 'See Meraki Spa', href: '#/showcase/meraki-spa' },
         figure: 'phone',
       },
       {
         title: 'Product design, end to end',
         text: 'I work with founders and executives on product strategy, then own the user experience end to end: user flows, information architecture, wireframes and visual design. At Pawlicy Advisor, that meant redesigning how people compare and buy pet insurance.',
-        link: { label: 'See Pawlicy Advisor', href: '#/showcase/pawlicy-advisor' },
         figure: 'loupe',
       },
       {
         title: 'Design systems in code',
         text: "I build design systems as working code in Storybook: tokens, reusable components and patterns, full screens. What gets designed and what gets built start from the same components, so the product stays consistent. Nimbus's publisher dashboard had no design source of truth until I built one.",
-        link: { label: 'See Nimbus', href: '#/showcase/nimbus-design-systems' },
         figure: 'exploded',
       },
       {
         title: 'Prototypes people can test',
         text: "I prototype in code, from the real components, with empty states and edge cases designed in, so people can try an idea before it's built. At EventPipe, product checked requirements against those prototypes, leadership made decisions on them, sales demoed them and clients tested them. User interviews and usability testing check the design along the way.",
-        link: { label: 'See EventPipe', href: '#/showcase/eventpipe' },
         figure: 'laptop',
       },
       {
         title: 'Working across product and engineering',
         text: 'I keep design moving with product and engineering: review cycles, a ticket process worked out with project managers, and a handoff developers can build from. At Fusion Worldwide we tried solutions in the design system before they reached developers, and at Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints.',
-        link: { label: 'See Fusion Worldwide', href: '#/showcase/fusion-worldwide' },
         figure: 'format',
       },
       {
         title: 'Brand and web',
         text: "Rollin' Asia was a new restaurant. I built the brand out from the owner's logo, then designed and built the website and the marketing to go with it. I got the site live before the doors opened, so partners and the town could see what kind of place it would be.",
-        link: { label: "See Rollin' Asia", href: '#/showcase/rollin-asia' },
         figure: 'hub',
       },
     ],

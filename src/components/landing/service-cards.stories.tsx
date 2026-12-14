@@ -324,7 +324,5 @@ export const PhoneCarousel = meta.story({
       const rowBox = row.getBoundingClientRect();
       expect(Math.abs(box.left + box.width / 2 - (rowBox.left + rowBox.width / 2))).toBeLessThan(4);
     });
-    // Each card keeps its link.
-    await expect(within(cards[2]).getByRole('link', { name: 'See Nimbus' })).toBeVisible();
   },
 });

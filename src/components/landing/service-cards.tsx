@@ -245,7 +245,7 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
             'm-0 list-none gap-[clamp(14px,1.8vw,28px)] p-0 @3xl:grid @3xl:grid-cols-2 @3xl:pb-[clamp(40px,5vw,88px)]',
             carousel
               ? // A row to swipe, edge to edge, each card stopping in the middle with the next ones peeking in.
-                '-mx-[clamp(20px,5vw,80px)] mt-[clamp(16px,3vw,32px)] flex snap-x snap-mandatory overflow-x-auto px-[11%] [scrollbar-width:none] @3xl:mx-0 @3xl:mt-[clamp(48px,7vw,120px)] @3xl:overflow-visible @3xl:px-0 [&::-webkit-scrollbar]:hidden'
+                '-mx-[clamp(20px,5vw,80px)] mt-[clamp(16px,3vw,32px)] flex snap-x snap-mandatory overflow-x-auto px-[15%] [scrollbar-width:none] @3xl:mx-0 @3xl:mt-[clamp(48px,7vw,120px)] @3xl:overflow-visible @3xl:px-0 [&::-webkit-scrollbar]:hidden'
               : 'mt-[clamp(48px,7vw,120px)] grid',
           )}
         >
@@ -271,8 +271,9 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
                 </div>
               )}
               <div className={cn('px-[clamp(24px,4vw,72px)]', top ? cn('pb-[clamp(40px,5.5vw,96px)]', carousel ? 'pt-[clamp(36px,8vw,48px)] @3xl:pt-[clamp(8px,1vw,16px)]' : 'pt-[clamp(8px,1vw,16px)]') : cn('pt-[clamp(40px,5.5vw,96px)]', carousel && 'pt-[clamp(36px,8vw,48px)] pb-[clamp(40px,8vw,56px)] @3xl:pt-[clamp(40px,5.5vw,96px)] @3xl:pb-0'))}>
-                <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{item.title}</h3>
-                <p className="mx-auto mt-[clamp(14px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(16px,1.45vw,21px)] leading-[1.5] text-foreground/60">{item.text}</p>
+                {/* Heavier than the body so the two read apart (Justin, Dec 13 2026); a little smaller in the phone carousel's narrower cards. */}
+                <h3 className={cn('m-0 font-heading leading-[1.05] font-semibold tracking-[-0.03em]', carousel ? 'text-[26px] @3xl:text-[clamp(30px,3.8vw,60px)]' : 'text-[clamp(30px,3.8vw,60px)]')}>{item.title}</h3>
+                <p className="mx-auto mt-[clamp(12px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(15px,1.45vw,21px)] leading-[1.55] font-light text-foreground/60">{item.text}</p>
                 {item.link && (
                   <a
                     href={item.link.href}
