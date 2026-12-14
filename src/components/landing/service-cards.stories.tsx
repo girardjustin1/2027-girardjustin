@@ -12,7 +12,7 @@ import { ServiceCards } from './service-cards';
 /**
  * "What I do" as a dark sheet: a very large title, a sentence, a pill, a vertical line that rings
  * like a guitar string when plucked, a statement in large type, then six cards two across with a
- * heading, a sentence or two, a link to a case study and a picture (layout reference: the Services
+ * heading, a sentence or two, an optional link to a case study and a picture (layout reference: the Services
  * section of outcrowd.io). Copy by the GJ Copywriter Agent. The pictures are stand-ins, the site's
  * own line figures, until illustrations are chosen. Nothing changes size as the page scrolls; each
  * card fades up once and its picture draws itself in.
@@ -74,9 +74,8 @@ export const Default = meta.story({
     await expect(box(1).top).toBeGreaterThan(box(0).top + 20);
     await expect(box(2).top).toBeGreaterThan(box(0).bottom - 1);
     await expect(Math.abs(box(2).left - box(0).left)).toBeLessThan(1);
-    // Every card has a link to a case study and a picture.
+    // Every card has a picture. Links are optional: the landing page's cards have none since Dec 13 2026.
     for (const card of cards) {
-      await expect(within(card).getByRole('link')).toHaveAttribute('href', expect.stringMatching(/^#\/(showcase|work)\//));
       await expect(card.querySelector('svg')).not.toBeNull();
     }
     // The sheet is dark on the light page.
