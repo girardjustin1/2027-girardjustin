@@ -162,7 +162,7 @@ export const TeamCelebratesOnce = meta.story({
     const word = canvasElement.querySelector<HTMLElement>('h1 [data-cheer-word]')!;
     await expect(word).toHaveTextContent('team');
     // The headline still reads as one sentence.
-    await expect(canvas.getByRole('heading', { level: 1, name: 'Hands-on, and better on a team' })).toBeVisible();
+    await expect(canvas.getByRole('heading', { level: 1, name: 'The whole team on the same page' })).toBeVisible();
     const crew = canvas.getByRole('img', { name: /avatar with four friends/ });
     await waitFor(() => expect(crew.querySelectorAll('[data-crew-friend]')).toHaveLength(4), { timeout: 3000 });
 
