@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { BotAvatar } from 'bot-avatars';
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 
 import { ABOUT_BACKDROP_CLEARANCE, AboutPageBackdrop } from '@/components/about/about-page-backdrop';
@@ -23,7 +24,7 @@ import { aboutWithOption } from '@/content/about-options';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
 import { TENFORE_CASE_STUDY } from '@/content/case-studies/tenfore';
 import { ABOUT_PAGE } from '@/content/about-page';
-import { LANDING } from '@/content/landing';
+import { AVATAR, LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { listenForContactClicks, trackPage } from '@/lib/analytics';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
@@ -145,6 +146,10 @@ function useRoute() {
  * nothing drawn again. The page is not told, so scrolling across a section's edge costs nothing.
  */
 function followSection(section: LandingSection | null) {
+  // Only while the address is the landing page's own: on the way to About (under the wipe) the page may still be
+  // up and see itself at the top, and must not write #/ over #/about (Justin, Dec 14 2026: the GJ link then
+  // stopped going home).
+  if (!onLanding(window.location.hash.replace(/^#/, '') || HOME_ROUTE)) return;
   const route = section ? `/${section}` : HOME_ROUTE;
   if (`#${route}` === (window.location.hash || `#${HOME_ROUTE}`)) return;
   try {
@@ -415,8 +420,12 @@ function Landing({ route, nav, covered, hiddenId }: { route: string; nav: number
   }, []);
   // The first card is shown grown when the row arrives, to show that the cards answer the pointer (Justin, Dec 3 2026).
   const work = useMemo(() => ({ ...LANDING.work, hiddenId, still: covered, grownOnArrival: 0 }), [hiddenId, covered]);
+  // Each arrival at the home address, after the first, plays the headline's entrance again (Dec 14 2026).
+  const [arrivals, setArrivals] = useState({ nav, count: 0 });
+  if (route === HOME_ROUTE && nav !== arrivals.nav) setArrivals({ nav, count: arrivals.count + 1 });
+  const header = useMemo(() => ({ ...LANDING.header, replay: arrivals.count }), [arrivals.count]);
   // The address follows the page as it scrolls, except while the showcase holds it still.
-  return <LandingPage {...LANDING} navOutside work={work} onSection={covered ? null : followSection} />;
+  return <LandingPage {...LANDING} header={header} navOutside work={work} onSection={covered ? null : followSection} />;
 }
 
 /** Where the About page's address leads: a section, and in the work history a role. */
@@ -435,6 +444,8 @@ function aboutTarget(route: string): { section: AboutPageSection | null; element
 function followAbout(section: AboutPageSection | null) {
   const route = section ? `/about/${section}` : '/about';
   const now = window.location.hash.replace(/^#/, '');
+  // Only while the address is the About page's own (the same guard as the landing page's).
+  if (!onAbout(now)) return;
   if (now === route || (section != null && now.startsWith(`${route}/`))) return;
   try {
     window.history.replaceState(null, '', `#${route}`);
@@ -495,9 +506,9 @@ function useShownRoute(at: { route: string; nav: number }) {
   const panel = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(at);
   const latest = useRef(at);
-  latest.current = at;
   const busy = useRef(false);
   useEffect(() => {
+    latest.current = at;
     if (at.route === shown.route && at.nav === shown.nav) return;
     if (busy.current) return;
     if (!wipes(shown.route, at.route)) {
@@ -598,7 +609,7 @@ export default function App() {
     <>
       <Pages route={shown.route} nav={shown.nav} />
       {/* The wipe between About and the landing page (Dec 14 2026). */}
-      <PageWipe ref={panel} />
+      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" brightness={1} state="default" />} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>
