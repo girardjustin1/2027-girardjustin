@@ -627,7 +627,7 @@ export default function App() {
     <>
       <Pages route={shown.route} nav={shown.nav} />
       {/* The wipe between About and the landing page (Dec 14 2026). */}
-      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink="#000000" brightness={1} state="default" />} guideLight={<BotAvatar {...AVATAR} state="default" />} />
+      <PageWipe ref={panel} guide={<BotAvatar {...AVATAR} color="#ffffff" ink="#000000" brightness={1} state="default" interactive={false} />} guideLight={<BotAvatar {...AVATAR} state="default" interactive={false} />} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>

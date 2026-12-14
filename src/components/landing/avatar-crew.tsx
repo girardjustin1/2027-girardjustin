@@ -102,7 +102,9 @@ export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four
   }, [cheer]);
   const leap = (place: number) => (leaping ? { animationDelay: `${takeOff(place)}ms`, animationDuration: `${AIR}ms` } : undefined);
   // Arriving by a page wipe, the lead is spun down into its place by the wipe's guide. Its own hops and spins
-  // (the "working" state) wait until the celebration is over, so they never land on top of that spin.
+  // (the "working" state) wait until the celebration is over, so they never land on top of that spin; and so does
+  // its following the pointer, which the guide (looking straight ahead) does not do, so the hand-over does not
+  // snap its eyes round to the mouse (Justin, Dec 14 2026: "the avatar glitches because its watching the mouse").
   const [calm, setCalm] = useState(() => wipeNow.active);
   useEffect(() => {
     if (!calm) return;
@@ -141,7 +143,7 @@ export function AvatarCrew({ lead, friends, label = 'Justin’s avatar with four
     <div ref={row} role="img" aria-label={label} data-avatar-crew="" data-out={out ? '' : undefined} data-leaping={leaping ? '' : undefined} className={cn('group/crew mx-auto flex w-[clamp(280px,34vw,520px)] items-center justify-center gap-[2.5%]', className)}>
       {crew.slice(0, 2).map((member, i) => friend(member, i))}
       <span data-crew-lead="" className={cn(leaping && 'animate-leap motion-reduce:animate-none', 'relative z-10 block aspect-square w-[22%]')} style={leap(2)}>
-        <BotAvatar {...lead} state={calm ? 'default' : lead.state} size="100%" aria-hidden="true" />
+        <BotAvatar {...lead} state={calm ? 'default' : lead.state} interactive={!calm} size="100%" aria-hidden="true" />
       </span>
       {crew.slice(2, 4).map((member, i) => friend(member, i + 2))}
     </div>
