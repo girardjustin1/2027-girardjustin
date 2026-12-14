@@ -269,7 +269,9 @@ export const LANDING: LandingPageProps = {
       ...WORK_DEC_2026.map((p) => ({ id: p.id, name: p.name, category: p.category, href: `#/showcase/${p.id}`, image: { src: p.cover.src, alt: p.cover.alt, position: p.cover.position } })),
       // Cheers Cash is off the site since Dec 8 2026 (OFF_SITE in legacy-site.ts).
       ...HOME_DRAFT.work!.items.filter((item) => item.id !== 'placeholder' && !OFF_SITE.has(item.id)),
-    ].map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [] })),
+    ]
+      // ROAR is his own side project, so its card says so (Justin, Dec 14 2026: "Yes, label personal projects").
+      .map((item) => ({ ...item, tags: WORK_KINDS[item.id] ?? [], ...(item.id === 'roar' ? { badge: 'Personal project' } : {}) })),
     perRow: 4,
     // A small button beside the name on the grown card (Justin, Dec 3 2026: "make sure to add in a View Project").
     action: 'View Project',

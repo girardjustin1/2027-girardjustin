@@ -201,3 +201,17 @@ export const OnPhone = meta.story({
     ),
   ],
 });
+
+/** A card can carry a small tag in its top corner that always shows, e.g. "Personal project" (the landing page tags ROAR). */
+export const WithABadge = meta.story({
+  args: { items: ITEMS.map((item, i) => (i === 1 ? { ...item, badge: 'Personal project' } : item)) },
+  play: async ({ canvas, canvasElement }) => {
+    const cards = canvas.getAllByRole('link');
+    const tags = canvasElement.querySelectorAll<HTMLElement>('[data-cover-badge]');
+    await expect(tags).toHaveLength(1);
+    await expect(tags[0]).toHaveTextContent('Personal project');
+    await expect(cards[1]).toContainElement(tags[0]);
+    // At rest, not only on hover.
+    await expect(getComputedStyle(tags[0]).opacity).toBe('1');
+  },
+});

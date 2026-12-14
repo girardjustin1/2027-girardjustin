@@ -33,6 +33,8 @@ export const Default = meta.story({
     const work = within(canvas.getByRole('list', { name: 'Selected work' })).getAllByRole('link');
     await expect(work).toHaveLength(10);
     await expect(work.map((card) => card.getAttribute('href'))).not.toContain('#/showcase/cheers-cash');
+    // Only the personal project carries a tag: ROAR.
+    await expect([...canvasElement.querySelectorAll('[data-cover-badge]')].map((tag) => tag.closest('a')!.getAttribute('data-cover-id'))).toEqual(['roar']);
     await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
     // The "What I do" cards carry no links since Dec 13 2026 (Justin: "remove the links from these cards").
     await expect(canvas.queryAllByRole('link', { name: /^See / })).toHaveLength(0);
