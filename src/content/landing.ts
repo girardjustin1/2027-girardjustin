@@ -296,48 +296,49 @@ export const LANDING: LandingPageProps = {
   // line figures (`figure`).
   design: {
     title: 'What I do',
-    intro: 'I work with founders and product teams as a design partner for the whole job, from strategy, brand and design systems to the working product people use.',
-    label: 'End-to-end product designer',
+    // Since Dec 14 2026: round 17, V4 "Leaning strategy-first" by the GJ Copywriter Agent
+    // (Profile and Team/gj-voice-pass/what-i-do-section-copy-round17-2026-12-14.md), pasted as written. Justin:
+    // "I like V4 let's go with that". No tools named (Justin: "Can we not name drop storybook and ai agents"),
+    // no clients, no numbers; the code is a working reference, never said to ship.
+    intro: 'Every product decision is a business decision. I help founders and product teams make theirs with something they can actually use.',
+    label: 'Product design partner',
     statement:
-      "I'd rather start from a goal than a list of screens. Tell me you need a first version in front of customers, and I'll propose the plan. Once you approve it, I carry it from brand direction to a deployed application, building with AI agents.",
+      'The hardest part of a product is deciding what it should be. I make that easier by putting working software in front of your team early, built from a system we keep improving.',
     // Justin's label for the dock of apps he works in (Dec 3 2026).
     tools: { title: 'Tools I use' },
     // Pictures by card, when there are any: they take the place of each card's `figure`.
     art: LINIQO_ART,
-    // Rebuilt Dec 13 2026 (Justin, his WEF Future of Jobs pass: "Yes, but Meraki first", then "Approve as drafted").
-    // Order follows what the Dec 12 board market tests found postings ask for most (Profile and Team/market-test-2026-12-12/),
-    // with the tools he builds first. Copy by the GJ Copywriter Agent (Profile and Team/gj-voice-pass/wef-copy-drafts-2026-12-13.md,
-    // section 4). No numbers, no SEO card, no AI tool named but Claude Code.
+    // The six cards follow one project in order: the question, the system, the options, real data, the decision, what carries over.
     // No case-study links on the cards since Dec 13 2026 (Justin: "remove the links from these cards ... I wanna make them more high level").
     items: [
       {
-        title: 'Tools teams are missing',
-        text: "When a team runs its work off a spreadsheet, I plan, design and build the app that takes its place, working with AI agents in Claude Code, and it has to work on a phone as well as a laptop. Nobody relies on it until it's been tested, I've been through every screen, the numbers match real data and staff have tried it. Meraki Spa's inventory app is in testing with staff now.",
-        figure: 'phone',
-      },
-      {
-        title: 'Product design, end to end',
-        text: 'I work with founders and executives on product strategy, then own the user experience end to end: user flows, information architecture, wireframes and visual design. At Pawlicy Advisor, that meant redesigning how people compare and buy pet insurance.',
+        title: 'What has to change',
+        text: 'We start by agreeing who your product is for and what it has to change for the business, and I map the flows from that before anyone looks at a screen.',
         figure: 'loupe',
       },
       {
-        title: 'Design systems in code',
-        text: "I build design systems as working code in Storybook: tokens, reusable components and patterns, full screens. What gets designed and what gets built start from the same components, so the product stays consistent. Nimbus's publisher dashboard had no design source of truth until I built one.",
+        title: 'A shared memory',
+        text: "I write what we learn into the design system as we go along, which means the next build doesn't depend on anybody's memory, mine included.",
         figure: 'exploded',
       },
       {
-        title: 'Prototypes people can test',
-        text: "I prototype in code, from the real components, with empty states and edge cases designed in, so people can try an idea before it's built. At EventPipe, product checked requirements against those prototypes, leadership made decisions on them, sales demoed them and clients tested them. User interviews and usability testing check the design along the way.",
+        title: 'Choose with your hands',
+        text: 'Teams choose differently when they can click. I give yours several working directions to try, and the one it keeps is the one it has used.',
         figure: 'laptop',
       },
       {
-        title: 'Working across product and engineering',
-        text: 'I keep design moving with product and engineering: review cycles, a ticket process worked out with project managers, and a handoff developers can build from. At Fusion Worldwide we tried solutions in the design system before they reached developers, and at Pawlicy Advisor I ran the design reviews, stakeholder workshops and design sprints.',
+        title: 'The honest version',
+        text: 'Real data is what makes a design honest, so I run the prototype from the thinnest case to the worst one while changes are still cheap to make.',
+        figure: 'phone',
+      },
+      {
+        title: 'Decided on evidence',
+        text: "I'd rather your product and engineering leads make the call after watching real people use the working prototype, so that's how I set it up.",
         figure: 'format',
       },
       {
-        title: 'Brand and web',
-        text: "Rollin' Asia was a new restaurant. I built the brand out from the owner's logo, then designed and built the website and the marketing to go with it. I got the site live before the doors opened, so partners and the town could see what kind of place it would be.",
+        title: 'Further ahead each time',
+        text: 'I write what each project teaches us into the system before we close it out, and the next build picks up from there. Your engineers get the code as a working reference.',
         figure: 'hub',
       },
     ],

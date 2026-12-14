@@ -25,6 +25,14 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  *   4 Working across product and engineering saas-hero-team-board (kept, Dec 3 pick)
  *   5 Brand and web                         business-website-storefront (replaced cta-button-click)
  *
+ * Dec 14 2026: the same six drawings, reordered for the round 17 V4 cards (Justin: "I like V4 let's go with that"):
+ *   0 What has to change        wireframe-sketch-frames
+ *   1 A shared memory           design-system-components
+ *   2 Choose with your hands    prototype-flow-frames
+ *   3 The honest version        barcode-scanner-2 (real data going in)
+ *   4 Decided on evidence       saas-hero-team-board (the one with people)
+ *   5 Further ahead each time   business-website-storefront (a placeholder fit; a new drawing may suit better)
+ *
  * Licence (liniqo.com/license, read Dec 3 2026): commercial use on websites is allowed on every
  * plan, no attribution needed. All six are from the paid library and rely on Justin's
  * paid key. The terms forbid reselling or giving away the files
@@ -33,10 +41,10 @@ import '@/components/what-i-do-art/what-i-do-art.css';
  * liniqo.com/api URL carrying it.
  */
 export const WHAT_I_DO_ART: ComponentType<{ className?: string }>[] = [
-  BarcodeScanner,
   WireframeSketchFrames,
   DesignSystemComponents,
   PrototypeFlowFrames,
+  BarcodeScanner,
   SaasHeroTeamBoard,
   BusinessWebsiteStorefront,
 ];

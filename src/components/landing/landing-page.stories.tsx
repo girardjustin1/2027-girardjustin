@@ -34,11 +34,8 @@ export const Default = meta.story({
     await expect(work).toHaveLength(10);
     await expect(work.map((card) => card.getAttribute('href'))).not.toContain('#/showcase/cheers-cash');
     await expect(canvas.queryByRole('list', { name: 'Show projects' })).toBeNull();
-    // Every "See …" link in "What I do" opens one of those projects.
-    const open = new Set(work.map((card) => card.getAttribute('href')));
-    const see = canvas.getAllByRole('link', { name: /^See / });
-    await expect(see).toHaveLength(6);
-    for (const link of see) await expect(open.has(link.getAttribute('href'))).toBe(true);
+    // The "What I do" cards carry no links since Dec 13 2026 (Justin: "remove the links from these cards").
+    await expect(canvas.queryAllByRole('link', { name: /^See / })).toHaveLength(0);
     if (window.innerWidth >= 1100) {
       await waitFor(() => expect(work[0].getBoundingClientRect().width).toBeGreaterThan(0));
       await expect(new Set(work.map((card) => Math.round(card.getBoundingClientRect().top))).size).toBe(3);
@@ -62,7 +59,7 @@ export const Default = meta.story({
     // "How I work" and the client quotes are off the page for now.
     await expect(canvas.queryByRole('heading', { name: 'How I work' })).toBeNull();
     await expect(canvas.queryByRole('heading', { name: 'What clients say' })).toBeNull();
-    await expect(canvas.getByRole('heading', { level: 3, name: 'Design systems in code' })).toBeInTheDocument();
+    await expect(canvas.getByRole('heading', { level: 3, name: 'Choose with your hands' })).toBeInTheDocument();
     // At the foot of "What I do": the dock of the tools he works in, each named for a pointer or a screen reader.
     const tools = within(canvas.getByRole('group', { name: 'Tools I use' }));
     await expect(tools.getByRole('button', { name: 'Adobe Creative Cloud' })).toBeInTheDocument();

@@ -47,25 +47,25 @@ export const Default = meta.story({
     const title = canvas.getByRole('heading', { level: 2, name: 'What I do' });
     await expect(title).toBeVisible();
     // Under the title, in this order: the sentence, the pill, the line, the statement.
-    const intro = canvas.getByText(/^I work with founders and product teams as a design partner/);
-    const pill = canvas.getByText('End-to-end product designer');
+    const intro = canvas.getByText(/^Every product decision is a business decision\./);
+    const pill = canvas.getByText('Product design partner');
     const line = canvasElement.querySelector<HTMLElement>('[data-pluck-line]')!;
     // The statement's words are separate elements (they fade in one by one); together they read as written.
     const statement = canvasElement.querySelector<HTMLElement>('[data-cascade]')!;
-    await expect(statement.textContent).toMatch(/^I'd rather start from a goal than a list of screens\./);
+    await expect(statement.textContent).toMatch(/^The hardest part of a product is deciding what it should be\./);
     const tops = [title, intro, pill, line, statement].map((el) => el.getBoundingClientRect().top);
     await expect([...tops].sort((a, b) => a - b)).toEqual(tops);
     await expect(line.getBoundingClientRect().height).toBeGreaterThan(150);
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards).toHaveLength(6);
     await expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual([
-      // Since Dec 13 2026: the tools he builds first, then the order postings ask for (Justin: "Yes, but Meraki first").
-      'Tools teams are missing',
-      'Product design, end to end',
-      'Design systems in code',
-      'Prototypes people can test',
-      'Working across product and engineering',
-      'Brand and web',
+      // Since Dec 14 2026: one project in order (round 17, V4; Justin: "I like V4 let's go with that").
+      'What has to change',
+      'A shared memory',
+      'Choose with your hands',
+      'The honest version',
+      'Decided on evidence',
+      'Further ahead each time',
     ]);
     await waitFor(() => expect(cards[0].getBoundingClientRect().width).toBeGreaterThan(0));
     const box = (i: number) => cards[i].getBoundingClientRect();
@@ -220,7 +220,7 @@ export const BareHeadNoPictures = meta.story({
     const cards = within(canvas.getByRole('list')).getAllByRole('listitem');
     await expect(cards[0].querySelector('svg')).toBeNull();
     await waitFor(() => expect(cards[0].getBoundingClientRect().height).toBeGreaterThan(300));
-    await expect(canvas.queryByText('End-to-end product designer')).toBeNull();
+    await expect(canvas.queryByText('Product design partner')).toBeNull();
   },
 });
 
@@ -314,8 +314,8 @@ export const PhoneCarousel = meta.story({
     const first = shown();
     await expect(cards[0].querySelector('svg')?.checkVisibility()).toBeFalsy();
     // The third dot brings the third card to the middle and its drawing above.
-    await userEvent.click(canvas.getByRole('button', { name: 'Show "Design systems in code"' }));
-    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Design systems in code"' })).toHaveAttribute('aria-current', 'true'));
+    await userEvent.click(canvas.getByRole('button', { name: 'Show "Choose with your hands"' }));
+    await waitFor(() => expect(canvas.getByRole('button', { name: 'Show "Choose with your hands"' })).toHaveAttribute('aria-current', 'true'));
     await expect(shown()).not.toBe(first);
     // Once the row has stopped, the third card is in its middle.
     await waitFor(() => {

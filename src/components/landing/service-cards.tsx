@@ -117,12 +117,14 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
+          // Counted by height, not area: on a phone the next card peeks in from the side, only a
+          // sliver of its width in view but all of its height, and it has to be shown, not blank.
+          if (!entry.isIntersecting || entry.intersectionRect.height < entry.boundingClientRect.height * 0.12) continue;
           (entry.target as HTMLElement).dataset.in = '';
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.12 },
+      { threshold: [0, 0.05, 0.12] },
     );
     cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
