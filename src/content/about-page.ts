@@ -27,10 +27,12 @@ export type AboutAngle = { name: string; hero: AboutPageProps['hero']; intro: Ab
 export const ABOUT_ANGLES: AboutAngle[] = [
   {
     name: "Hands-on and on the team",
-    hero: { title: "Hands-on, and better on a team", text: "I'm Justin Girard, a product designer who does the design and the build himself and runs the reviews that keep a team moving." },
+    // Rewritten Dec 14 2026 for the agent-enabled direction: Option 3 of the GJ Copywriter Agent's about-hero round 1
+    // (Profile and Team/gj-voice-pass/about-hero-copy-round1-2026-12-14.md), pasted as written. Justin: "3: The whole team on the same page".
+    hero: { title: "The whole team on the same page", text: "I'm Justin Girard, a product designer who keeps one design system as the source of truth, so the agents, your engineers and I are all working from the same thing." },
     intro: { label: "About me", paragraphs: [
       "I started early with technology, in high school, and haven't looked back. That's over a decade in design and technology now. I've worked directly with founders and executives at early-stage companies, on very small teams, and I know what it's like to work alone on an early-stage product.",
-      "On those teams I did the work myself: the flows, the screens, the design system and prototypes in working code. I ran the design reviews, stakeholder workshops and design sprints too, so everyone saw the work early.",
+      "On those teams the flows, the screens and the design system were mine. I ran the design reviews, stakeholder workshops and design sprints too, so everyone saw the work early. Today Storybook is where it all lives. The AI agents build from it and report back to me there, visually, and I start simple and add the complexity a layer at a time.",
     ] },
   },
   {
