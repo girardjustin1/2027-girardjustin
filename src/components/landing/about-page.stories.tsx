@@ -67,7 +67,8 @@ export const Default = meta.story({
     await expect(roles[0]).toContain('Self-employed');
     await expect(roles[1]).toContain('EventPipe');
     await expect(roles.some((row) => row.includes('TenFore Golf'))).toBe(false);
-    await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length - 1);
+    // TenFore Golf is out of the resume data too since Dec 14 2026, so the timeline shows every role in it.
+    await expect(roles).toHaveLength(JUSTIN_RESUME.experience.length);
     await expect(within(canvasElement.querySelector<HTMLElement>('section[aria-labelledby="about-experience"]')!).queryAllByRole('button')).toHaveLength(0);
     // Nimbus links the live blog and the Storybook of the blog design kit built for their Webflow site.
     const nimbus = within(canvasElement.querySelector<HTMLElement>('#role-nimbus')!);
