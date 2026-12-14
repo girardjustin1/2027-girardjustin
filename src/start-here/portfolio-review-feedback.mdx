@@ -27,244 +27,138 @@ export const Shot = ({ src, good, title, children, where, href }) => (
   </figure>
 );
 
+export const Tile = ({ n, title, status, line }) => {
+  const c = { Gap: ['#fdecec', '#e5484d'], Partly: ['#fff6e5', '#d98a00'], Done: ['#e9f8f0', '#21bd78'] }[status];
+  return (
+    <div style={{ background: c[0], border: `2px solid ${c[1]}`, borderRadius: 16, padding: 18 }}>
+      <div style={{ fontSize: 13, color: '#666' }}>Point {n}</div>
+      <div style={{ fontSize: 18, fontWeight: 700, margin: '4px 0 8px' }}>{title}</div>
+      <div style={{ display: 'inline-block', background: c[1], color: '#fff', borderRadius: 999, padding: '2px 10px', fontSize: 13, fontWeight: 700 }}>{status}</div>
+      <div style={{ marginTop: 10, fontSize: 14, lineHeight: 1.45 }}>{line}</div>
+    </div>
+  );
+};
+
+export const Grade = ({ grade, label, note, color }) => (
+  <div style={{ border: `2px solid ${color}`, borderRadius: 16, padding: 16, textAlign: 'center', background: '#fff' }}>
+    <div style={{ fontSize: 44, fontWeight: 800, color, lineHeight: 1 }}>{grade}</div>
+    <div style={{ fontWeight: 700, marginTop: 6 }}>{label}</div>
+    <div style={{ fontSize: 13, color: '#666', marginTop: 4, lineHeight: 1.4 }}>{note}</div>
+  </div>
+);
+
+export const Fix = ({ children }) => <p style={{ background: '#111', color: '#fff', borderRadius: 12, padding: '12px 16px', fontWeight: 600 }}>Fix: {children}</p>;
+
 export const Pair = ({ children }) => <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16, margin: '16px 0 32px' }}>{children}</div>;
 
 <Meta title="Start Here/Portfolio review feedback" />
 
-# How the site answers a hiring manager's portfolio feedback
+# Portfolio review: where the site stands
 
-Written Dec 14 2026 by the GJ Portfolio Agent, from the `what-i-do-carousel` branch. Nothing here is live yet.
+A hiring manager's four reasons for closing a portfolio tab, checked against girardjustin.com. Screenshots are from the `what-i-do-carousel` branch (localhost:5180, Dec 14 2026). Green is working; red is what they warn about.
 
-A hiring manager who reviews portfolios for their network posted the four problems they keep seeing. Their point is that hiring managers scan first and read only when something earns it.
+<div style={{ display: 'flex', gap: 24, alignItems: 'center', flexWrap: 'wrap', background: '#111', color: '#fff', borderRadius: 20, padding: '24px 28px', margin: '20px 0' }}>
+  <div style={{ fontSize: 96, fontWeight: 800, lineHeight: 1, color: '#ffb020' }}>C+</div>
+  <div style={{ flex: 1, minWidth: 260 }}>
+    <div style={{ fontSize: 20, fontWeight: 700 }}>Overall grade today</div>
+    <div style={{ marginTop: 6, lineHeight: 1.5, opacity: 0.85 }}>The voice, the craft and the build are strong. But a hiring manager who scans has to get through about six screens before any work, and then finds galleries, not stories. Findability counts most, because it decides whether they read anything else.</div>
+    <div style={{ marginTop: 10, fontWeight: 700, color: '#21bd78' }}>With the five decisions below done: an A− is in reach.</div>
+  </div>
+</div>
 
-This page takes each point in turn and says what the site already does, where it still falls short, and what Justin needs to decide. Status: **Done**, **Partly** or **Gap**.
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: 12, margin: '0 0 28px' }}>
+  <Grade grade="B" label="1. Not AI-generic" color="#d98a00" note="Copy and build are his own. Some gallery art looks generated." />
+  <Grade grade="D" label="2. Easy to find" color="#e5484d" note="The work is about six screens down. Galleries, not stories. Nimbus is unlinked for now." />
+  <Grade grade="C+" label="3. One clear story" color="#d98a00" note="Nimbus has three of the four parts. The other four projects have no written story." />
+  <Grade grade="B−" label="4. Readable on a scan" color="#d98a00" note="Nimbus and the home cards scan well. The rest has no text to scan." />
+</div>
 
-<table>
-  <thead>
-    <tr><th>Their point</th><th>Status</th><th>In one line</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>1. AI-built portfolios look generic</td><td><strong>Partly</strong></td><td>The copy and the build are his own. Some of the imagery still looks stock.</td></tr>
-    <tr><td>2. Case studies are hard to find</td><td><strong>Gap</strong></td><td>The work comes third on the page, and four of five projects have no written story.</td></tr>
-    <tr><td>3. One story: opportunity, investigation, decisions, impact</td><td><strong>Partly</strong></td><td>Nimbus has most of it. Nothing has an Impact section yet.</td></tr>
-    <tr><td>4. The story should come through on a scan</td><td><strong>Partly</strong></td><td>Nimbus pairs each label with a heading that says something. The other projects have no text to scan.</td></tr>
-  </tbody>
-</table>
+<div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, margin: '20px 0 36px' }}>
+  <Tile n="1" title="Looks AI-generic" status="Partly" line="The copy is his own. Some of the gallery art looks generated." />
+  <Tile n="2" title="Case studies hard to find" status="Gap" line="The work starts about six screens down, and the cards open galleries." />
+  <Tile n="3" title="One clear story" status="Partly" line="Nimbus has the problem and the decisions, but no Impact section." />
+  <Tile n="4" title="Readable on a scan" status="Partly" line="Nimbus headings say something. The other projects have no text." />
+</div>
 
-## Seen on the site: screenshots, good and bad
-
-Screenshots taken Dec 14 2026 from the `what-i-do-carousel` branch on `localhost:5180`, at laptop width (1440px) unless marked as a phone. A green border is working; a red border is what the feedback warns about. Every example comes from Justin's own site. The links open the local site, so the dev server has to be running.
-
-### 1. Generic AI work
+## 1. Looks AI-generic: Partly
 
 <Pair>
-  <Shot src={phoneWhatIDo} good title="Specific, in his own words (phone)" where="Home › What I do" href="http://localhost:5180/#/">
-    "Every product decision is a business decision." It's a clear point of view, with no filler words, and each line is checked against his record.
+  <Shot src={phoneWhatIDo} good title="His own point of view" where="Home › What I do" href="http://localhost:5180/#/">
+    "Every product decision is a business decision."
   </Shot>
   <Shot src={nimbusTop} good title="The real product leads" where="Nimbus case study" href="http://localhost:5180/#/work/nimbus">
-    The hero is the actual DAS setup screen, round 6, not a mood picture.
+    The real DAS setup screen as the hero.
   </Shot>
-  <Shot src={showNimbus} title="Generated mood art next to the real screens" where="Nimbus gallery" href="http://localhost:5180/#/showcase/nimbus-design-systems">
-    Four of the nine tiles are generated atmosphere: chart lines, a funnel of light, the wordmark over pink clouds, and points of light. A scanning hiring manager may read them as AI imagery. Let the product screens lead.
-  </Shot>
-</Pair>
-
-A small polish point is visible in the case study screenshots below: the case study header says **JG**, while the home page says **GJ**. Someone scanning notices that kind of mismatch.
-
-### 2. Finding the case studies
-
-<Pair>
-  <Shot src={homeFull} title="The work is about six screens down" where="Home, full page" href="http://localhost:5180/#/">
-    On a laptop, Selected work starts 5,544px down the page, after the hero, the whole of What I do and the tools dock. That's about six screens before any project.
-  </Shot>
-  <Shot src={showEventpipe} title="The card opens a gallery, and the story is a link to another site" where="EventPipe" href="http://localhost:5180/#/showcase/eventpipe">
-    Nine pictures and one link, "Read the EventPipe case study ↗", which leaves the site for its Storybook. There's no line saying what the project was or why it matters.
-  </Shot>
-  <Shot src={homeWork} good title="The cards themselves are strong" where="Home › Selected work" href="http://localhost:5180/#/">
-    Real product covers, four across. The fix is the position and the name: put this block straight after the hero, call it "Case studies", and have each card open the story.
+  <Shot src={showNimbus} title="Generated mood art" where="Nimbus gallery" href="http://localhost:5180/#/showcase/nimbus-design-systems">
+    Four of nine tiles are generated atmosphere, such as the clouds and the points of light.
   </Shot>
 </Pair>
 
-### 3. The story: opportunity, investigation, decisions, impact
+<Fix>let real product screens lead every gallery, and match the case study header ("JG") to the home page ("GJ").</Fix>
+
+## 2. Case studies hard to find: Gap
 
 <Pair>
-  <Shot src={nimbusProblem} good title="The business opportunity and the investigation" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
-    The opportunity: bring high-value direct-sold deals into Nimbus. The finding: a five-step wizard where "you didn't see an error until Review."
+  <Shot src={homeFull} title="About six screens to the first project" where="Home" href="http://localhost:5180/#/">
+    Selected work starts 5,544px down, after What I do and the tools dock.
   </Shot>
-  <Shot src={nimbusDecisions} good title="Decisions with reasons, within the team's constraints" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
-    "Search is the way in" and "One spend number". Each decision names who made the call and why.
+  <Shot src={showEventpipe} title="A gallery, not a story" where="EventPipe" href="http://localhost:5180/#/showcase/eventpipe">
+    Nine pictures and a link that leaves the site.
   </Shot>
-  <Shot src={nimbusProblem} title="No Impact section in the contents" where="Nimbus, the left-hand contents" href="http://localhost:5180/#/work/nimbus">
-    The contents end with What shipped, What we cut and Reflection. Nothing says what the work set out to move or what came of it, which is the step the feedback calls "Impact".
+  <Shot src={homeWork} good title="Strong cards, wrong place" where="Home › Selected work" href="http://localhost:5180/#/">
+    Real covers. They belong straight after the hero.
   </Shot>
 </Pair>
 
-### 4. Scanning
+<Fix>move the work right under the hero, call it "Case studies", and have each card open the story.</Fix>
+
+Since Dec 14 the Nimbus gallery's "Read the Nimbus case study" link is off the live site at Justin's request, while the project details pages are reworked. That makes point 2 the next job.
+
+## 3. One clear story: Partly
 
 <Pair>
-  <Shot src={nimbusProblem} good title="A label, then a heading that says something" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
-    "The problem" in the contents, then "Direct deals ran somewhere else" as the heading. The first sentence gives the stake.
+  <Shot src={nimbusProblem} good title="Opportunity and investigation" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    The business stake, then the finding: errors appeared only at Review.
+  </Shot>
+  <Shot src={nimbusDecisions} good title="Decisions, with reasons" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Search is the way in" and "One spend number".
+  </Shot>
+  <Shot src={nimbusProblem} title="No Impact section" where="Nimbus contents (left-hand list)" href="http://localhost:5180/#/work/nimbus">
+    The contents end at What shipped, What we cut and Reflection.
+  </Shot>
+</Pair>
+
+<div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', margin: '8px 0 16px', fontWeight: 600 }}>
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Opportunity ✓</span> →
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Investigation ✓</span> →
+  <span style={{ background: '#e9f8f0', border: '2px solid #21bd78', borderRadius: 999, padding: '6px 14px' }}>Decisions ✓</span> →
+  <span style={{ background: '#fdecec', border: '2px solid #e5484d', borderRadius: 999, padding: '6px 14px' }}>Impact ✗</span>
+</div>
+
+<Fix>add a written "What came out of it" section, using only facts he has on record. No big-number row, keeping his Dec 13 rule.</Fix>
+
+## 4. Readable on a scan: Partly
+
+<Pair>
+  <Shot src={nimbusProblem} good title="A heading that says something" where="Nimbus › The problem" href="http://localhost:5180/#/work/nimbus">
+    "Direct deals ran somewhere else."
   </Shot>
   <Shot src={whyJustin} good title="One line per card" where="Home › Why Justin" href="http://localhost:5180/#/">
-    Five cards, each a single statement, such as "Your users try it before your engineers build it". They take a second to scan.
+    Five single statements, read in a second.
   </Shot>
-  <Shot src={nimbusDecisions} title="A generic section heading" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
-    "Key decisions" says nothing on a scan. The sub-headings do the work, so lift one into the heading, or summarise them: "Search first, one spend number".
+  <Shot src={nimbusDecisions} title="A generic heading" where="Nimbus › Decisions" href="http://localhost:5180/#/work/nimbus">
+    "Key decisions" tells a scanner nothing.
   </Shot>
 </Pair>
 
-## 1. "If I can spot the template, so can every other hiring manager"
+<Fix>give every case study Nimbus's pattern, a label over a heading that says something, starting with EventPipe.</Fix>
 
-**Already in place**
-- **Copy from his record only.** Every line comes from the master profile, and every claim is checked against it. Claims that aren't on record stay out until Justin confirms them. "Every state, including empty and error", "I review every screen" and "within hours" are all still waiting.
-- **No AI tells left unrefined.** Each piece is scored on its own with Walter Writes detect and has to score 25 or under. Lines that score high get rewritten, not just softened. Filler words (passionate, leverage, seamless, spearheaded, results-driven, utilized) are banned.
-- **A voice that is his.** Copy follows Justin's two influences: Fantasy's confident, technology-led tone and Work & Co's clever framing. It borrows their structure and tone only, never their words. What I do went through 17 rounds before he picked V4.
-- **A custom build, not a template.** The site is React and TypeScript, built component by component in this Storybook. The phone carousel, the drawn icons and the swipe were made for this site.
-- **Real work in the pictures.** Project pictures are exact captures of the products' own screens and Storybooks, placed in device mockups.
+## Decisions for Justin, one at a time
 
-**Where it still falls short**
-- **What I do drawings:** these come from a paid illustration library (Liniqo) that other sites can buy too. They are converted to the site's colours and chosen card by card, but a reviewer who knows the library could spot them.
-- **Mood pictures:** some project pictures are generated atmosphere, such as Nimbus's pink clouds and points of light. Next to the real screens they can read as AI imagery.
-- **Lines about the market:** a few lines describe the market rather than him, such as "Building got fast" in Why Justin. Used sparingly that's fine; repeated, it becomes a tell.
+1. Move the work straight under the hero.
+2. Rename "Selected work" to "Case studies".
+3. Have the cards open the story first.
+4. Add a written "What came out of it" section.
+5. Choose which projects get written stories next.
 
-**Next step:** a pass over the home page and the project mosaics that lets the real product screens lead, with any generated picture kept to a supporting role.
-
-## 2. "Your case studies are hard to find"
-
-**How it works today**
-- **Order:** the home page runs hero, What I do, the tools dock, then "Selected work". The work is the third block, behind a long section.
-- **The cards:** each project card's button says "View Project" and opens a mosaic of pictures. The written case study is one more click away, from a link under the mosaic.
-- **Written case studies:** only Nimbus has one on the site (`#/work/nimbus`). EventPipe's is in its own public Storybook. ROAR, Meraki Spa and Rollin' Asia have pictures only.
-
-**Proposed, for Justin to decide**
-- **Move the work up.** Put Selected work straight after the hero, with What I do after it.
-- **Name the section plainly.** "Case studies" says what's inside better than "Selected work".
-- **Lead with the strongest story.** Put the case study he most wants read first: EventPipe or Nimbus.
-- **Open the story, not the gallery.** Where a project has a written case study, make its card open the story first and the pictures second.
-
-## 3. "One story: the business opportunity, the investigation, the design decisions, then Impact"
-
-**Where Nimbus stands:** its case study is the closest. It runs At a glance, Overview, The problem, Principles, The system, Process, Evidence, Motion, Decisions, What shipped, What we cut and Reflection.
-
-**Covered:**
-- **The problem:** what was broken.
-- **Evidence:** the testing.
-- **Decisions, with reasons:** "Search is the way in", "One spend number".
-- **The constraints:** What we cut.
-
-**Missing:**
-- **The business opportunity in metric terms.** What was the dashboard meant to move?
-- **An Impact or Outcomes section.**
-
-**Why the site has no Impact section yet**
-- **His own rule:** Justin decided on Dec 13 that there would be no big-number "Outcomes" row. Numbers sit inside sentences instead.
-- **No data for some projects:** for EventPipe, no impact data exists on record. The feedback allows aspirational metrics ("existing or aspirational"), so a prose section such as "What it set out to change" and "What came out of it", meaning what was learned and decided, would fit both his rule and the feedback. That's his call.
-
-**Next step, if he agrees:** the Copywriter writes the Nimbus and EventPipe stories in the shape opportunity → investigation → decisions → impact, using only numbers already on record, with one question to Justin for each gap.
-
-## 4. "I should get the story just by scanning"
-
-**Already in place**
-- **Cards built for scanning:** the home page cards are short. What I do cards have a two-to-four-word headline and a 140-character body. Why Justin cards are one line each.
-- **FAQ:** it now answers the questions a design or product leader asks before an interview ("Before the interview"), so a scan finds the role, remote, how he works with AI agents and his design systems experience.
-
-**Where it still falls short**
-- **Nimbus already does this.** Each topic label ("The problem") sits over a heading that says something ("Direct deals ran somewhere else"), and the first lines give the stake.
-- **The other projects don't.** EventPipe's story lives in its own Storybook, and ROAR, Meraki Spa and Rollin' Asia have no text at all.
-- **A few Nimbus headings are still generic,** such as "Key decisions".
-
-**Next step:** give every case study Nimbus's pattern, a label over a heading that says something. Each section's first two lines carry what he did, why, and what came of it.
-
-## Good vs bad, side by side
-
-Real lines from the site where we have them, and what to avoid next to them. The "bad" column is illustrative, written to show the pattern the feedback describes. None of it is from Justin's site.
-
-### 1. Generic AI copy
-
-<table>
-  <thead><tr><th>Bad: closes the tab</th><th>Good: on the site now</th></tr></thead>
-  <tbody>
-    <tr>
-      <td>"A passionate, results-driven designer crafting seamless, user-centric experiences."</td>
-      <td>"Every product decision is a business decision. I help founders and product teams make theirs with something they can actually use." (What I do, V4)</td>
-    </tr>
-    <tr>
-      <td>"I leverage cutting-edge AI tools to supercharge my workflow."</td>
-      <td>"AI agents write the prototype code and run the reviews and audits from a design system I keep teaching, and I direct the art, the interaction design and the decisions behind the screens." (Why Justin)</td>
-    </tr>
-    <tr>
-      <td>A generated, abstract hero image that could belong to any project.</td>
-      <td>The real product as the hero: "DAS setup on one page, round 6." (Nimbus case study)</td>
-    </tr>
-  </tbody>
-</table>
-
-### 2. Findability
-
-<table>
-  <thead><tr><th>Bad</th><th>Good: proposed</th></tr></thead>
-  <tbody>
-    <tr>
-      <td>Hero → a long services section → "Things I'm proud of" → a card that opens a picture gallery, with the story one more click away.</td>
-      <td>Hero → "Case studies" → the strongest story first (EventPipe or Nimbus) → the card opens the story, with the pictures inside it.</td>
-    </tr>
-    <tr>
-      <td>Five projects, all looking equal, and no clue which one to read.</td>
-      <td>One project leads. The rest follow in the order he would walk a hiring manager through them.</td>
-    </tr>
-  </tbody>
-</table>
-
-The site today is closer to the left column: Selected work comes after What I do and the tools dock, and the cards open a gallery.
-
-### 3. The story
-
-<table>
-  <thead><tr><th>Step</th><th>Bad</th><th>Good: Nimbus, from its case study</th></tr></thead>
-  <tbody>
-    <tr>
-      <td>Business opportunity</td>
-      <td>"The client wanted a redesign."</td>
-      <td>"Publishers with direct-sold deals ran them in another ad server, and the Deal Activation System was how they'd bring those high-value campaigns into Nimbus."</td>
-    </tr>
-    <tr>
-      <td>Investigation</td>
-      <td>"I did user research and found pain points."</td>
-      <td>"Setup was a five-step wizard, though, and you didn't see an error until Review." Then six review rounds, Sep 22 to Nov 6.</td>
-    </tr>
-    <tr>
-      <td>Decision within the team's constraints</td>
-      <td>"I made it cleaner and more intuitive."</td>
-      <td>"Search is the way in": plan for long, searchable lists, so search became the way into every picker, "one pattern, used seven times".</td>
-    </tr>
-    <tr>
-      <td>Impact or outcome</td>
-      <td>"Users loved it."</td>
-      <td><em>Not written yet.</em> This is the gap. It should say what DAS set out to change for publishers, and what came of the work: what was decided, learned and handed to engineering. Only on-record facts.</td>
-    </tr>
-  </tbody>
-</table>
-
-### 4. Scannability
-
-<table>
-  <thead><tr><th>Bad</th><th>Good: Nimbus</th></tr></thead>
-  <tbody>
-    <tr>
-      <td><strong>Process</strong><br />"In this phase of the project, I began by exploring a number of different approaches…"</td>
-      <td><small>THE PROBLEM</small><br /><strong>Direct deals ran somewhere else</strong><br />"Nimbus only handled programmatic. Publishers with direct-sold deals ran them in another ad server…"</td>
-    </tr>
-    <tr>
-      <td><strong>Key decisions</strong>, then three paragraphs.</td>
-      <td>Each decision named in its own heading, "Search is the way in" and "One spend number", with the reason in the first sentence.</td>
-    </tr>
-  </tbody>
-</table>
-
-## What Justin needs to decide, one at a time
-
-1. Move Selected work up to straight after the hero?
-2. Rename "Selected work" to "Case studies"?
-3. Have the cards open the written story first?
-4. Add a prose "What came out of it" section to the case studies, alongside the no-outcomes-row rule?
-5. Write the EventPipe case study onto the site, and decide which of ROAR, Meraki Spa and Rollin' Asia get a written story?
+The hiring-auditor is reviewing the same feedback independently. Its report goes to `.audit/portfolio-review-vs-hm-advice-2026-12-14.md`.
