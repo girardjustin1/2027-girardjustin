@@ -2,7 +2,7 @@ import { expect, fn, waitFor, within } from 'storybook/test';
 
 import preview from '../../../.storybook/preview';
 
-import { ABOUT_ANGLES, ABOUT_PAGE } from '@/content/about-page';
+import { ABOUT_ANGLES, ABOUT_PAGE, ABOUT_REST_B } from '@/content/about-page';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
 
 import { AboutPage, forgetCheer } from './about-page';
@@ -217,4 +217,26 @@ export const OnPhone = meta.story({
       </div>
     ),
   ],
+});
+
+/** Draft for Justin to compare (Dec 14 2026): the rest of the page with option B. The page itself uses option A (Default). */
+export const RestOfPageOptionB = meta.story({
+  name: 'Rest of page, option B',
+  args: {
+    ...ABOUT_PAGE,
+    values: {
+      ...ABOUT_PAGE.values!,
+      items: ABOUT_PAGE.values!.items.map((item) =>
+        item.name === 'Say it plainly' ? { ...item, text: ABOUT_REST_B.plainly } : item.name === 'Build to learn' ? { ...item, text: ABOUT_REST_B.learn } : item,
+      ),
+    },
+    readers: ABOUT_PAGE.readers!.map((reader, i) => ({ ...reader, text: i === 0 ? ABOUT_REST_B.team : ABOUT_REST_B.partner })),
+    projects: { ...ABOUT_PAGE.projects!, text: ABOUT_REST_B.projects },
+  },
+  play: async ({ canvasElement }) => {
+    // The convictions' words may be split across elements, so check the page's text as a whole.
+    const text = (canvasElement.textContent ?? '').replace(/\s+/g, ' ');
+    await expect(text).toContain('I label a prototype as a prototype');
+    await expect(text).toContain('Ideas I wanted to try');
+  },
 });
