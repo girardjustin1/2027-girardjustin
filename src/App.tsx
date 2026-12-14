@@ -17,6 +17,7 @@ import { isLandingSection, landingSectionElement, type LandingSection } from '@/
 import { LogoRoll } from '@/components/logos/logo-roll';
 import { ResumePage } from '@/components/resume/resume-page';
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
+import { PageWipe, runWipe } from '@/components/site/page-wipe';
 import { pageContainer, SiteFooter, SiteNav } from '@/components/site/site-shell';
 import { aboutWithOption } from '@/content/about-options';
 import { NIMBUS_CASE_STUDY } from '@/content/case-studies/nimbus';
@@ -78,6 +79,17 @@ const inShowcase = (route: string) => {
 /** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
 const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
 const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/first-build/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
+/** Which page an address shows, for the wipe between pages: About, the landing page (with the showcase over it), or another. */
+const pageOf = (route: string) => (onAbout(route) ? 'about' : onLanding(route) || inShowcase(route) ? 'landing' : 'other');
+/**
+ * Whether moving from one address to another wipes (Justin, Dec 14 2026: About to Work "gets stuck and then tries to
+ * go back to the top and then scroll down"): between About and the landing page, either way, when motion is wanted.
+ */
+const wipes = (from: string, to: string) => {
+  const a = pageOf(from);
+  const b = pageOf(to);
+  return a !== b && a !== 'other' && b !== 'other' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+};
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
@@ -116,9 +128,11 @@ function useRoute() {
       // jump the page: the landing page scrolls itself where it needs to.
       // Nor does moving about inside the About page: it scrolls itself to the section named.
       const stays = ((onLanding(last) || inShowcase(last)) && (onLanding(next) || inShowcase(next))) || (onAbout(last) && onAbout(next));
+      // Between About and the landing page the wipe covers the window first, and puts the page at the top under it.
+      const wiped = wipes(last, next);
       last = next;
       setAt((was) => ({ route: next, nav: was.nav + 1 }));
-      if (!stays) window.scrollTo(0, 0);
+      if (!stays && !wiped) window.scrollTo(0, 0);
     };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
@@ -473,8 +487,38 @@ function AboutLanding({ route, nav }: { route: string; nav: number }) {
   );
 }
 
-function Pages() {
-  const { route, nav } = useRoute();
+/**
+ * The address the pages show. Between About and the landing page it changes only once the wipe covers the window:
+ * the old page stays put while the panel rises, and the new one is placed (at the top, or at its section) out of sight.
+ */
+function useShownRoute(at: { route: string; nav: number }) {
+  const panel = useRef<HTMLDivElement>(null);
+  const [shown, setShown] = useState(at);
+  const latest = useRef(at);
+  latest.current = at;
+  const busy = useRef(false);
+  useEffect(() => {
+    if (at.route === shown.route && at.nav === shown.nav) return;
+    if (busy.current) return;
+    if (!wipes(shown.route, at.route)) {
+      setShown(at);
+      return;
+    }
+    busy.current = true;
+    void runWipe(panel.current, () => {
+      window.scrollTo(0, 0);
+      setShown(latest.current);
+    }).finally(() => {
+      busy.current = false;
+      // A move made while the panel was up is shown now, without another wipe.
+      setShown((was) => (was.route === latest.current.route && was.nav === latest.current.nav ? was : latest.current));
+    });
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+  }, [at.route, at.nav]);
+  return { shown, panel };
+}
+
+function Pages({ route, nav }: { route: string; nav: number }) {
   // Analytics: one page view each time the visitor moves to another page (not for sections within one).
   useEffect(() => trackPage(route), [route]);
   // Analytics: a click on an email or phone link, anywhere on the site.
@@ -549,9 +593,12 @@ function Pages() {
 
 /** Every page, with the dot that follows the pointer over all of them. */
 export default function App() {
+  const { shown, panel } = useShownRoute(useRoute());
   return (
     <>
-      <Pages />
+      <Pages route={shown.route} nav={shown.nav} />
+      {/* The wipe between About and the landing page (Dec 14 2026). */}
+      <PageWipe ref={panel} />
       {/* The headline's avatar is the dot's other self: it leaves the headline as the dot and returns as the avatar. */}
       <CursorFollower avatar={LANDING.header.stop} />
     </>
