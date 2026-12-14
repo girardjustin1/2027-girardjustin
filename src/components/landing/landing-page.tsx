@@ -173,14 +173,13 @@ export function LandingPage({ nav, navOutside = false, header, work, steps, logo
           label={design.label}
           statement={design.statement}
           items={design.items}
-          // Liniqo drawings lead each card, large, as on hashouttech.com's cards (Justin, Dec 13 2026).
-          artAt={design.art ? 'top' : 'bottom'}
-          // On phones, one large drawing above a row of cards to swipe (Justin, Dec 13 2026).
+          // Phones only (Justin, Dec 13 2026: "This would just be for mobile"): one large drawing above a
+          // row of cards to swipe, changing to the card in the middle. Two across, the cards are as before.
           carouselOnPhone={!!design.art}
-          renderArt={(i) => {
+          renderArt={(i, where) => {
             const Art = design.art?.[i];
             // Wide or tall, a picture keeps inside the same middle part of its card, so none looms over the others.
-            if (Art) return <Art className="h-auto max-h-full w-auto max-w-[88%] text-white/85" />;
+            if (Art) return <Art className={cn('h-auto max-h-full w-auto', where === 'carousel' ? 'max-w-[88%] text-white/85' : 'max-w-[62%] text-white/80')} />;
             const figure = design.items[i].figure;
             return figure ? <HairlineFigure figure={figure} accent tone="bright" className="h-full w-auto max-w-full" /> : null;
           }}

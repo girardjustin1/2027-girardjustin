@@ -25,8 +25,11 @@ export type ServiceCardsProps = {
   /** A sentence or two in large type under the line. */
   statement?: string;
   items: ServiceCard[];
-  /** The picture for a card: an illustration that fills the lower part of it. Decorative. */
-  renderArt?: (index: number) => ReactNode;
+  /**
+   * The picture for a card: an illustration that fills the lower part of it. Decorative. `where` says
+   * whether it goes in the card or in the phone carousel's larger picture above the row.
+   */
+  renderArt?: (index: number, where: 'card' | 'carousel') => ReactNode;
   /**
    * Where the picture sits: under the text (the default), or above the heading, larger, so it leads
    * the card (Justin, Dec 13 2026, after the card carousel on hashouttech.com; layout only, none of their art).
@@ -231,7 +234,7 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
                 data-active={i === active ? '' : undefined}
                 className="absolute inset-0 flex scale-95 items-center justify-center opacity-0 transition-[opacity,scale] duration-500 ease-out data-[active]:scale-100 data-[active]:opacity-100 motion-reduce:transition-none"
               >
-                {renderArt(i)}
+                {renderArt(i, 'carousel')}
               </div>
             ))}
           </div>
@@ -264,10 +267,10 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
               {top && (
                 // The picture first, larger: it leads the card.
                 <div aria-hidden="true" data-art="" className={cn('flex h-[clamp(240px,30vw,440px)] items-center justify-center px-[5%] pt-[clamp(28px,3.5vw,56px)]', carousel && 'hidden @3xl:flex')}>
-                  {renderArt?.(i)}
+                  {renderArt?.(i, 'card')}
                 </div>
               )}
-              <div className={cn('px-[clamp(24px,4vw,72px)]', top ? cn('pb-[clamp(40px,5.5vw,96px)]', carousel ? 'pt-[clamp(36px,8vw,48px)] @3xl:pt-[clamp(8px,1vw,16px)]' : 'pt-[clamp(8px,1vw,16px)]') : 'pt-[clamp(40px,5.5vw,96px)]')}>
+              <div className={cn('px-[clamp(24px,4vw,72px)]', top ? cn('pb-[clamp(40px,5.5vw,96px)]', carousel ? 'pt-[clamp(36px,8vw,48px)] @3xl:pt-[clamp(8px,1vw,16px)]' : 'pt-[clamp(8px,1vw,16px)]') : cn('pt-[clamp(40px,5.5vw,96px)]', carousel && 'pt-[clamp(36px,8vw,48px)] pb-[clamp(40px,8vw,56px)] @3xl:pt-[clamp(40px,5.5vw,96px)] @3xl:pb-0'))}>
                 <h3 className="m-0 font-heading text-[clamp(30px,3.8vw,60px)] leading-[1.02] font-medium tracking-[-0.03em]">{item.title}</h3>
                 <p className="mx-auto mt-[clamp(14px,1.6vw,24px)] mb-0 max-w-[36ch] text-[clamp(16px,1.45vw,21px)] leading-[1.5] text-foreground/60">{item.text}</p>
                 {item.link && (
@@ -281,8 +284,12 @@ export function ServiceCards({ title, titleId, intro, label, statement, items, r
               </div>
               {/* The picture. Its room is kept whether or not there is one, so the cards line up. */}
               {!top && (
-                <div aria-hidden="true" data-art="" className="mt-auto flex h-[clamp(220px,25vw,400px)] items-center justify-center px-[8%] pt-[clamp(20px,2.5vw,40px)] pb-[clamp(24px,3vw,48px)]">
-                  {renderArt?.(i)}
+                <div
+                  aria-hidden="true"
+                  data-art=""
+                  className={cn('mt-auto flex h-[clamp(220px,25vw,400px)] items-center justify-center px-[8%] pt-[clamp(20px,2.5vw,40px)] pb-[clamp(24px,3vw,48px)]', carousel && 'hidden @3xl:flex')}
+                >
+                  {renderArt?.(i, 'card')}
                 </div>
               )}
             </li>
