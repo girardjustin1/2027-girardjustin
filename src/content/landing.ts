@@ -127,7 +127,7 @@ export const WHAT_I_DO_TEN = {
       },
       {
         title: 'Full applications',
-        text: 'Working apps I build myself with AI assistance, like the live-scoring platform for a golf tournament I helped organize.',
+        text: 'Working apps I build myself with AI assistance, like the live-scoring platform for a golf tournament I organized on my own.',
       },
       {
         title: 'Branding',

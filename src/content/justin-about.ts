@@ -19,7 +19,7 @@ export const JUSTIN_ABOUT: AboutContent = {
   highlights: [
     'At Barstool Sports I was the lead product designer and product manager for the One Bite iOS app.',
     'At Fusion Worldwide I moved the design files from Sketch to Figma and put its websites on one design system.',
-    'I built the tournament platform for SEA Cup 2026, a golf event I helped organize, with AI assistance in Claude Code.',
+    'I built the tournament platform for SEA Cup 2026, a golf event I organized on my own, with AI assistance in Claude Code.',
   ],
   outro: [
     'I also do contract design systems work, for an event hotel booking platform, a publisher ad platform and golf venues.',
