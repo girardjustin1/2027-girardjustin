@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw, Sparkles } from 'lucide-react';
 
+import { CoverLetterSheet } from '@/components/cover-letter/cover-letter-sheet';
+import { checkLetter, letterDate, type LetterPlan } from '@/components/cover-letter/letter-check';
+import { LetterTool } from '@/components/cover-letter/letter-tool';
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { ResumePreview } from '@/components/resume-document/resume-preview';
 import { stripMarks } from '@/components/resume-document/resume-marks';
@@ -53,6 +56,7 @@ import { SalaryInput } from './salary-input';
  * Agents ask Justin questions in a folder's questions.json; he answers them in the Questions tab, and the dev server
  * writes each answer back into that file (vite.config.ts, POST /__applications/answer). Nothing else is written.
  *   #/resume/tool/<folder>/print     its tailored resume alone, as it prints (scripts/application-pdf.mjs)
+ *   #/resume/tool/<folder>/letter-print   its cover letter alone, as it prints (scripts/application-pdf.mjs --letter)
  */
 
 const BASE = '/resume/tool';
@@ -73,7 +77,7 @@ const label = 'm-0 text-[12px] font-medium tracking-[0.08em] text-muted-foregrou
 const card = 'rounded-2xl border border-foreground/15 px-5 py-4';
 
 /** Where the address points inside the tool. */
-function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'rehearse' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } {
+function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'rehearse' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } | { view: 'letterPrint'; folder: string } {
   const rest = route.slice(BASE.length).replace(/^\/+/, '');
   if (!rest) return { view: 'master' };
   if (rest === 'market') return { view: 'market' };
@@ -81,6 +85,7 @@ function readRoute(route: string): { view: 'master' } | { view: 'market' } | { v
   const [folder, tab] = rest.split('/');
   const name = decodeURIComponent(folder);
   if (tab === 'print') return { view: 'print', folder: name };
+  if (tab === 'letter-print') return { view: 'letterPrint', folder: name };
   return { view: 'app', folder: name, tab: TABS.some((t) => t.id === tab) ? (tab as Tab) : undefined };
 }
 
@@ -93,8 +98,9 @@ export default function ApplicationArchive({ route }: { route: string }) {
     setVersion((v) => v + 1);
   };
 
-  if (at.view === 'print') {
+  if (at.view === 'print' || at.view === 'letterPrint') {
     const app = archive.applications.find((one) => one.folder === at.folder);
+    if (app && at.view === 'letterPrint') return <LetterPrintView app={app} />;
     return app ? <PrintView app={app} /> : <main className="p-10 font-sans text-[15px]">{archive.loading ? '' : `No application folder named “${at.folder}”.`}</main>;
   }
 
@@ -866,6 +872,10 @@ function LetterTab({ app, version }: { app: Application; version: number }) {
   const md = useFile(app.folder, app.files.includes('cover-letter.md') ? 'cover-letter.md' : undefined, version);
   const txt = useFile(app.folder, app.files.includes('cover-letter.txt') ? 'cover-letter.txt' : undefined, version);
   const [copied, setCopied] = useState(false);
+  // The letter check (the cover-letter agent's LetterTool): the plan, the resume it goes out with and the posting.
+  const planText = useFile(app.folder, app.files.includes('cover-letter-plan.json') ? 'cover-letter-plan.json' : undefined, version);
+  const resumeText = useFile(app.folder, app.files.includes('resume.json') ? 'resume.json' : undefined, version);
+  const postingText = useFile(app.folder, app.files.includes('posting.md') ? 'posting.md' : undefined, version);
   const pdf = app.files.find((file) => /^Justin-Girard-Cover-Letter.*\.pdf$/i.test(file));
   if (!app.files.includes('cover-letter.md') && !app.files.includes('cover-letter.txt')) return <Empty>No letter yet. The cover-letter session writes cover-letter.md, and a plain cover-letter.txt for form fields.</Empty>;
   const plain = txt ?? (md ? plainText(md) : '');
@@ -878,6 +888,8 @@ function LetterTab({ app, version }: { app: Application; version: number }) {
     });
   };
   const letter = app.record.letter;
+  const { resume } = parseResume(resumeText);
+  const { plan, error: planError } = readPlan(planText);
   return (
     <div className="grid gap-8">
       <div className="flex flex-wrap items-center gap-3">
@@ -888,6 +900,9 @@ function LetterTab({ app, version }: { app: Application; version: number }) {
           {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
           {copied ? 'Copied' : `Copy plain text${txt ? '' : ' (from the Markdown)'}`}
         </button>
+        <a href={appHref(app.folder, 'letter-print')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2.5 text-[14px] leading-none no-underline hover:border-foreground/50">
+          <Printer aria-hidden="true" className="size-4" /> Print view
+        </a>
         {pdf ? (
           <a href={fileUrl(app.folder, pdf)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-[14px] leading-none text-background no-underline">
             <FileText aria-hidden="true" className="size-4" /> {pdf}
@@ -905,10 +920,52 @@ function LetterTab({ app, version }: { app: Application; version: number }) {
           ) : null}
         </div>
       ) : null}
-      <div className="max-w-[72ch] rounded-2xl bg-white px-[clamp(24px,4vw,56px)] py-[clamp(24px,4vw,48px)] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_10px_30px_rgba(0,0,0,0.08)]">
-        {md != null ? <Markdown text={md} className="text-neutral-900" /> : <p className="m-0 text-[15px] leading-relaxed whitespace-pre-wrap">{txt}</p>}
-      </div>
+      {plain ? (
+        <LetterTool
+          letter={plain}
+          plan={plan}
+          planError={planError}
+          resume={resume ?? null}
+          posting={postingText ?? null}
+          sheet={{ name: 'Justin Girard', headline: app.record.title, contacts: JUSTIN_PDF_CONTACTS, mark: <ResumeAvatar /> }}
+        />
+      ) : null}
     </div>
+  );
+}
+
+/** A letter plan file read, or why it can't be. Missing: no plan and no error. */
+function readPlan(text: string | null | undefined): { plan: LetterPlan | null; error?: string } {
+  if (!text) return { plan: null };
+  try {
+    return { plan: JSON.parse(text) as LetterPlan };
+  } catch (e) {
+    return { plan: null, error: `It does not parse: ${(e as Error).message}` };
+  }
+}
+
+/** The cover letter alone, as it prints: one US Letter page in the resume's look, for scripts/application-pdf.mjs --letter. */
+function LetterPrintView({ app }: { app: Application }) {
+  const hasLetter = app.files.includes('cover-letter.md') || app.files.includes('cover-letter.txt');
+  const md = useFile(app.folder, app.files.includes('cover-letter.md') ? 'cover-letter.md' : undefined);
+  const txt = useFile(app.folder, app.files.includes('cover-letter.txt') ? 'cover-letter.txt' : undefined);
+  const planText = useFile(app.folder, app.files.includes('cover-letter-plan.json') ? 'cover-letter-plan.json' : undefined);
+  if (!hasLetter) return <main className="p-10 font-sans text-[15px]">This application has no cover letter yet.</main>;
+  if (md === undefined || txt === undefined || planText === undefined) return null;
+  const letter = txt ?? (md ? plainText(md) : '');
+  const { plan } = readPlan(planText);
+  const { body } = checkLetter(letter, plan);
+  return (
+    <CoverLetterSheet
+      name="Justin Girard"
+      headline={withTypographicApostrophes(plan?.title ?? app.record.title ?? '')}
+      contacts={JUSTIN_PDF_CONTACTS}
+      mark={<ResumeAvatar />}
+      body={withTypographicApostrophes(body)}
+      date={letterDate(letter)}
+      labels={(plan?.parts?.qualities ?? []).map((quality) => withTypographicApostrophes(quality.skill))}
+      className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0"
+    />
   );
 }
 
