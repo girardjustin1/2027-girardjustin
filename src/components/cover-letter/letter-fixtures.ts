@@ -69,6 +69,27 @@ export const DEMO_PLAN: LetterPlan = {
     { area: 'Quality 1', pick: 'Bringing clarity to complex flows', why: 'The posting names complex flows as its hardest problem.' },
   ],
   gaps: ['Success metrics: nothing on record yet.'],
+  decisions: [
+    {
+      section: 'Opening',
+      anchor: "Northwind's Trip Planner turns a week of travel into one itinerary",
+      decision: "Open on the company's own product, then turn to the people the posting names.",
+      why: 'A line only this company could receive shows the letter was written for it.',
+      answers: ['travellers on the go'],
+      source: "Northwind's product page (invented for this story)",
+      considered: 'A general line about loving travel products: it would fit any company.',
+      by: 'cover-letter',
+    },
+    {
+      section: 'Quality 1: Bringing clarity to complex flows',
+      anchor: 'Bringing clarity to complex flows.',
+      decision: 'Lead the proof with the hardest problem the posting names.',
+      why: 'The posting puts complex flows first; a seven-step wizard taken to one page answers it with a number.',
+      answers: ['bring clarity to complex flows', 'run usability tests'],
+      source: 'Resume: Acme Ticketing bullets 1 and 2',
+      by: 'Jane',
+    },
+  ],
 };
 
 export const DEMO_RESUME: ResumeLike = {

@@ -43,6 +43,8 @@ export const Default = meta.story({
     await expect(impact).toHaveAttribute('aria-pressed', 'true');
     await expect(canvasElement.querySelectorAll('mark[data-letter-mark="impact"]').length).toBeGreaterThan(0);
     await expect(canvasElement.querySelectorAll('[data-slot][data-filled="false"]').length).toBe(0);
+    await expect(canvas.getByRole('heading', { name: "Why it's written this way" })).toBeVisible();
+    await expect(canvasElement.querySelectorAll('[data-decision]').length).toBe(2);
   },
 });
 

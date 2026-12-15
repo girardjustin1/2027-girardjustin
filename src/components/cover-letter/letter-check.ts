@@ -72,6 +72,28 @@ export type LetterPlan = {
   strategy?: string[];
   /** What the posting asks for that the letter can't honestly claim yet. */
   gaps?: string[];
+  /** Why each section of the letter reads as it does, in letter order: the decision, the reason, what it answers in the posting, where the facts come from, and what was weighed and left out. */
+  decisions?: LetterDecision[];
+};
+
+/** One section's reasoning, shown beside the letter. */
+export type LetterDecision = {
+  /** The section, as a reader would name it ("Opening", "Quality 1: Scheduling a live event"). */
+  section: string;
+  /** Exact text from the letter this decision is about, to light it on the page. */
+  anchor?: string;
+  /** What was decided, in one line. */
+  decision: string;
+  /** Why. */
+  why: string;
+  /** The posting's own words this section answers. */
+  answers?: string[];
+  /** Where the facts come from (resume line, profile, Justin's answer). */
+  source?: string;
+  /** What else was weighed, and why it lost. */
+  considered?: string;
+  /** Who decided it: "Justin" when it was his call, otherwise the agent. */
+  by?: string;
 };
 
 /** The parts of a resume the letter is checked against (the tailored resume.json keys). */

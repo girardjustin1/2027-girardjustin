@@ -119,6 +119,54 @@ export function LetterTool({ letter, plan, planError, resume, posting, sheet, cl
         </div>
       </section>
 
+      {plan?.decisions?.length ? (
+        <section aria-labelledby="letter-decisions">
+          <h2 id="letter-decisions" className={LABEL}>
+            Why it's written this way
+          </h2>
+          <p className="m-0 mt-2 max-w-[80ch] text-[14px] leading-snug text-muted-foreground">Each section in letter order: what was decided, why, what it answers in the posting, where the facts come from, and what was weighed and left out.</p>
+          <ol className="m-0 mt-3 grid list-none gap-3 p-0">
+            {plan.decisions.map((d, i) => (
+              <li key={d.section + i} data-decision={i + 1} className={cn(CARD, 'grid gap-x-6 gap-y-2 text-[14px] leading-snug md:grid-cols-[220px_1fr]')}>
+                <div className="grid content-start gap-1">
+                  <span className="text-[12px] text-muted-foreground tabular-nums">{String(i + 1).padStart(2, '0')}</span>
+                  <span className="font-medium">{d.section}</span>
+                  {d.by ? <span className={cn('justify-self-start rounded-full px-2 py-0.5 text-[11px] leading-none', d.by === 'Justin' ? 'bg-violet-100 text-violet-900' : 'bg-foreground/5 text-foreground/70')}>{d.by === 'Justin' ? "Justin's call" : `Drafted by ${d.by}`}</span> : null}
+                </div>
+                <div className="grid gap-2">
+                  {d.anchor ? <p className="m-0 border-l-2 border-foreground/20 pl-3 text-foreground/70 italic">“{d.anchor}”</p> : null}
+                  <p className="m-0">
+                    <span className="font-medium">Decision. </span>
+                    {d.decision}
+                  </p>
+                  <p className="m-0">
+                    <span className="font-medium">Why. </span>
+                    {d.why}
+                  </p>
+                  {d.answers?.length ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="text-[12px] text-muted-foreground">Answers the posting:</span>
+                      {d.answers.map((line) => (
+                        <span key={line} className="rounded-full bg-sky-50 px-2.5 py-1 text-[12px] leading-none text-sky-950">
+                          {line}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                  {d.considered ? (
+                    <p className="m-0 text-foreground/75">
+                      <span className="font-medium text-foreground">Considered. </span>
+                      {d.considered}
+                    </p>
+                  ) : null}
+                  {d.source ? <p className="m-0 text-[12.5px] text-muted-foreground">Source: {d.source}</p> : null}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
       <section aria-labelledby="letter-checks">
         <h2 id="letter-checks" className={LABEL}>
           Checks {failing ? `(${failing} to look at)` : '(all pass)'}
