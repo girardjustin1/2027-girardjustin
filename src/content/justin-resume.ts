@@ -62,7 +62,6 @@ export const JUSTIN_RESUME: ResumeData = {
       "end": "Feb 2024",
       "location": "Remote",
       "bullets": [
-        "Cut ticket processing time 95% by streamlining the ticket process with project managers and setting weekly review cycles.",
         "Built a scalable Figma design foundation by converting 1,000+ assets from Sketch and creating a style guide for Fusion Worldwide.",
         "Unified the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity by establishing a single design system.",
         "Delivered the Fusion Worldwide rebrand in partnership with the creative lead at the agency Big Human.",
