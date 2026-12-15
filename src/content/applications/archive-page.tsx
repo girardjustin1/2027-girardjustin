@@ -1,0 +1,861 @@
+import { useMemo, useState, type ReactNode } from 'react';
+import { Check, Copy, ExternalLink, FileText, Printer, RotateCw } from 'lucide-react';
+
+import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
+import { ResumePreview } from '@/components/resume-document/resume-preview';
+import { stripMarks } from '@/components/resume-document/resume-marks';
+import { JUSTIN_MORE_ROLES, JUSTIN_PDF_CONTACTS, JUSTIN_RESUME_PAGE, JUSTIN_SHEET_CONTACTS, withTypographicApostrophes } from '@/content/justin-resume-sheets';
+import JustinResumeTool from '@/content/justin-resume-tool';
+import { cn } from '@/lib/utils';
+
+import {
+  diffResume,
+  fileUrl,
+  gradesOf,
+  MARKET_YES,
+  parseResume,
+  plainText,
+  SENT,
+  STATUS_GROUPS,
+  statusOf,
+  tailoredSheets,
+  useApplications,
+  useFile,
+  wordCount,
+  type Application,
+  type ApplicationRecord,
+  type BulletChange,
+} from './archive-data';
+import { Markdown } from './markdown';
+
+/**
+ * Justin's resume tool, grown into his job-application archive (Dec 15 2026). A side rail keeps the master resume
+ * (the live one, as the tool always showed it) at the top, then every application by where it stands, and a Market
+ * view that counts what the applications did. Each application shows its posting, its tailored resume against the
+ * master, its letter, its audits, its answers and its log. Read only: the agents write the files, this shows them.
+ * Dev server only, like the tool before it: nothing here is built into the site.
+ *   #/resume/tool                    the master
+ *   #/resume/tool/market             the Market view
+ *   #/resume/tool/<folder>/<tab>     one application (tab: posting, resume, letter, audits, answers, log)
+ *   #/resume/tool/<folder>/print     its tailored resume alone, as it prints (scripts/application-pdf.mjs)
+ */
+
+const BASE = '/resume/tool';
+const TABS = [
+  { id: 'posting', label: 'Posting' },
+  { id: 'resume', label: 'Resume' },
+  { id: 'letter', label: 'Cover letter' },
+  { id: 'audits', label: 'Audits' },
+  { id: 'answers', label: 'Answers' },
+  { id: 'log', label: 'Log' },
+] as const;
+type Tab = (typeof TABS)[number]['id'];
+
+const appHref = (folder: string, tab?: string) => `#${BASE}/${encodeURIComponent(folder)}${tab ? `/${tab}` : ''}`;
+const label = 'm-0 text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase';
+const card = 'rounded-2xl border border-foreground/15 px-5 py-4';
+
+/** Where the address points inside the tool. */
+function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'app'; folder: string; tab: Tab } | { view: 'print'; folder: string } {
+  const rest = route.slice(BASE.length).replace(/^\/+/, '');
+  if (!rest) return { view: 'master' };
+  if (rest === 'market') return { view: 'market' };
+  const [folder, tab] = rest.split('/');
+  const name = decodeURIComponent(folder);
+  if (tab === 'print') return { view: 'print', folder: name };
+  return { view: 'app', folder: name, tab: (TABS.some((t) => t.id === tab) ? tab : 'resume') as Tab };
+}
+
+export default function ApplicationArchive({ route }: { route: string }) {
+  const at = readRoute(route);
+  const archive = useApplications();
+  const [version, setVersion] = useState(0);
+  const reload = () => {
+    archive.reload();
+    setVersion((v) => v + 1);
+  };
+
+  if (at.view === 'print') {
+    const app = archive.applications.find((one) => one.folder === at.folder);
+    return app ? <PrintView app={app} /> : <main className="p-10 font-sans text-[15px]">{archive.loading ? '' : `No application folder named “${at.folder}”.`}</main>;
+  }
+
+  const app = at.view === 'app' ? archive.applications.find((one) => one.folder === at.folder) : undefined;
+  return (
+    <div data-application-archive="" className="grid min-h-svh bg-background font-sans text-foreground lg:grid-cols-[300px_1fr]">
+      <Rail at={at} archive={archive} onReload={reload} />
+      <main className="min-w-0 px-[clamp(20px,4vw,64px)] py-[clamp(28px,4vw,56px)]">
+        {at.view === 'master' ? <JustinResumeTool /> : null}
+        {at.view === 'market' ? <Market applications={archive.applications} /> : null}
+        {at.view === 'app' ? (
+          app ? (
+            <ApplicationView key={app.folder} app={app} tab={at.tab} version={version} />
+          ) : (
+            <p className="m-0 text-[15px] text-muted-foreground">{archive.loading ? 'Reading the archive…' : `There is no application folder named “${at.folder}” with an application.json.`}</p>
+          )
+        ) : null}
+      </main>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* The side rail                                                       */
+/* ------------------------------------------------------------------ */
+
+function Rail({ at, archive, onReload }: { at: ReturnType<typeof readRoute>; archive: ReturnType<typeof useApplications>; onReload: () => void }) {
+  const current = at.view === 'app' ? at.folder : null;
+  const link = (on: boolean) =>
+    cn('block rounded-xl px-3 py-2.5 no-underline transition-colors', on ? 'bg-foreground text-background' : 'text-foreground hover:bg-foreground/[0.06]');
+  return (
+    <nav aria-label="Applications" className="border-b border-foreground/10 bg-foreground/[0.025] px-4 py-6 lg:sticky lg:top-0 lg:h-svh lg:overflow-y-auto lg:border-r lg:border-b-0">
+      <div className="flex items-center justify-between px-3">
+        <p className="m-0 text-[15px] font-medium">Applications</p>
+        <button type="button" onClick={onReload} aria-label="Read the folders again" title="Read the folders again" className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
+          <RotateCw aria-hidden="true" className="size-4" />
+        </button>
+      </div>
+      <div className="mt-4 grid gap-1">
+        <a href={`#${BASE}`} aria-current={at.view === 'master' ? 'page' : undefined} className={link(at.view === 'master')}>
+          <span className="block text-[15px] font-medium">Master (live)</span>
+          <span className={cn('block text-[13px]', at.view === 'master' ? 'text-background/70' : 'text-muted-foreground')}>The resume on girardjustin.com</span>
+        </a>
+        <a href={`#${BASE}/market`} aria-current={at.view === 'market' ? 'page' : undefined} className={link(at.view === 'market')}>
+          <span className="block text-[15px] font-medium">Market</span>
+          <span className={cn('block text-[13px]', at.view === 'market' ? 'text-background/70' : 'text-muted-foreground')}>What the applications did</span>
+        </a>
+      </div>
+
+      {archive.error ? <p className="m-0 mt-6 px-3 text-[13px] leading-snug text-red-700">Could not read the archive: {archive.error} It is only there on the dev server.</p> : null}
+      {!archive.loading && !archive.error && archive.applications.length === 0 ? (
+        <p className="m-0 mt-6 px-3 text-[13px] leading-snug text-muted-foreground">No applications yet. Each folder in Applications/ that holds an application.json shows here.</p>
+      ) : null}
+
+      {STATUS_GROUPS.map((group) => {
+        const apps = archive.applications
+          .filter((app) => group.statuses.includes(statusOf(app.record)))
+          .sort((a, b) => (b.record.dateFound ?? '').localeCompare(a.record.dateFound ?? ''));
+        if (!apps.length) return null;
+        return (
+          <section key={group.label} className="mt-6">
+            <h2 className={cn(label, 'px-3')}>
+              {group.label} <span className="tabular-nums">({apps.length})</span>
+            </h2>
+            <ul className="m-0 mt-2 grid list-none gap-1 p-0">
+              {apps.map((app) => (
+                <li key={app.folder}>
+                  <RailItem app={app} on={current === app.folder} className={link(current === app.folder)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
+      {(() => {
+        // Anything with a status the README doesn't list still shows, so nothing goes missing.
+        const known = STATUS_GROUPS.flatMap((group) => group.statuses);
+        const odd = archive.applications.filter((app) => !known.includes(statusOf(app.record)));
+        if (!odd.length) return null;
+        return (
+          <section className="mt-6">
+            <h2 className={cn(label, 'px-3')}>Other status ({odd.length})</h2>
+            <ul className="m-0 mt-2 grid list-none gap-1 p-0">
+              {odd.map((app) => (
+                <li key={app.folder}>
+                  <RailItem app={app} on={current === app.folder} className={link(current === app.folder)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })()}
+    </nav>
+  );
+}
+
+function RailItem({ app, on, className }: { app: Application; on: boolean; className: string }) {
+  const { record } = app;
+  const grades = gradesOf(record);
+  const chip = cn('rounded-full border px-2 py-0.5 text-[11px] leading-none tabular-nums', on ? 'border-background/40 text-background' : 'border-foreground/20 text-foreground/80');
+  return (
+    <a href={appHref(app.folder)} aria-current={on ? 'page' : undefined} className={className}>
+      <span className="block text-[15px] leading-snug font-medium">{record.company || app.folder}</span>
+      <span className={cn('block text-[13px] leading-snug', on ? 'text-background/75' : 'text-muted-foreground')}>{record.title || '(no title)'}</span>
+      <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
+        <span className={cn('text-[12px] tabular-nums', on ? 'text-background/60' : 'text-muted-foreground')}>{record.dateFound || 'no date'}</span>
+        <span className={chip} title="Resume grade">R {grades.resume ?? '–'}</span>
+        <span className={chip} title="Cover letter grade">L {grades.coverLetter ?? '–'}</span>
+        {app.error ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] leading-none text-red-800">JSON error</span> : null}
+      </span>
+    </a>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* One application                                                     */
+/* ------------------------------------------------------------------ */
+
+function ApplicationView({ app, tab, version }: { app: Application; tab: Tab; version: number }) {
+  const { record } = app;
+  const has = (name: string) => app.files.includes(name);
+  const counts: Partial<Record<Tab, boolean>> = {
+    posting: has('posting.md') || has('intake.md'),
+    resume: has('resume.json'),
+    letter: has('cover-letter.md') || has('cover-letter.txt'),
+    audits: (record.audits ?? []).some((audit) => audit.resume || audit.coverLetter) || app.files.some((file) => file.startsWith('audits/')),
+    answers: has('answers.md'),
+    log: true,
+  };
+  return (
+    <article data-application={app.folder}>
+      <header>
+        <p className={label}>{statusOf(app.record)}</p>
+        <h1 className="m-0 mt-2 font-heading text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-medium tracking-[-0.02em]">{record.company || app.folder}</h1>
+        <p className="m-0 mt-2 text-[clamp(17px,1.4vw,20px)] text-foreground/80">{record.title}</p>
+        <dl className="m-0 mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[14px]">
+          {(
+            [
+              ['Found', record.dateFound],
+              ['Board', record.sourceBoard],
+              ['Work', record.workMode],
+              ['Role family', record.roleFamily],
+              ['Fit', record.fit?.rating],
+            ] as const
+          ).map(([name, value]) =>
+            value ? (
+              <div key={name} className="flex gap-1.5">
+                <dt className="text-muted-foreground">{name}</dt>
+                <dd className="m-0">{value}</dd>
+              </div>
+            ) : null,
+          )}
+          {record.postingUrl ? (
+            <a href={record.postingUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline underline-offset-2">
+              The posting <ExternalLink aria-hidden="true" className="size-3.5" />
+            </a>
+          ) : null}
+        </dl>
+        {app.error ? <p className="m-0 mt-4 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800">{app.error}</p> : null}
+      </header>
+
+      <div role="tablist" aria-label="Parts of the application" className="mt-8 flex flex-wrap gap-1 border-b border-foreground/10">
+        {TABS.map((t) => (
+          <a
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            href={appHref(app.folder, t.id)}
+            className={cn('-mb-px border-b-2 px-3 py-2.5 text-[15px] no-underline transition-colors', tab === t.id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground', !counts[t.id] && tab !== t.id && 'opacity-50')}
+          >
+            {t.label}
+          </a>
+        ))}
+      </div>
+
+      <div role="tabpanel" className="mt-8">
+        {tab === 'posting' ? <PostingTab app={app} version={version} /> : null}
+        {tab === 'resume' ? <ResumeTab app={app} version={version} /> : null}
+        {tab === 'letter' ? <LetterTab app={app} version={version} /> : null}
+        {tab === 'audits' ? <AuditsTab app={app} version={version} /> : null}
+        {tab === 'answers' ? <FileTab app={app} name="answers.md" empty="No answers yet. The GJ Copywriter Agent writes answers.md when the posting asks its own questions." version={version} /> : null}
+        {tab === 'log' ? <LogTab app={app} /> : null}
+      </div>
+    </article>
+  );
+}
+
+function Empty({ children }: { children: ReactNode }) {
+  return <p className="m-0 max-w-[70ch] rounded-2xl border border-dashed border-foreground/20 px-5 py-4 text-[15px] text-muted-foreground">{children}</p>;
+}
+
+function FileTab({ app, name, empty, version }: { app: Application; name: string; empty: string; version: number }) {
+  const text = useFile(app.folder, app.files.includes(name) ? name : undefined, version);
+  if (!app.files.includes(name)) return <Empty>{empty}</Empty>;
+  if (text === undefined) return null;
+  return <Markdown text={text ?? ''} className="max-w-[80ch]" />;
+}
+
+function PostingTab({ app, version }: { app: Application; version: number }) {
+  const { record } = app;
+  const intake = useFile(app.folder, app.files.includes('intake.md') ? 'intake.md' : undefined, version);
+  const posting = useFile(app.folder, app.files.includes('posting.md') ? 'posting.md' : undefined, version);
+  const missing = record.fit?.missingMustHaves ?? [];
+  return (
+    <div className="grid gap-10">
+      <section aria-labelledby="fit" className="max-w-[80ch]">
+        <h2 id="fit" className={label}>Fit</h2>
+        <div className={cn(card, 'mt-3')}>
+          <p className="m-0 text-[17px] font-medium">{record.fit?.rating ? `${record.fit.rating[0].toUpperCase()}${record.fit.rating.slice(1)} fit` : 'Fit not rated yet'}</p>
+          {missing.length ? (
+            <>
+              <p className="m-0 mt-3 text-[14px] text-muted-foreground">Must-haves he doesn't show yet</p>
+              <ul className="m-0 mt-1 grid gap-1 pl-5 text-[15px]">
+                {missing.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </>
+          ) : null}
+        </div>
+      </section>
+      <section aria-labelledby="intake" className="max-w-[80ch]">
+        <h2 id="intake" className={label}>Intake</h2>
+        <div className="mt-3">{app.files.includes('intake.md') ? intake != null ? <Markdown text={intake} /> : null : <Empty>No intake.md yet. The job-applications session writes it: must-haves, repeated terms, the posting's instructions and the fit.</Empty>}</div>
+      </section>
+      <section aria-labelledby="posting" className="max-w-[80ch]">
+        <h2 id="posting" className={label}>Posting</h2>
+        <div className="mt-3">{app.files.includes('posting.md') ? posting != null ? <Markdown text={posting} /> : null : <Empty>No posting.md yet. The full text is saved there, because postings get taken down.</Empty>}</div>
+      </section>
+    </div>
+  );
+}
+
+/** resume.json first, then the earlier rounds, newest first. */
+function resumeFiles(app: Application) {
+  const rounds = app.files
+    .map((file) => /^resume-r(\d+)\.json$/.exec(file))
+    .filter((m): m is RegExpExecArray => m != null)
+    .sort((a, b) => Number(b[1]) - Number(a[1]))
+    .map((m) => ({ file: m[0], label: `Round ${m[1]}` }));
+  return [...(app.files.includes('resume.json') ? [{ file: 'resume.json', label: 'Current' }] : []), ...rounds];
+}
+
+function ResumeTab({ app, version }: { app: Application; version: number }) {
+  const files = resumeFiles(app);
+  const [picked, setPicked] = useState(files[0]?.file);
+  const text = useFile(app.folder, picked, version);
+  const { resume, error } = parseResume(text);
+  const sheets = useMemo(() => (resume ? tailoredSheets(resume) : null), [resume]);
+  const diff = useMemo(() => (resume ? diffResume(resume) : null), [resume]);
+  const pdf = app.files.find((file) => /^Justin-Girard-Resume.*\.pdf$/i.test(file));
+  const changes = app.record.resumeChanges?.filter((change) => change.change) ?? [];
+
+  if (!files.length) return <Empty>No tailored resume yet. The GJ Resume Agent saves it as resume.json, with the same keys as the master's two-page JSON.</Empty>;
+  const bullets = sheets ? sheets.data.experience.reduce((n, role) => n + role.bullets.length, 0) : 0;
+
+  return (
+    <div className="grid gap-12">
+      {files.length > 1 ? (
+        <div role="group" aria-label="Round" className="flex flex-wrap items-center gap-2">
+          <span className={label}>Round</span>
+          {files.map((file) => (
+            <button key={file.file} type="button" aria-pressed={picked === file.file} onClick={() => setPicked(file.file)} className={cn('cursor-pointer rounded-full border px-3.5 py-2 text-[14px] leading-none', picked === file.file ? 'border-foreground bg-foreground text-background' : 'border-foreground/20 bg-transparent text-foreground hover:border-foreground/50')}>
+              {file.label}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {error ? <p className="m-0 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800">{picked}: {error}</p> : null}
+
+      {sheets ? (
+        <section aria-label="Tailored resume" className="group">
+          {/* ResumePreview marks itself data-over when the pages run past two (the limit for every tailored resume). */}
+          <p className="m-0 mb-4 hidden rounded-xl bg-amber-100 px-4 py-3 text-[14px] text-amber-950 group-has-[[data-over]]:block">
+            This runs past two pages. Tailored resumes keep the live resume's two-page limit.
+          </p>
+          <div className="mb-[-8px] flex flex-wrap justify-end gap-2">
+            <a href={appHref(app.folder, 'print')} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-foreground/20 px-4 py-2.5 text-[14px] leading-none no-underline hover:border-foreground/50">
+              <Printer aria-hidden="true" className="size-4" /> Print view
+            </a>
+            {pdf ? (
+              <a href={fileUrl(app.folder, pdf)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-[14px] leading-none text-background no-underline hover:opacity-85">
+                <FileText aria-hidden="true" className="size-4" /> {pdf}
+              </a>
+            ) : (
+              <span className="inline-flex items-center rounded-full border border-dashed border-foreground/25 px-4 py-2.5 text-[14px] leading-none text-muted-foreground">No PDF printed yet</span>
+            )}
+          </div>
+          <ResumePreview
+            title="Tailored resume"
+            text={`${bullets} bullets. Switch on a highlight to see what each bullet is made of.`}
+            data={sheets.data}
+            contacts={JUSTIN_SHEET_CONTACTS}
+            skillLines={sheets.skillLines}
+            titles={sheets.titles}
+            topSkills={sheets.topSkills}
+            moreRoles={JUSTIN_MORE_ROLES}
+            mark={<ResumeAvatar />}
+            highlight={JUSTIN_RESUME_PAGE.highlight}
+          />
+        </section>
+      ) : null}
+
+      {diff ? <DiffView diff={diff} /> : null}
+
+      <section aria-labelledby="stated-changes">
+        <h2 id="stated-changes" className={label}>
+          Changes the Resume Agent recorded ({changes.length})
+        </h2>
+        {changes.length ? (
+          <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+            {changes.map((change, i) => (
+              <li key={change.id ?? i} className={cn(card, 'grid gap-x-6 gap-y-1 text-[14px] leading-snug md:grid-cols-[200px_1fr]')}>
+                <span>
+                  <span className="block font-medium">{change.id}</span>
+                  <span className="block text-muted-foreground">{change.area}</span>
+                </span>
+                <span>
+                  <span className="block">{change.change}</span>
+                  {change.reason ? <span className="mt-1 block text-muted-foreground">Why: {change.reason}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 mt-3 text-[14px] text-muted-foreground">None recorded in application.json yet.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+const CHANGE_STYLE: Record<BulletChange['kind'], { name: string; className: string }> = {
+  added: { name: 'Added', className: 'bg-emerald-100 text-emerald-900' },
+  cut: { name: 'Cut', className: 'bg-rose-100 text-rose-900' },
+  reworded: { name: 'Reworded', className: 'bg-amber-100 text-amber-900' },
+  moved: { name: 'Moved', className: 'bg-sky-100 text-sky-900' },
+};
+
+function DiffView({ diff }: { diff: ReturnType<typeof diffResume> }) {
+  const pill = (kind: BulletChange['kind']) => <span className={cn('shrink-0 rounded-full px-2.5 py-1 text-[12px] leading-none font-medium', CHANGE_STYLE[kind].className)}>{CHANGE_STYLE[kind].name}</span>;
+  return (
+    <section aria-labelledby="against-master">
+      <h2 id="against-master" className={label}>
+        Against the master ({diff.count} {diff.count === 1 ? 'change' : 'changes'})
+      </h2>
+      {diff.count === 0 ? <p className="m-0 mt-3 text-[14px] text-muted-foreground">Word for word the master resume.</p> : null}
+      <div className="mt-3 grid gap-3">
+        {diff.summary ? (
+          <div className={card}>
+            <p className="m-0 flex items-center gap-2 text-[15px] font-medium">{pill('reworded')} Summary</p>
+            <p className="m-0 mt-3 text-[14px] leading-snug text-muted-foreground line-through decoration-foreground/30">{diff.summary.from}</p>
+            <p className="m-0 mt-2 text-[14px] leading-snug">{diff.summary.to}</p>
+          </div>
+        ) : null}
+        {diff.topSkills.added.length || diff.topSkills.cut.length ? (
+          <div className={card}>
+            <p className="m-0 text-[15px] font-medium">Top skills</p>
+            <SkillChanges added={diff.topSkills.added} cut={diff.topSkills.cut} />
+          </div>
+        ) : null}
+        {diff.skills.map((line) => (
+          <div key={line.label} className={card}>
+            <p className="m-0 text-[15px] font-medium">Skills: {line.label}</p>
+            <SkillChanges added={line.added} cut={line.cut} />
+          </div>
+        ))}
+        {diff.roleOrderChanged ? (
+          <div className={card}>
+            <p className="m-0 flex items-center gap-2 text-[15px] font-medium">{pill('moved')} The roles are in a different order</p>
+          </div>
+        ) : null}
+        {diff.roles.map((role) => (
+          <div key={role.company} className={card}>
+            <p className="m-0 text-[15px] font-medium">
+              {role.company}
+              {role.state === 'added' ? <span className="ml-2 text-[13px] font-normal text-muted-foreground">role not on the master</span> : null}
+              {role.state === 'cut' ? <span className="ml-2 text-[13px] font-normal text-muted-foreground">role left off</span> : null}
+            </p>
+            <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
+              {role.changes.map((change, i) => (
+                <li key={i} className="flex items-start gap-3 text-[14px] leading-snug">
+                  {pill(change.kind)}
+                  {change.kind === 'reworded' ? (
+                    <span>
+                      <span className="block text-muted-foreground line-through decoration-foreground/30">{change.from}</span>
+                      <span className="mt-1 block">{change.to}</span>
+                    </span>
+                  ) : change.kind === 'moved' ? (
+                    <span>
+                      {change.text} <span className="text-muted-foreground">(bullet {change.from} → {change.to})</span>
+                    </span>
+                  ) : (
+                    <span className={change.kind === 'cut' ? 'text-muted-foreground' : undefined}>{change.text}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SkillChanges({ added, cut }: { added: string[]; cut: string[] }) {
+  return (
+    <p className="m-0 mt-2 flex flex-wrap gap-1.5 text-[13px] leading-none">
+      {added.map((item) => <span key={`+${item}`} className="rounded-full bg-emerald-100 px-2.5 py-1 text-emerald-900">+ {item}</span>)}
+      {cut.map((item) => <span key={`-${item}`} className="rounded-full bg-rose-100 px-2.5 py-1 text-rose-900 line-through">{item}</span>)}
+    </p>
+  );
+}
+
+function LetterTab({ app, version }: { app: Application; version: number }) {
+  const md = useFile(app.folder, app.files.includes('cover-letter.md') ? 'cover-letter.md' : undefined, version);
+  const txt = useFile(app.folder, app.files.includes('cover-letter.txt') ? 'cover-letter.txt' : undefined, version);
+  const [copied, setCopied] = useState(false);
+  const pdf = app.files.find((file) => /^Justin-Girard-Cover-Letter.*\.pdf$/i.test(file));
+  if (!app.files.includes('cover-letter.md') && !app.files.includes('cover-letter.txt')) return <Empty>No letter yet. The cover-letter session writes cover-letter.md, and a plain cover-letter.txt for form fields.</Empty>;
+  const plain = txt ?? (md ? plainText(md) : '');
+  const count = wordCount(plain);
+  const inRange = count >= 250 && count <= 350;
+  const copy = () => {
+    navigator.clipboard.writeText(plain).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    });
+  };
+  const letter = app.record.letter;
+  return (
+    <div className="grid gap-8">
+      <div className="flex flex-wrap items-center gap-3">
+        <span className={cn('rounded-full px-3 py-1.5 text-[14px] leading-none tabular-nums', inRange ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-900')}>
+          {count} words {inRange ? '· in the 250–350 target' : count < 250 ? `· ${250 - count} under the 250–350 target` : `· ${count - 350} over the 250–350 target`}
+        </span>
+        <button type="button" onClick={copy} className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-foreground/20 bg-transparent px-4 py-2.5 text-[14px] leading-none hover:border-foreground/50">
+          {copied ? <Check aria-hidden="true" className="size-4" /> : <Copy aria-hidden="true" className="size-4" />}
+          {copied ? 'Copied' : `Copy plain text${txt ? '' : ' (from the Markdown)'}`}
+        </button>
+        {pdf ? (
+          <a href={fileUrl(app.folder, pdf)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-foreground px-4 py-2.5 text-[14px] leading-none text-background no-underline">
+            <FileText aria-hidden="true" className="size-4" /> {pdf}
+          </a>
+        ) : null}
+      </div>
+      {letter?.formula || letter?.proofPoints?.length ? (
+        <div className={cn(card, 'max-w-[80ch] text-[14px]')}>
+          {letter.formula ? <p className="m-0"><span className="text-muted-foreground">Formula</span> {letter.formula}</p> : null}
+          {letter.proofPoints?.length ? (
+            <>
+              <p className="m-0 mt-2 text-muted-foreground">Proof points</p>
+              <ul className="m-0 mt-1 grid gap-1 pl-5">{letter.proofPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      <div className="max-w-[72ch] rounded-2xl bg-white px-[clamp(24px,4vw,56px)] py-[clamp(24px,4vw,48px)] text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.12),0_10px_30px_rgba(0,0,0,0.08)]">
+        {md != null ? <Markdown text={md} className="text-neutral-900" /> : <p className="m-0 text-[15px] leading-relaxed whitespace-pre-wrap">{txt}</p>}
+      </div>
+    </div>
+  );
+}
+
+function AuditsTab({ app, version }: { app: Application; version: number }) {
+  const rounds = [...(app.record.audits ?? [])].filter((audit) => audit.resume || audit.coverLetter || audit.date).sort((a, b) => (a.round ?? 0) - (b.round ?? 0));
+  const files = app.files.filter((file) => file.startsWith('audits/')).sort();
+  const final = app.record.finalGrades;
+  if (!rounds.length && !files.length) return <Empty>No audits yet. The hiring-auditor writes audits/round-N.md and its grades go in application.json.</Empty>;
+  return (
+    <div className="grid gap-10">
+      {rounds.length ? (
+        <section aria-labelledby="grades">
+          <h2 id="grades" className={label}>Grades by round</h2>
+          <table className="mt-3 w-full max-w-[640px] border-collapse text-left text-[15px]">
+            <thead>
+              <tr className="text-[13px] text-muted-foreground">
+                <th className="border-b border-foreground/15 py-2 pr-4 font-normal">Round</th>
+                <th className="border-b border-foreground/15 py-2 pr-4 font-normal">Date</th>
+                <th className="border-b border-foreground/15 py-2 pr-4 font-normal">Resume</th>
+                <th className="border-b border-foreground/15 py-2 font-normal">Letter</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rounds.map((audit, i) => (
+                <tr key={i}>
+                  <td className="border-b border-foreground/10 py-2 pr-4 tabular-nums">{audit.round}</td>
+                  <td className="border-b border-foreground/10 py-2 pr-4 tabular-nums">{audit.date}</td>
+                  <td className="border-b border-foreground/10 py-2 pr-4 font-medium">{audit.resume || '–'}</td>
+                  <td className="border-b border-foreground/10 py-2 font-medium">{audit.coverLetter || '–'}</td>
+                </tr>
+              ))}
+              {final?.resume || final?.coverLetter ? (
+                <tr>
+                  <td className="py-2 pr-4" colSpan={2}>Final{final.rounds ? ` (after ${final.rounds} rounds)` : ''}</td>
+                  <td className="py-2 pr-4 font-medium">{final.resume || '–'}</td>
+                  <td className="py-2 font-medium">{final.coverLetter || '–'}</td>
+                </tr>
+              ) : null}
+            </tbody>
+          </table>
+        </section>
+      ) : null}
+      {files.map((file, i) => (
+        <details key={file} open={i === files.length - 1} className={cn(card, 'max-w-[90ch]')}>
+          <summary className="cursor-pointer text-[15px] font-medium">{file.replace(/^audits\//, '')}</summary>
+          <div className="mt-4">
+            <AuditFile folder={app.folder} name={file} version={version} />
+          </div>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+function AuditFile({ folder, name, version }: { folder: string; name: string; version: number }) {
+  const text = useFile(folder, name, version);
+  if (text == null) return null;
+  return name.endsWith('.md') || name.endsWith('.txt') ? <Markdown text={text} /> : <a href={fileUrl(folder, name)} target="_blank" rel="noreferrer" className="underline">{name}</a>;
+}
+
+function LogTab({ app }: { app: Application }) {
+  const { record } = app;
+  const history = record.statusHistory?.filter((entry) => entry.status) ?? [];
+  const contacts = record.contacts?.filter((contact) => contact.name || contact.role) ?? [];
+  const followUps = record.followUps?.filter((step) => step.action) ?? [];
+  return (
+    <div className="grid max-w-[90ch] gap-10">
+      <section aria-labelledby="history">
+        <h2 id="history" className={label}>Status</h2>
+        {history.length ? (
+          <ol className="m-0 mt-3 grid list-none gap-0 border-l border-foreground/15 p-0 pl-5">
+            {history.map((entry, i) => (
+              <li key={i} className="relative pb-4 text-[15px] leading-snug last:pb-0">
+                <span aria-hidden="true" className="absolute top-1.5 -left-[25px] size-2.5 rounded-full bg-foreground" />
+                <span className="font-medium">{entry.status}</span> <span className="text-muted-foreground tabular-nums">{entry.date}</span>
+                {entry.note ? <span className="block text-[14px] text-foreground/80">{entry.note}</span> : null}
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="m-0 mt-3 text-[14px] text-muted-foreground">No status changes logged.</p>
+        )}
+      </section>
+      <section aria-labelledby="submitted">
+        <h2 id="submitted" className={label}>Submitted</h2>
+        <p className="m-0 mt-3 text-[15px]">
+          {record.submitted?.confirmedByJustin ? `Justin confirmed he submitted it${record.submitted.date ? ` on ${record.submitted.date}` : ''}.` : 'Not submitted. Only Justin submits, and it is marked here when he says so.'}
+          {record.submitted?.resumeFile ? <span className="block text-[14px] text-muted-foreground">Resume: {record.submitted.resumeFile}</span> : null}
+          {record.submitted?.coverLetterFile ? <span className="block text-[14px] text-muted-foreground">Letter: {record.submitted.coverLetterFile}</span> : null}
+        </p>
+      </section>
+      <section aria-labelledby="contacts">
+        <h2 id="contacts" className={label}>Contacts ({contacts.length})</h2>
+        {contacts.length ? (
+          <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+            {contacts.map((contact, i) => (
+              <li key={i} className={cn(card, 'text-[14px] leading-snug')}>
+                <span className="font-medium">{contact.name}</span> {contact.role ? <span className="text-muted-foreground">{contact.role}</span> : null}
+                {contact.channel ? <span className="block text-muted-foreground">{contact.channel}</span> : null}
+                {contact.note ? <span className="mt-1 block">{contact.note}</span> : null}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="m-0 mt-3 text-[14px] text-muted-foreground">None yet.</p>}
+      </section>
+      <section aria-labelledby="follow-ups">
+        <h2 id="follow-ups" className={label}>Follow-ups ({followUps.length})</h2>
+        {followUps.length ? (
+          <ul className="m-0 mt-3 grid list-none gap-1.5 p-0 text-[15px]">
+            {followUps.map((step, i) => (
+              <li key={i} className={cn('flex gap-3', step.done && 'text-muted-foreground line-through')}>
+                <span className="w-[100px] shrink-0 tabular-nums">{step.date}</span>
+                {step.action}
+              </li>
+            ))}
+          </ul>
+        ) : <p className="m-0 mt-3 text-[14px] text-muted-foreground">None yet.</p>}
+      </section>
+      {record.unverified?.length ? (
+        <section aria-labelledby="unverified">
+          <h2 id="unverified" className={label}>Not verified yet ({record.unverified.length})</h2>
+          <ul className="m-0 mt-3 grid gap-1 pl-5 text-[15px]">{record.unverified.map((item) => <li key={item}>{item}</li>)}</ul>
+        </section>
+      ) : null}
+      {record.notes ? (
+        <section aria-labelledby="notes">
+          <h2 id="notes" className={label}>Notes</h2>
+          <Markdown text={record.notes} className="mt-3" />
+        </section>
+      ) : null}
+      <section aria-labelledby="files">
+        <h2 id="files" className={label}>Files in the folder ({app.files.length})</h2>
+        <p className="m-0 mt-2 font-mono text-[12px] break-all text-muted-foreground">Applications/{app.folder}/</p>
+        <ul className="m-0 mt-2 grid list-none gap-1 p-0 font-mono text-[13px]">
+          {app.files.map((file) => (
+            <li key={file}>
+              <a href={fileUrl(app.folder, file)} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{file}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Market                                                              */
+/* ------------------------------------------------------------------ */
+
+/** Below these, counts are anecdotes, and the view says so. */
+const ENOUGH_SENT = 15;
+const ENOUGH_ANSWERED = 5;
+
+function tally(apps: Application[], pick: (record: ApplicationRecord) => string | undefined) {
+  const rows = new Map<string, { all: number; sent: number; yes: number }>();
+  for (const app of apps) {
+    const key = pick(app.record)?.trim() || 'Not set';
+    const row = rows.get(key) ?? { all: 0, sent: 0, yes: 0 };
+    const status = statusOf(app.record);
+    row.all++;
+    if (SENT.includes(status)) row.sent++;
+    if (MARKET_YES.includes(status)) row.yes++;
+    rows.set(key, row);
+  }
+  return [...rows.entries()].sort((a, b) => b[1].all - a[1].all);
+}
+
+function Market({ applications }: { applications: Application[] }) {
+  const sent = applications.filter((app) => SENT.includes(statusOf(app.record)));
+  const answered = applications.filter((app) => MARKET_YES.includes(statusOf(app.record)));
+  const enough = sent.length >= ENOUGH_SENT && answered.length >= ENOUGH_ANSWERED;
+  const tables: { title: string; pick: (record: ApplicationRecord) => string | undefined }[] = [
+    { title: 'Role family', pick: (record) => record.roleFamily },
+    { title: 'Board it came from', pick: (record) => record.sourceBoard },
+    { title: 'Letter formula', pick: (record) => record.letter?.formula },
+    { title: 'Resume grade', pick: (record) => gradesOf(record).resume },
+    { title: 'Letter grade', pick: (record) => gradesOf(record).coverLetter },
+    { title: 'Fit', pick: (record) => record.fit?.rating },
+  ];
+  // Every resume change, and how the applications that carried it did.
+  const changes = new Map<string, { area?: string; change?: string; sent: number; yes: number; apps: string[] }>();
+  for (const app of sent) {
+    for (const change of app.record.resumeChanges ?? []) {
+      if (!change.change && !change.id) continue;
+      const key = change.id || change.change!;
+      const row = changes.get(key) ?? { area: change.area, change: change.change, sent: 0, yes: 0, apps: [] };
+      row.sent++;
+      if (MARKET_YES.includes(statusOf(app.record))) {
+        row.yes++;
+        row.apps.push(app.record.company || app.folder);
+      }
+      changes.set(key, row);
+    }
+  }
+  const worked = [...changes.entries()].filter(([, row]) => row.yes > 0).sort((a, b) => b[1].yes - a[1].yes || a[1].sent - b[1].sent);
+  const th = 'border-b border-foreground/15 py-2 pr-4 text-[13px] font-normal text-muted-foreground';
+  const td = 'border-b border-foreground/10 py-2 pr-4 tabular-nums';
+
+  return (
+    <div data-market="">
+      <h1 className="m-0 font-heading text-[clamp(30px,3.4vw,48px)] leading-[1.05] font-medium tracking-[-0.02em]">Market</h1>
+      <p className="m-0 mt-3 max-w-[64ch] text-[16px] leading-snug text-muted-foreground">
+        What the applications did. A change moves to the master resume only after the market rewards it, and only with Justin's OK.
+      </p>
+      <dl className="m-0 mt-8 grid max-w-[720px] grid-cols-2 gap-3 sm:grid-cols-4">
+        {(
+          [
+            ['In the archive', applications.length],
+            ['Sent', sent.length],
+            ['Recruiter screen or later', answered.length],
+            ['Answer rate', sent.length ? `${Math.round((answered.length / sent.length) * 100)}%` : '–'],
+          ] as const
+        ).map(([name, value]) => (
+          <div key={name} className={card}>
+            <dt className="text-[13px] text-muted-foreground">{name}</dt>
+            <dd className="m-0 mt-1 text-[28px] leading-none font-medium tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {!enough ? (
+        <p data-too-few="" className="m-0 mt-6 max-w-[72ch] rounded-2xl bg-amber-50 px-5 py-4 text-[15px] leading-snug text-amber-950">
+          Too few to read anything into yet: {sent.length} sent and {answered.length} at a recruiter screen or later. The counts mean something from about {ENOUGH_SENT} sent and {ENOUGH_ANSWERED} answered. Until then, read these as notes, not trends.
+        </p>
+      ) : null}
+
+      <div className="mt-10 grid gap-8 xl:grid-cols-2">
+        {tables.map((table) => {
+          const rows = tally(applications, table.pick);
+          return (
+            <section key={table.title} aria-label={table.title}>
+              <h2 className={label}>{table.title}</h2>
+              {rows.length ? (
+                <table className="mt-3 w-full border-collapse text-left text-[15px]">
+                  <thead>
+                    <tr>
+                      <th className={th}></th>
+                      <th className={th}>All</th>
+                      <th className={th}>Sent</th>
+                      <th className={th}>Screen or later</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(([key, row]) => (
+                      <tr key={key}>
+                        <td className={td}>{key}</td>
+                        <td className={td}>{row.all}</td>
+                        <td className={td}>{row.sent}</td>
+                        <td className={td}>{row.yes}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : (
+                <p className="m-0 mt-3 text-[14px] text-muted-foreground">Nothing yet.</p>
+              )}
+            </section>
+          );
+        })}
+      </div>
+
+      <section aria-labelledby="worked" className="mt-12">
+        <h2 id="worked" className={label}>Resume changes in applications that reached a recruiter screen or later ({worked.length})</h2>
+        <p className="m-0 mt-2 max-w-[72ch] text-[14px] text-muted-foreground">The list to decide from: what to promote to the master. “Sent” counts every sent application that carried the change.</p>
+        {worked.length ? (
+          <table className="mt-3 w-full border-collapse text-left text-[15px]">
+            <thead>
+              <tr>
+                <th className={th}>Change</th>
+                <th className={th}>Area</th>
+                <th className={th}>Screen or later</th>
+                <th className={th}>Sent</th>
+                <th className={th}>Where</th>
+              </tr>
+            </thead>
+            <tbody>
+              {worked.map(([key, row]) => (
+                <tr key={key}>
+                  <td className={cn(td, 'max-w-[48ch]')}>
+                    <span className="block font-medium">{key}</span>
+                    {row.change && row.change !== key ? <span className="block text-[14px] text-foreground/80">{stripMarks(row.change)}</span> : null}
+                  </td>
+                  <td className={td}>{row.area}</td>
+                  <td className={td}>{row.yes}</td>
+                  <td className={td}>{row.sent}</td>
+                  <td className={td}>{row.apps.join(', ')}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="m-0 mt-3 text-[14px] text-muted-foreground">None yet: no application has reached a recruiter screen.</p>
+        )}
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Print                                                               */
+/* ------------------------------------------------------------------ */
+
+/** The tailored resume alone, as it prints: the same path as #/resume/print, for scripts/application-pdf.mjs. */
+function PrintView({ app }: { app: Application }) {
+  const text = useFile(app.folder, app.files.includes('resume.json') ? 'resume.json' : undefined);
+  const { resume, error } = parseResume(text);
+  if (!app.files.includes('resume.json')) return <main className="p-10 font-sans text-[15px]">This application has no resume.json yet.</main>;
+  if (error) return <main className="p-10 font-sans text-[15px]">resume.json: {error}</main>;
+  if (!resume) return null;
+  const sheets = tailoredSheets(resume);
+  return (
+    <ResumeSheets
+      moreRoles={JUSTIN_MORE_ROLES}
+      data={withTypographicApostrophes(sheets.data)}
+      contacts={JUSTIN_PDF_CONTACTS}
+      skillLines={withTypographicApostrophes(sheets.skillLines)}
+      titles={sheets.titles}
+      mark={<ResumeAvatar />}
+      topSkills={withTypographicApostrophes(sheets.topSkills)}
+      className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0"
+    />
+  );
+}

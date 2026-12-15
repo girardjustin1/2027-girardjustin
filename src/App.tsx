@@ -57,7 +57,9 @@ import { useScrollLock } from '@/lib/use-scroll-lock';
  */
 const LOCAL_ONLY = import.meta.env.DEV;
 const LOCAL_ONLY_ROUTES = ['/first-build', '/first-build/about', '/first-build/resume', '/resume/tool'];
-const ResumeToolPage = LOCAL_ONLY ? lazy(() => import('@/content/justin-resume-tool')) : () => null;
+// Since Dec 15 2026 the tool is also his job-application archive: #/resume/tool/<folder>, #/resume/tool/market.
+const ResumeToolPage = LOCAL_ONLY ? lazy(() => import('@/content/applications/archive-page')) : ((() => null) as (props: { route: string }) => null);
+const onResumeTool = (route: string) => route === '/resume/tool' || route.startsWith('/resume/tool/');
 
 const HOME_ROUTE = '/';
 const WORK_ROUTE = '/work';
@@ -79,7 +81,7 @@ const inShowcase = (route: string) => {
 };
 /** The About page and its addresses: `/about`, `/about/<section>`, `/about/experience/<role>`. */
 const onAbout = (route: string) => route === '/about' || route.startsWith('/about/');
-const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !['/first-build/resume', '/resume/print', '/resume/tool', '/first-build', '/first-build/about'].includes(route);
+const onLanding = (route: string) => !inShowcase(route) && !onAbout(route) && !route.startsWith('/work/') && !onResumeTool(route) && !['/first-build/resume', '/resume/print', '/first-build', '/first-build/about'].includes(route);
 /** Which page an address shows, for the wipe between pages: About, the landing page (with the showcase over it), or another. */
 const pageOf = (route: string) => (onAbout(route) ? 'about' : onLanding(route) || inShowcase(route) ? 'landing' : 'other');
 /**
@@ -555,7 +557,7 @@ function Pages({ route, nav }: { route: string; nav: number }) {
   // A local-only address in production goes to the home page, and so does a work address with no
   // project behind it (audit F-48, Dec 6 2026: it drew the placeholder case study).
   useEffect(() => {
-    if (!LOCAL_ONLY && (LOCAL_ONLY_ROUTES.includes(route) || (route.startsWith('/work/') && !knownWork(route)))) window.location.replace('#/');
+    if (!LOCAL_ONLY && (LOCAL_ONLY_ROUTES.includes(route) || onResumeTool(route) || (route.startsWith('/work/') && !knownWork(route)))) window.location.replace('#/');
   }, [route]);
   const inside = inShowcase(route);
   /** The showcase stays up from the moment an address leads into it until it reports that it has closed. */
@@ -585,10 +587,10 @@ function Pages({ route, nav }: { route: string; nav: number }) {
   // The first build's resume page, kept for comparison. (`/resume` itself is the resume's pages, over the landing page.)
   if (LOCAL_ONLY && route === '/first-build/resume') return <Resume />;
   // Justin's own resume tool, reached by its address only, on his machine only (see LOCAL_ONLY).
-  if (LOCAL_ONLY && route === '/resume/tool') {
+  if (LOCAL_ONLY && onResumeTool(route)) {
     return (
       <Suspense fallback={null}>
-        <ResumeToolPage />
+        <ResumeToolPage route={route} />
       </Suspense>
     );
   }
