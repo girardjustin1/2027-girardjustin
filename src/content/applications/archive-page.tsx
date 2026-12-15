@@ -14,8 +14,10 @@ import {
   gradesOf,
   figureIn,
   fillTemplate,
+  hasDraft,
   isAnswered,
   MARKET_YES,
+  needsOf,
   readSalary,
   readSuggestions,
   parseResume,
@@ -566,7 +568,28 @@ function QuestionCard({ folder, question, onSaved, suggestion, bare = false }: {
 /** A drafted answer, shown as a draft: dashed, tinted and labelled, so it never reads as saved. */
 function SuggestionPanel({ suggestion, onUse, used, saved }: { suggestion: Suggestion; onUse: () => void; used: boolean; saved?: string | string[] }) {
   const answer = Array.isArray(suggestion.answer) ? suggestion.answer : [suggestion.answer];
-  const needs = (Array.isArray(suggestion.needsJustin) ? suggestion.needsJustin : [suggestion.needsJustin ?? '']).map((item) => item.trim()).filter(Boolean);
+  const needs = needsOf(suggestion);
+  // No answer to offer: a slimmer note that says so, with what he needs to supply. Nothing to fill in.
+  if (!hasDraft(suggestion)) {
+    return (
+      <aside data-suggestion="" data-suggestion-empty="" aria-label="No draft: only you can answer this" className="mt-4 rounded-2xl border border-dashed border-violet-300/80 bg-violet-50/40 px-4 py-3 text-[14px] leading-snug text-violet-950">
+        <p className="m-0 flex items-center gap-2 text-[12px] font-medium tracking-[0.06em] uppercase">
+          <Sparkles aria-hidden="true" className="size-3.5" />
+          No draft · only you can answer this
+        </p>
+        {needs.length ? (
+          <p data-needs-justin="" className="m-0 mt-2.5 rounded-lg bg-amber-100 px-3 py-2 text-amber-950">
+            <span className="font-medium">Needs you:</span> {needs.join(' ')}
+          </p>
+        ) : null}
+        {suggestion.basis ? <p className="m-0 mt-2.5 text-violet-950/80">{suggestion.basis}</p> : null}
+        <p className="m-0 mt-2 text-[12px] text-violet-900/70">
+          Noted by {suggestion.by || 'an agent'}
+          {suggestion.on ? `, ${suggestion.on}` : ''}
+        </p>
+      </aside>
+    );
+  }
   const same = saved != null && JSON.stringify(Array.isArray(saved) ? saved : [saved]) === JSON.stringify(answer);
   return (
     <aside data-suggestion="" aria-label="Suggested answer (a draft, not saved)" className="mt-4 rounded-2xl border border-dashed border-violet-400/70 bg-violet-50/70 px-4 py-4 text-[14px] leading-snug text-violet-950">

@@ -57,6 +57,11 @@ export type Suggestion = {
   walter?: number | null;
 };
 
+/** Whether a draft carries an answer to use, or only a note for Justin. */
+export const hasDraft = (suggestion: Pick<Suggestion, 'answer'>) => (Array.isArray(suggestion.answer) ? suggestion.answer.some((item) => item.trim()) : !!suggestion.answer?.trim());
+/** What the draft says only Justin can supply, as a list. */
+export const needsOf = (suggestion: Pick<Suggestion, 'needsJustin'>) => (Array.isArray(suggestion.needsJustin) ? suggestion.needsJustin : [suggestion.needsJustin ?? '']).filter((item): item is string => typeof item === 'string' && !!item.trim()).map((item) => item.trim());
+
 /** The drafts in a suggestions.json, by question id; empty when the file is missing or can't be read. */
 export function readSuggestions(text: string | null | undefined): Record<string, Suggestion> {
   if (!text) return {};
@@ -65,8 +70,10 @@ export function readSuggestions(text: string | null | undefined): Record<string,
     if (!drafts || typeof drafts !== 'object' || Array.isArray(drafts)) return {};
     const out: Record<string, Suggestion> = {};
     for (const [id, value] of Object.entries(drafts as Record<string, Partial<Suggestion>>)) {
-      const answer = value?.answer;
-      if (typeof answer === 'string' ? answer.trim() : Array.isArray(answer) && answer.every((item) => typeof item === 'string')) out[id] = value as Suggestion;
+      if (!value || typeof value !== 'object') continue;
+      const answer = Array.isArray(value.answer) ? value.answer.filter((item): item is string => typeof item === 'string' && !!item.trim()) : typeof value.answer === 'string' ? value.answer : '';
+      // A draft with no answer still counts when it says what only Justin can supply ("Needs you").
+      if (hasDraft({ answer }) || needsOf(value).length) out[id] = { ...value, answer } as Suggestion;
     }
     return out;
   } catch {

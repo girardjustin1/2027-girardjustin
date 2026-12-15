@@ -55,7 +55,9 @@ function applicationsArchive(): Plugin {
       } catch {
         open = []
       }
-      return { ready: open.filter((q) => typeof q.id === 'string' && drafts[q.id] != null).length, broken: false }
+      // Only drafts with an answer to use count as ready; "only you can answer this" notes don't.
+      const usable = (d: { answer?: unknown } | undefined) => !!d && (Array.isArray(d.answer) ? d.answer.some((item) => typeof item === 'string' && item.trim()) : typeof d.answer === 'string' && !!d.answer.trim())
+      return { ready: open.filter((q) => typeof q.id === 'string' && usable(drafts[q.id])).length, broken: false }
     } catch {
       return { ready: 0, broken: true }
     }
