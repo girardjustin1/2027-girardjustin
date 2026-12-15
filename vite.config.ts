@@ -13,9 +13,16 @@ import { defineConfig, type Plugin } from 'vite'
  *   POST /__applications/answer                 { folder, id, answer }: Justin's answer to one question in that folder's
  *                                               questions.json (Dec 15 2026). Only `answer` and `answeredOn` of that one
  *                                               question are written; no other file is ever written.
+ * And Justin's interview flash cards (Dec 15 2026), from Profile and Team/Interview Prep, at fixed paths only:
+ *   GET /__interview/deck                       interview-deck.json (the GJ Interview Prep Agent's deck)
+ *   GET /__interview/scores                     rehearsal-scores.json ({ entries: [] } when there is none yet)
+ *   POST /__interview/score                     appends one self-score entry to rehearsal-scores.json
  */
 function applicationsArchive(): Plugin {
   const root = path.resolve(import.meta.dirname, '../../Applications')
+  const prep = path.resolve(import.meta.dirname, '../../Profile and Team/Interview Prep')
+  const DECK = path.join(prep, 'interview-deck.json')
+  const SCORES = path.join(prep, 'rehearsal-scores.json')
   const folders = () =>
     existsSync(root)
       ? readdirSync(root, { withFileTypes: true })
@@ -72,6 +79,54 @@ function applicationsArchive(): Plugin {
     name: 'applications-archive',
     apply: 'serve',
     configureServer(server) {
+      server.middlewares.use('/__interview', (req, res) => {
+        const url = new URL(req.url ?? '/', 'http://local')
+        const send = (status: number, body: string) => {
+          res.statusCode = status
+          res.setHeader('Content-Type', 'application/json; charset=utf-8')
+          res.setHeader('Cache-Control', 'no-store')
+          res.end(body)
+        }
+        if (req.method === 'GET' && url.pathname === '/deck') {
+          if (!existsSync(DECK)) return send(404, JSON.stringify({ error: 'No interview-deck.json yet.' }))
+          return send(200, readFileSync(DECK, 'utf8'))
+        }
+        if (req.method === 'GET' && url.pathname === '/scores') return send(200, existsSync(SCORES) ? readFileSync(SCORES, 'utf8') : JSON.stringify({ entries: [] }))
+        if (req.method === 'POST' && url.pathname === '/score') {
+          let raw = ''
+          req.on('data', (chunk: Buffer) => {
+            raw += chunk
+            if (raw.length > 10000) req.destroy()
+          })
+          req.on('end', () => {
+            try {
+              const e = JSON.parse(raw) as Record<string, unknown>
+              const keys = ['clarity', 'specificity', 'structure', 'seniority', 'length']
+              const scores = e.scores as Record<string, unknown> | undefined
+              const ok =
+                typeof e.cardId === 'string' && e.cardId.length > 0 && e.cardId.length <= 120 &&
+                typeof e.date === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(e.date) &&
+                (e.mode === '20s' || e.mode === '90s') &&
+                typeof e.seconds === 'number' && Number.isInteger(e.seconds) && e.seconds >= 0 && e.seconds <= 3600 &&
+                !!scores && keys.every((key) => Number.isInteger(scores[key]) && (scores[key] as number) >= 1 && (scores[key] as number) <= 10) &&
+                (e.note === undefined || (typeof e.note === 'string' && e.note.length <= 2000))
+              if (!ok) return send(400, JSON.stringify({ error: 'That is not a score entry.' }))
+              const entry = { cardId: e.cardId, date: e.date, mode: e.mode, seconds: e.seconds, scores: Object.fromEntries(keys.map((key) => [key, scores![key]])), note: (e.note as string | undefined) ?? '' }
+              const data = existsSync(SCORES) ? JSON.parse(readFileSync(SCORES, 'utf8')) : { entries: [] }
+              if (!Array.isArray(data.entries)) data.entries = []
+              data.entries.push(entry)
+              const temp = `${SCORES}.${process.pid}.tmp`
+              writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`)
+              renameSync(temp, SCORES)
+              send(200, JSON.stringify({ ok: true, entry, count: data.entries.length }))
+            } catch (err) {
+              send(400, JSON.stringify({ error: (err as Error).message }))
+            }
+          })
+          return
+        }
+        send(404, JSON.stringify({ error: 'Not found.' }))
+      })
       server.middlewares.use('/__applications', (req, res) => {
         const url = new URL(req.url ?? '/', 'http://local')
         const send = (status: number, body: string | Buffer, type = 'application/json') => {

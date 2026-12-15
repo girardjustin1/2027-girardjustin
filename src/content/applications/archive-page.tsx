@@ -37,6 +37,7 @@ import {
   type Suggestion,
 } from './archive-data';
 import { Markdown } from './markdown';
+import { Rehearse } from './rehearse-page';
 import { SalaryInput } from './salary-input';
 
 /**
@@ -47,6 +48,7 @@ import { SalaryInput } from './salary-input';
  * Dev server only, like the tool before it: nothing here is built into the site.
  *   #/resume/tool                    the master
  *   #/resume/tool/market             the Market view
+ *   #/resume/tool/rehearse           interview flash cards (rehearse-page.tsx)
  *   #/resume/tool/<folder>/<tab>     one application (tab: questions, posting, resume, letter, audits, answers, log)
  * Agents ask Justin questions in a folder's questions.json; he answers them in the Questions tab, and the dev server
  * writes each answer back into that file (vite.config.ts, POST /__applications/answer). Nothing else is written.
@@ -62,6 +64,7 @@ const TABS = [
   { id: 'audits', label: 'Audits' },
   { id: 'answers', label: 'Answers' },
   { id: 'log', label: 'Log' },
+  { id: 'rehearse', label: 'Rehearse' },
 ] as const;
 type Tab = (typeof TABS)[number]['id'];
 
@@ -70,10 +73,11 @@ const label = 'm-0 text-[12px] font-medium tracking-[0.08em] text-muted-foregrou
 const card = 'rounded-2xl border border-foreground/15 px-5 py-4';
 
 /** Where the address points inside the tool. */
-function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } {
+function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'rehearse' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } {
   const rest = route.slice(BASE.length).replace(/^\/+/, '');
   if (!rest) return { view: 'master' };
   if (rest === 'market') return { view: 'market' };
+  if (rest === 'rehearse') return { view: 'rehearse' };
   const [folder, tab] = rest.split('/');
   const name = decodeURIComponent(folder);
   if (tab === 'print') return { view: 'print', folder: name };
@@ -101,6 +105,7 @@ export default function ApplicationArchive({ route }: { route: string }) {
       <main className="min-w-0 px-[clamp(20px,4vw,64px)] py-[clamp(28px,4vw,56px)]">
         {at.view === 'master' ? <JustinResumeTool /> : null}
         {at.view === 'market' ? <Market applications={archive.applications} /> : null}
+        {at.view === 'rehearse' ? <Rehearse applications={archive.applications} /> : null}
         {at.view === 'app' ? (
           app ? (
             <ApplicationView key={app.folder} app={app} tab={at.tab} version={version} onSaved={reload} />
@@ -145,6 +150,10 @@ function Rail({ at, archive, onReload }: { at: ReturnType<typeof readRoute>; arc
         <a href={`#${BASE}/market`} aria-current={at.view === 'market' ? 'page' : undefined} className={link(at.view === 'market')}>
           <span className="block text-[15px] font-medium">Market</span>
           <span className={cn('block text-[13px]', at.view === 'market' ? 'text-background/70' : 'text-muted-foreground')}>What the applications did</span>
+        </a>
+        <a href={`#${BASE}/rehearse`} aria-current={at.view === 'rehearse' ? 'page' : undefined} className={link(at.view === 'rehearse')}>
+          <span className="block text-[15px] font-medium">Rehearse</span>
+          <span className={cn('block text-[13px]', at.view === 'rehearse' ? 'text-background/70' : 'text-muted-foreground')}>Interview flash cards</span>
         </a>
       </div>
 
@@ -241,6 +250,7 @@ function ApplicationView({ app, tab: asked, version, onSaved }: { app: Applicati
     audits: (record.audits ?? []).some((audit) => audit.resume || audit.coverLetter) || app.files.some((file) => file.startsWith('audits/')),
     answers: has('answers.md'),
     log: true,
+    rehearse: true,
   };
   return (
     <article data-application={app.folder}>
@@ -297,6 +307,7 @@ function ApplicationView({ app, tab: asked, version, onSaved }: { app: Applicati
         {tab === 'audits' ? <AuditsTab app={app} version={version} /> : null}
         {tab === 'answers' ? <FileTab app={app} name="answers.md" empty="No answers yet. The GJ Copywriter Agent writes answers.md when the posting asks its own questions." version={version} /> : null}
         {tab === 'log' ? <LogTab app={app} /> : null}
+        {tab === 'rehearse' ? <Rehearse applications={[]} only={app} /> : null}
       </div>
     </article>
   );
