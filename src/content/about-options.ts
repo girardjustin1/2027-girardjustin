@@ -29,7 +29,7 @@ export const ABOUT_OPTIONS = {
     "paragraphs": [
       "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade. These days I'm a product designer.",
       "I golf for fun and I work on golf software, so the two overlap quite a bit.",
-      "Mostly I love making things. If I get an idea, I build the app to try it out. The latest was a tournament platform for a golf event I helped organize.",
+      "Mostly I love making things. If I get an idea, I build the app to try it out. The latest was a tournament platform for a golf event I organized on my own.",
       "What matters most to me isn't on this site. I'm a husband and a dad of two, and they come first."
     ]
   },
@@ -52,7 +52,7 @@ export const ABOUT_OPTIONS = {
     "paragraphs": [
       "I started early with technology, in high school, and haven't looked back. I've worked in design and technology for over a decade. I spent a few years in visual design for advertising campaigns, then moved into product design, and that's where I've stayed.",
       "Since then it has been fantasy sports, sports media, pet insurance, event booking and, these days, golf. Along the way I've worked with founders at early-stage startups, taking products from concept to launch, and freelanced for enterprise and agency clients. Lately my focus is design systems. I build them as working code, so what gets designed and what gets built start from the same components.",
-      "Away from work I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out. The latest was a tournament platform for a golf event I helped organize."
+      "Away from work I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out. The latest was a tournament platform for a golf event I organized on my own."
     ]
   }
 } as const;
