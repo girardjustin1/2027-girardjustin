@@ -43,7 +43,7 @@ function applicationsArchive(): Plugin {
     const now = new Date()
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
   }
-  const types: Record<string, string> = { '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.pdf': 'application/pdf' }
+  const types: Record<string, string> = { '.json': 'application/json', '.md': 'text/plain', '.txt': 'text/plain', '.pdf': 'application/pdf' }
   return {
     name: 'applications-archive',
     apply: 'serve',

@@ -46,11 +46,66 @@ export type Question = {
   why?: string;
   /** Where the answer goes ("application.json → sourceBoard"). */
   field?: string;
-  kind?: 'choice' | 'multi' | 'text';
+  kind?: 'choice' | 'multi' | 'text' | 'salary';
   options?: string[];
+  /** For kind "salary": the range, the recommendation and how sure the agent is at each step. */
+  salary?: SalaryData;
   answer?: string | string[];
   answeredOn?: string;
 };
+
+/** A pay question's figures (Dec 15 2026): a range to pick from, and the agent's confidence at each step. Private. */
+export type SalaryBand = { at: number; confidence: number; zone: string; note?: string };
+export type SalaryData = {
+  currency?: string;
+  min: number;
+  max: number;
+  step: number;
+  recommended: number;
+  postedFloor?: number;
+  boardMinimum?: number;
+  bands: SalaryBand[];
+  answerTemplate?: string;
+  sources?: string[];
+  brief?: string;
+};
+
+const num = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value);
+/** The salary figures when they are whole enough to draw, or null (the question then falls back to a text box). */
+export function readSalary(value: unknown): SalaryData | null {
+  if (!value || typeof value !== 'object') return null;
+  const s = value as Partial<SalaryData>;
+  if (!num(s.min) || !num(s.max) || !num(s.step) || !num(s.recommended) || s.step <= 0 || s.max <= s.min) return null;
+  const bands = Array.isArray(s.bands) ? s.bands.filter((b) => b && num(b.at) && num(b.confidence) && typeof b.zone === 'string').sort((a, b) => a.at - b.at) : [];
+  if (!bands.length) return null;
+  return { ...s, min: s.min, max: s.max, step: s.step, recommended: Math.min(s.max, Math.max(s.min, s.recommended)), bands } as SalaryData;
+}
+
+/** The band a figure falls in (the last one at or under it), and the confidence there, read between bands. */
+export function bandAt(salary: SalaryData, value: number): { band: SalaryBand; confidence: number } {
+  const { bands } = salary;
+  const below = [...bands].reverse().find((b) => b.at <= value) ?? bands[0];
+  const above = bands.find((b) => b.at > value);
+  if (!above || below.at > value) return { band: below, confidence: Math.round(below.confidence) };
+  const t = (value - below.at) / (above.at - below.at);
+  return { band: below, confidence: Math.round(below.confidence + (above.confidence - below.confidence) * t) };
+}
+
+export const formatMoney = (value: number, currency = 'USD') => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(value);
+
+/** The figure a saved answer names first ("$140,000 base; ..."), on the slider's steps, or null. */
+export function figureIn(answer: string, salary: SalaryData): number | null {
+  const match = /\$?\s*(\d{2,3}(?:,\d{3})+|\d{4,7}|\d{2,3}(?:\.\d+)?\s*k)\b/i.exec(answer);
+  if (!match) return null;
+  const raw = match[1].toLowerCase().replace(/[,\s]/g, '');
+  const value = raw.endsWith('k') ? parseFloat(raw) * 1000 : Number(raw);
+  if (!Number.isFinite(value)) return null;
+  return snapSalary(value, salary);
+}
+export const snapSalary = (value: number, s: SalaryData) => Math.min(s.max, Math.max(s.min, s.min + Math.round((value - s.min) / s.step) * s.step));
+
+export const fillTemplate = (salary: SalaryData, value: number) =>
+  (salary.answerTemplate ?? '{base}').replaceAll('{base}', formatMoney(value, salary.currency));
 
 export const isAnswered = (question: Question) => (Array.isArray(question.answer) ? question.answer.length > 0 : !!String(question.answer ?? '').trim());
 

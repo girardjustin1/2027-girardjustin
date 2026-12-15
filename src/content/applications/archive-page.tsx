@@ -12,8 +12,11 @@ import {
   diffResume,
   fileUrl,
   gradesOf,
+  figureIn,
+  fillTemplate,
   isAnswered,
   MARKET_YES,
+  readSalary,
   parseResume,
   plainText,
   saveAnswer,
@@ -30,6 +33,7 @@ import {
   type Question,
 } from './archive-data';
 import { Markdown } from './markdown';
+import { SalaryInput } from './salary-input';
 
 /**
  * Justin's resume tool, grown into his job-application archive (Dec 15 2026). A side rail keeps the master resume
@@ -365,7 +369,9 @@ function QuestionsTab({ app, version, onSaved }: { app: Application; version: nu
 const isOther = (option: string) => /^other\b/i.test(option.trim());
 
 function QuestionCard({ folder, question, onSaved, bare = false }: { folder: string; question: Question; onSaved: () => void; bare?: boolean }) {
-  const kind = question.kind ?? (question.options?.length ? 'choice' : 'text');
+  // A pay question with whole figures gets the slider; with missing or broken figures, a text box.
+  const salary = useMemo(() => (question.kind === 'salary' ? readSalary(question.salary) : null), [question.kind, question.salary]);
+  const kind = question.kind === 'salary' ? (salary ? 'salary' : 'text') : (question.kind ?? (question.options?.length ? 'choice' : 'text'));
   const options = useMemo(() => question.options ?? [], [question.options]);
   const given = question.answer;
   // The answer as it stands in the file, read into the inputs.
@@ -378,8 +384,12 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
       if (value && !options.includes(value) && other) return { picked: [], own: [], text: '', choice: other, other: value.replace(new RegExp(`^${other}:\\s*`, 'i'), '') };
       return { picked: [], own: [], text: '', choice: value, other: '' };
     }
+    if (kind === 'salary' && salary) {
+      const saved = list.join('\n');
+      return { picked: [], own: [], text: saved || fillTemplate(salary, figureIn(saved, salary) ?? salary.recommended), choice: '', other: '' };
+    }
     return { picked: [], own: [], text: list.join('\n'), choice: '', other: '' };
-  }, [given, kind, options]);
+  }, [given, kind, options, salary]);
   const [picked, setPicked] = useState(start.picked);
   const [own, setOwn] = useState(start.own);
   const [draftOwn, setDraftOwn] = useState('');
@@ -492,6 +502,7 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
             </div>
           </div>
         ) : null}
+        {kind === 'salary' && salary ? <SalaryInput salary={salary} folder={folder} text={text} setText={setText} label={question.question} /> : null}
         {kind === 'text' ? (
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} aria-label="Your answer" placeholder="Your answer" className="block w-full resize-y rounded-xl border border-foreground/20 bg-transparent px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:border-foreground/60" />
         ) : null}
