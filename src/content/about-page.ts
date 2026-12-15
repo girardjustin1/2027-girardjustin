@@ -204,7 +204,7 @@ export const ABOUT_PAGE: AboutPageProps = {
     items: [
       {
         name: "SEA Cup 2026",
-        text: "I helped organize a golf tournament, so I built the platform for it. Players signed up, picked a team, got their pairings by email and kept score on their phones while the leaderboard updated live.",
+        text: "I organized a golf tournament on my own, so I built the platform for it. Players signed up, picked a team, got their pairings by email and kept score on their phones while the leaderboard updated live.",
         stack: "Built with: Next.js, Clerk, Supabase, Resend, Storybook",
         // The event's own badge, from its site (Justin gave the address of the file).
         logo: { src: seaCupBadge, alt: 'SEA Cup 2026 logo: a gold trophy in a red, white and blue ring' },

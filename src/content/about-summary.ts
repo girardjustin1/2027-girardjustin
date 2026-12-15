@@ -181,7 +181,7 @@ export function aboutSummary(sets: Sets = { hero: 'paper', design: 'paper', proc
     // Option E, last paragraph, word for word (GJ Copywriter Agent, Dec 1 2026).
     personal: {
       title: 'At home',
-      text: "Away from work I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out. The latest was a tournament platform for a golf event I helped organize.",
+      text: "Away from work I'm a husband and a dad of two, and they come first. Golf is my hobby. I love making things, so if I get an idea for an app I build it to try it out. The latest was a tournament platform for a golf event I organized on my own.",
     },
 
     // new
