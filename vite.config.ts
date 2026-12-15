@@ -31,6 +31,12 @@ import { defineConfig, type Plugin } from 'vite'
  *   POST /__interview/answer                    { cardId, takeId, text, interview }: approves an answer; the one it
  *                                               replaces moves to that card's history[] (v3)
  *   POST /__interview/flag                      { takeId, type, note }: flags a take for the agents (v3)
+ *   POST /__interview/voice/session             v5: { interview, round, cardIds }: a signed URL for the ElevenLabs mock
+ *                                               interviewer, and its dynamic variables. The question plan is built
+ *                                               here, only from cards that are not private and match no privatePatterns.
+ *                                               The key (Interview Prep/.env.elevenlabs) never leaves this server.
+ *   POST /__interview/voice/finish              v5: { conversationId, plan }: fetches the finished conversation and pairs
+ *                                               each question with his answer (follow-ups attached), for logging
  *   POST /__interview/followup                  { takeId, followUp }: adds a mock follow-up take to its take (v4)
  *   POST /__interview/ai-score                  { takeId, followUp?, input }: scores a take with Justin's own signed-in
  *                                               Claude Code (claude -p, no API key, no tools), from a new empty temp
@@ -46,6 +52,37 @@ function applicationsArchive(): Plugin {
   const LOG = path.join(prep, 'rehearsal-log.json')
   const ANSWERS = path.join(prep, 'my-answers.json')
   const CLAUDE = path.join(homedir(), '.local/bin/claude')
+  const ELEVEN_ENV = path.join(prep, '.env.elevenlabs')
+  /** The ElevenLabs key and agent, read on each call and never sent to the browser. */
+  const elevenConfig = () => {
+    const values: Record<string, string> = {}
+    if (existsSync(ELEVEN_ENV)) for (const line of readFileSync(ELEVEN_ENV, 'utf8').split('\n')) {
+      const m = /^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/.exec(line)
+      if (m) values[m[1]] = m[2].replace(/^["']|["']$/g, '')
+    }
+    if (!values.ELEVENLABS_API_KEY || !values.ELEVENLABS_AGENT_ID) throw new Error('The ElevenLabs key or agent id is missing from Interview Prep/.env.elevenlabs.')
+    return { key: values.ELEVENLABS_API_KEY, agent: values.ELEVENLABS_AGENT_ID }
+  }
+  type VoiceCard = { id: string; question: string; private?: boolean; kind?: string; round?: string[]; [k: string]: unknown }
+  /** Cards that may be read out by the voice interviewer: not private, a plain question, and matching no private pattern. */
+  const voiceSafe = (cards: VoiceCard[], patterns: string[]) => {
+    const rules = patterns.flatMap((pattern) => {
+      try {
+        return [new RegExp(pattern, 'i')]
+      } catch {
+        return []
+      }
+    })
+    return cards.filter((card) => !card.private && (!card.kind || card.kind === 'question' || card.kind === 'gotcha') && !rules.some((rule) => rule.test(JSON.stringify(card))))
+  }
+  const words = (text: string) => new Set(text.toLowerCase().match(/[a-z0-9']+/g) ?? [])
+  const overlap = (a: string, b: string) => {
+    const x = words(a)
+    const y = words(b)
+    let shared = 0
+    for (const w of x) if (y.has(w)) shared++
+    return shared / Math.max(1, Math.min(x.size, y.size))
+  }
   /** Scores one take with the claude CLI: the input on stdin, the structured result back. */
   const scoreWithClaude = (input: unknown) =>
     new Promise<Record<string, unknown>>((resolve, reject) => {
@@ -252,6 +289,95 @@ function applicationsArchive(): Plugin {
               take.flags = [...(Array.isArray(take.flags) ? take.flags : []), flag]
               writeJson(LOG, log)
               send(200, JSON.stringify({ ok: true, flag }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/voice/session') {
+          body(req, 20000)
+            .then(async (raw) => {
+              const v = JSON.parse(raw.toString('utf8')) as { interview?: unknown; round?: unknown; cardIds?: unknown }
+              const interview = typeof v.interview === 'string' ? v.interview : 'General'
+              const ids = Array.isArray(v.cardIds) ? v.cardIds.filter((id): id is string => typeof id === 'string').slice(0, 40) : []
+              const deck = readJson(DECK, { cards: [] }) as { cards?: VoiceCard[]; privatePatterns?: string[] }
+              let cards: VoiceCard[] = Array.isArray(deck.cards) ? deck.cards : []
+              let company = 'General practice'
+              let role = 'Product Designer'
+              if (interview !== 'General' && folders().includes(interview)) {
+                const dir = path.join(root, interview)
+                const record = existsSync(path.join(dir, 'application.json')) ? (JSON.parse(readFileSync(path.join(dir, 'application.json'), 'utf8')) as { company?: string; title?: string }) : {}
+                company = record.company || interview.split(' - ')[0]
+                role = record.title || interview.split(' - ')[1] || role
+                const extra = existsSync(path.join(dir, 'interview-cards.json')) ? (readJson(path.join(dir, 'interview-cards.json'), { cards: [] }) as { cards?: (VoiceCard & { baseId?: string })[] }).cards ?? [] : []
+                const replaced = new Set(extra.map((card) => card.baseId).filter(Boolean))
+                cards = [...cards.filter((card) => !replaced.has(card.id)), ...extra]
+              }
+              const safe = voiceSafe(cards, Array.isArray(deck.privatePatterns) ? deck.privatePatterns : [])
+              const byId = new Map(safe.map((card) => [card.id, card]))
+              const ordered = [...ids.map((id) => byId.get(id)).filter((card): card is VoiceCard => !!card), ...safe.filter((card) => !ids.includes(card.id))]
+              const plan = ordered.slice(0, 6).map((card, i) => ({ n: i + 1, cardId: card.id, question: card.question }))
+              if (!plan.length) return send(400, JSON.stringify({ error: 'No cards are safe to read out for this interview.' }))
+              const { key, agent } = elevenConfig()
+              const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversation/get-signed-url?agent_id=${encodeURIComponent(agent)}`, { headers: { 'xi-api-key': key } })
+              if (!res.ok) return send(502, JSON.stringify({ error: `ElevenLabs answered ${res.status} for a signed URL.` }))
+              const { signed_url: signedUrl } = (await res.json()) as { signed_url?: string }
+              const round = typeof v.round === 'string' && v.round ? v.round.replace(/-/g, ' ') : 'a general product design interview'
+              send(200, JSON.stringify({ signedUrl, plan, dynamicVariables: { interview_name: company, role_title: role, round, question_plan: plan.map((q) => `${q.n}. ${q.question}`).join('\n') } }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/voice/finish') {
+          body(req, 50000)
+            .then(async (raw) => {
+              const f = JSON.parse(raw.toString('utf8')) as { conversationId?: unknown; plan?: { cardId: string; question: string }[] }
+              if (typeof f.conversationId !== 'string' || !/^[A-Za-z0-9_-]{4,100}$/.test(f.conversationId)) return send(400, JSON.stringify({ error: 'No conversation id.' }))
+              const plan = Array.isArray(f.plan) ? f.plan.filter((q) => q && typeof q.cardId === 'string' && typeof q.question === 'string') : []
+              const { key } = elevenConfig()
+              type Turn = { role: 'agent' | 'user'; message?: string | null; time_in_call_secs?: number }
+              let conversation: { status?: string; transcript?: Turn[] } = {}
+              // Kept for a day only (the agent's retention), so fetch now, and wait while it is still being processed.
+              for (let i = 0; i < 15; i++) {
+                const res = await fetch(`https://api.elevenlabs.io/v1/convai/conversations/${encodeURIComponent(f.conversationId)}`, { headers: { 'xi-api-key': key } })
+                if (res.ok) {
+                  conversation = (await res.json()) as typeof conversation
+                  if (conversation.status === 'done' || conversation.status === 'failed') break
+                }
+                await new Promise((r) => setTimeout(r, 2000))
+              }
+              const turns = (conversation.transcript ?? []).filter((turn) => turn.message && turn.message.trim())
+              type Segment = { cardId: string; question: string; transcript: string; seconds: number; followUps: { question: string; transcript: string; seconds: number }[] }
+              const segments: Segment[] = []
+              let current: Segment | null = null
+              let pending: { question: string; transcript: string; seconds: number } | null = null
+              let used = new Set<string>()
+              // A line of his runs until the next line, his or the interviewer's.
+              const endOf = (i: number) => turns[i + 1]?.time_in_call_secs
+              turns.forEach((turn, i) => {
+                const text = turn.message!.trim()
+                if (turn.role === 'agent') {
+                  const best = plan.filter((q) => !used.has(q.cardId)).map((q) => ({ q, score: overlap(text, q.question) })).sort((a, b) => b.score - a.score)[0]
+                  if (best && best.score >= 0.6) {
+                    used.add(best.q.cardId)
+                    current = { cardId: best.q.cardId, question: best.q.question, transcript: '', seconds: 0, followUps: [] }
+                    segments.push(current)
+                    pending = null
+                  } else if (current && /\?\s*$/.test(text)) {
+                    pending = { question: text, transcript: '', seconds: 0 }
+                    current.followUps.push(pending)
+                  }
+                  return
+                }
+                const target = pending ?? current
+                if (!target) return
+                target.transcript = `${target.transcript} ${text}`.trim()
+                const start = turn.time_in_call_secs ?? 0
+                const end = endOf(i) ?? start
+                target.seconds += Math.max(0, Math.round(end - start))
+              })
+              const out = segments.map((s) => ({ ...s, followUps: s.followUps.filter((fu) => fu.transcript) })).filter((s) => s.transcript)
+              used = new Set()
+              send(200, JSON.stringify({ ok: true, status: conversation.status ?? 'unknown', segments: out }))
             })
             .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
           return

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { mergeCompanyCards, readDeck, type AiResult, type FlagType, type MyAnswer, type RehearsalCard, type ScoreEntry, type Take, type TakeFlag, type Transcribe } from '@/components/rehearsal/rehearsal';
+import { mergeCompanyCards, NO_FILTERS, queue, readDeck, type AiResult, type FlagType, type MyAnswer, type RehearsalCard, type ScoreEntry, type Take, type TakeFlag, type Transcribe } from '@/components/rehearsal/rehearsal';
 import { RehearsalDeck } from '@/components/rehearsal/rehearsal-deck';
 
 import { fileUrl, type Application } from './archive-data';
+import { VoiceInterview } from './voice-interview';
 
 /**
  * The flash cards in Justin's tool (Dec 15 2026, spec in Profile and Team/Interview Prep/rehearsal-tool-spec.md):
@@ -41,6 +42,7 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [takes, setTakes] = useState<Take[]>([]);
   const [answers, setAnswers] = useState<Record<string, MyAnswer>>({});
+  const [voice, setVoice] = useState(false);
   const [picked, setPicked] = useState<string>(only?.folder ?? 'General');
   const [company, setCompany] = useState<{ folder: string; cards: RehearsalCard[]; terms: string[] }>({ folder: '', cards: [], terms: [] });
 
@@ -162,6 +164,33 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
           {app && !app.files.includes('interview-cards.json') ? <span className="text-[13px] text-muted-foreground">No company cards yet; the general deck with this posting's terms.</span> : null}
         </label>
       ) : null}
+      <div role="tablist" aria-label="How to practise" className="mb-6 flex gap-1">
+        {(
+          [
+            [false, 'Cards'],
+            [true, 'Voice interview'],
+          ] as const
+        ).map(([on, name]) => (
+          <button key={name} type="button" role="tab" aria-selected={voice === on} onClick={() => setVoice(on)} className={`cursor-pointer rounded-full border px-3.5 py-2 text-[14px] leading-none ${voice === on ? 'border-foreground bg-foreground text-background' : 'border-foreground/20 bg-transparent text-foreground hover:border-foreground/50'}`}>
+            {name}
+          </button>
+        ))}
+      </div>
+      {voice ? (
+        <VoiceInterview
+          interview={interview}
+          cards={cards}
+          stories={deck.data?.stories ?? []}
+          takes={takes}
+          neverSay={deck.data?.neverSay ?? []}
+          postingTerms={mine.terms}
+          order={queue(cards, deck.data?.stories ?? [], scores, 'all', NO_FILTERS).map((card) => card.id)}
+          logTake={saveTake}
+          addFollowUp={addFollowUp}
+          scoreTake={scoreTake}
+          linkFor={(cardId) => `${base}/${encodeURIComponent(cardId)}`}
+        />
+      ) : (
       <RehearsalDeck
         key={`${deck.data?.updated}-${cards.length}-${interview}-${focusId ?? ''}`}
         focusId={focusId}
@@ -187,6 +216,7 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
         audioUrl={audioUrl}
         initialFilters={app && mine.cards.length ? { company: app.record.company || app.folder } : undefined}
       />
+      )}
       <p className="m-0 mt-8 text-[13px] text-muted-foreground">
         {deck.data?.cards.length ?? 0} deck cards{mine.cards.length ? `, ${mine.cards.length} company cards` : ''}, {deck.data?.stories.length ?? 0} stories, {takes.length} takes logged{deck.data?.updated ? `; deck updated ${deck.data.updated}` : ''}. Recordings, words and scores stay in Profile and Team/Interview Prep on this Mac. Each take's words go to your own Claude Code to be scored (about $0.04 a take); say “coach my last session” to the Interview Prep Agent.{' '}
         <button type="button" onClick={load} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] underline underline-offset-2">

@@ -111,6 +111,8 @@ export type ScoreTake = (takeId: string, input: Record<string, unknown>, followU
 export type Take = {
   /** Given when it is logged: <date>-<cardId>-<n>. */
   id?: string;
+  /** Where the take came from when it isn't a recording on a card: "voice-mock" for the voice interviewer (v5). */
+  source?: string;
   flags?: TakeFlag[];
   cardId: string;
   question?: string;
