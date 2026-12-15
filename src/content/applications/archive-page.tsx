@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw } from 'lucide-react';
+import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw, Sparkles } from 'lucide-react';
 
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { ResumePreview } from '@/components/resume-document/resume-preview';
@@ -17,6 +17,7 @@ import {
   isAnswered,
   MARKET_YES,
   readSalary,
+  readSuggestions,
   parseResume,
   plainText,
   saveAnswer,
@@ -31,6 +32,7 @@ import {
   type ApplicationRecord,
   type BulletChange,
   type Question,
+  type Suggestion,
 } from './archive-data';
 import { Markdown } from './markdown';
 import { SalaryInput } from './salary-input';
@@ -203,6 +205,12 @@ function RailItem({ app, on, className }: { app: Application; on: boolean; class
         <span className={cn('text-[12px] tabular-nums', on ? 'text-background/60' : 'text-muted-foreground')}>{record.dateFound || 'no date'}</span>
         <span className={chip} title="Resume grade">R {grades.resume ?? '–'}</span>
         <span className={chip} title="Cover letter grade">L {grades.coverLetter ?? '–'}</span>
+        {app.drafts?.ready ? (
+          <span data-drafts-ready="" title={`${app.drafts.ready} drafted ${app.drafts.ready === 1 ? 'answer' : 'answers'} ready`} className={cn('inline-flex items-center gap-1 text-[11px] leading-none', on ? 'text-background/75' : 'text-violet-800')}>
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-violet-500" />
+            drafts ready
+          </span>
+        ) : null}
         {app.questions?.unanswered ? <span data-to-answer="" className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] leading-none font-medium text-amber-950 tabular-nums">{app.questions.unanswered} to answer</span> : null}
         {app.error ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] leading-none text-red-800">JSON error</span> : null}
       </span>
@@ -309,6 +317,9 @@ function FileTab({ app, name, empty, version }: { app: Application; name: string
 
 function QuestionsTab({ app, version, onSaved }: { app: Application; version: number; onSaved: () => void }) {
   const text = useFile(app.folder, app.files.includes('questions.json') ? 'questions.json' : undefined, version);
+  // Drafted answers, if the Copywriter Agent has left any. Missing or unreadable: no drafts, no banner (the Log tab notes it).
+  const draftsText = useFile(app.folder, app.files.includes('suggestions.json') ? 'suggestions.json' : undefined, version);
+  const drafts = useMemo(() => readSuggestions(draftsText), [draftsText]);
   if (!app.files.includes('questions.json')) return <Empty>No questions for this application. Agents add them to questions.json when they need something only you can answer.</Empty>;
   if (text === undefined) return null;
   let questions: Question[] = [];
@@ -328,7 +339,7 @@ function QuestionsTab({ app, version, onSaved }: { app: Application; version: nu
           <ul className="m-0 mt-3 grid list-none gap-4 p-0">
             {open.map((q) => (
               <li key={q.id}>
-                <QuestionCard folder={app.folder} question={q} onSaved={onSaved} />
+                <QuestionCard folder={app.folder} question={q} onSaved={onSaved} suggestion={drafts[q.id]} />
               </li>
             ))}
           </ul>
@@ -353,7 +364,7 @@ function QuestionsTab({ app, version, onSaved }: { app: Application; version: nu
                     <span className="shrink-0 text-[13px] underline underline-offset-2 group-open:hidden">Edit</span>
                   </summary>
                   <div className="border-t border-foreground/10 px-5 pt-1 pb-5">
-                    <QuestionCard folder={app.folder} question={q} onSaved={onSaved} bare />
+                    <QuestionCard folder={app.folder} question={q} onSaved={onSaved} suggestion={drafts[q.id]} bare />
                   </div>
                 </details>
               </li>
@@ -368,7 +379,7 @@ function QuestionsTab({ app, version, onSaved }: { app: Application; version: nu
 /** An option that takes words of its own ("Other"). */
 const isOther = (option: string) => /^other\b/i.test(option.trim());
 
-function QuestionCard({ folder, question, onSaved, bare = false }: { folder: string; question: Question; onSaved: () => void; bare?: boolean }) {
+function QuestionCard({ folder, question, onSaved, suggestion, bare = false }: { folder: string; question: Question; onSaved: () => void; suggestion?: Suggestion; bare?: boolean }) {
   // A pay question with whole figures gets the slider; with missing or broken figures, a text box.
   const salary = useMemo(() => (question.kind === 'salary' ? readSalary(question.salary) : null), [question.kind, question.salary]);
   const kind = question.kind === 'salary' ? (salary ? 'salary' : 'text') : (question.kind ?? (question.options?.length ? 'choice' : 'text'));
@@ -397,6 +408,31 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
   const [other, setOther] = useState(start.other);
   const [text, setText] = useState(start.text);
   const [state, setState] = useState<{ saving?: boolean; error?: string; saved?: boolean }>({});
+  // The slider reads its figure from the text when it mounts: a fresh key after "Use this" moves it to the draft's.
+  const [salaryKey, setSalaryKey] = useState(0);
+  const [used, setUsed] = useState(false);
+  /** Fills the inputs with the draft. It is not saved: Justin edits, then presses Save. */
+  const fillDraft = (draft: Suggestion) => {
+    const list = (Array.isArray(draft.answer) ? draft.answer : [draft.answer]).map((item) => item.trim()).filter(Boolean);
+    if (kind === 'multi') {
+      setPicked(list.filter((item) => options.includes(item)));
+      setOwn(list.filter((item) => !options.includes(item)));
+    } else if (kind === 'choice') {
+      const value = list[0] ?? '';
+      const otherOption = options.find(isOther);
+      if (options.includes(value)) {
+        setChoice(value);
+        setOther('');
+      } else if (otherOption) {
+        setChoice(otherOption);
+        setOther(value.replace(new RegExp(`^${otherOption}:\\s*`, 'i'), ''));
+      } else setChoice(value);
+    } else {
+      setText(list.join('\n'));
+      if (kind === 'salary') setSalaryKey((n) => n + 1);
+    }
+    setUsed(true);
+  };
   useEffect(() => {
     if (!state.saved) return;
     const timer = setTimeout(() => setState({}), 2000);
@@ -447,6 +483,8 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
           {question.askedOn ? <span className="text-muted-foreground tabular-nums">, {question.askedOn}</span> : null}
         </dd>
       </dl>
+
+      {suggestion ? <SuggestionPanel suggestion={suggestion} onUse={() => fillDraft(suggestion)} used={used} saved={isAnswered(question) ? question.answer : undefined} /> : null}
 
       <fieldset className="m-0 mt-4 min-w-0 border-0 p-0">
         <legend className="sr-only">{question.question}</legend>
@@ -502,7 +540,7 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
             </div>
           </div>
         ) : null}
-        {kind === 'salary' && salary ? <SalaryInput salary={salary} folder={folder} text={text} setText={setText} label={question.question} /> : null}
+        {kind === 'salary' && salary ? <SalaryInput key={salaryKey} salary={salary} folder={folder} text={text} setText={setText} label={question.question} /> : null}
         {kind === 'text' ? (
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} aria-label="Your answer" placeholder="Your answer" className="block w-full resize-y rounded-xl border border-foreground/20 bg-transparent px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:border-foreground/60" />
         ) : null}
@@ -518,9 +556,60 @@ function QuestionCard({ folder, question, onSaved, bare = false }: { folder: str
           {state.saving ? 'Saving…' : isAnswered(question) && empty ? 'Clear the answer' : 'Save'}
         </button>
         {state.saved ? <span className="text-[14px] text-emerald-800">Saved to questions.json</span> : null}
+        {used && !state.saved && !state.saving ? <span className="text-[14px] text-violet-800">Draft filled in. Not saved until you press Save.</span> : null}
         {state.error ? <span className="text-[14px] text-red-700">Not saved: {state.error}</span> : null}
       </div>
     </div>
+  );
+}
+
+/** A drafted answer, shown as a draft: dashed, tinted and labelled, so it never reads as saved. */
+function SuggestionPanel({ suggestion, onUse, used, saved }: { suggestion: Suggestion; onUse: () => void; used: boolean; saved?: string | string[] }) {
+  const answer = Array.isArray(suggestion.answer) ? suggestion.answer : [suggestion.answer];
+  const needs = (Array.isArray(suggestion.needsJustin) ? suggestion.needsJustin : [suggestion.needsJustin ?? '']).map((item) => item.trim()).filter(Boolean);
+  const same = saved != null && JSON.stringify(Array.isArray(saved) ? saved : [saved]) === JSON.stringify(answer);
+  return (
+    <aside data-suggestion="" aria-label="Suggested answer (a draft, not saved)" className="mt-4 rounded-2xl border border-dashed border-violet-400/70 bg-violet-50/70 px-4 py-4 text-[14px] leading-snug text-violet-950">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="m-0 flex items-center gap-2 text-[12px] font-medium tracking-[0.06em] uppercase">
+          <Sparkles aria-hidden="true" className="size-3.5" />
+          Suggested answer · draft, not saved
+        </p>
+        <div className="flex items-center gap-2">
+          {typeof suggestion.walter === 'number' ? (
+            <span title="Walter Writes detect score: lower reads more human" className="rounded-full border border-violet-300 px-2 py-0.5 text-[12px] leading-none tabular-nums">
+              Walter {suggestion.walter}
+            </span>
+          ) : null}
+          <button type="button" onClick={onUse} className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-violet-700 bg-transparent px-3.5 py-1.5 text-[13px] leading-none font-medium text-violet-900 hover:bg-violet-100">
+            {used ? 'Fill in again' : 'Use this'}
+          </button>
+        </div>
+      </div>
+      {answer.length > 1 ? (
+        <ul className="m-0 mt-3 grid list-disc gap-1 pl-5 text-[15px] text-foreground">{answer.map((item) => <li key={item}>{item}</li>)}</ul>
+      ) : (
+        <p className="m-0 mt-3 text-[15px] whitespace-pre-wrap text-foreground">{answer[0]}</p>
+      )}
+      {needs.length ? (
+        <p data-needs-justin="" className="m-0 mt-3 rounded-lg bg-amber-100 px-3 py-2 text-amber-950">
+          <span className="font-medium">Needs you:</span> {needs.join(' ')}
+        </p>
+      ) : null}
+      {suggestion.basis ? <p className="m-0 mt-3 text-violet-950/80">{suggestion.basis}</p> : null}
+      {suggestion.sources?.length ? (
+        <p className="m-0 mt-2 flex flex-wrap gap-1.5">
+          {suggestion.sources.map((source) => (
+            <span key={source} className="rounded-full bg-white/70 px-2 py-0.5 text-[12px] leading-tight text-violet-900 ring-1 ring-violet-200">{source}</span>
+          ))}
+        </p>
+      ) : null}
+      <p className="m-0 mt-3 text-[12px] text-violet-900/70">
+        Drafted by {suggestion.by || 'an agent'}
+        {suggestion.on ? `, ${suggestion.on}` : ''}
+        {saved != null ? (same ? ' · your saved answer matches it' : ' · your saved answer differs') : ''}
+      </p>
+    </aside>
   );
 }
 
@@ -923,6 +1012,7 @@ function LogTab({ app }: { app: Application }) {
           {app.files.map((file) => (
             <li key={file}>
               <a href={fileUrl(app.folder, file)} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{file}</a>
+              {file === 'suggestions.json' && app.drafts?.broken ? <span className="ml-2 font-sans text-[12px] text-amber-800">suggestions.json can't be read</span> : null}
             </li>
           ))}
         </ul>

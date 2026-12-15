@@ -35,7 +35,44 @@ export type ApplicationRecord = {
   notes?: string;
 };
 
-export type Application = { folder: string; record: ApplicationRecord; error?: string; files: string[]; changed: number; questions?: { total: number; unanswered: number } };
+export type Application = {
+  folder: string;
+  record: ApplicationRecord;
+  error?: string;
+  files: string[];
+  changed: number;
+  questions?: { total: number; unanswered: number };
+  /** Drafted answers waiting beside unanswered questions; broken when suggestions.json is there but can't be read. */
+  drafts?: { ready: number; broken: boolean };
+};
+
+/** A drafted answer to one question (suggestions.json, by the GJ Copywriter Agent; Dec 15 2026). Read only: a draft until Justin saves his own. */
+export type Suggestion = {
+  answer: string | string[];
+  by?: string;
+  on?: string;
+  basis?: string;
+  sources?: string[];
+  needsJustin?: string | string[];
+  walter?: number | null;
+};
+
+/** The drafts in a suggestions.json, by question id; empty when the file is missing or can't be read. */
+export function readSuggestions(text: string | null | undefined): Record<string, Suggestion> {
+  if (!text) return {};
+  try {
+    const drafts = JSON.parse(text).suggestions;
+    if (!drafts || typeof drafts !== 'object' || Array.isArray(drafts)) return {};
+    const out: Record<string, Suggestion> = {};
+    for (const [id, value] of Object.entries(drafts as Record<string, Partial<Suggestion>>)) {
+      const answer = value?.answer;
+      if (typeof answer === 'string' ? answer.trim() : Array.isArray(answer) && answer.every((item) => typeof item === 'string')) out[id] = value as Suggestion;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
 
 /** A question an agent asks Justin, in the folder's questions.json (Dec 15 2026). He answers it in the tool. */
 export type Question = {

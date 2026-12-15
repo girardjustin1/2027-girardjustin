@@ -38,6 +38,28 @@ function applicationsArchive(): Plugin {
       return undefined
     }
   }
+  /**
+   * Drafted answers (suggestions.json, written by the GJ Copywriter Agent; read only here): how many are for questions
+   * still waiting, or broken: true when the file is there but can't be read.
+   */
+  const draftCount = (dir: string) => {
+    const file = path.join(dir, 'suggestions.json')
+    if (!existsSync(file)) return undefined
+    try {
+      const drafts = JSON.parse(readFileSync(file, 'utf8')).suggestions
+      if (!drafts || typeof drafts !== 'object' || Array.isArray(drafts)) return { ready: 0, broken: true }
+      let open: { id?: unknown; answer?: unknown }[] = []
+      try {
+        const list = JSON.parse(readFileSync(path.join(dir, 'questions.json'), 'utf8')).questions
+        if (Array.isArray(list)) open = list.filter((q: { answer?: unknown }) => (Array.isArray(q.answer) ? q.answer.length === 0 : !String(q.answer ?? '').trim()))
+      } catch {
+        open = []
+      }
+      return { ready: open.filter((q) => typeof q.id === 'string' && drafts[q.id] != null).length, broken: false }
+    } catch {
+      return { ready: 0, broken: true }
+    }
+  }
   /** Today on this machine, as YYYY-MM-DD. */
   const today = () => {
     const now = new Date()
@@ -67,7 +89,7 @@ function applicationsArchive(): Plugin {
               } catch (e) {
                 error = `application.json does not parse: ${(e as Error).message}`
               }
-              return { folder, record, error, files: filesOf(dir), changed: statSync(dir).mtimeMs, questions: questionCount(dir) }
+              return { folder, record, error, files: filesOf(dir), changed: statSync(dir).mtimeMs, questions: questionCount(dir), drafts: draftCount(dir) }
             })
             return send(200, JSON.stringify({ root, applications: list }))
           }
