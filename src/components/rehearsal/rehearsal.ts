@@ -76,8 +76,24 @@ export type TakeChecks = {
   neverSay: { said: string; why?: string }[];
 };
 
+/** What a take can be flagged for, so the agents pick it up (v3). */
+export const FLAG_TYPES = [
+  { id: 'new-fact', label: 'New fact' },
+  { id: 'wording', label: 'Wording' },
+  { id: 'correction', label: 'Correction' },
+  { id: 'gap', label: 'Gap' },
+] as const;
+export type FlagType = (typeof FLAG_TYPES)[number]['id'];
+export type TakeFlag = { type: FlagType; note: string; on?: string };
+
+/** An answer Justin approved for a card (my-answers.json), with the ones it replaced. */
+export type MyAnswer = { text: string; takeId?: string; interview?: string; approvedOn?: string; history?: Omit<MyAnswer, 'history'>[] };
+
 /** One recorded answer, as rehearsal-log.json keeps it. */
 export type Take = {
+  /** Given when it is logged: <date>-<cardId>-<n>. */
+  id?: string;
+  flags?: TakeFlag[];
   cardId: string;
   question?: string;
   /** "General", or the application folder he was preparing for. */

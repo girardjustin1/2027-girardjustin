@@ -25,7 +25,12 @@ import { defineConfig, type Plugin } from 'vite'
  *                                               only; answers { file, transcript }. Nothing goes over the network.
  *   GET /__interview/audio?file=<date>/<name>   a saved recording, to listen back
  *   GET /__interview/log                        rehearsal-log.json, every take
- *   POST /__interview/log                       appends one take (card, interview, transcript, checks, scores)
+ *   POST /__interview/log                       appends one take (card, interview, transcript, checks, scores), giving it
+ *                                               a stable id, <date>-<cardId>-<n> (v3)
+ *   GET /__interview/answers                    my-answers.json, the answers Justin approved, by card (v3)
+ *   POST /__interview/answer                    { cardId, takeId, text, interview }: approves an answer; the one it
+ *                                               replaces moves to that card's history[] (v3)
+ *   POST /__interview/flag                      { takeId, type, note }: flags a take for the agents (v3)
  */
 function applicationsArchive(): Plugin {
   const root = path.resolve(import.meta.dirname, '../../Applications')
@@ -33,6 +38,14 @@ function applicationsArchive(): Plugin {
   const DECK = path.join(prep, 'interview-deck.json')
   const SCORES = path.join(prep, 'rehearsal-scores.json')
   const LOG = path.join(prep, 'rehearsal-log.json')
+  const ANSWERS = path.join(prep, 'my-answers.json')
+  /** Writes a JSON file beside itself and then moves it into place. */
+  const writeJson = (file: string, data: unknown) => {
+    const temp = `${file}.${process.pid}.tmp`
+    writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`)
+    renameSync(temp, file)
+  }
+  const readJson = (file: string, empty: unknown) => (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : empty)
   const TAKES = path.join(prep, 'rehearsals')
   const FFMPEG = '/opt/homebrew/bin/ffmpeg'
   const WHISPER = '/opt/homebrew/bin/whisper-cli'
@@ -144,8 +157,57 @@ function applicationsArchive(): Plugin {
           body(req, 200000)
             .then((raw) => {
               const take = JSON.parse(raw.toString('utf8')) as Record<string, unknown>
-              if (typeof take.cardId !== 'string' || !take.cardId || typeof take.date !== 'string' || (take.transcript != null && typeof take.transcript !== 'string')) return send(400, JSON.stringify({ error: 'That is not a take.' }))
-              send(200, JSON.stringify({ ok: true, count: append(LOG, take) }))
+              if (typeof take.cardId !== 'string' || !/^[A-Za-z0-9._-]{1,80}$/.test(take.cardId) || typeof take.date !== 'string' || (take.transcript != null && typeof take.transcript !== 'string')) return send(400, JSON.stringify({ error: 'That is not a take.' }))
+              // A stable id, made here: the take's date, its card and a count (2026-12-15-v1-q141-1).
+              const day = /^\d{4}-\d{2}-\d{2}/.exec(take.date)?.[0] ?? localDate()
+              const log = readJson(LOG, { entries: [] }) as { entries?: { id?: string }[] }
+              const prefix = `${day}-${take.cardId}-`
+              let n = 1
+              while ((log.entries ?? []).some((entry) => entry.id === `${prefix}${n}`)) n++
+              const id = `${prefix}${n}`
+              send(200, JSON.stringify({ ok: true, id, count: append(LOG, { id, ...take, flags: [] }) }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'GET' && url.pathname === '/answers') return send(200, existsSync(ANSWERS) ? readFileSync(ANSWERS, 'utf8') : JSON.stringify({ answers: {} }))
+        if (req.method === 'POST' && url.pathname === '/answer') {
+          body(req, 50000)
+            .then((raw) => {
+              const a = JSON.parse(raw.toString('utf8')) as Record<string, unknown>
+              const ok =
+                typeof a.cardId === 'string' && /^[A-Za-z0-9._-]{1,80}$/.test(a.cardId) &&
+                typeof a.takeId === 'string' && a.takeId.length <= 120 &&
+                typeof a.text === 'string' && a.text.trim().length > 0 && a.text.length <= 8000 &&
+                (a.interview === undefined || (typeof a.interview === 'string' && a.interview.length <= 200))
+              if (!ok) return send(400, JSON.stringify({ error: 'An answer needs a card, a take and some text.' }))
+              const data = readJson(ANSWERS, { answers: {} }) as { answers?: Record<string, { history?: unknown[] } & Record<string, unknown>> }
+              if (!data.answers || typeof data.answers !== 'object') data.answers = {}
+              const before = data.answers[a.cardId as string]
+              const { history = [], ...previous } = before ?? {}
+              const answer = { text: (a.text as string).trim(), takeId: a.takeId, interview: a.interview ?? 'General', approvedOn: localDate(), history: before ? [...history, previous] : [] }
+              data.answers[a.cardId as string] = answer
+              writeJson(ANSWERS, data)
+              send(200, JSON.stringify({ ok: true, answer }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/flag') {
+          body(req, 10000)
+            .then((raw) => {
+              const f = JSON.parse(raw.toString('utf8')) as Record<string, unknown>
+              const types = ['new-fact', 'wording', 'correction', 'gap']
+              if (typeof f.takeId !== 'string' || !types.includes(f.type as string) || typeof f.note !== 'string' || !f.note.trim() || f.note.length > 1000) return send(400, JSON.stringify({ error: 'A flag needs a take, a type (new-fact, wording, correction, gap) and a note.' }))
+              const log = readJson(LOG, { entries: [] }) as { entries?: { id?: string; flags?: unknown[] }[] }
+              const take = (log.entries ?? []).find((entry) => entry.id === f.takeId)
+              if (!take) return send(404, JSON.stringify({ error: `No take "${f.takeId}".` }))
+              const now = new Date()
+              const stamp = `${localDate()}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+              const flag = { type: f.type, note: (f.note as string).trim(), on: stamp }
+              take.flags = [...(Array.isArray(take.flags) ? take.flags : []), flag]
+              writeJson(LOG, log)
+              send(200, JSON.stringify({ ok: true, flag }))
             })
             .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
           return

@@ -22,10 +22,12 @@ import {
   type RehearsalStory,
   type ScoreEntry,
   type ScoreKey,
+  type FlagType,
+  type MyAnswer,
   type Take,
   type Transcribe,
 } from './rehearsal';
-import { TakeChecksView, TakeRecorder, type TakeResult } from './take-recorder';
+import { TakeActions, TakeChecksView, TakeRecorder, type TakeResult } from './take-recorder';
 
 export type RehearsalDeckProps = {
   cards: RehearsalCard[];
@@ -40,8 +42,14 @@ export type RehearsalDeckProps = {
   initialFilters?: Partial<Filters>;
   /** v2: turns a spoken answer into words (Justin's tool: whisper-cli on his Mac). Left out: no recording. */
   transcribe?: Transcribe;
-  /** v2: logs one take (the words, the checks, the scores and any follow-up). */
-  onTake?: (take: Take) => Promise<void> | void;
+  /** v2: logs one take (the words, the checks, the scores and any follow-up); v3: answers with the id it was given. */
+  onTake?: (take: Take) => Promise<string | void> | string | void;
+  /** v3: the answers Justin approved, by card. */
+  answers?: Record<string, MyAnswer>;
+  /** v3: makes a take's (edited) words his answer for its card. */
+  onUseAnswer?: (cardId: string, takeId: string, text: string) => Promise<void> | void;
+  /** v3: flags a take for the agents. */
+  onFlag?: (takeId: string, type: FlagType, note: string) => Promise<void> | void;
   /** v2: earlier takes, for the history and the story tracker. */
   takes?: Take[];
   /** v2: phrases never to say (the deck's list), and the filler words to count. */
@@ -95,6 +103,9 @@ export function RehearsalDeck({
   focusId,
   linkFor,
   onCardChange,
+  answers = {},
+  onUseAnswer,
+  onFlag,
   className,
 }: RehearsalDeckProps) {
   // A deep link opens in the mode its card belongs to, with that card first.
@@ -118,6 +129,7 @@ export function RehearsalDeck({
   const [saving, setSaving] = useState<{ busy?: boolean; error?: string; done?: string }>({});
   const [take, setTake] = useState<TakeResult | null>(null);
   const [follow, setFollow] = useState<{ question: string; result?: TakeResult } | null>(null);
+  const [savedTakeId, setSavedTakeId] = useState<string | null>(null);
 
   const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
   // Cards that arrived after the order was set (the deck was read again) go at the end.
@@ -158,6 +170,7 @@ export function RehearsalDeck({
     setSaving({});
     setTake(null);
     setFollow(null);
+    setSavedTakeId(null);
   };
 
   // The timer.
@@ -206,7 +219,8 @@ export function RehearsalDeck({
           })
         : undefined;
     Promise.all([onScore(entry), logged])
-      .then(() => {
+      .then(([, takeId]) => {
+        if (typeof takeId === 'string') setSavedTakeId(takeId);
         setSaving({ done: `Saved: average ${average(entry).toFixed(1)}${take && onTake ? ', with the take' : ''}` });
         setRunning(false);
       })
@@ -322,7 +336,7 @@ export function RehearsalDeck({
                   {card.tests ? <>Tests: {card.tests.replace(/[.\s]+$/, '')}. </> : null}Answer out loud, then press Space or tap to check.
                 </span>
               ) : (
-                <CardBack card={card} story={story} />
+                <CardBack card={card} story={story} answer={answers[card.id]} />
               )}
             </button>
             <p data-card-id="" className="m-0 mt-2 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
@@ -374,6 +388,17 @@ export function RehearsalDeck({
                   }}
                 />
                 {take ? <TakeChecksView checks={take.checks} transcript={take.transcript} audioUrl={take.file && audioUrl ? audioUrl(take.file) : undefined} /> : null}
+                {take && savedTakeId ? (
+                  <TakeActions
+                    key={savedTakeId}
+                    transcript={take.transcript}
+                    flags={takes.find((one) => one.id === savedTakeId)?.flags}
+                    onUse={onUseAnswer ? (text) => onUseAnswer(card.id, savedTakeId, text) : undefined}
+                    onFlag={onFlag ? (type, note) => onFlag(savedTakeId, type, note) : undefined}
+                  />
+                ) : take && onTake ? (
+                  <p className="m-0 text-[13px] text-muted-foreground">Save the score to log this take; then you can use it as your answer or flag it.</p>
+                ) : null}
                 {follow ? (
                   <div data-follow-up="" className="grid gap-3 rounded-xl bg-foreground/[0.04] px-4 py-3">
                     <p className="m-0 text-[15px]">
@@ -410,6 +435,14 @@ export function RehearsalDeck({
                         {one.scores ? ` · average ${average({ scores: one.scores }).toFixed(1)}` : ''}
                       </span>
                       <TakeChecksView checks={one.checks} transcript={one.transcript} audioUrl={one.audio && audioUrl ? audioUrl(one.audio) : undefined} />
+                      {one.id ? (
+                        <TakeActions
+                          transcript={one.transcript}
+                          flags={one.flags}
+                          onUse={onUseAnswer ? (text) => onUseAnswer(one.cardId, one.id!, text) : undefined}
+                          onFlag={onFlag ? (type, note) => onFlag(one.id!, type, note) : undefined}
+                        />
+                      ) : null}
                     </li>
                   ))}
                 </ul>
@@ -510,7 +543,7 @@ export function RehearsalDeck({
 }
 
 /** The back of a card: the outlines, the proof story, terms, follow-ups and the trap. */
-function CardBack({ card, story }: { card: RehearsalCard; story?: RehearsalStory }) {
+function CardBack({ card, story, answer }: { card: RehearsalCard; story?: RehearsalStory; answer?: MyAnswer }) {
   const part = 'mt-5 block';
   const head = 'block text-[12px] font-medium tracking-[0.08em] text-muted-foreground uppercase';
   const points = (items: string[]) => (
@@ -522,6 +555,15 @@ function CardBack({ card, story }: { card: RehearsalCard; story?: RehearsalStory
   );
   return (
     <span data-card-back="" className="block">
+      {answer?.text ? (
+        <span data-your-answer="" className="mt-5 block rounded-xl bg-emerald-50 px-4 py-3 text-emerald-950">
+          <span className={cn(head, 'text-emerald-800')}>
+            Your answer{answer.approvedOn ? `, approved ${answer.approvedOn}` : ''}
+            {answer.interview && answer.interview !== 'General' ? ` · ${answer.interview.split(' - ')[0]}` : ''}
+          </span>
+          <span className="mt-1.5 block text-[15px] leading-snug whitespace-pre-wrap">{answer.text}</span>
+        </span>
+      ) : null}
       {card.short?.length ? (
         <span className={part}>
           <span className={head}>{isGlossary(card) ? 'In short' : '20 seconds'}</span>

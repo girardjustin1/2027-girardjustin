@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { Mic, Square } from 'lucide-react';
+import { Flag, Mic, Square } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 
-import { checkTake, type NeverSay, type RehearsalCard, type TakeChecks, type Transcribe } from './rehearsal';
+import { checkTake, FLAG_TYPES, type FlagType, type NeverSay, type RehearsalCard, type TakeChecks, type TakeFlag, type Transcribe } from './rehearsal';
 
 export type TakeResult = { seconds: number; transcript: string; file?: string; checks: TakeChecks };
 
@@ -131,6 +131,89 @@ export function TakeChecksView({ checks, transcript, audioUrl }: { checks: TakeC
       {checks.termsMissed.length ? <p className="m-0 text-muted-foreground">Terms not used: {checks.termsMissed.join(', ')}</p> : null}
       <blockquote className="m-0 border-l-2 border-foreground/20 pl-3 text-foreground/85">{transcript || <span className="text-muted-foreground">Nothing was heard.</span>}</blockquote>
       {audioUrl ? <audio controls src={audioUrl} className="h-9 w-full max-w-[420px]" /> : null}
+    </div>
+  );
+}
+
+/**
+ * What Justin can do with a logged take (v3): make it his answer for the card (the words start as the transcript and
+ * he edits them before saving), or flag it for the agents (a new fact, wording, a correction or a gap) with a note.
+ */
+export function TakeActions({
+  transcript,
+  flags = [],
+  onUse,
+  onFlag,
+}: {
+  transcript: string;
+  flags?: TakeFlag[];
+  onUse?: (text: string) => Promise<void> | void;
+  onFlag?: (type: FlagType, note: string) => Promise<void> | void;
+}) {
+  const [open, setOpen] = useState<'answer' | 'flag' | null>(null);
+  const [text, setText] = useState(transcript);
+  const [type, setType] = useState<FlagType>('new-fact');
+  const [note, setNote] = useState('');
+  const [state, setState] = useState<{ busy?: boolean; done?: string; error?: string }>({});
+  const go = (work: Promise<void> | void, done: string) => {
+    setState({ busy: true });
+    Promise.resolve(work)
+      .then(() => {
+        setState({ done });
+        setOpen(null);
+        setNote('');
+      })
+      .catch((error: Error) => setState({ error: error.message }));
+  };
+  const pill = (on: boolean) => cn('inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] leading-none', on ? 'border-foreground bg-foreground text-background' : 'border-foreground/20 bg-transparent hover:border-foreground/50');
+  if (!onUse && !onFlag) return null;
+  return (
+    <div data-take-actions="" className="grid gap-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        {onUse ? (
+          <button type="button" aria-expanded={open === 'answer'} onClick={() => setOpen(open === 'answer' ? null : 'answer')} className={pill(open === 'answer')}>
+            Use as my answer
+          </button>
+        ) : null}
+        {onFlag ? (
+          <button type="button" aria-expanded={open === 'flag'} onClick={() => setOpen(open === 'flag' ? null : 'flag')} className={pill(open === 'flag')}>
+            <Flag aria-hidden="true" className="size-3.5" /> Flag for agents
+          </button>
+        ) : null}
+        {flags.map((flag, i) => (
+          <span key={i} title={flag.note} className="rounded-full bg-sky-100 px-2.5 py-1 text-[12px] leading-none text-sky-900">
+            Flagged: {FLAG_TYPES.find((one) => one.id === flag.type)?.label ?? flag.type}
+          </span>
+        ))}
+        {state.done ? <span className="text-[13px] text-emerald-800">{state.done}</span> : null}
+        {state.error ? <span className="text-[13px] text-red-700">Not saved: {state.error}</span> : null}
+      </div>
+      {open === 'answer' && onUse ? (
+        <div className="grid gap-2">
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={5} aria-label="Your answer, as the agents will read it" className="block w-full resize-y rounded-xl border border-foreground/20 bg-transparent px-3 py-2.5 text-[14px] leading-relaxed outline-none focus:border-foreground/60" />
+          <p className="m-0 flex flex-wrap items-center gap-3 text-[13px] text-muted-foreground">
+            <button type="button" disabled={state.busy || !text.trim()} onClick={() => go(onUse(text.trim()), 'Saved as your answer')} className="cursor-pointer rounded-full border-0 bg-foreground px-3.5 py-1.5 text-[13px] leading-none text-background disabled:opacity-40">
+              Save as my answer
+            </button>
+            Starts as what you said; tidy it first. It replaces the card's answer, and the old one is kept.
+          </p>
+        </div>
+      ) : null}
+      {open === 'flag' && onFlag ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <select value={type} onChange={(e) => setType(e.target.value as FlagType)} aria-label="Flag type" className="rounded-full border border-foreground/20 bg-transparent px-3 py-1.5 text-[13px]">
+            {FLAG_TYPES.map((one) => (
+              <option key={one.id} value={one.id}>
+                {one.label}
+              </option>
+            ))}
+          </select>
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="What should the agents know?" aria-label="Flag note" className="min-w-[220px] flex-1 rounded-full border border-foreground/20 bg-transparent px-3 py-1.5 text-[13px] outline-none focus:border-foreground/60" />
+          <button type="button" disabled={state.busy || !note.trim()} onClick={() => go(onFlag(type, note.trim()), 'Flagged for the agents')} className="cursor-pointer rounded-full border-0 bg-foreground px-3.5 py-1.5 text-[13px] leading-none text-background disabled:opacity-40">
+            Send flag
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

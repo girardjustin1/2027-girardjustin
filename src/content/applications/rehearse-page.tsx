@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { mergeCompanyCards, readDeck, type RehearsalCard, type ScoreEntry, type Take, type Transcribe } from '@/components/rehearsal/rehearsal';
+import { mergeCompanyCards, readDeck, type FlagType, type MyAnswer, type RehearsalCard, type ScoreEntry, type Take, type TakeFlag, type Transcribe } from '@/components/rehearsal/rehearsal';
 import { RehearsalDeck } from '@/components/rehearsal/rehearsal-deck';
 
 import { fileUrl, type Application } from './archive-data';
@@ -40,6 +40,7 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
   const [deck, setDeck] = useState<{ loading: boolean; error?: string; data?: ReturnType<typeof readDeck> }>({ loading: true });
   const [scores, setScores] = useState<ScoreEntry[]>([]);
   const [takes, setTakes] = useState<Take[]>([]);
+  const [answers, setAnswers] = useState<Record<string, MyAnswer>>({});
   const [picked, setPicked] = useState<string>(only?.folder ?? 'General');
   const [company, setCompany] = useState<{ folder: string; cards: RehearsalCard[]; terms: string[] }>({ folder: '', cards: [], terms: [] });
 
@@ -56,6 +57,10 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
       .then((res) => (res.ok ? res.json() : { entries: [] }))
       .then((body: { entries?: Take[] }) => setTakes(Array.isArray(body.entries) ? body.entries : []))
       .catch(() => setTakes([]));
+    fetch('/__interview/answers', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { answers: {} }))
+      .then((body: { answers?: Record<string, MyAnswer> }) => setAnswers(body.answers && typeof body.answers === 'object' ? body.answers : {}))
+      .catch(() => setAnswers({}));
   }, []);
   useEffect(() => {
     load();
@@ -94,9 +99,24 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
   };
   const saveTake = async (take: Take) => {
     const res = await fetch('/__interview/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(take) });
-    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; id?: string; error?: string };
     if (!res.ok || !body.ok) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
-    setTakes((was) => [...was, take]);
+    setTakes((was) => [...was, { ...take, id: body.id, flags: [] }]);
+    return body.id;
+  };
+  const post = async <T,>(url: string, payload: unknown) => {
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    const body = (await res.json().catch(() => ({}))) as T & { error?: string };
+    if (!res.ok) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
+    return body;
+  };
+  const useAnswer = async (cardId: string, takeId: string, text: string) => {
+    const body = await post<{ answer: MyAnswer }>('/__interview/answer', { cardId, takeId, text, interview: app ? app.folder : 'General' });
+    setAnswers((was) => ({ ...was, [cardId]: body.answer }));
+  };
+  const flagTake = async (takeId: string, type: FlagType, note: string) => {
+    const body = await post<{ flag: TakeFlag }>('/__interview/flag', { takeId, type, note });
+    setTakes((was) => was.map((one) => (one.id === takeId ? { ...one, flags: [...(one.flags ?? []), body.flag] } : one)));
   };
 
   if (deck.loading) return <p className="m-0 text-[15px] text-muted-foreground">Reading the deck…</p>;
@@ -136,6 +156,9 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
         onScore={saveScore}
         transcribe={transcribe}
         onTake={saveTake}
+        answers={answers}
+        onUseAnswer={useAnswer}
+        onFlag={flagTake}
         takes={takes}
         neverSay={deck.data?.neverSay}
         fillers={deck.data?.fillers}
