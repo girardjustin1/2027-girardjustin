@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw, Sparkles } from 'lucide-react';
 
 import { CoverLetterSheet } from '@/components/cover-letter/cover-letter-sheet';
-import { checkLetter, letterDate, type LetterPlan } from '@/components/cover-letter/letter-check';
+import { checkLetter, countWords, letterBody, letterDate, type LetterPlan } from '@/components/cover-letter/letter-check';
 import { LetterTool } from '@/components/cover-letter/letter-tool';
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { ResumePreview } from '@/components/resume-document/resume-preview';
@@ -32,7 +32,6 @@ import {
   tailoredSheets,
   useApplications,
   useFile,
-  wordCount,
   type Application,
   type ApplicationRecord,
   type BulletChange,
@@ -879,7 +878,8 @@ function LetterTab({ app, version }: { app: Application; version: number }) {
   const pdf = app.files.find((file) => /^Justin-Girard-Cover-Letter.*\.pdf$/i.test(file));
   if (!app.files.includes('cover-letter.md') && !app.files.includes('cover-letter.txt')) return <Empty>No letter yet. The cover-letter session writes cover-letter.md, and a plain cover-letter.txt for form fields.</Empty>;
   const plain = txt ?? (md ? plainText(md) : '');
-  const count = wordCount(plain);
+  // Salutation to sign-off, as the 250–350 target, the auditor and Walter count it (the cover-letter agent's rule).
+  const count = countWords(letterBody(plain).body);
   const inRange = count >= 250 && count <= 350;
   const copy = () => {
     navigator.clipboard.writeText(plain).then(() => {
