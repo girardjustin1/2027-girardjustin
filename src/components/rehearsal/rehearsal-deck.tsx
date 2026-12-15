@@ -14,13 +14,18 @@ import {
   queue,
   ROUNDS,
   SCORE_KEYS,
+  storyUse,
   type Filters,
+  type NeverSay,
   type Mode,
   type RehearsalCard,
   type RehearsalStory,
   type ScoreEntry,
   type ScoreKey,
+  type Take,
+  type Transcribe,
 } from './rehearsal';
+import { TakeChecksView, TakeRecorder, type TakeResult } from './take-recorder';
 
 export type RehearsalDeckProps = {
   cards: RehearsalCard[];
@@ -33,6 +38,27 @@ export type RehearsalDeckProps = {
   title?: string;
   initialMode?: Mode;
   initialFilters?: Partial<Filters>;
+  /** v2: turns a spoken answer into words (Justin's tool: whisper-cli on his Mac). Left out: no recording. */
+  transcribe?: Transcribe;
+  /** v2: logs one take (the words, the checks, the scores and any follow-up). */
+  onTake?: (take: Take) => Promise<void> | void;
+  /** v2: earlier takes, for the history and the story tracker. */
+  takes?: Take[];
+  /** v2: phrases never to say (the deck's list), and the filler words to count. */
+  neverSay?: NeverSay[];
+  fillers?: string[];
+  /** v2: which interview he is practising for ("General" or an application), written on each take. */
+  interview?: string;
+  /** v2: the posting's words to mirror, shown over the cards. */
+  mirrorTerms?: string[];
+  /** v2: where a saved recording can be played from. */
+  audioUrl?: (file: string) => string;
+  /** Opens on this card (a deep link), whatever the mode would have put first. */
+  focusId?: string;
+  /** The link to a card, for its Copy link button. Left out: no button. */
+  linkFor?: (cardId: string) => string;
+  /** Told which card is showing, so the page can keep its address on it. */
+  onCardChange?: (cardId: string) => void;
   className?: string;
 };
 
@@ -50,11 +76,38 @@ const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(seconds
  * practised). Modes: all, by round, gotcha (landmines), terms quiz, by theme. Keys: Space flips, ← → move, T starts
  * or stops the timer. Takes everything as props; it fetches nothing.
  */
-export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title, initialMode = 'all', initialFilters, className }: RehearsalDeckProps) {
-  const [mode, setMode] = useState<Mode>(initialMode);
-  const [filters, setFilters] = useState<Filters>({ ...NO_FILTERS, ...initialFilters });
+export function RehearsalDeck({
+  cards,
+  stories = [],
+  scores = [],
+  onScore,
+  title,
+  initialMode = 'all',
+  initialFilters,
+  transcribe,
+  onTake,
+  takes = [],
+  neverSay = [],
+  fillers,
+  interview = 'General',
+  mirrorTerms = [],
+  audioUrl,
+  focusId,
+  linkFor,
+  onCardChange,
+  className,
+}: RehearsalDeckProps) {
+  // A deep link opens in the mode its card belongs to, with that card first.
+  const focus = focusId ? cards.find((one) => one.id === focusId) : undefined;
+  const startMode: Mode = focus ? (isGlossary(focus) ? 'terms' : focus.kind === 'askThem' ? 'askThem' : focus.kind === 'pitch' ? 'pitch' : 'all') : initialMode;
+  const [mode, setMode] = useState<Mode>(startMode);
+  const [filters, setFilters] = useState<Filters>(focusId ? NO_FILTERS : { ...NO_FILTERS, ...initialFilters });
   // The order is set when a mode or filter is picked, and kept while he practises, so scoring a card doesn't reshuffle.
-  const [order, setOrder] = useState(() => queue(cards, stories, scores, initialMode, { ...NO_FILTERS, ...initialFilters }).map((card) => card.id));
+  const [order, setOrder] = useState(() => {
+    const ids = queue(cards, stories, scores, startMode, focus ? NO_FILTERS : { ...NO_FILTERS, ...initialFilters }).map((card) => card.id);
+    return focus ? [focus.id, ...ids.filter((id) => id !== focus.id)] : ids;
+  });
+  const [copied, setCopied] = useState(false);
   const [at, setAt] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [limit, setLimit] = useState<'20s' | '90s'>('20s');
@@ -63,6 +116,8 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
   const [marks, setMarks] = useState(fresh);
   const [note, setNote] = useState('');
   const [saving, setSaving] = useState<{ busy?: boolean; error?: string; done?: string }>({});
+  const [take, setTake] = useState<TakeResult | null>(null);
+  const [follow, setFollow] = useState<{ question: string; result?: TakeResult } | null>(null);
 
   const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
   // Cards that arrived after the order was set (the deck was read again) go at the end.
@@ -74,9 +129,18 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
   const index = Math.min(at, Math.max(0, list.length - 1));
   const card = list[index];
   const story = card?.storyId ? stories.find((one) => one.id === card.storyId) : undefined;
+  const cardId = card?.id;
+  useEffect(() => {
+    if (cardId) onCardChange?.(cardId);
+    // Only when the card changes; the callback is the page's.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardId]);
   const themes = useMemo(() => [...new Set(stories.flatMap((one) => one.themes ?? []))].sort(), [stories]);
   const companies = useMemo(() => [...new Set(cards.map((one) => one.company).filter((name): name is string => !!name))].sort(), [cards]);
   const rounds = useMemo(() => ROUNDS.filter((round) => cards.some((one) => one.round?.includes(round))), [cards]);
+  const categories = useMemo(() => [...new Set(cards.filter((one) => one.behavioral && one.category).map((one) => one.category!))].sort(), [cards]);
+  const uses = useMemo(() => storyUse(takes, cards), [takes, cards]);
+  const pastTakes = useMemo(() => (card ? takes.filter((one) => one.cardId === card.id).slice(-5).reverse() : []), [takes, card]);
 
   const reorder = (nextMode: Mode, nextFilters: Filters) => {
     setMode(nextMode);
@@ -92,6 +156,8 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
     setMarks(fresh());
     setNote('');
     setSaving({});
+    setTake(null);
+    setFollow(null);
   };
 
   // The timer.
@@ -119,11 +185,29 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
 
   const save = () => {
     if (!card || !onScore) return;
-    const entry: ScoreEntry = { cardId: card.id, date: localStamp(), mode: limit, seconds: elapsed, scores: marks, note: note.trim() };
+    const entry: ScoreEntry = { cardId: card.id, date: localStamp(), mode: limit, seconds: take?.seconds ?? elapsed, scores: marks, note: note.trim() };
     setSaving({ busy: true });
-    Promise.resolve(onScore(entry))
+    const logged =
+      take && onTake
+        ? onTake({
+            cardId: card.id,
+            question: card.question,
+            interview,
+            date: entry.date,
+            mode: mode === 'mock' ? 'mock' : limit,
+            seconds: take.seconds,
+            audio: take.file,
+            transcript: take.transcript,
+            checks: take.checks,
+            scores: marks,
+            note: entry.note,
+            storyId: card.storyId,
+            followUps: follow?.result ? [{ question: follow.question, seconds: follow.result.seconds, audio: follow.result.file, transcript: follow.result.transcript, checks: follow.result.checks }] : undefined,
+          })
+        : undefined;
+    Promise.all([onScore(entry), logged])
       .then(() => {
-        setSaving({ done: `Saved: average ${average(entry).toFixed(1)}` });
+        setSaving({ done: `Saved: average ${average(entry).toFixed(1)}${take && onTake ? ', with the take' : ''}` });
         setRunning(false);
       })
       .catch((error: Error) => setSaving({ error: error.message }));
@@ -167,6 +251,12 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
           <option value="draft">Draft</option>
           <option value="needs-input">Needs input</option>
         </select>
+        {mode === 'behavioral' && categories.length ? (
+          <select aria-label="Category" value={filters.category ?? ''} onChange={(e) => reorder(mode, { ...filters, category: e.target.value || null })} className={select}>
+            <option value="">Every category</option>
+            {categories.map((one) => <option key={one} value={one}>{one}</option>)}
+          </select>
+        ) : null}
         {companies.length ? (
           <select aria-label="Company" value={filters.company ?? ''} onChange={(e) => reorder(mode, { ...filters, company: e.target.value || null })} className={select}>
             <option value="">General and company</option>
@@ -179,6 +269,13 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
         </label>
         <span className="ml-auto text-[14px] text-muted-foreground tabular-nums">{list.length ? `Card ${index + 1} of ${list.length}` : 'No cards'}</span>
       </div>
+
+      {mirrorTerms.length ? (
+        <p data-mirror-terms="" className="m-0 mt-4 flex flex-wrap items-center gap-1.5 text-[13px]">
+          <span className="text-muted-foreground">The posting's words to mirror:</span>
+          {mirrorTerms.map((term) => <span key={term} className="rounded-full bg-violet-100 px-2.5 py-1 leading-none text-violet-900">{term}</span>)}
+        </p>
+      ) : null}
 
       {!card ? (
         <p className="m-0 mt-8 max-w-[60ch] rounded-2xl border border-dashed border-foreground/20 px-5 py-4 text-[15px] text-muted-foreground">
@@ -215,7 +312,9 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
                     <Lock aria-hidden="true" className="size-3" /> Private
                   </span>
                 ) : null}
-                <span className="ml-auto text-[12px] text-muted-foreground">{card.status ?? 'draft'}</span>
+                <span className="ml-auto text-[12px] text-muted-foreground">
+                  Status: {card.status ?? 'draft'}
+                </span>
               </span>
               <span className="mt-5 block font-heading text-[clamp(22px,2.2vw,30px)] leading-tight font-medium tracking-[-0.01em]">{card.question}</span>
               {!flipped ? (
@@ -226,6 +325,24 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
                 <CardBack card={card} story={story} />
               )}
             </button>
+            <p data-card-id="" className="m-0 mt-2 flex flex-wrap items-center gap-2 text-[12px] text-muted-foreground">
+              <code className="rounded bg-foreground/[0.06] px-1.5 py-0.5 font-mono">{card.id}</code>
+              {linkFor ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(linkFor(card.id)).then(() => {
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 1500);
+                    });
+                  }}
+                  className="cursor-pointer rounded-full border border-foreground/20 bg-transparent px-2.5 py-1 text-[12px] leading-none hover:border-foreground/50"
+                >
+                  {copied ? 'Link copied' : 'Copy link'}
+                </button>
+              ) : null}
+              {card.needs?.length ? <span>Open: {card.needs.join(' · ')}</span> : null}
+            </p>
             <div className="mt-3 flex items-center justify-between">
               <button type="button" onClick={() => go(index - 1)} disabled={index === 0} className="inline-flex cursor-pointer items-center gap-1 rounded-full border-0 bg-transparent px-2 py-1.5 text-[14px] disabled:cursor-default disabled:opacity-30">
                 <ChevronLeft aria-hidden="true" className="size-4" /> Previous
@@ -235,6 +352,69 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
                 Next <ChevronRight aria-hidden="true" className="size-4" />
               </button>
             </div>
+
+            {transcribe ? (
+              <section aria-label="Say it out loud" className="mt-5 grid gap-4 rounded-2xl border border-foreground/15 px-5 py-4">
+                <TakeRecorder
+                  key={`${card.id}-${take ? 'again' : 'first'}`}
+                  card={card}
+                  target={LIMIT[limit]}
+                  transcribe={transcribe}
+                  neverSay={neverSay}
+                  fillers={fillers}
+                  label={take ? 'Record it again' : 'Record your answer'}
+                  onStart={() => {
+                    setElapsed(0);
+                    setRunning(true);
+                  }}
+                  onStop={() => setRunning(false)}
+                  onResult={(result) => {
+                    setTake(result);
+                    setFollow(mode === 'mock' && card.followUps?.length ? { question: card.followUps[Math.floor(Math.random() * card.followUps.length)] } : null);
+                  }}
+                />
+                {take ? <TakeChecksView checks={take.checks} transcript={take.transcript} audioUrl={take.file && audioUrl ? audioUrl(take.file) : undefined} /> : null}
+                {follow ? (
+                  <div data-follow-up="" className="grid gap-3 rounded-xl bg-foreground/[0.04] px-4 py-3">
+                    <p className="m-0 text-[15px]">
+                      <span className="font-medium">Follow-up:</span> {follow.question}
+                    </p>
+                    <TakeRecorder
+                      card={{ ...card, id: `${card.id}-follow`, terms: [] }}
+                      target={LIMIT[limit]}
+                      transcribe={transcribe}
+                      neverSay={neverSay}
+                      fillers={fillers}
+                      label={follow.result ? 'Answer it again' : 'Answer the follow-up'}
+                      onStart={() => {
+                        setElapsed(0);
+                        setRunning(true);
+                      }}
+                      onStop={() => setRunning(false)}
+                      onResult={(result) => setFollow({ ...follow, result })}
+                    />
+                    {follow.result ? <TakeChecksView checks={follow.result.checks} transcript={follow.result.transcript} audioUrl={follow.result.file && audioUrl ? audioUrl(follow.result.file) : undefined} /> : null}
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            {pastTakes.length ? (
+              <details className="mt-4 rounded-2xl border border-foreground/15 px-5 py-3">
+                <summary className="cursor-pointer text-[14px] font-medium">Earlier takes of this card ({pastTakes.length})</summary>
+                <ul className="m-0 mt-3 grid list-none gap-4 p-0">
+                  {pastTakes.map((one, i) => (
+                    <li key={i} className="grid gap-2">
+                      <span className="text-[13px] text-muted-foreground">
+                        {one.date.replace('T', ' ')} · {one.interview}
+                        {one.scores ? ` · average ${average({ scores: one.scores }).toFixed(1)}` : ''}
+                      </span>
+                      <TakeChecksView checks={one.checks} transcript={one.transcript} audioUrl={one.audio && audioUrl ? audioUrl(one.audio) : undefined} />
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            ) : null}
           </div>
 
           {/* Timer and self-score. */}
@@ -302,6 +482,29 @@ export function RehearsalDeck({ cards, stories = [], scores = [], onScore, title
           </div>
         </div>
       )}
+
+      {stories.length && takes.length ? (
+        <details data-story-tracker="" className="mt-8 rounded-2xl border border-foreground/15 px-5 py-3">
+          <summary className="cursor-pointer text-[14px] font-medium">Story tracker: how often each story has been told</summary>
+          <ul className="m-0 mt-3 grid list-none gap-1.5 p-0 text-[14px]">
+            {[...stories]
+              .sort((a, b) => (uses.get(b.id) ?? 0) - (uses.get(a.id) ?? 0))
+              .map((story) => {
+                const n = uses.get(story.id) ?? 0;
+                const share = takes.length ? n / takes.length : 0;
+                return (
+                  <li key={story.id} className="grid grid-cols-[1fr_auto] items-center gap-3">
+                    <span className={cn(share > 0.4 && 'font-medium text-amber-900')}>
+                      {story.title}
+                      {share > 0.4 ? ' · told too often' : ''}
+                    </span>
+                    <span className="text-muted-foreground tabular-nums">{n}</span>
+                  </li>
+                );
+              })}
+          </ul>
+        </details>
+      ) : null}
     </div>
   );
 }
@@ -368,6 +571,11 @@ function CardBack({ card, story }: { card: RehearsalCard; story?: RehearsalStory
         <span className={part}>
           <span className={head}>Follow-ups to expect</span>
           {points(card.followUps)}
+        </span>
+      ) : null}
+      {card.note ? (
+        <span className="mt-5 block text-[14px] leading-snug">
+          <span className="font-medium">Why this works:</span> {card.note}
         </span>
       ) : null}
       {card.trap ? (

@@ -1,4 +1,6 @@
-import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { execFile } from 'node:child_process'
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -17,12 +19,58 @@ import { defineConfig, type Plugin } from 'vite'
  *   GET /__interview/deck                       interview-deck.json (the GJ Interview Prep Agent's deck)
  *   GET /__interview/scores                     rehearsal-scores.json ({ entries: [] } when there is none yet)
  *   POST /__interview/score                     appends one self-score entry to rehearsal-scores.json
+ *   POST /__interview/recording?cardId=…        v2 (Dec 15 2026): one spoken answer (WebM audio). Saved as
+ *                                               rehearsals/<date>/<cardId>-<n>.webm (names made here), turned into
+ *                                               16 kHz WAV by ffmpeg and into text by whisper-cli, both on this Mac
+ *                                               only; answers { file, transcript }. Nothing goes over the network.
+ *   GET /__interview/audio?file=<date>/<name>   a saved recording, to listen back
+ *   GET /__interview/log                        rehearsal-log.json, every take
+ *   POST /__interview/log                       appends one take (card, interview, transcript, checks, scores)
  */
 function applicationsArchive(): Plugin {
   const root = path.resolve(import.meta.dirname, '../../Applications')
   const prep = path.resolve(import.meta.dirname, '../../Profile and Team/Interview Prep')
   const DECK = path.join(prep, 'interview-deck.json')
   const SCORES = path.join(prep, 'rehearsal-scores.json')
+  const LOG = path.join(prep, 'rehearsal-log.json')
+  const TAKES = path.join(prep, 'rehearsals')
+  const FFMPEG = '/opt/homebrew/bin/ffmpeg'
+  const WHISPER = '/opt/homebrew/bin/whisper-cli'
+  const MODEL = path.join(homedir(), 'Documents/instagram/_pipeline/models/ggml-large-v3-turbo.bin')
+  /** Runs a local program with arguments (no shell) and gives back what it printed. */
+  const run = (file: string, args: string[], timeout: number) =>
+    new Promise<string>((resolve, reject) =>
+      execFile(file, args, { timeout, maxBuffer: 8 * 1024 * 1024 }, (error, stdout, stderr) => (error ? reject(new Error(`${path.basename(file)}: ${String(stderr || error.message).trim().split('\n').slice(-2).join(' ')}`)) : resolve(stdout))),
+    )
+  /** Appends one entry to a JSON file of { entries: [] }, written beside it and then moved into place. */
+  const append = (file: string, entry: unknown) => {
+    const data = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { entries: [] }
+    if (!Array.isArray(data.entries)) data.entries = []
+    data.entries.push(entry)
+    const temp = `${file}.${process.pid}.tmp`
+    writeFileSync(temp, `${JSON.stringify(data, null, 2)}\n`)
+    renameSync(temp, file)
+    return data.entries.length
+  }
+  /** A request body, up to a size. */
+  const body = (req: import('node:http').IncomingMessage, limit: number) =>
+    new Promise<Buffer>((resolve, reject) => {
+      const chunks: Buffer[] = []
+      let size = 0
+      req.on('data', (chunk: Buffer) => {
+        size += chunk.length
+        if (size > limit) {
+          reject(new Error('Too large.'))
+          req.destroy()
+        } else chunks.push(chunk)
+      })
+      req.on('end', () => resolve(Buffer.concat(chunks)))
+      req.on('error', reject)
+    })
+  const localDate = () => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  }
   const folders = () =>
     existsSync(root)
       ? readdirSync(root, { withFileTypes: true })
@@ -90,6 +138,51 @@ function applicationsArchive(): Plugin {
         if (req.method === 'GET' && url.pathname === '/deck') {
           if (!existsSync(DECK)) return send(404, JSON.stringify({ error: 'No interview-deck.json yet.' }))
           return send(200, readFileSync(DECK, 'utf8'))
+        }
+        if (req.method === 'GET' && url.pathname === '/log') return send(200, existsSync(LOG) ? readFileSync(LOG, 'utf8') : JSON.stringify({ entries: [] }))
+        if (req.method === 'POST' && url.pathname === '/log') {
+          body(req, 200000)
+            .then((raw) => {
+              const take = JSON.parse(raw.toString('utf8')) as Record<string, unknown>
+              if (typeof take.cardId !== 'string' || !take.cardId || typeof take.date !== 'string' || (take.transcript != null && typeof take.transcript !== 'string')) return send(400, JSON.stringify({ error: 'That is not a take.' }))
+              send(200, JSON.stringify({ ok: true, count: append(LOG, take) }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'GET' && url.pathname === '/audio') {
+          const rel = url.searchParams.get('file') ?? ''
+          const file = path.resolve(TAKES, rel)
+          if (!/^\d{4}-\d{2}-\d{2}\/[A-Za-z0-9._-]+\.webm$/.test(rel) || !file.startsWith(TAKES + path.sep) || !existsSync(file)) return send(404, JSON.stringify({ error: 'No such recording.' }))
+          res.statusCode = 200
+          res.setHeader('Content-Type', 'audio/webm')
+          res.setHeader('Cache-Control', 'no-store')
+          return res.end(readFileSync(file))
+        }
+        if (req.method === 'POST' && url.pathname === '/recording') {
+          const cardId = url.searchParams.get('cardId') ?? ''
+          if (!/^[A-Za-z0-9._-]{1,80}$/.test(cardId)) return send(400, JSON.stringify({ error: 'A card id is letters, digits, dots, dashes and underscores.' }))
+          body(req, 40 * 1024 * 1024)
+            .then(async (audio) => {
+              if (audio.length < 1000) return send(400, JSON.stringify({ error: 'No sound came through. Check the microphone and try again.' }))
+              const day = localDate()
+              const dir = path.join(TAKES, day)
+              mkdirSync(dir, { recursive: true })
+              let n = 1
+              while (existsSync(path.join(dir, `${cardId}-${n}.webm`))) n++
+              const name = `${cardId}-${n}.webm`
+              writeFileSync(path.join(dir, name), audio)
+              // The WAV whisper-cli reads is a working copy, kept out of the workspace in the system's temp folder.
+              const workDir = path.join(tmpdir(), 'rehearsal-wav')
+              mkdirSync(workDir, { recursive: true })
+              const wav = path.join(workDir, `${day}-${cardId}-${n}.wav`)
+              await run(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', path.join(dir, name), '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', wav], 60000)
+              const text = await run(WHISPER, ['-m', MODEL, '-f', wav, '-l', 'en', '-nt', '-np'], 180000)
+              const transcript = text.replace(/\s+/g, ' ').replace(/\[(BLANK_AUDIO|MUSIC|Music)\]/g, '').trim()
+              send(200, JSON.stringify({ ok: true, file: `${day}/${name}`, transcript }))
+            })
+            .catch((err: Error) => send(500, JSON.stringify({ error: err.message })))
+          return
         }
         if (req.method === 'GET' && url.pathname === '/scores') return send(200, existsSync(SCORES) ? readFileSync(SCORES, 'utf8') : JSON.stringify({ entries: [] }))
         if (req.method === 'POST' && url.pathname === '/score') {

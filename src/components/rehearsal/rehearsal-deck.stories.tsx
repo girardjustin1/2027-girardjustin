@@ -74,10 +74,10 @@ const meta = preview.meta({
   args: { cards: CARDS, stories: STORIES, scores: SCORES, onScore: fn() },
 });
 
-/** All cards, weakest first: the unpractised ones come before the card already scored 8. */
+/** All questions, weakest first: the unpractised ones come before the card already scored 8. The term card waits for the terms quiz. */
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(canvas.getByText(/Card 1 of 4/)).toBeVisible();
+    await expect(canvas.getByText(/Card 1 of 3/)).toBeVisible();
     // sample-1 has a good score already, so it is not first.
     await expect(canvas.queryByText(/tell me about a time you changed a plan/)).toBeNull();
   },
@@ -127,6 +127,26 @@ export const ReadOnly = meta.story({
   args: { onScore: undefined },
   play: async ({ canvas }) => {
     await expect(canvas.queryByRole('region', { name: 'Score yourself' })).toBeNull();
+  },
+});
+
+/** A deep link opens its own card first, shows its id and offers its link. */
+export const DeepLink = meta.story({
+  args: { focusId: 'sample-1', linkFor: (id: string) => `https://example.com/#/rehearse/${id}`, onCardChange: fn() },
+  play: async ({ canvas, args }) => {
+    await expect(canvas.getByText(/tell me about a time you changed a plan/)).toBeVisible();
+    await expect(canvas.getByText('sample-1')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Copy link' })).toBeVisible();
+    await expect(args.onCardChange).toHaveBeenCalledWith('sample-1');
+  },
+});
+
+/** With a transcriber the card offers to record the answer. (Recording itself needs a microphone, so it isn't run here.) */
+export const WithRecording = meta.story({
+  args: { transcribe: fn(), onTake: fn(), mirrorTerms: ['placeholder term one', 'placeholder term two'] },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('button', { name: /Record your answer/ })).toBeVisible();
+    await expect(canvas.getByText("The posting's words to mirror:")).toBeVisible();
   },
 });
 

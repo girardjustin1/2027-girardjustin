@@ -1,20 +1,47 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { mergeCompanyCards, readDeck, type RehearsalCard, type ScoreEntry } from '@/components/rehearsal/rehearsal';
+import { mergeCompanyCards, readDeck, type RehearsalCard, type ScoreEntry, type Take, type Transcribe } from '@/components/rehearsal/rehearsal';
 import { RehearsalDeck } from '@/components/rehearsal/rehearsal-deck';
 
 import { fileUrl, type Application } from './archive-data';
 
 /**
  * The flash cards in Justin's tool (Dec 15 2026, spec in Profile and Team/Interview Prep/rehearsal-tool-spec.md):
- * the Interview Prep Agent's deck and his scores through the dev server (vite.config.ts, /__interview), plus each
- * application's interview-cards.json. On #/resume/tool/rehearse, the whole deck with every company's cards; on an
- * application's Rehearse tab, the deck with that company's cards over it. Local only, like the rest of the tool.
+ * the Interview Prep Agent's deck, his scores and his takes through the dev server (vite.config.ts, /__interview),
+ * plus each application's interview-cards.json and the posting's terms from its intake.md. v2 records an answer,
+ * has it written out by whisper-cli on this Mac (never a cloud service or the browser's speech API), checks it and
+ * logs the take for the Prep Agent's coaching. On #/resume/tool/rehearse an Interview picker chooses General or an
+ * application; an application's Rehearse tab is set to that application. Local only, like the rest of the tool.
  */
-export function Rehearse({ applications, only }: { applications: Application[]; only?: Application }) {
+
+/** The posting's own terms from an intake.md: the lines under its "terms" heading, split on · , ; or bullets. */
+function mirrorTermsFrom(intake: string | null | undefined): string[] {
+  if (!intake) return [];
+  const lines = intake.split('\n');
+  const start = lines.findIndex((line) => /^#{1,4}\s.*\bterms\b/i.test(line));
+  if (start < 0) return [];
+  const body: string[] = [];
+  for (const line of lines.slice(start + 1)) {
+    if (/^#{1,4}\s/.test(line)) break;
+    body.push(line.replace(/^\s*[-*]\s+/, ''));
+  }
+  return [...new Set(body.join(' · ').split(/\s+·\s+|;|\n/).map((term) => term.trim().replace(/[.]$/, '')).filter((term) => term && term.length <= 60))];
+}
+
+const transcribe: Transcribe = async (audio, cardId) => {
+  const res = await fetch(`/__interview/recording?cardId=${encodeURIComponent(cardId)}`, { method: 'POST', headers: { 'Content-Type': 'audio/webm' }, body: audio });
+  const body = (await res.json().catch(() => ({}))) as { transcript?: string; file?: string; error?: string };
+  if (!res.ok || body.transcript == null) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
+  return { transcript: body.transcript, file: body.file };
+};
+const audioUrl = (file: string) => `/__interview/audio?file=${encodeURIComponent(file)}`;
+
+export function Rehearse({ applications, only, focusId }: { applications: Application[]; only?: Application; focusId?: string }) {
   const [deck, setDeck] = useState<{ loading: boolean; error?: string; data?: ReturnType<typeof readDeck> }>({ loading: true });
   const [scores, setScores] = useState<ScoreEntry[]>([]);
-  const [company, setCompany] = useState<RehearsalCard[]>([]);
+  const [takes, setTakes] = useState<Take[]>([]);
+  const [picked, setPicked] = useState<string>(only?.folder ?? 'General');
+  const [company, setCompany] = useState<{ folder: string; cards: RehearsalCard[]; terms: string[] }>({ folder: '', cards: [], terms: [] });
 
   const load = useCallback(() => {
     fetch('/__interview/deck', { cache: 'no-store' })
@@ -25,54 +52,100 @@ export function Rehearse({ applications, only }: { applications: Application[]; 
       .then((res) => (res.ok ? res.json() : { entries: [] }))
       .then((body: { entries?: ScoreEntry[] }) => setScores(Array.isArray(body.entries) ? body.entries : []))
       .catch(() => setScores([]));
+    fetch('/__interview/log', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : { entries: [] }))
+      .then((body: { entries?: Take[] }) => setTakes(Array.isArray(body.entries) ? body.entries : []))
+      .catch(() => setTakes([]));
   }, []);
   useEffect(() => {
     load();
   }, [load]);
 
-  // Company cards: the one application's on its tab, every application's on the full deck.
-  const sources = useMemo(() => (only ? [only] : applications).filter((app) => app.files.includes('interview-cards.json')), [applications, only]);
-  const sourceKey = sources.map((app) => app.folder).join('\n');
+  // The interview: General, or one application with its own cards and the posting's terms.
+  const app = only ?? applications.find((one) => one.folder === picked);
+  const appKey = app ? `${app.folder}\n${app.files.includes('interview-cards.json')}\n${app.files.includes('intake.md')}` : '';
   useEffect(() => {
+    if (!app) return;
     let live = true;
-    Promise.all(
-      sources.map((app) =>
-        fetch(fileUrl(app.folder, 'interview-cards.json'), { cache: 'no-store' })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((body) => readDeck(body).cards.map((card) => ({ ...card, company: app.record.company || app.folder })))
-          .catch(() => [] as RehearsalCard[]),
-      ),
-    ).then((lists) => live && setCompany(lists.flat()));
+    const name = app.record.company || app.folder;
+    Promise.all([
+      app.files.includes('interview-cards.json')
+        ? fetch(fileUrl(app.folder, 'interview-cards.json'), { cache: 'no-store' })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((body) => readDeck(body).cards.map((card) => ({ ...card, company: name })))
+            .catch(() => [] as RehearsalCard[])
+        : Promise.resolve([] as RehearsalCard[]),
+      app.files.includes('intake.md') ? fetch(fileUrl(app.folder, 'intake.md'), { cache: 'no-store' }).then((res) => (res.ok ? res.text() : '')).catch(() => '') : Promise.resolve(''),
+    ]).then(([cards, intake]) => live && setCompany({ folder: app.folder, cards, terms: mirrorTermsFrom(intake) }));
     return () => {
       live = false;
     };
-    // sourceKey stands for `sources`, which is rebuilt on every read of the archive.
+    // appKey stands for `app`, which is rebuilt on every read of the archive.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sourceKey]);
+  }, [appKey]);
+  const mine = app && company.folder === app.folder ? company : { folder: '', cards: [], terms: [] };
 
-  const cards = useMemo(() => mergeCompanyCards(deck.data?.cards ?? [], company), [deck.data, company]);
-  const save = async (entry: ScoreEntry) => {
+  const cards = useMemo(() => mergeCompanyCards(deck.data?.cards ?? [], mine.cards), [deck.data, mine.cards]);
+  const saveScore = async (entry: ScoreEntry) => {
     const res = await fetch('/__interview/score', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
     const body = (await res.json().catch(() => ({}))) as { entry?: ScoreEntry; error?: string };
     if (!res.ok || !body.entry) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
     setScores((was) => [...was, body.entry!]);
   };
+  const saveTake = async (take: Take) => {
+    const res = await fetch('/__interview/log', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(take) });
+    const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+    if (!res.ok || !body.ok) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
+    setTakes((was) => [...was, take]);
+  };
 
   if (deck.loading) return <p className="m-0 text-[15px] text-muted-foreground">Reading the deck…</p>;
   if (deck.error) return <p className="m-0 max-w-[70ch] rounded-2xl border border-dashed border-foreground/20 px-5 py-4 text-[15px] text-muted-foreground">No deck to show: {deck.error} The Interview Prep Agent keeps it in Profile and Team/Interview Prep/interview-deck.json.</p>;
+  const interview = app ? app.folder : 'General';
+  // Deep links: #/resume/tool/rehearse/<cardId>, or #/resume/tool/<folder>/rehearse/<cardId> on an application's tab.
+  const base = only ? `#/resume/tool/${encodeURIComponent(only.folder)}/rehearse` : '#/resume/tool/rehearse';
+  const linkFor = (cardId: string) => `${window.location.origin}${window.location.pathname}${base}/${encodeURIComponent(cardId)}`;
+  // The address follows the card on screen (without a new history entry), so a copied address points at it too.
+  const onCardChange = (cardId: string) => window.history.replaceState(null, '', `${base}/${encodeURIComponent(cardId)}`);
   return (
     <div>
+      {!only ? (
+        <label className="mb-6 flex flex-wrap items-center gap-3 text-[15px]">
+          <span className="font-medium">Interview</span>
+          <select value={picked} onChange={(e) => setPicked(e.target.value)} className="rounded-full border border-foreground/20 bg-transparent px-3 py-1.5 text-[14px] outline-none focus:border-foreground/60">
+            <option value="General">General</option>
+            {applications.map((one) => (
+              <option key={one.folder} value={one.folder}>
+                {one.record.company || one.folder}
+                {one.record.title ? `, ${one.record.title}` : ''}
+              </option>
+            ))}
+          </select>
+          {app && !app.files.includes('interview-cards.json') ? <span className="text-[13px] text-muted-foreground">No company cards yet; the general deck with this posting's terms.</span> : null}
+        </label>
+      ) : null}
       <RehearsalDeck
-        key={`${deck.data?.updated}-${cards.length}`}
+        key={`${deck.data?.updated}-${cards.length}-${interview}-${focusId ?? ''}`}
+        focusId={focusId}
+        linkFor={linkFor}
+        onCardChange={onCardChange}
         title={only ? undefined : 'Rehearse'}
         cards={cards}
         stories={deck.data?.stories ?? []}
         scores={scores}
-        onScore={save}
-        initialFilters={only && company.length ? { company: only.record.company || only.folder } : undefined}
+        onScore={saveScore}
+        transcribe={transcribe}
+        onTake={saveTake}
+        takes={takes}
+        neverSay={deck.data?.neverSay}
+        fillers={deck.data?.fillers}
+        interview={interview}
+        mirrorTerms={mine.terms}
+        audioUrl={audioUrl}
+        initialFilters={app && mine.cards.length ? { company: app.record.company || app.folder } : undefined}
       />
       <p className="m-0 mt-8 text-[13px] text-muted-foreground">
-        {deck.data?.cards.length ?? 0} deck cards{company.length ? `, ${company.length} company cards` : ''}, {deck.data?.stories.length ?? 0} stories{deck.data?.updated ? `; deck updated ${deck.data.updated}` : ''}. Scores are saved to rehearsal-scores.json, where the Interview Prep Agent reads the weak spots.{' '}
+        {deck.data?.cards.length ?? 0} deck cards{mine.cards.length ? `, ${mine.cards.length} company cards` : ''}, {deck.data?.stories.length ?? 0} stories, {takes.length} takes logged{deck.data?.updated ? `; deck updated ${deck.data.updated}` : ''}. Recordings, words and scores stay in Profile and Team/Interview Prep on this Mac; say “coach my last session” to the Interview Prep Agent.{' '}
         <button type="button" onClick={load} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] underline underline-offset-2">
           Read the deck again
         </button>

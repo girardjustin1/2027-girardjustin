@@ -77,16 +77,16 @@ const label = 'm-0 text-[12px] font-medium tracking-[0.08em] text-muted-foregrou
 const card = 'rounded-2xl border border-foreground/15 px-5 py-4';
 
 /** Where the address points inside the tool. */
-function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'rehearse' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } | { view: 'letterPrint'; folder: string } {
+function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'rehearse'; cardId?: string } | { view: 'app'; folder: string; tab?: Tab; cardId?: string } | { view: 'print'; folder: string } | { view: 'letterPrint'; folder: string } {
   const rest = route.slice(BASE.length).replace(/^\/+/, '');
   if (!rest) return { view: 'master' };
   if (rest === 'market') return { view: 'market' };
-  if (rest === 'rehearse') return { view: 'rehearse' };
-  const [folder, tab] = rest.split('/');
+  if (rest === 'rehearse' || rest.startsWith('rehearse/')) return { view: 'rehearse', cardId: rest.split('/')[1] ? decodeURIComponent(rest.split('/')[1]) : undefined };
+  const [folder, tab, third] = rest.split('/');
   const name = decodeURIComponent(folder);
   if (tab === 'print') return { view: 'print', folder: name };
   if (tab === 'letter-print') return { view: 'letterPrint', folder: name };
-  return { view: 'app', folder: name, tab: TABS.some((t) => t.id === tab) ? (tab as Tab) : undefined };
+  return { view: 'app', folder: name, tab: TABS.some((t) => t.id === tab) ? (tab as Tab) : undefined, cardId: tab === 'rehearse' && third ? decodeURIComponent(third) : undefined };
 }
 
 export default function ApplicationArchive({ route }: { route: string }) {
@@ -111,10 +111,10 @@ export default function ApplicationArchive({ route }: { route: string }) {
       <main className="min-w-0 px-[clamp(20px,4vw,64px)] py-[clamp(28px,4vw,56px)]">
         {at.view === 'master' ? <JustinResumeTool /> : null}
         {at.view === 'market' ? <Market applications={archive.applications} /> : null}
-        {at.view === 'rehearse' ? <Rehearse applications={archive.applications} /> : null}
+        {at.view === 'rehearse' ? <Rehearse applications={archive.applications} focusId={at.cardId} /> : null}
         {at.view === 'app' ? (
           app ? (
-            <ApplicationView key={app.folder} app={app} tab={at.tab} version={version} onSaved={reload} />
+            <ApplicationView key={app.folder} app={app} tab={at.tab} cardId={at.cardId} version={version} onSaved={reload} />
           ) : (
             <p className="m-0 text-[15px] text-muted-foreground">{archive.loading ? 'Reading the archive…' : `There is no application folder named “${at.folder}” with an application.json.`}</p>
           )
@@ -239,7 +239,7 @@ function RailItem({ app, on, className }: { app: Application; on: boolean; class
 /* One application                                                     */
 /* ------------------------------------------------------------------ */
 
-function ApplicationView({ app, tab: asked, version, onSaved }: { app: Application; tab?: Tab; version: number; onSaved: () => void }) {
+function ApplicationView({ app, tab: asked, cardId, version, onSaved }: { app: Application; tab?: Tab; cardId?: string; version: number; onSaved: () => void }) {
   const { record } = app;
   const open = app.questions?.unanswered ?? 0;
   // Opened with questions waiting, it starts on them, and stays there as they are answered.
@@ -313,7 +313,7 @@ function ApplicationView({ app, tab: asked, version, onSaved }: { app: Applicati
         {tab === 'audits' ? <AuditsTab app={app} version={version} /> : null}
         {tab === 'answers' ? <FileTab app={app} name="answers.md" empty="No answers yet. The GJ Copywriter Agent writes answers.md when the posting asks its own questions." version={version} /> : null}
         {tab === 'log' ? <LogTab app={app} /> : null}
-        {tab === 'rehearse' ? <Rehearse applications={[]} only={app} /> : null}
+        {tab === 'rehearse' ? <Rehearse applications={[]} only={app} focusId={cardId} /> : null}
       </div>
     </article>
   );
