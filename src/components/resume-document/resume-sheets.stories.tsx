@@ -173,3 +173,27 @@ export const MarkedByRule = meta.story({
     await expect(of('win').join('')).toBe(' onboarding time ');
   },
 });
+
+/**
+ * A tailored resume can carry projects: a plain "Projects" heading after the experience (in reading order, for
+ * screening software), each project set like a role, with no title needed. The live resume has none, so it never
+ * shows this section. Placeholder content only.
+ */
+export const WithProjects = meta.story({
+  args: {
+    data: {
+      ...SAMPLE_RESUME,
+      experience: [{ company: 'Company Name', title: 'Job Title', start: 'Jan 2020', end: 'Present', location: 'City, ST', bullets: ['Placeholder bullet for a role.'] }],
+      projects: [{ company: 'Project Name', title: '', start: '2025', end: '', about: 'Placeholder line on what the project is.', bullets: ['Placeholder bullet for a project.'] }],
+    },
+    contacts: [{ label: 'City, ST' }],
+    skillLines: [],
+    titles: undefined,
+  },
+  play: async ({ canvasElement }) => {
+    await pagesOf(canvasElement);
+    const headings = [...canvasElement.querySelectorAll('h2')].map((h) => h.textContent?.trim());
+    await expect(headings.indexOf('Projects')).toBeGreaterThan(headings.indexOf('Work Experience'));
+    await expect([...canvasElement.querySelectorAll('h3')].map((h) => h.textContent)).toContain('Project Name');
+  },
+});

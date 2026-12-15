@@ -235,6 +235,8 @@ export type TailoredResume = {
   summary?: string;
   topSkills?: string[];
   experience: { company: string; title: string; location?: string; dates?: string; about?: string; links?: { label: string; url: string }[]; bullets?: string[] }[];
+  /** Optional (Dec 15 2026): projects, shaped like an experience item; `company` (or `name`) is the project, `title` may be empty. */
+  projects?: { company?: string; name?: string; title?: string; location?: string; dates?: string; about?: string; links?: { label: string; url: string }[]; bullets?: string[] }[];
   education?: { school: string; degree: string; location?: string; dates?: string };
   skills?: { label: string; items: string }[];
 };
@@ -258,6 +260,19 @@ export function tailoredSheets(resume: TailoredResume) {
         about: role.about || undefined,
         links: Array.isArray(role.links) ? role.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
         bullets: role.bullets ?? [],
+      };
+    }),
+    projects: (resume.projects ?? []).map((project) => {
+      const [start, end = ''] = String(project.dates ?? '').split(' \u2013 ');
+      return {
+        company: project.company ?? project.name ?? '',
+        title: project.title ?? '',
+        start,
+        end,
+        location: project.location || undefined,
+        about: project.about || undefined,
+        links: Array.isArray(project.links) ? project.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
+        bullets: project.bullets ?? [],
       };
     }),
     education: resume.education ? [{ school: resume.education.school, credential: resume.education.degree, location: resume.education.location, date: resume.education.dates }] : [],
@@ -357,6 +372,8 @@ export function diffResume(resume: TailoredResume): ResumeDiff {
     roles: (resume.experience ?? []).map((role) => ({ company: role.company, bullets: (role.bullets ?? []).map(stripMarks) })),
   };
   const roles: RoleDiff[] = [];
+  // Projects aren't on the master: each shows as added, marked as a project.
+  for (const project of resume.projects ?? []) roles.push({ company: `${project.company ?? project.name ?? 'Project'} (project)`, state: 'added', changes: (project.bullets ?? []).map((text) => ({ kind: 'added', text: stripMarks(text) })) });
   for (const role of tailored.roles) {
     const master = MASTER.roles.find((other) => other.company === role.company);
     if (!master) roles.push({ company: role.company, state: 'added', changes: role.bullets.map((text) => ({ kind: 'added', text })) });
