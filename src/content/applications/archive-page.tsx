@@ -59,6 +59,12 @@ import { SalaryInput } from './salary-input';
  */
 
 const BASE = '/resume/tool';
+/**
+ * Tailored resumes get a smaller header than the live resume (Justin, Dec 15 2026: "this header is way too big"; he
+ * chose tailored resumes only, so the live resume and its PDF keep theirs). Set from outside ResumeSheets so the
+ * live resume's code, and its PDF, are untouched. Matches the cover letter's header.
+ */
+const COMPACT_HEAD = '[&_header]:gap-[14px] [&_header]:pb-[18px] [&_[data-resume-mark]]:size-[40px] [&_header_.font-heading]:text-[20px] [&_header_.font-heading]:leading-[1.1] [&_header_.font-heading]:tracking-[-0.025em] [&_[data-resume-contacts]]:pt-[6px]';
 const TABS = [
   { id: 'questions', label: 'Questions' },
   { id: 'posting', label: 'Posting' },
@@ -724,7 +730,7 @@ function ResumeTab({ app, version }: { app: Application; version: number }) {
       {error ? <p className="m-0 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800">{picked}: {error}</p> : null}
 
       {sheets ? (
-        <section aria-label="Tailored resume" className="group">
+        <section aria-label="Tailored resume" className={cn('group', COMPACT_HEAD)}>
           {/* ResumePreview marks itself data-over when the pages run past two (the limit for every tailored resume). */}
           <p className="m-0 mb-4 hidden rounded-xl bg-amber-100 px-4 py-3 text-[14px] text-amber-950 group-has-[[data-over]]:block">
             This runs past two pages. Tailored resumes keep the live resume's two-page limit.
@@ -1277,7 +1283,8 @@ function PrintView({ app }: { app: Application }) {
   if (!resume) return null;
   const sheets = tailoredSheets(resume);
   return (
-    <ResumeSheets
+    <div className={COMPACT_HEAD}>
+      <ResumeSheets
       moreRoles={JUSTIN_MORE_ROLES}
       data={withTypographicApostrophes(sheets.data)}
       contacts={JUSTIN_PDF_CONTACTS}
@@ -1286,6 +1293,7 @@ function PrintView({ app }: { app: Application }) {
       mark={<ResumeAvatar />}
       topSkills={withTypographicApostrophes(sheets.topSkills)}
       className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0"
-    />
+      />
+    </div>
   );
 }

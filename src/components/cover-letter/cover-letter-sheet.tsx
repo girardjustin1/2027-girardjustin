@@ -103,19 +103,19 @@ export function CoverLetterSheet({ name, headline, contacts = [], mark, body, da
         style={{ width: SHEET_W, height: SHEET_H, padding: `${PAD_Y}px ${PAD_X}px` }}
       >
         <div ref={inner} className="h-[calc(100%-28px)] overflow-hidden">
-          <header className="flex items-center gap-[18px] border-b border-neutral-950 pb-[22px]">
+          <header className="flex items-center gap-[14px] border-b border-neutral-950 pb-[16px]">
             {mark ? (
-              <span data-letter-avatar="" className="block size-[60px] shrink-0">
+              <span data-letter-avatar="" className="block size-[40px] shrink-0">
                 {mark}
               </span>
             ) : null}
             <div className="min-w-0">
-              <div className="font-heading text-[31px] leading-[1.06] font-medium tracking-[-0.035em]">
+              <div className="font-heading text-[20px] leading-[1.1] font-medium tracking-[-0.025em]">
                 <p className="m-0 text-neutral-950">{name}</p>
                 <p className="m-0 text-neutral-400">{headline}</p>
               </div>
               {contacts.length > 0 && (
-                <p data-letter-contacts="" className="m-0 pt-[9px] text-[10.5px] leading-[1.5] font-semibold text-neutral-950">
+                <p data-letter-contacts="" className="m-0 pt-[6px] text-[10.5px] leading-[1.5] font-semibold text-neutral-950">
                   {contacts.map((contact, i) => (
                     <span key={contact.label}>
                       {i > 0 ? <span className={cn('font-medium whitespace-pre', GREY)}> · </span> : null}
@@ -134,7 +134,7 @@ export function CoverLetterSheet({ name, headline, contacts = [], mark, body, da
           </header>
 
           {heading ? (
-            <h1 className="m-0 pt-[30px] pb-[20px] font-heading text-[24px] leading-[1.1] font-semibold tracking-[-0.025em] text-neutral-950">
+            <h1 className="m-0 pt-[24px] pb-[16px] font-heading text-[17px] leading-[1.15] font-semibold tracking-[-0.015em] text-neutral-950">
               {heading.title}
               <span className="block text-neutral-400">{heading.from}</span>
             </h1>
@@ -142,7 +142,7 @@ export function CoverLetterSheet({ name, headline, contacts = [], mark, body, da
             <div className="pt-[28px]" />
           )}
 
-          <div data-letter-body="" className="grid gap-[11px] text-[11.5px] leading-[1.55] text-neutral-900">
+          <div data-letter-body="" className="grid gap-[10pt] text-[11pt] leading-[1.45] text-neutral-900">
             {paragraphs.map(({ text, at }) => {
               const label = labels.find((l) => l && text.startsWith(l));
               return (
