@@ -14,6 +14,7 @@ import {
   queue,
   ROUNDS,
   SCORE_KEYS,
+  scoreInput,
   storyUse,
   type Filters,
   type NeverSay,
@@ -22,11 +23,14 @@ import {
   type RehearsalStory,
   type ScoreEntry,
   type ScoreKey,
+  type AiResult,
   type FlagType,
   type MyAnswer,
+  type ScoreTake,
   type Take,
   type Transcribe,
 } from './rehearsal';
+import { AiResultView, CardTrack } from './ai-score';
 import { TakeActions, TakeChecksView, TakeRecorder, type TakeResult } from './take-recorder';
 
 export type RehearsalDeckProps = {
@@ -50,6 +54,13 @@ export type RehearsalDeckProps = {
   onUseAnswer?: (cardId: string, takeId: string, text: string) => Promise<void> | void;
   /** v3: flags a take for the agents. */
   onFlag?: (takeId: string, type: FlagType, note: string) => Promise<void> | void;
+  /**
+   * v4: AI scoring. With it, each take is logged and scored as soon as it is written out, the self-score sliders go
+   * and the card shows its score history instead.
+   */
+  scoreTake?: ScoreTake;
+  /** v4: adds a mock follow-up take to its logged take, and answers with its place. */
+  onFollowUp?: (takeId: string, followUp: { question: string; seconds: number; audio?: string; transcript: string; checks: TakeResult['checks'] }) => Promise<number>;
   /** v2: earlier takes, for the history and the story tracker. */
   takes?: Take[];
   /** v2: phrases never to say (the deck's list), and the filler words to count. */
@@ -106,6 +117,8 @@ export function RehearsalDeck({
   answers = {},
   onUseAnswer,
   onFlag,
+  scoreTake,
+  onFollowUp,
   className,
 }: RehearsalDeckProps) {
   // A deep link opens in the mode its card belongs to, with that card first.
@@ -130,6 +143,9 @@ export function RehearsalDeck({
   const [take, setTake] = useState<TakeResult | null>(null);
   const [follow, setFollow] = useState<{ question: string; result?: TakeResult } | null>(null);
   const [savedTakeId, setSavedTakeId] = useState<string | null>(null);
+  type Verdict = { status: 'logging' | 'scoring' | 'done' | 'error'; result?: AiResult; error?: string; index?: number } | null;
+  const [verdict, setVerdict] = useState<Verdict>(null);
+  const [followVerdict, setFollowVerdict] = useState<Verdict>(null);
 
   const byId = useMemo(() => new Map(cards.map((card) => [card.id, card])), [cards]);
   // Cards that arrived after the order was set (the deck was read again) go at the end.
@@ -171,6 +187,8 @@ export function RehearsalDeck({
     setTake(null);
     setFollow(null);
     setSavedTakeId(null);
+    setVerdict(null);
+    setFollowVerdict(null);
   };
 
   // The timer.
@@ -230,6 +248,45 @@ export function RehearsalDeck({
   const select = 'rounded-full border border-foreground/20 bg-transparent px-3 py-1.5 text-[14px] outline-none focus:border-foreground/60';
   const over = elapsed > LIMIT[limit];
   const history = card ? historyOf(card.id, scores) : null;
+  const cardTakes = card ? takes.filter((one) => one.cardId === card.id) : [];
+
+  /** v4: scores a logged take (or its follow-up) and shows the verdict, or why it failed. */
+  const runScore = (takeId: string, result: TakeResult, question?: string, index?: number) => {
+    if (!scoreTake || !card) return;
+    const set = index == null ? setVerdict : (next: Verdict) => setFollowVerdict(next && { ...next, index });
+    set({ status: 'scoring' });
+    const input = scoreInput({ card, story, question, mode: limit, target: LIMIT[limit], seconds: result.seconds, transcript: result.transcript, neverSay, interview, postingTerms: mirrorTerms, takes });
+    scoreTake(takeId, input, index)
+      .then((ai) => set({ status: 'done', result: ai }))
+      .catch((error: Error) => set({ status: 'error', error: error.message }));
+  };
+  /** v4: logs a new take as soon as it is written out, then scores it. */
+  const logAndScore = (result: TakeResult) => {
+    if (!scoreTake || !onTake || !card) return;
+    setVerdict({ status: 'logging' });
+    Promise.resolve(
+      onTake({ cardId: card.id, question: card.question, interview, date: localStamp(), mode: mode === 'mock' ? 'mock' : limit, seconds: result.seconds, audio: result.file, transcript: result.transcript, checks: result.checks, storyId: card.storyId }),
+    )
+      .then((takeId) => {
+        if (typeof takeId !== 'string') throw new Error('The take was not logged.');
+        setSavedTakeId(takeId);
+        runScore(takeId, result);
+      })
+      .catch((error: Error) => setVerdict({ status: 'error', error: error.message }));
+  };
+  const verdictView = (state: Verdict, retry: () => void, rewriteUse?: (text: string) => Promise<void> | void) =>
+    !state ? null : state.status === 'done' && state.result ? (
+      <AiResultView ai={state.result}>{rewriteUse ? <TakeActions transcript={state.result.rewrite ?? ''} onUse={rewriteUse} /> : null}</AiResultView>
+    ) : state.status === 'error' ? (
+      <p className="m-0 flex flex-wrap items-center gap-3 rounded-xl bg-amber-50 px-4 py-2.5 text-[14px] text-amber-950">
+        Not scored: {state.error}
+        <button type="button" onClick={retry} className="cursor-pointer rounded-full border border-amber-800/40 bg-transparent px-3 py-1 text-[13px] leading-none">
+          Retry
+        </button>
+      </p>
+    ) : (
+      <p data-scoring="" className="m-0 text-[14px] text-muted-foreground">{state.status === 'logging' ? 'Logging the take…' : 'Scoring with Claude, about 15–30 seconds…'}</p>
+    );
 
   return (
     <div data-rehearsal="" className={cn('font-sans text-foreground', className)}>
@@ -384,10 +441,20 @@ export function RehearsalDeck({
                   onStop={() => setRunning(false)}
                   onResult={(result) => {
                     setTake(result);
+                    setSavedTakeId(null);
+                    setFollowVerdict(null);
                     setFollow(mode === 'mock' && card.followUps?.length ? { question: card.followUps[Math.floor(Math.random() * card.followUps.length)] } : null);
+                    logAndScore(result);
                   }}
                 />
                 {take ? <TakeChecksView checks={take.checks} transcript={take.transcript} audioUrl={take.file && audioUrl ? audioUrl(take.file) : undefined} /> : null}
+                {take && scoreTake
+                  ? verdictView(
+                      verdict,
+                      () => (savedTakeId ? runScore(savedTakeId, take) : logAndScore(take)),
+                      onUseAnswer && savedTakeId ? (text) => onUseAnswer(card.id, savedTakeId, text) : undefined,
+                    )
+                  : null}
                 {take && savedTakeId ? (
                   <TakeActions
                     key={savedTakeId}
@@ -396,7 +463,7 @@ export function RehearsalDeck({
                     onUse={onUseAnswer ? (text) => onUseAnswer(card.id, savedTakeId, text) : undefined}
                     onFlag={onFlag ? (type, note) => onFlag(savedTakeId, type, note) : undefined}
                   />
-                ) : take && onTake ? (
+                ) : take && onTake && !scoreTake ? (
                   <p className="m-0 text-[13px] text-muted-foreground">Save the score to log this take; then you can use it as your answer or flag it.</p>
                 ) : null}
                 {follow ? (
@@ -416,9 +483,20 @@ export function RehearsalDeck({
                         setRunning(true);
                       }}
                       onStop={() => setRunning(false)}
-                      onResult={(result) => setFollow({ ...follow, result })}
+                      onResult={(result) => {
+                        setFollow({ ...follow, result });
+                        if (scoreTake && onFollowUp && savedTakeId) {
+                          setFollowVerdict({ status: 'logging' });
+                          onFollowUp(savedTakeId, { question: follow.question, seconds: result.seconds, audio: result.file, transcript: result.transcript, checks: result.checks })
+                            .then((index) => runScore(savedTakeId, result, follow.question, index))
+                            .catch((error: Error) => setFollowVerdict({ status: 'error', error: error.message }));
+                        }
+                      }}
                     />
                     {follow.result ? <TakeChecksView checks={follow.result.checks} transcript={follow.result.transcript} audioUrl={follow.result.file && audioUrl ? audioUrl(follow.result.file) : undefined} /> : null}
+                    {follow.result && scoreTake && savedTakeId
+                      ? verdictView(followVerdict, () => (followVerdict?.index != null ? runScore(savedTakeId, follow.result!, follow.question, followVerdict.index) : undefined))
+                      : null}
                   </div>
                 ) : null}
               </section>
@@ -435,6 +513,7 @@ export function RehearsalDeck({
                         {one.scores ? ` · average ${average({ scores: one.scores }).toFixed(1)}` : ''}
                       </span>
                       <TakeChecksView checks={one.checks} transcript={one.transcript} audioUrl={one.audio && audioUrl ? audioUrl(one.audio) : undefined} />
+                      {one.ai ? <AiResultView ai={one.ai} /> : one.aiError ? <p className="m-0 text-[13px] text-amber-900">Not scored: {one.aiError}</p> : null}
                       {one.id ? (
                         <TakeActions
                           transcript={one.transcript}
@@ -478,7 +557,14 @@ export function RehearsalDeck({
               </div>
             </section>
 
-            {onScore ? (
+            {scoreTake ? (
+              <section aria-label="Your scores on this card" className="rounded-2xl border border-foreground/15 px-5 py-4">
+                <p className={label}>Your scores on this card</p>
+                <div className="mt-3">
+                  <CardTrack takes={cardTakes} />
+                </div>
+              </section>
+            ) : onScore ? (
               <section aria-label="Score yourself" className="rounded-2xl border border-foreground/15 px-5 py-4">
                 <p className={label}>Score yourself</p>
                 <div className="mt-3 grid gap-2.5">

@@ -150,6 +150,15 @@ export const WithRecording = meta.story({
   },
 });
 
+/** With AI scoring the self-score sliders go, and the card shows its score history instead. */
+export const AiScoring = meta.story({
+  args: { transcribe: fn(), onTake: fn(), scoreTake: fn(), takes: [] },
+  play: async ({ canvas }) => {
+    await expect(canvas.queryByRole('region', { name: 'Score yourself' })).toBeNull();
+    await expect(canvas.getByRole('region', { name: 'Your scores on this card' })).toBeVisible();
+  },
+});
+
 /** An empty deck says who fills it. */
 export const Empty = meta.story({
   args: { cards: [], stories: [], scores: [] },

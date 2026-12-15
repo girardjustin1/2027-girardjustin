@@ -1,5 +1,5 @@
-import { execFile } from 'node:child_process'
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
+import { execFile, spawn } from 'node:child_process'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
@@ -31,6 +31,12 @@ import { defineConfig, type Plugin } from 'vite'
  *   POST /__interview/answer                    { cardId, takeId, text, interview }: approves an answer; the one it
  *                                               replaces moves to that card's history[] (v3)
  *   POST /__interview/flag                      { takeId, type, note }: flags a take for the agents (v3)
+ *   POST /__interview/followup                  { takeId, followUp }: adds a mock follow-up take to its take (v4)
+ *   POST /__interview/ai-score                  { takeId, followUp?, input }: scores a take with Justin's own signed-in
+ *                                               Claude Code (claude -p, no API key, no tools), from a new empty temp
+ *                                               folder, with the Prep Agent's scoring-prompt.md and scoring-schema.json
+ *                                               read fresh each time. The result is saved on the take as `ai` (and a
+ *                                               rehearsal-scores.json row, source "ai"). A failure is saved as aiError.
  */
 function applicationsArchive(): Plugin {
   const root = path.resolve(import.meta.dirname, '../../Applications')
@@ -39,6 +45,44 @@ function applicationsArchive(): Plugin {
   const SCORES = path.join(prep, 'rehearsal-scores.json')
   const LOG = path.join(prep, 'rehearsal-log.json')
   const ANSWERS = path.join(prep, 'my-answers.json')
+  const CLAUDE = path.join(homedir(), '.local/bin/claude')
+  /** Scores one take with the claude CLI: the input on stdin, the structured result back. */
+  const scoreWithClaude = (input: unknown) =>
+    new Promise<Record<string, unknown>>((resolve, reject) => {
+      const cwd = mkdtempSync(path.join(tmpdir(), 'rehearsal-score-'))
+      const env = { ...process.env }
+      // This server may itself run under Claude Code; the scorer is a fresh, plain session.
+      delete env.CLAUDECODE
+      delete env.CLAUDE_CODE_ENTRYPOINT
+      const args = [
+        '-p', 'Score this take. Input JSON follows on stdin.',
+        '--system-prompt-file', path.join(prep, 'scoring-prompt.md'),
+        '--json-schema', readFileSync(path.join(prep, 'scoring-schema.json'), 'utf8'),
+        '--output-format', 'json', '--model', 'sonnet', '--tools', '', '--setting-sources', '', '--no-session-persistence',
+      ]
+      const child = spawn(CLAUDE, args, { cwd, env, stdio: ['pipe', 'pipe', 'pipe'] })
+      let out = ''
+      let err = ''
+      const timer = setTimeout(() => child.kill('SIGTERM'), 90000)
+      child.stdout.on('data', (chunk: Buffer) => (out += chunk))
+      child.stderr.on('data', (chunk: Buffer) => (err += chunk))
+      child.on('error', (e) => {
+        clearTimeout(timer)
+        reject(e)
+      })
+      child.on('close', (code, signal) => {
+        clearTimeout(timer)
+        if (signal) return reject(new Error('Scoring took longer than 90 seconds.'))
+        try {
+          const result = JSON.parse(out) as { structured_output?: Record<string, unknown>; is_error?: boolean; result?: string; total_cost_usd?: number }
+          if (result.is_error || !result.structured_output) return reject(new Error(String(result.result ?? (err.trim() || `claude exited ${code}`)).slice(0, 300)))
+          resolve({ ...result.structured_output, cost: result.total_cost_usd })
+        } catch {
+          reject(new Error((err.trim() || out.trim() || `claude exited ${code}`).slice(0, 300)))
+        }
+      })
+      child.stdin.end(JSON.stringify(input))
+    })
   /** Writes a JSON file beside itself and then moves it into place. */
   const writeJson = (file: string, data: unknown) => {
     const temp = `${file}.${process.pid}.tmp`
@@ -208,6 +252,62 @@ function applicationsArchive(): Plugin {
               take.flags = [...(Array.isArray(take.flags) ? take.flags : []), flag]
               writeJson(LOG, log)
               send(200, JSON.stringify({ ok: true, flag }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/followup') {
+          body(req, 200000)
+            .then((raw) => {
+              const f = JSON.parse(raw.toString('utf8')) as { takeId?: unknown; followUp?: Record<string, unknown> }
+              if (typeof f.takeId !== 'string' || !f.followUp || typeof f.followUp.question !== 'string' || typeof f.followUp.transcript !== 'string') return send(400, JSON.stringify({ error: 'A follow-up needs its take, question and transcript.' }))
+              const log = readJson(LOG, { entries: [] }) as { entries?: { id?: string; followUps?: unknown[] }[] }
+              const take = (log.entries ?? []).find((entry) => entry.id === f.takeId)
+              if (!take) return send(404, JSON.stringify({ error: `No take "${f.takeId}".` }))
+              take.followUps = [...(Array.isArray(take.followUps) ? take.followUps : []), f.followUp]
+              writeJson(LOG, log)
+              send(200, JSON.stringify({ ok: true, index: take.followUps.length - 1 }))
+            })
+            .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
+          return
+        }
+        if (req.method === 'POST' && url.pathname === '/ai-score') {
+          body(req, 300000)
+            .then(async (raw) => {
+              const a = JSON.parse(raw.toString('utf8')) as { takeId?: unknown; followUp?: unknown; input?: Record<string, unknown> }
+              if (typeof a.takeId !== 'string' || !a.input || typeof a.input.transcript !== 'string') return send(400, JSON.stringify({ error: 'Scoring needs a take and its input.' }))
+              const findTake = () => {
+                const log = readJson(LOG, { entries: [] }) as { entries?: Record<string, unknown>[] }
+                const take = (log.entries ?? []).find((entry) => entry.id === a.takeId)
+                const follow = typeof a.followUp === 'number' && take && Array.isArray(take.followUps) ? (take.followUps[a.followUp] as Record<string, unknown> | undefined) : undefined
+                return { log, take, target: typeof a.followUp === 'number' ? follow : take }
+              }
+              if (!findTake().target) return send(404, JSON.stringify({ error: `No take "${a.takeId}".` }))
+              const now = new Date()
+              const stamp = `${localDate()}T${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+              try {
+                const ai: Record<string, unknown> = { ...(await scoreWithClaude(a.input)), scoredAt: stamp }
+                // Read the log again: other takes may have been added while Claude was scoring.
+                const { log, take, target } = findTake()
+                if (target) {
+                  target.ai = ai
+                  delete target.aiError
+                  writeJson(LOG, log)
+                }
+                let row: unknown = null
+                if (take && typeof a.followUp !== 'number' && ai.scores && typeof ai.scores === 'object') {
+                  row = { cardId: take.cardId, date: stamp, mode: take.mode === '90s' ? '90s' : '20s', seconds: take.seconds, scores: ai.scores, overall: ai.overall, note: '', source: 'ai', takeId: a.takeId }
+                  append(SCORES, row)
+                }
+                send(200, JSON.stringify({ ok: true, ai, row }))
+              } catch (err) {
+                const { log, target } = findTake()
+                if (target) {
+                  target.aiError = (err as Error).message
+                  writeJson(LOG, log)
+                }
+                send(502, JSON.stringify({ error: (err as Error).message }))
+              }
             })
             .catch((err: Error) => send(400, JSON.stringify({ error: err.message })))
           return

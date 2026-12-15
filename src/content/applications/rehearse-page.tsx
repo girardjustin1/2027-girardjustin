@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 
-import { mergeCompanyCards, readDeck, type FlagType, type MyAnswer, type RehearsalCard, type ScoreEntry, type Take, type TakeFlag, type Transcribe } from '@/components/rehearsal/rehearsal';
+import { mergeCompanyCards, readDeck, type AiResult, type FlagType, type MyAnswer, type RehearsalCard, type ScoreEntry, type Take, type TakeFlag, type Transcribe } from '@/components/rehearsal/rehearsal';
 import { RehearsalDeck } from '@/components/rehearsal/rehearsal-deck';
 
 import { fileUrl, type Application } from './archive-data';
@@ -114,6 +114,24 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
     const body = await post<{ answer: MyAnswer }>('/__interview/answer', { cardId, takeId, text, interview: app ? app.folder : 'General' });
     setAnswers((was) => ({ ...was, [cardId]: body.answer }));
   };
+  // v4: the AI scorer (Justin's own Claude Code, run by the dev server) scores every take; the verdict goes on the take.
+  const scoreTake = async (takeId: string, input: Record<string, unknown>, followUp?: number) => {
+    const body = await post<{ ai: AiResult; row?: ScoreEntry | null }>('/__interview/ai-score', { takeId, input, followUp });
+    setTakes((was) =>
+      was.map((one) => {
+        if (one.id !== takeId) return one;
+        if (followUp == null) return { ...one, ai: body.ai, aiError: undefined };
+        return { ...one, followUps: (one.followUps ?? []).map((fu, i) => (i === followUp ? { ...fu, ai: body.ai } : fu)) };
+      }),
+    );
+    if (body.row) setScores((was) => [...was, body.row!]);
+    return body.ai;
+  };
+  const addFollowUp = async (takeId: string, followUp: NonNullable<Take['followUps']>[number]) => {
+    const body = await post<{ index: number }>('/__interview/followup', { takeId, followUp });
+    setTakes((was) => was.map((one) => (one.id === takeId ? { ...one, followUps: [...(one.followUps ?? []), followUp] } : one)));
+    return body.index;
+  };
   const flagTake = async (takeId: string, type: FlagType, note: string) => {
     const body = await post<{ flag: TakeFlag }>('/__interview/flag', { takeId, type, note });
     setTakes((was) => was.map((one) => (one.id === takeId ? { ...one, flags: [...(one.flags ?? []), body.flag] } : one)));
@@ -159,6 +177,8 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
         answers={answers}
         onUseAnswer={useAnswer}
         onFlag={flagTake}
+        scoreTake={scoreTake}
+        onFollowUp={addFollowUp}
         takes={takes}
         neverSay={deck.data?.neverSay}
         fillers={deck.data?.fillers}
@@ -168,7 +188,7 @@ export function Rehearse({ applications, only, focusId }: { applications: Applic
         initialFilters={app && mine.cards.length ? { company: app.record.company || app.folder } : undefined}
       />
       <p className="m-0 mt-8 text-[13px] text-muted-foreground">
-        {deck.data?.cards.length ?? 0} deck cards{mine.cards.length ? `, ${mine.cards.length} company cards` : ''}, {deck.data?.stories.length ?? 0} stories, {takes.length} takes logged{deck.data?.updated ? `; deck updated ${deck.data.updated}` : ''}. Recordings, words and scores stay in Profile and Team/Interview Prep on this Mac; say “coach my last session” to the Interview Prep Agent.{' '}
+        {deck.data?.cards.length ?? 0} deck cards{mine.cards.length ? `, ${mine.cards.length} company cards` : ''}, {deck.data?.stories.length ?? 0} stories, {takes.length} takes logged{deck.data?.updated ? `; deck updated ${deck.data.updated}` : ''}. Recordings, words and scores stay in Profile and Team/Interview Prep on this Mac. Each take's words go to your own Claude Code to be scored (about $0.04 a take); say “coach my last session” to the Interview Prep Agent.{' '}
         <button type="button" onClick={load} className="cursor-pointer border-0 bg-transparent p-0 text-[13px] underline underline-offset-2">
           Read the deck again
         </button>

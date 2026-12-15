@@ -89,6 +89,24 @@ export type TakeFlag = { type: FlagType; note: string; on?: string };
 /** An answer Justin approved for a card (my-answers.json), with the ones it replaced. */
 export type MyAnswer = { text: string; takeId?: string; interview?: string; approvedOn?: string; history?: Omit<MyAnswer, 'history'>[] };
 
+/** The AI scorer's verdict on one take (v4; the rubric is the Prep Agent's scoring-prompt.md). */
+export type AiResult = {
+  scores: Record<ScoreKey, number>;
+  overall: number;
+  strengths?: string[];
+  cut?: string[];
+  missing?: string[];
+  factRisks?: string[];
+  rewrite?: string;
+  nextFocus?: string;
+  trend?: string;
+  scoredAt?: string;
+  cost?: number;
+};
+
+/** Scores a logged take (or one of its follow-ups) and gives back the verdict. */
+export type ScoreTake = (takeId: string, input: Record<string, unknown>, followUp?: number) => Promise<AiResult>;
+
 /** One recorded answer, as rehearsal-log.json keeps it. */
 export type Take = {
   /** Given when it is logged: <date>-<cardId>-<n>. */
@@ -107,8 +125,54 @@ export type Take = {
   scores?: Record<ScoreKey, number>;
   note?: string;
   storyId?: string;
-  followUps?: { question: string; seconds: number; audio?: string; transcript: string; checks: TakeChecks }[];
+  followUps?: { question: string; seconds: number; audio?: string; transcript: string; checks: TakeChecks; ai?: AiResult; aiError?: string }[];
+  ai?: AiResult;
+  aiError?: string;
 };
+
+/** What the AI scorer is told about one take (v4 spec): the card, its story, the rules, earlier scores and the words. */
+export function scoreInput({
+  card,
+  story,
+  question,
+  mode,
+  target,
+  seconds,
+  transcript,
+  neverSay,
+  interview,
+  postingTerms,
+  takes,
+}: {
+  card: RehearsalCard;
+  story?: RehearsalStory;
+  question?: string;
+  mode: string;
+  target: number;
+  seconds: number;
+  transcript: string;
+  neverSay: NeverSay[];
+  interview: string;
+  postingTerms: string[];
+  takes: Take[];
+}) {
+  const previous = takes
+    .filter((take) => take.cardId === card.id && take.ai)
+    .slice(-5)
+    .map((take) => ({ date: take.date, interview: take.interview, overall: take.ai!.overall, scores: take.ai!.scores }));
+  return {
+    mode,
+    targetSeconds: target,
+    seconds,
+    card: { question: question ?? card.question, tests: card.tests, short: card.short, long: card.long, terms: card.terms, followUps: card.followUps, trap: card.trap },
+    story: story ?? null,
+    neverSay: [...neverSay, ...(card.neverSay ?? [])],
+    interview,
+    postingTerms,
+    previous,
+    transcript,
+  };
+}
 
 /** What a page passes in to record: it sends the audio off and gets the words back. */
 export type Transcribe = (audio: Blob, cardId: string) => Promise<{ transcript: string; file?: string }>;
@@ -165,6 +229,10 @@ export type ScoreKey = (typeof SCORE_KEYS)[number];
 
 export type ScoreEntry = {
   cardId: string;
+  /** "ai" for a score from the AI scorer (v4); a self-score has none. */
+  source?: string;
+  overall?: number;
+  takeId?: string;
   /** Local time, YYYY-MM-DDTHH:MM. */
   date: string;
   mode: '20s' | '90s';
