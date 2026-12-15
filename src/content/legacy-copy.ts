@@ -45,7 +45,7 @@ export const LEGACY_COPY = {
         "paragraphs": [
           "I partnered with Big Human agency’s creative lead to rebrand Fusion Worldwide, migrating assets to Figma to streamline workflows and improve team collaboration. Working with front-end developers, product managers, and key stakeholders, I ensured smooth design handoffs while optimizing processes for efficiency and business growth.",
           "As the internal UX/UI designer for Fusion Worldwide, I worked with teams and stakeholders to unify Rocketchips, Prosemi, and Fusion’s websites under a single brand identity. This key initiative improved user experience and aligned the digital presence across platforms, while I oversaw eCommerce design to ensure the system met strategic goals.",
-          "I established a scalable design system and helped unify design across three websites. I also delivered rapid prototypes for reviews and cut ticket processing times by 95%, aligning updates with business goals through weekly review cycles."
+          "I established a scalable design system and helped unify design across three websites. I also delivered rapid prototypes for reviews, aligning updates with business goals through weekly review cycles."
         ]
       },
       "pawlicy-advisor": {

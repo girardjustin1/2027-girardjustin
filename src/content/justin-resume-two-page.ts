@@ -11,7 +11,7 @@ export const RESUME_TWO_PAGE = {
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours, and cut ticket processing time 95% at Fusion Worldwide. Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.",
+  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours. Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.",
   "topSkills": [
     "Design systems",
     "Prototyping in code",
@@ -90,7 +90,6 @@ export const RESUME_TWO_PAGE = {
       "dates": "May 2023 – Feb 2024",
       "about": "Electronic components distributor for OEMs and contract manufacturers, with sister brands Rocketchips and Prosemi.",
       "bullets": [
-        "[[win|[[action|Cut]] ticket processing time [[metric|95%]]]] by streamlining the ticket process [[soft|with project managers]] and setting weekly review cycles.",
         "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
         "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]].",
         "[[win|[[action|Shortened]] the feedback loop from [[metric|weeks to days]]]] by [[soft|partnering with product owners]] to ideate on in-scope solutions in the [[tool|design system]], then handing them off [[soft|to developers]]."
