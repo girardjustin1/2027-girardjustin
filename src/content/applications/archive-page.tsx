@@ -1,5 +1,5 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { Check, Copy, ExternalLink, FileText, Printer, RotateCw } from 'lucide-react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw } from 'lucide-react';
 
 import { ResumeAvatar, ResumeSheets } from '@/components/resume-document/resume-sheets';
 import { ResumePreview } from '@/components/resume-document/resume-preview';
@@ -12,9 +12,11 @@ import {
   diffResume,
   fileUrl,
   gradesOf,
+  isAnswered,
   MARKET_YES,
   parseResume,
   plainText,
+  saveAnswer,
   SENT,
   STATUS_GROUPS,
   statusOf,
@@ -25,6 +27,7 @@ import {
   type Application,
   type ApplicationRecord,
   type BulletChange,
+  type Question,
 } from './archive-data';
 import { Markdown } from './markdown';
 
@@ -36,12 +39,15 @@ import { Markdown } from './markdown';
  * Dev server only, like the tool before it: nothing here is built into the site.
  *   #/resume/tool                    the master
  *   #/resume/tool/market             the Market view
- *   #/resume/tool/<folder>/<tab>     one application (tab: posting, resume, letter, audits, answers, log)
+ *   #/resume/tool/<folder>/<tab>     one application (tab: questions, posting, resume, letter, audits, answers, log)
+ * Agents ask Justin questions in a folder's questions.json; he answers them in the Questions tab, and the dev server
+ * writes each answer back into that file (vite.config.ts, POST /__applications/answer). Nothing else is written.
  *   #/resume/tool/<folder>/print     its tailored resume alone, as it prints (scripts/application-pdf.mjs)
  */
 
 const BASE = '/resume/tool';
 const TABS = [
+  { id: 'questions', label: 'Questions' },
   { id: 'posting', label: 'Posting' },
   { id: 'resume', label: 'Resume' },
   { id: 'letter', label: 'Cover letter' },
@@ -56,14 +62,14 @@ const label = 'm-0 text-[12px] font-medium tracking-[0.08em] text-muted-foregrou
 const card = 'rounded-2xl border border-foreground/15 px-5 py-4';
 
 /** Where the address points inside the tool. */
-function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'app'; folder: string; tab: Tab } | { view: 'print'; folder: string } {
+function readRoute(route: string): { view: 'master' } | { view: 'market' } | { view: 'app'; folder: string; tab?: Tab } | { view: 'print'; folder: string } {
   const rest = route.slice(BASE.length).replace(/^\/+/, '');
   if (!rest) return { view: 'master' };
   if (rest === 'market') return { view: 'market' };
   const [folder, tab] = rest.split('/');
   const name = decodeURIComponent(folder);
   if (tab === 'print') return { view: 'print', folder: name };
-  return { view: 'app', folder: name, tab: (TABS.some((t) => t.id === tab) ? tab : 'resume') as Tab };
+  return { view: 'app', folder: name, tab: TABS.some((t) => t.id === tab) ? (tab as Tab) : undefined };
 }
 
 export default function ApplicationArchive({ route }: { route: string }) {
@@ -89,7 +95,7 @@ export default function ApplicationArchive({ route }: { route: string }) {
         {at.view === 'market' ? <Market applications={archive.applications} /> : null}
         {at.view === 'app' ? (
           app ? (
-            <ApplicationView key={app.folder} app={app} tab={at.tab} version={version} />
+            <ApplicationView key={app.folder} app={app} tab={at.tab} version={version} onSaved={reload} />
           ) : (
             <p className="m-0 text-[15px] text-muted-foreground">{archive.loading ? 'Reading the archive…' : `There is no application folder named “${at.folder}” with an application.json.`}</p>
           )
@@ -105,12 +111,20 @@ export default function ApplicationArchive({ route }: { route: string }) {
 
 function Rail({ at, archive, onReload }: { at: ReturnType<typeof readRoute>; archive: ReturnType<typeof useApplications>; onReload: () => void }) {
   const current = at.view === 'app' ? at.folder : null;
+  const waiting = archive.applications.reduce((n, app) => n + (app.questions?.unanswered ?? 0), 0);
   const link = (on: boolean) =>
     cn('block rounded-xl px-3 py-2.5 no-underline transition-colors', on ? 'bg-foreground text-background' : 'text-foreground hover:bg-foreground/[0.06]');
   return (
     <nav aria-label="Applications" className="border-b border-foreground/10 bg-foreground/[0.025] px-4 py-6 lg:sticky lg:top-0 lg:h-svh lg:overflow-y-auto lg:border-r lg:border-b-0">
       <div className="flex items-center justify-between px-3">
-        <p className="m-0 text-[15px] font-medium">Applications</p>
+        <p className="m-0 flex items-center gap-2 text-[15px] font-medium">
+          Applications
+          {waiting ? (
+            <span data-to-answer-total="" title="Questions waiting for an answer, across every application" className="rounded-full bg-amber-200 px-2 py-0.5 text-[12px] leading-none font-medium text-amber-950 tabular-nums">
+              {waiting} to answer
+            </span>
+          ) : null}
+        </p>
         <button type="button" onClick={onReload} aria-label="Read the folders again" title="Read the folders again" className="grid size-8 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground">
           <RotateCw aria-hidden="true" className="size-4" />
         </button>
@@ -185,6 +199,7 @@ function RailItem({ app, on, className }: { app: Application; on: boolean; class
         <span className={cn('text-[12px] tabular-nums', on ? 'text-background/60' : 'text-muted-foreground')}>{record.dateFound || 'no date'}</span>
         <span className={chip} title="Resume grade">R {grades.resume ?? '–'}</span>
         <span className={chip} title="Cover letter grade">L {grades.coverLetter ?? '–'}</span>
+        {app.questions?.unanswered ? <span data-to-answer="" className="rounded-full bg-amber-200 px-2 py-0.5 text-[11px] leading-none font-medium text-amber-950 tabular-nums">{app.questions.unanswered} to answer</span> : null}
         {app.error ? <span className="rounded-full bg-red-100 px-2 py-0.5 text-[11px] leading-none text-red-800">JSON error</span> : null}
       </span>
     </a>
@@ -195,10 +210,17 @@ function RailItem({ app, on, className }: { app: Application; on: boolean; class
 /* One application                                                     */
 /* ------------------------------------------------------------------ */
 
-function ApplicationView({ app, tab, version }: { app: Application; tab: Tab; version: number }) {
+function ApplicationView({ app, tab: asked, version, onSaved }: { app: Application; tab?: Tab; version: number; onSaved: () => void }) {
   const { record } = app;
+  const open = app.questions?.unanswered ?? 0;
+  // Opened with questions waiting, it starts on them, and stays there as they are answered.
+  const [start] = useState<Tab>(open ? 'questions' : 'resume');
+  const tab: Tab = asked ?? start;
+  // Questions come first while any wait for an answer, and last once all are answered.
+  const tabs = open ? TABS : [...TABS.filter((t) => t.id !== 'questions'), ...TABS.filter((t) => t.id === 'questions')];
   const has = (name: string) => app.files.includes(name);
   const counts: Partial<Record<Tab, boolean>> = {
+    questions: has('questions.json'),
     posting: has('posting.md') || has('intake.md'),
     resume: has('resume.json'),
     letter: has('cover-letter.md') || has('cover-letter.txt'),
@@ -239,7 +261,7 @@ function ApplicationView({ app, tab, version }: { app: Application; tab: Tab; ve
       </header>
 
       <div role="tablist" aria-label="Parts of the application" className="mt-8 flex flex-wrap gap-1 border-b border-foreground/10">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <a
             key={t.id}
             role="tab"
@@ -248,11 +270,13 @@ function ApplicationView({ app, tab, version }: { app: Application; tab: Tab; ve
             className={cn('-mb-px border-b-2 px-3 py-2.5 text-[15px] no-underline transition-colors', tab === t.id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground', !counts[t.id] && tab !== t.id && 'opacity-50')}
           >
             {t.label}
+            {t.id === 'questions' && open ? <span className="ml-1.5 rounded-full bg-amber-200 px-1.5 py-0.5 text-[11px] leading-none font-medium text-amber-950 tabular-nums">{open}</span> : null}
           </a>
         ))}
       </div>
 
       <div role="tabpanel" className="mt-8">
+        {tab === 'questions' ? <QuestionsTab app={app} version={version} onSaved={onSaved} /> : null}
         {tab === 'posting' ? <PostingTab app={app} version={version} /> : null}
         {tab === 'resume' ? <ResumeTab app={app} version={version} /> : null}
         {tab === 'letter' ? <LetterTab app={app} version={version} /> : null}
@@ -273,6 +297,220 @@ function FileTab({ app, name, empty, version }: { app: Application; name: string
   if (!app.files.includes(name)) return <Empty>{empty}</Empty>;
   if (text === undefined) return null;
   return <Markdown text={text ?? ''} className="max-w-[80ch]" />;
+}
+
+/* ------------------------------------------------------------------ */
+/* Questions: agents ask, Justin answers                               */
+/* ------------------------------------------------------------------ */
+
+function QuestionsTab({ app, version, onSaved }: { app: Application; version: number; onSaved: () => void }) {
+  const text = useFile(app.folder, app.files.includes('questions.json') ? 'questions.json' : undefined, version);
+  if (!app.files.includes('questions.json')) return <Empty>No questions for this application. Agents add them to questions.json when they need something only you can answer.</Empty>;
+  if (text === undefined) return null;
+  let questions: Question[] = [];
+  try {
+    const list = JSON.parse(text ?? '').questions;
+    questions = Array.isArray(list) ? list : [];
+  } catch (e) {
+    return <p className="m-0 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800">questions.json does not parse: {(e as Error).message}</p>;
+  }
+  const open = questions.filter((q) => !isAnswered(q));
+  const done = questions.filter(isAnswered);
+  return (
+    <div className="grid max-w-[880px] gap-10">
+      <section aria-labelledby="to-answer">
+        <h2 id="to-answer" className={label}>To answer ({open.length})</h2>
+        {open.length ? (
+          <ul className="m-0 mt-3 grid list-none gap-4 p-0">
+            {open.map((q) => (
+              <li key={q.id}>
+                <QuestionCard folder={app.folder} question={q} onSaved={onSaved} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="m-0 mt-3 text-[15px] text-muted-foreground">Nothing waiting. Every question here has an answer.</p>
+        )}
+      </section>
+      {done.length ? (
+        <section aria-labelledby="answered">
+          <h2 id="answered" className={label}>Answered ({done.length})</h2>
+          <ul className="m-0 mt-3 grid list-none gap-2 p-0">
+            {done.map((q) => (
+              <li key={q.id}>
+                <details data-answered={q.id} className="group rounded-2xl border border-foreground/15">
+                  <summary className="flex cursor-pointer list-none items-start gap-4 px-5 py-4 [&::-webkit-details-marker]:hidden">
+                    <Check aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-emerald-700" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-medium">{q.question}</span>
+                      <span className="mt-1 block text-[14px] text-foreground/80">{Array.isArray(q.answer) ? q.answer.join(' · ') : q.answer}</span>
+                    </span>
+                    <span className="shrink-0 text-[13px] text-muted-foreground tabular-nums">{q.answeredOn}</span>
+                    <span className="shrink-0 text-[13px] underline underline-offset-2 group-open:hidden">Edit</span>
+                  </summary>
+                  <div className="border-t border-foreground/10 px-5 pt-1 pb-5">
+                    <QuestionCard folder={app.folder} question={q} onSaved={onSaved} bare />
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+    </div>
+  );
+}
+
+/** An option that takes words of its own ("Other"). */
+const isOther = (option: string) => /^other\b/i.test(option.trim());
+
+function QuestionCard({ folder, question, onSaved, bare = false }: { folder: string; question: Question; onSaved: () => void; bare?: boolean }) {
+  const kind = question.kind ?? (question.options?.length ? 'choice' : 'text');
+  const options = useMemo(() => question.options ?? [], [question.options]);
+  const given = question.answer;
+  // The answer as it stands in the file, read into the inputs.
+  const start = useMemo(() => {
+    const list = Array.isArray(given) ? given : given ? [given] : [];
+    if (kind === 'multi') return { picked: list.filter((item) => options.includes(item)), own: list.filter((item) => !options.includes(item)), text: '', choice: '', other: '' };
+    if (kind === 'choice') {
+      const value = list[0] ?? '';
+      const other = options.find(isOther);
+      if (value && !options.includes(value) && other) return { picked: [], own: [], text: '', choice: other, other: value.replace(new RegExp(`^${other}:\\s*`, 'i'), '') };
+      return { picked: [], own: [], text: '', choice: value, other: '' };
+    }
+    return { picked: [], own: [], text: list.join('\n'), choice: '', other: '' };
+  }, [given, kind, options]);
+  const [picked, setPicked] = useState(start.picked);
+  const [own, setOwn] = useState(start.own);
+  const [draftOwn, setDraftOwn] = useState('');
+  const [choice, setChoice] = useState(start.choice);
+  const [other, setOther] = useState(start.other);
+  const [text, setText] = useState(start.text);
+  const [state, setState] = useState<{ saving?: boolean; error?: string; saved?: boolean }>({});
+  useEffect(() => {
+    if (!state.saved) return;
+    const timer = setTimeout(() => setState({}), 2000);
+    return () => clearTimeout(timer);
+  }, [state.saved]);
+
+  const answer: string | string[] =
+    kind === 'multi' ? [...picked, ...own] : kind === 'choice' ? (isOther(choice) && other.trim() ? `${choice}: ${other.trim()}` : choice) : text;
+  const empty = Array.isArray(answer) ? answer.length === 0 : !answer.trim();
+  const same = JSON.stringify(answer) === JSON.stringify(Array.isArray(given) ? given : (given ?? '')) || (empty && !isAnswered(question));
+  const save = () => {
+    setState({ saving: true });
+    saveAnswer(folder, question.id, answer)
+      .then(() => {
+        setState({ saved: true });
+        onSaved();
+      })
+      .catch((error: Error) => setState({ error: error.message }));
+  };
+  const addOwn = () => {
+    const value = draftOwn.trim();
+    if (value && !own.includes(value) && !options.includes(value)) setOwn([...own, value]);
+    else if (options.includes(value) && !picked.includes(value)) setPicked([...picked, value]);
+    setDraftOwn('');
+  };
+  const name = `q-${question.id}`;
+  const box = 'size-4 shrink-0 accent-foreground';
+
+  return (
+    <div data-question={question.id} className={cn(!bare && 'rounded-2xl border border-foreground/20 bg-background px-5 py-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]')}>
+      {!bare ? <p className="m-0 text-[17px] leading-snug font-medium">{question.question}</p> : null}
+      <dl className={cn('m-0 grid gap-x-4 gap-y-1 text-[14px] leading-snug md:grid-cols-[110px_1fr]', bare ? 'mt-4' : 'mt-3')}>
+        {question.why ? (
+          <>
+            <dt className="text-muted-foreground">Why</dt>
+            <dd className="m-0">{question.why}</dd>
+          </>
+        ) : null}
+        {question.field ? (
+          <>
+            <dt className="text-muted-foreground">Goes to</dt>
+            <dd className="m-0 font-mono text-[13px]">{question.field}</dd>
+          </>
+        ) : null}
+        <dt className="text-muted-foreground">Asked by</dt>
+        <dd className="m-0">
+          {question.askedBy ?? 'an agent'}
+          {question.askedOn ? <span className="text-muted-foreground tabular-nums">, {question.askedOn}</span> : null}
+        </dd>
+      </dl>
+
+      <fieldset className="m-0 mt-4 min-w-0 border-0 p-0">
+        <legend className="sr-only">{question.question}</legend>
+        {kind === 'choice' ? (
+          <div className="grid gap-1.5">
+            {options.map((option) => (
+              <label key={option} className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-[15px] hover:bg-foreground/[0.04]">
+                <input type="radio" name={name} value={option} checked={choice === option} onChange={() => setChoice(option)} className={box} />
+                {option}
+              </label>
+            ))}
+            {isOther(choice) ? (
+              <input type="text" value={other} onChange={(e) => setOther(e.target.value)} placeholder="Which one?" aria-label="Your own answer" className="ml-10 rounded-xl border border-foreground/20 bg-transparent px-3 py-2 text-[15px] outline-none focus:border-foreground/60" />
+            ) : null}
+          </div>
+        ) : null}
+        {kind === 'multi' ? (
+          <div className="grid gap-1.5">
+            {[...options, ...own].map((option) => {
+              const mine = own.includes(option);
+              const on = mine || picked.includes(option);
+              return (
+                <label key={option} className="flex cursor-pointer items-center gap-3 rounded-xl px-3 py-2 text-[15px] hover:bg-foreground/[0.04]">
+                  <input
+                    type="checkbox"
+                    checked={on}
+                    onChange={() => (mine ? setOwn(own.filter((item) => item !== option)) : setPicked(on ? picked.filter((item) => item !== option) : [...picked, option]))}
+                    className={box}
+                  />
+                  {option}
+                  {mine ? <span className="text-[12px] text-muted-foreground">yours</span> : null}
+                </label>
+              );
+            })}
+            <div className="mt-1 flex gap-2 pl-3">
+              <input
+                type="text"
+                value={draftOwn}
+                onChange={(e) => setDraftOwn(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addOwn();
+                  }
+                }}
+                placeholder="Add your own"
+                aria-label="Add your own"
+                className="min-w-0 flex-1 rounded-xl border border-foreground/20 bg-transparent px-3 py-2 text-[15px] outline-none focus:border-foreground/60"
+              />
+              <button type="button" onClick={addOwn} disabled={!draftOwn.trim()} className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-foreground/20 bg-transparent px-3 py-2 text-[14px] disabled:cursor-default disabled:opacity-40">
+                <Plus aria-hidden="true" className="size-4" /> Add
+              </button>
+            </div>
+          </div>
+        ) : null}
+        {kind === 'text' ? (
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} aria-label="Your answer" placeholder="Your answer" className="block w-full resize-y rounded-xl border border-foreground/20 bg-transparent px-3 py-2.5 text-[15px] leading-relaxed outline-none focus:border-foreground/60" />
+        ) : null}
+      </fieldset>
+
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          onClick={save}
+          disabled={state.saving || same}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full border-0 bg-foreground px-5 py-2.5 text-[14px] leading-none font-medium text-background hover:opacity-85 disabled:cursor-default disabled:opacity-35"
+        >
+          {state.saving ? 'Saving…' : isAnswered(question) && empty ? 'Clear the answer' : 'Save'}
+        </button>
+        {state.saved ? <span className="text-[14px] text-emerald-800">Saved to questions.json</span> : null}
+        {state.error ? <span className="text-[14px] text-red-700">Not saved: {state.error}</span> : null}
+      </div>
+    </div>
+  );
 }
 
 function PostingTab({ app, version }: { app: Application; version: number }) {

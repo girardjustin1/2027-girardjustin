@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -10,6 +10,9 @@ import { defineConfig, type Plugin } from 'vite'
  * public, so nothing of theirs is committed, built or deployed. `apply: 'serve'` keeps this out of every build.
  *   GET /__applications                         the folders that hold an application.json, with their file lists
  *   GET /__applications/file?folder=…&name=…    one file of one folder (text, JSON or PDF)
+ *   POST /__applications/answer                 { folder, id, answer }: Justin's answer to one question in that folder's
+ *                                               questions.json (Dec 15 2026). Only `answer` and `answeredOn` of that one
+ *                                               question are written; no other file is ever written.
  */
 function applicationsArchive(): Plugin {
   const root = path.resolve(import.meta.dirname, '../../Applications')
@@ -24,6 +27,22 @@ function applicationsArchive(): Plugin {
     readdirSync(dir, { withFileTypes: true })
       .filter((entry) => !entry.name.startsWith('.'))
       .flatMap((entry) => (entry.isDirectory() ? filesOf(path.join(dir, entry.name), `${prefix}${entry.name}/`) : [`${prefix}${entry.name}`]))
+  /** How many questions a folder's questions.json holds, and how many wait for an answer. */
+  const questionCount = (dir: string) => {
+    try {
+      const list = JSON.parse(readFileSync(path.join(dir, 'questions.json'), 'utf8')).questions
+      if (!Array.isArray(list)) return undefined
+      const open = list.filter((q: { answer?: unknown }) => (Array.isArray(q.answer) ? q.answer.length === 0 : !String(q.answer ?? '').trim())).length
+      return { total: list.length, unanswered: open }
+    } catch {
+      return undefined
+    }
+  }
+  /** Today on this machine, as YYYY-MM-DD. */
+  const today = () => {
+    const now = new Date()
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  }
   const types: Record<string, string> = { '.json': 'application/json', '.md': 'text/markdown', '.txt': 'text/plain', '.pdf': 'application/pdf' }
   return {
     name: 'applications-archive',
@@ -48,9 +67,48 @@ function applicationsArchive(): Plugin {
               } catch (e) {
                 error = `application.json does not parse: ${(e as Error).message}`
               }
-              return { folder, record, error, files: filesOf(dir), changed: statSync(dir).mtimeMs }
+              return { folder, record, error, files: filesOf(dir), changed: statSync(dir).mtimeMs, questions: questionCount(dir) }
             })
             return send(200, JSON.stringify({ root, applications: list }))
+          }
+          if (url.pathname === '/answer') {
+            if (req.method !== 'POST') return send(405, JSON.stringify({ error: 'POST only.' }))
+            let raw = ''
+            req.on('data', (chunk: Buffer) => {
+              raw += chunk
+              if (raw.length > 20000) req.destroy()
+            })
+            req.on('end', () => {
+              try {
+                const body = JSON.parse(raw) as { folder?: unknown; id?: unknown; answer?: unknown }
+                const folder = typeof body.folder === 'string' ? body.folder : ''
+                const id = typeof body.id === 'string' ? body.id : ''
+                const answer = body.answer
+                const valid = typeof answer === 'string' || (Array.isArray(answer) && answer.every((item) => typeof item === 'string'))
+                if (!folders().includes(folder)) return send(404, JSON.stringify({ error: 'No such application.' }))
+                if (!valid) return send(400, JSON.stringify({ error: 'An answer is text, or a list of texts.' }))
+                const file = path.join(root, folder, 'questions.json')
+                if (!existsSync(file)) return send(404, JSON.stringify({ error: 'This application has no questions.json.' }))
+                // Read it fresh, so whatever an agent added since the page loaded is kept.
+                const data = JSON.parse(readFileSync(file, 'utf8'))
+                const question = Array.isArray(data.questions) ? data.questions.find((q: { id?: unknown }) => q.id === id) : undefined
+                if (!question) return send(404, JSON.stringify({ error: `No question "${id}".` }))
+                const clean = Array.isArray(answer) ? answer.map((item) => item.trim()).filter(Boolean) : (answer as string).trim()
+                const empty = Array.isArray(clean) ? clean.length === 0 : !clean
+                question.answer = clean
+                question.answeredOn = empty ? '' : today()
+                const out = `${JSON.stringify(data, null, 2)}\n`
+                JSON.parse(out)
+                // Written beside it, then moved into place, so a half-written file is never read.
+                const temp = `${file}.${process.pid}.tmp`
+                writeFileSync(temp, out)
+                renameSync(temp, file)
+                send(200, JSON.stringify({ ok: true, question, counts: questionCount(path.join(root, folder)) }))
+              } catch (e) {
+                send(400, JSON.stringify({ error: (e as Error).message }))
+              }
+            })
+            return
           }
           if (url.pathname === '/file') {
             const folder = url.searchParams.get('folder') ?? ''

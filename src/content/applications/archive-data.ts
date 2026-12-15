@@ -35,7 +35,32 @@ export type ApplicationRecord = {
   notes?: string;
 };
 
-export type Application = { folder: string; record: ApplicationRecord; error?: string; files: string[]; changed: number };
+export type Application = { folder: string; record: ApplicationRecord; error?: string; files: string[]; changed: number; questions?: { total: number; unanswered: number } };
+
+/** A question an agent asks Justin, in the folder's questions.json (Dec 15 2026). He answers it in the tool. */
+export type Question = {
+  id: string;
+  askedBy?: string;
+  askedOn?: string;
+  question: string;
+  why?: string;
+  /** Where the answer goes ("application.json → sourceBoard"). */
+  field?: string;
+  kind?: 'choice' | 'multi' | 'text';
+  options?: string[];
+  answer?: string | string[];
+  answeredOn?: string;
+};
+
+export const isAnswered = (question: Question) => (Array.isArray(question.answer) ? question.answer.length > 0 : !!String(question.answer ?? '').trim());
+
+/** Saves one answer through the dev server, which writes it into questions.json and nothing else. */
+export async function saveAnswer(folder: string, id: string, answer: string | string[]): Promise<Question> {
+  const res = await fetch('/__applications/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ folder, id, answer }) });
+  const body = (await res.json().catch(() => ({}))) as { question?: Question; error?: string };
+  if (!res.ok || !body.question) throw new Error(body.error ?? `The dev server answered ${res.status}.`);
+  return body.question;
+}
 
 /** The statuses, in the order an application moves through them (Applications/README.md). */
 export const STATUSES = ['drafted', 'ready', 'applied', 'no response', 'declined', 'recruiter screen', 'interview', 'multiple interviews', 'offer', 'withdrawn'] as const;
