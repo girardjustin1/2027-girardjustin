@@ -107,7 +107,8 @@ export function LetterTool({ letter, plan, planError, resume, posting, sheet, cl
         <div className="mt-6 overflow-x-auto pb-2">
           <CoverLetterSheet
             name={sheet.name}
-            headline={plan?.title ?? sheet.headline ?? ''}
+            headline={plan?.headerTitle ?? plan?.title ?? sheet.headline ?? ''}
+            heading={plan?.hideHeading ? false : undefined}
             contacts={sheet.contacts}
             mark={sheet.mark}
             body={result.body}

@@ -33,13 +33,44 @@ export type CoverLetterSheetProps = {
   marks?: LetterPart[];
   /** The heading over the letter. `false` leaves it out. */
   heading?: { title: string; from: string } | false;
+  /** Links written in the plain letter as "text (url)": printed as the link text alone, clickable, so a long URL never breaks across a line. */
+  links?: LetterLink[];
   /** Told whether the letter fits on its one page, each time it is laid out. */
   onFit?: (fits: boolean) => void;
   className?: string;
 };
 
-function Runs({ text, offset, spans, marks }: { text: string; offset: number; spans: NonNullable<CoverLetterSheetProps['spans']>; marks: LetterPart[] }) {
-  if (!marks.length || !spans.length) return <>{text}</>;
+export type LetterLink = { text: string; url: string };
+
+/** The plain text, with each "text (url)" it holds set as a link that shows only its text. */
+function Linked({ text, links = [] }: { text: string; links?: LetterLink[] }) {
+  const out: ReactNode[] = [];
+  let rest = text;
+  for (;;) {
+    let first: { at: number; link: LetterLink; written: string } | undefined;
+    for (const link of links) {
+      // "text (url)", or a link whose text is itself an address ("seacup2026.com"), written bare.
+      const forms = [`${link.text} (${link.url})`, ...(/^[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(link.text) ? [link.text] : [])];
+      for (const written of forms) {
+        const at = rest.indexOf(written);
+        if (at >= 0 && (!first || at < first.at || (at === first.at && written.length > first.written.length))) first = { at, link, written };
+      }
+    }
+    if (!first) break;
+    out.push(rest.slice(0, first.at));
+    out.push(
+      <a key={out.length} href={first.link.url} className="text-inherit underline decoration-neutral-400 underline-offset-2">
+        {first.link.text}
+      </a>,
+    );
+    rest = rest.slice(first.at + first.written.length);
+  }
+  out.push(rest);
+  return <>{out}</>;
+}
+
+function Runs({ text, offset, spans, marks, links }: { text: string; offset: number; spans: NonNullable<CoverLetterSheetProps['spans']>; marks: LetterPart[]; links?: LetterLink[] }) {
+  if (!marks.length || !spans.length) return <Linked text={text} links={links} />;
   const lit = spans.filter((span) => marks.includes(span.part) && span.to > offset && span.from < offset + text.length);
   if (!lit.length) return <>{text}</>;
   const top = (i: number) => {
@@ -76,7 +107,7 @@ function Runs({ text, offset, spans, marks }: { text: string; offset: number; sp
  * where the template puts it. A quality's label is set in bold. Given `spans` and `marks`, the
  * parts of the template light up with the resume's style of tint and underline.
  */
-export function CoverLetterSheet({ name, headline, contacts = [], mark, body, date, labels = [], spans = [], marks = [], heading = { title: 'Cover letter', from: `from ${name}` }, onFit, className }: CoverLetterSheetProps) {
+export function CoverLetterSheet({ name, headline, contacts = [], mark, body, date, labels = [], spans = [], marks = [], links = [], heading = { title: 'Cover letter', from: `from ${name}` }, onFit, className }: CoverLetterSheetProps) {
   const inner = useRef<HTMLDivElement>(null);
   const [fits, setFits] = useState(true);
   const labelKey = labels.join('\n');
@@ -150,12 +181,12 @@ export function CoverLetterSheet({ name, headline, contacts = [], mark, body, da
                   {label ? (
                     <>
                       <strong className="font-semibold text-neutral-950">
-                        <Runs text={label} offset={at} spans={spans} marks={marks} />
+                        <Runs text={label} offset={at} spans={spans} marks={marks} links={links} />
                       </strong>
-                      <Runs text={text.slice(label.length)} offset={at + label.length} spans={spans} marks={marks} />
+                      <Runs text={text.slice(label.length)} offset={at + label.length} spans={spans} marks={marks} links={links} />
                     </>
                   ) : (
-                    <Runs text={text} offset={at} spans={spans} marks={marks} />
+                    <Runs text={text} offset={at} spans={spans} marks={marks} links={links} />
                   )}
                 </p>
               );

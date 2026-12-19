@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, ExternalLink, FileText, Plus, Printer, RotateCw, Sparkles } from 'lucide-react';
 
+import { KeywordCoveragePanel } from '@/components/keyword-coverage/keyword-coverage-panel';
+import { keywordCoverage, postingTerms, resumeText } from '@/components/keyword-coverage/keyword-coverage';
+import { CustomerSentiment, readSentiment } from '@/components/sentiment/customer-sentiment';
 import { CoverLetterSheet } from '@/components/cover-letter/cover-letter-sheet';
 import { checkLetter, countWords, letterBody, letterDate, type LetterPlan } from '@/components/cover-letter/letter-check';
 import { LetterTool } from '@/components/cover-letter/letter-tool';
@@ -29,6 +32,7 @@ import {
   SENT,
   STATUS_GROUPS,
   statusOf,
+  tailoredContacts,
   tailoredSheets,
   useApplications,
   useFile,
@@ -39,6 +43,7 @@ import {
   type Suggestion,
 } from './archive-data';
 import { Markdown } from './markdown';
+import { ProspectsTab } from './prospects-tab';
 import { Rehearse } from './rehearse-page';
 import { SalaryInput } from './salary-input';
 
@@ -51,7 +56,7 @@ import { SalaryInput } from './salary-input';
  *   #/resume/tool                    the master
  *   #/resume/tool/market             the Market view
  *   #/resume/tool/rehearse           interview flash cards (rehearse-page.tsx)
- *   #/resume/tool/<folder>/<tab>     one application (tab: questions, posting, resume, letter, audits, answers, log)
+ *   #/resume/tool/<folder>/<tab>     one application (tab: questions, posting, resume, letter, prospects, audits, answers, log)
  * Agents ask Justin questions in a folder's questions.json; he answers them in the Questions tab, and the dev server
  * writes each answer back into that file (vite.config.ts, POST /__applications/answer). Nothing else is written.
  *   #/resume/tool/<folder>/print     its tailored resume alone, as it prints (scripts/application-pdf.mjs)
@@ -67,9 +72,11 @@ const BASE = '/resume/tool';
 const COMPACT_HEAD = '[&_header]:gap-[14px] [&_header]:pb-[18px] [&_[data-resume-mark]]:size-[40px] [&_header_.font-heading]:text-[20px] [&_header_.font-heading]:leading-[1.1] [&_header_.font-heading]:tracking-[-0.025em] [&_[data-resume-contacts]]:pt-[6px]';
 const TABS = [
   { id: 'questions', label: 'Questions' },
+  { id: 'brief', label: 'Call brief' },
+  { id: 'sentiment', label: 'Sentiment' },
   { id: 'posting', label: 'Posting' },
-  { id: 'resume', label: 'Resume' },
-  { id: 'letter', label: 'Cover letter' },
+  { id: 'documents', label: 'Resume & letter' },
+  { id: 'prospects', label: 'Prospects' },
   { id: 'audits', label: 'Audits' },
   { id: 'answers', label: 'Answers' },
   { id: 'log', label: 'Log' },
@@ -91,7 +98,9 @@ function readRoute(route: string): { view: 'master' } | { view: 'market' } | { v
   const name = decodeURIComponent(folder);
   if (tab === 'print') return { view: 'print', folder: name };
   if (tab === 'letter-print') return { view: 'letterPrint', folder: name };
-  return { view: 'app', folder: name, tab: TABS.some((t) => t.id === tab) ? (tab as Tab) : undefined, cardId: tab === 'rehearse' && third ? decodeURIComponent(third) : undefined };
+  // The resume and the letter share one tab since Dec 18; links to either still land there.
+  const asked = tab === 'resume' || tab === 'letter' ? 'documents' : tab;
+  return { view: 'app', folder: name, tab: TABS.some((t) => t.id === asked) ? (asked as Tab) : undefined, cardId: tab === 'rehearse' && third ? decodeURIComponent(third) : undefined };
 }
 
 export default function ApplicationArchive({ route }: { route: string }) {
@@ -248,21 +257,29 @@ function ApplicationView({ app, tab: asked, cardId, version, onSaved }: { app: A
   const { record } = app;
   const open = app.questions?.unanswered ?? 0;
   // Opened with questions waiting, it starts on them, and stays there as they are answered.
-  const [start] = useState<Tab>(open ? 'questions' : 'resume');
+  // Otherwise on the call brief when there is one: what to have in front of him when the company calls.
+  const [start] = useState<Tab>(open ? 'questions' : app.files.includes('briefing.md') ? 'brief' : 'documents');
   const tab: Tab = asked ?? start;
   // Questions come first while any wait for an answer, and last once all are answered.
   const tabs = open ? TABS : [...TABS.filter((t) => t.id !== 'questions'), ...TABS.filter((t) => t.id === 'questions')];
   const has = (name: string) => app.files.includes(name);
-  const counts: Partial<Record<Tab, boolean>> = {
-    questions: has('questions.json'),
+  // Where each part stands (Justin, Dec 18: "yellow its being worked on, red agents havent look at them yet. i dont
+  // want a green dot, i just want the link to be active"). Done: no dot. An agent's "working" flag wins over the files.
+  const resumeIn = has('resume.json');
+  const letterIn = has('cover-letter.md') || has('cover-letter.txt');
+  const present: Record<Tab, boolean | 'partly'> = {
+    questions: true,
+    brief: has('briefing.md'),
+    sentiment: has('sentiment.json'),
     posting: has('posting.md') || has('intake.md'),
-    resume: has('resume.json'),
-    letter: has('cover-letter.md') || has('cover-letter.txt'),
+    documents: resumeIn && letterIn ? true : resumeIn || letterIn ? 'partly' : false,
     audits: (record.audits ?? []).some((audit) => audit.resume || audit.coverLetter) || app.files.some((file) => file.startsWith('audits/')),
     answers: has('answers.md'),
+    prospects: has('prospects.json'),
     log: true,
-    rehearse: true,
+    rehearse: has('interview-cards.json'),
   };
+  const stateOf = (id: Tab): 'done' | 'working' | 'todo' => (record.work?.[id] === 'working' || present[id] === 'partly' ? 'working' : present[id] ? 'done' : 'todo');
   return (
     <article data-application={app.folder}>
       <header>
@@ -295,37 +312,99 @@ function ApplicationView({ app, tab: asked, cardId, version, onSaved }: { app: A
         {app.error ? <p className="m-0 mt-4 rounded-xl bg-red-50 px-4 py-3 text-[14px] text-red-800">{app.error}</p> : null}
       </header>
 
-      <div role="tablist" aria-label="Parts of the application" className="mt-8 flex flex-wrap gap-1 border-b border-foreground/10">
+      {/* The parts of the application as a list down the right (Justin, Dec 18: "make these links vertical and show
+          them on the right"); above the content on narrow screens. */}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-10">
+      <div role="tablist" aria-label="Parts of the application" aria-orientation="vertical" className="flex flex-wrap gap-1 border-b border-foreground/10 lg:sticky lg:top-6 lg:order-2 lg:flex-col lg:flex-nowrap lg:gap-0.5 lg:self-start lg:border-b-0 lg:border-l">
         {tabs.map((t) => (
           <a
             key={t.id}
             role="tab"
             aria-selected={tab === t.id}
             href={appHref(app.folder, t.id)}
-            className={cn('-mb-px border-b-2 px-3 py-2.5 text-[15px] no-underline transition-colors', tab === t.id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground', !counts[t.id] && tab !== t.id && 'opacity-50')}
+            className={cn('-mb-px inline-flex items-center gap-2 border-b-2 px-3 py-2.5 text-[15px] no-underline transition-colors lg:mb-0 lg:-ml-px lg:border-b-0 lg:border-l-2 lg:py-2', tab === t.id ? 'border-foreground font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground')}
           >
             {t.label}
+            {t.id !== 'questions' && stateOf(t.id) !== 'done' ? (
+              <span
+                data-part-state={stateOf(t.id)}
+                title={stateOf(t.id) === 'working' ? 'Being worked on' : 'No agent has started this yet'}
+                className={cn('size-2 shrink-0 rounded-full', stateOf(t.id) === 'working' ? 'bg-amber-400' : 'bg-rose-500')}
+              >
+                <span className="sr-only">{stateOf(t.id) === 'working' ? ' (being worked on)' : ' (not started yet)'}</span>
+              </span>
+            ) : null}
             {t.id === 'questions' && open ? <span className="ml-1.5 rounded-full bg-amber-200 px-1.5 py-0.5 text-[11px] leading-none font-medium text-amber-950 tabular-nums">{open}</span> : null}
           </a>
         ))}
       </div>
 
-      <div role="tabpanel" className="mt-8">
+      <div role="tabpanel" className="min-w-0 lg:order-1">
         {tab === 'questions' ? <QuestionsTab app={app} version={version} onSaved={onSaved} /> : null}
+        {tab === 'brief' ? <FileTab app={app} name="briefing.md" empty="No call brief yet. The hiring-auditor writes briefing.md: what to lean into, why you're qualified, what to nail in the interview, and what to have ready when they call." version={version} /> : null}
+        {tab === 'sentiment' ? <SentimentTab app={app} version={version} /> : null}
         {tab === 'posting' ? <PostingTab app={app} version={version} /> : null}
-        {tab === 'resume' ? <ResumeTab app={app} version={version} /> : null}
-        {tab === 'letter' ? <LetterTab app={app} version={version} /> : null}
+        {tab === 'documents' ? <DocumentsTab app={app} version={version} /> : null}
+        {tab === 'prospects' ? <ProspectsTab app={app} version={version} /> : null}
         {tab === 'audits' ? <AuditsTab app={app} version={version} /> : null}
         {tab === 'answers' ? <FileTab app={app} name="answers.md" empty="No answers yet. The GJ Copywriter Agent writes answers.md when the posting asks its own questions." version={version} /> : null}
         {tab === 'log' ? <LogTab app={app} /> : null}
         {tab === 'rehearse' ? <Rehearse applications={[]} only={app} focusId={cardId} /> : null}
       </div>
+      </div>
     </article>
+  );
+}
+
+/** Keyword coverage of this copy's resume against the posting's own terms in intake.md (Justin's 45–59% band). */
+function CoverageBlock({ app, version }: { app: Application; version: number }) {
+  const intake = useFile(app.folder, app.files.includes('intake.md') ? 'intake.md' : undefined, version);
+  const resumeJson = useFile(app.folder, app.files.includes('resume.json') ? 'resume.json' : undefined, version);
+  if (!app.files.includes('resume.json')) return <Empty>No tailored resume yet, so there's no keyword coverage to show.</Empty>;
+  if (intake === undefined || resumeJson === undefined) return null;
+  const terms = postingTerms(intake ?? '');
+  const { resume } = parseResume(resumeJson);
+  if (!terms.length || !resume) return null;
+  return <KeywordCoveragePanel coverage={keywordCoverage(terms, resumeText(resume))} />;
+}
+
+/** The resume and the cover letter on one tab, one after the other, each under its own heading and jump link. */
+function DocumentsTab({ app, version }: { app: Application; version: number }) {
+  return (
+    <div className="grid gap-14">
+      <CoverageBlock app={app} version={version} />
+      <nav aria-label="On this tab" className="flex gap-4 text-[14px]">
+        <a href="#app-resume" onClick={(e) => { e.preventDefault(); document.getElementById('app-resume')?.scrollIntoView({ behavior: 'smooth' }); }} className="underline underline-offset-2">
+          Resume
+        </a>
+        <a href="#app-letter" onClick={(e) => { e.preventDefault(); document.getElementById('app-letter')?.scrollIntoView({ behavior: 'smooth' }); }} className="underline underline-offset-2">
+          Cover letter
+        </a>
+      </nav>
+      <section id="app-resume" aria-labelledby="app-resume-title" className="grid scroll-mt-6 gap-4">
+        <h2 id="app-resume-title" className={label}>Resume</h2>
+        <ResumeTab app={app} version={version} />
+      </section>
+      <section id="app-letter" aria-labelledby="app-letter-title" className="grid scroll-mt-6 gap-4 border-t border-foreground/10 pt-10">
+        <h2 id="app-letter-title" className={label}>Cover letter</h2>
+        <LetterTab app={app} version={version} />
+      </section>
+    </div>
   );
 }
 
 function Empty({ children }: { children: ReactNode }) {
   return <p className="m-0 max-w-[70ch] rounded-2xl border border-dashed border-foreground/20 px-5 py-4 text-[15px] text-muted-foreground">{children}</p>;
+}
+
+/** What customers say about the company, from the company-research agent's sentiment.json. */
+function SentimentTab({ app, version }: { app: Application; version: number }) {
+  const text = useFile(app.folder, app.files.includes('sentiment.json') ? 'sentiment.json' : undefined, version);
+  if (!app.files.includes('sentiment.json')) return <Empty>No customer sentiment yet. The company-research agent writes sentiment.json: what customers like and what hurts, as a share out of 100, by part of the product, with their reviews word for word.</Empty>;
+  if (text === undefined) return null;
+  const data = readSentiment(text);
+  if (!data) return <Empty>sentiment.json is here but couldn't be read. The company-research agent needs to rewrite it in the expected shape.</Empty>;
+  return <CustomerSentiment data={data} />;
 }
 
 function FileTab({ app, name, empty, version }: { app: Application; name: string; empty: string; version: number }) {
@@ -751,7 +830,7 @@ function ResumeTab({ app, version }: { app: Application; version: number }) {
             title="Tailored resume"
             text={`${bullets} bullets. Switch on a highlight to see what each bullet is made of.`}
             data={sheets.data}
-            contacts={JUSTIN_SHEET_CONTACTS}
+            contacts={tailoredContacts(JUSTIN_SHEET_CONTACTS, resume)}
             skillLines={sheets.skillLines}
             titles={sheets.titles}
             topSkills={sheets.topSkills}
@@ -956,18 +1035,24 @@ function LetterPrintView({ app }: { app: Application }) {
   const md = useFile(app.folder, app.files.includes('cover-letter.md') ? 'cover-letter.md' : undefined);
   const txt = useFile(app.folder, app.files.includes('cover-letter.txt') ? 'cover-letter.txt' : undefined);
   const planText = useFile(app.folder, app.files.includes('cover-letter-plan.json') ? 'cover-letter-plan.json' : undefined);
+  // The letter's header matches the resume's: a copy's headerLocation (Benchling: "Everett, MA (Boston area)") swaps in on both.
+  const resumeText = useFile(app.folder, app.files.includes('resume.json') ? 'resume.json' : undefined);
   if (!hasLetter) return <main className="p-10 font-sans text-[15px]">This application has no cover letter yet.</main>;
-  if (md === undefined || txt === undefined || planText === undefined) return null;
+  if (md === undefined || txt === undefined || planText === undefined || resumeText === undefined) return null;
   const letter = txt ?? (md ? plainText(md) : '');
   const { plan } = readPlan(planText);
   const { body } = checkLetter(letter, plan);
+  // The .md writes links as [text](url); the plain letter as "text (url)". The print shows the text, linked.
+  const links = [...(md ?? '').matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => ({ text: withTypographicApostrophes(m[1]), url: m[2] }));
   return (
     <CoverLetterSheet
       name="Justin Girard"
-      headline={withTypographicApostrophes(plan?.title ?? app.record.title ?? '')}
-      contacts={JUSTIN_PDF_CONTACTS}
+      headline={withTypographicApostrophes(plan?.headerTitle ?? plan?.title ?? app.record.title ?? '')}
+      heading={plan?.hideHeading ? false : undefined}
+      contacts={tailoredContacts(JUSTIN_PDF_CONTACTS, parseResume(resumeText).resume)}
       mark={<ResumeAvatar />}
       body={withTypographicApostrophes(body)}
+      links={links}
       date={letterDate(letter)}
       labels={(plan?.parts?.qualities ?? []).map((quality) => withTypographicApostrophes(quality.skill))}
       className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0"
@@ -1287,7 +1372,7 @@ function PrintView({ app }: { app: Application }) {
       <ResumeSheets
       moreRoles={JUSTIN_MORE_ROLES}
       data={withTypographicApostrophes(sheets.data)}
-      contacts={JUSTIN_PDF_CONTACTS}
+      contacts={tailoredContacts(JUSTIN_PDF_CONTACTS, resume)}
       skillLines={withTypographicApostrophes(sheets.skillLines)}
       titles={sheets.titles}
       mark={<ResumeAvatar />}

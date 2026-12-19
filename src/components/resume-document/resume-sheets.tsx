@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { ResumeData, ResumeEducation, ResumeRole } from '@/components/resume/resume';
 import { cn } from '@/lib/utils';
 
-import { markBullet, type MarkKind, type MarkTerms } from './resume-marks';
+import { markBullet, stripMarks, type MarkKind, type MarkTerms } from './resume-marks';
 
 /* US Letter at 96 CSS px to the inch. */
 export const SHEET_W = 816;
@@ -209,7 +209,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
           <h2 className={cn(TITLE, 'pb-[8px]')}>{block.title}</h2>
           {/* One column, for ATS parsers: the summary, then his strongest skills on a line beneath it.
               A skills column beside the summary got read in among the summary's sentences. */}
-          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
+          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{stripMarks(block.text)}</p>
           {block.skills.length > 0 && (
             <ul data-resume-top-skills="" className="m-0 flex list-none flex-wrap gap-x-[16px] gap-y-[2px] p-0 pt-[8px]">
               {block.skills.map((skill) => (

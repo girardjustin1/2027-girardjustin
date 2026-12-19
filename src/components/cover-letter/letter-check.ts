@@ -56,6 +56,10 @@ export type LetterPlan = {
   template?: string;
   company?: string;
   title?: string;
+  /** The line under his name on the printed letter, when it should differ from the posting's exact title (Benchling: "Applying for: Product Designer, Chemistry"). The title check still reads `title`. */
+  headerTitle?: string;
+  /** Leave the "Cover letter / from …" heading off the printed letter (Benchling only, Justin's call, Dec 18 2026). */
+  hideHeading?: boolean;
   parts?: {
     passions?: string[];
     prevCompanies?: string[];

@@ -33,6 +33,12 @@ export type ApplicationRecord = {
   followUps?: { date?: string; action?: string; done?: boolean }[];
   unverified?: string[];
   notes?: string;
+  /**
+   * Which parts of the application an agent is working on now, by tab id (brief, sentiment, posting, documents,
+   * prospects, audits, answers, rehearse): `"working"` while it does, removed when it's done. The tool shows a yellow
+   * dot for these, a red one for a part no agent has touched yet, and nothing once the part is there.
+   */
+  work?: Partial<Record<string, 'working'>>;
 };
 
 export type Application = {
@@ -239,7 +245,15 @@ export type TailoredResume = {
   projects?: { company?: string; name?: string; title?: string; location?: string; dates?: string; about?: string; links?: { label: string; url: string }[]; bullets?: string[] }[];
   education?: { school: string; degree: string; location?: string; dates?: string };
   skills?: { label: string; items: string }[];
+  /** Optional (Dec 18 2026): replaces "Everett, MA · Remote" in this copy's header only (Benchling: "Everett, MA (Boston area)", Justin's call). */
+  headerLocation?: string;
 };
+
+/** The header contacts for one tailored copy: the standard line, with its location swapped when resume.json sets headerLocation. */
+export function tailoredContacts<T extends { label: string }>(contacts: T[], resume?: TailoredResume | null): T[] {
+  const location = resume?.headerLocation?.trim();
+  return location ? contacts.map((contact) => (contact.label === 'Everett, MA · Remote' ? { ...contact, label: location } : contact)) : contacts;
+}
 
 /** A tailored resume as the pages draw it: the same mapping the live resume uses, with nothing filtered out. */
 export function tailoredSheets(resume: TailoredResume) {
