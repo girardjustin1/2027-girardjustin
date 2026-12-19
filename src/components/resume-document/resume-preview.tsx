@@ -68,7 +68,7 @@ export function ResumePreview({ title, text, download, highlight, initialMarks =
   // How many stretches of each kind the resume has, for the switches.
   const counts = useMemo(() => {
     const found = Object.fromEntries(MARK_KINDS.map((kind) => [kind, 0])) as Record<MarkKind, number>;
-    for (const role of sheets.data.experience) for (const bullet of role.bullets) for (const kind of MARK_KINDS) found[kind] += stretches(bullet, kind, sheets.terms);
+    for (const role of [...sheets.data.experience, ...(sheets.data.projects ?? [])]) for (const bullet of role.bullets) for (const kind of MARK_KINDS) found[kind] += stretches(bullet, kind, sheets.terms);
     return found;
   }, [sheets.data, sheets.terms]);
 

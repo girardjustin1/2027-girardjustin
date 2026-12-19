@@ -7,10 +7,11 @@ import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_MORE_ROLES, JUSTIN_TOP_SKILLS, JUSTIN_HE
  * Justin's own resume tool (Dec 3 2026: "make this tool a separate tool just for me going forward ... to
  * optimize with GJ Resume Agent and GJ Copywriter Agent"), at #/resume/tool, on his machine and on the
  * live site (he asked for it there too). Nothing links to it: a visitor gets the two pages alone (#/resume).
+ * Since Dec 15 2026 it is the "Master (live)" view of his application archive (applications/archive-page.tsx).
  */
 export default function JustinResumeTool() {
   return (
-    <main className="min-h-svh bg-background px-[5vw] py-[clamp(32px,5vw,72px)]">
+    <div data-master-resume="">
       <ResumeTool
         data={JUSTIN_RESUME_SHEETS}
         contacts={JUSTIN_SHEET_CONTACTS}
@@ -27,6 +28,6 @@ export default function JustinResumeTool() {
           { label: 'The PDF', path: 'public/Justin-Girard-Resume.pdf, printed from #/resume/print' },
         ]}
       />
-    </main>
+    </div>
   );
 }

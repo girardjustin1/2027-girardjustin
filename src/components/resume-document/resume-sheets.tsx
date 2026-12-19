@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { ResumeData, ResumeEducation, ResumeRole } from '@/components/resume/resume';
 import { cn } from '@/lib/utils';
 
-import { markBullet, type MarkKind, type MarkTerms } from './resume-marks';
+import { markBullet, stripMarks, type MarkKind, type MarkTerms } from './resume-marks';
 
 /* US Letter at 96 CSS px to the inch. */
 export const SHEET_W = 816;
@@ -42,7 +42,7 @@ export type ResumeSheetsProps = {
   /** A short list of his strongest skills, set beside the summary. */
   topSkills?: readonly string[];
   /** Names for the sections. */
-  titles?: { summary?: string; experience?: string; education?: string; skills?: string };
+  titles?: { summary?: string; experience?: string; projects?: string; education?: string; skills?: string };
   /** Told how many pages the resume takes, each time it is laid out. */
   onPages?: (count: number) => void;
   className?: string;
@@ -209,7 +209,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
           <h2 className={cn(TITLE, 'pb-[8px]')}>{block.title}</h2>
           {/* One column, for ATS parsers: the summary, then his strongest skills on a line beneath it.
               A skills column beside the summary got read in among the summary's sentences. */}
-          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{block.text}</p>
+          <p className="m-0 text-[11.5px] leading-[1.5] text-neutral-900">{stripMarks(block.text)}</p>
           {block.skills.length > 0 && (
             <ul data-resume-top-skills="" className="m-0 flex list-none flex-wrap gap-x-[16px] gap-y-[2px] p-0 pt-[8px]">
               {block.skills.map((skill) => (
@@ -246,7 +246,7 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
           <div className="flex items-baseline justify-between gap-6">
             <div className="min-w-0">
               <h3 className={cn(TITLE, 'inline')}>{role.company}</h3>
-              <span className={cn(TITLE, 'font-medium', GREY)}> · {role.title}</span>
+              {role.title ? <span className={cn(TITLE, 'font-medium', GREY)}> · {role.title}</span> : null}
               <Space />
             </div>
             <p className={cn('m-0 shrink-0 text-[10.5px] leading-snug tabular-nums', GREY)}>
@@ -329,6 +329,11 @@ function blocksOf(data: ResumeData, titles: Required<NonNullable<ResumeSheetsPro
   blocks.push({ kind: 'experience', title: titles.experience, note });
   data.experience.forEach((role, i) => blocks.push({ kind: 'role', role, last: i === data.experience.length - 1 }));
   if (more) blocks.push({ kind: 'more', ...more });
+  // Projects, when the data has any (tailored resumes only): a plain "Projects" heading in reading order, for ATS.
+  if (data.projects?.length) {
+    blocks.push({ kind: 'experience', title: titles.projects });
+    data.projects.forEach((role, i) => blocks.push({ kind: 'role', role, last: i === data.projects!.length - 1 }));
+  }
   const lines = skillLines.length > 0 ? skillLines : data.skills?.length ? [{ items: data.skills.join(', ') }] : [];
   const education = data.education?.length ? { title: titles.education, items: data.education } : undefined;
   const skills = lines.length > 0 ? { title: titles.skills, lines } : undefined;
@@ -380,7 +385,7 @@ function paginate(blocks: Block[], heights: number[], runner: number): Block[][]
  * results): each has a tint and its own style of underline. With none, it is the resume as it prints.
  */
 export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLines = [], mark, experienceNote, moreRoles, topSkills = [], titles, onPages, className }: ResumeSheetsProps) {
-  const names = { summary: 'Summary', experience: 'Work Experience', education: 'Education', skills: 'Skills & Tools', ...titles };
+  const names = { summary: 'Summary', experience: 'Work Experience', projects: 'Projects', education: 'Education', skills: 'Skills & Tools', ...titles };
   const blocks = blocksOf(data, names, skillLines, experienceNote, topSkills, moreRoles);
   const measure = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Block[][] | null>(null);

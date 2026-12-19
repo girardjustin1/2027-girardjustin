@@ -37,6 +37,11 @@ export type ResumeData = {
   /** Optional summary paragraph (used by the printable resume). */
   summary?: string;
   experience: ResumeRole[];
+  /**
+   * Projects, in the same shape as a role (the company is the project's name; the title may be empty), shown as their
+   * own "Projects" section after the experience. Only tailored resumes use it (Dec 15 2026); the live resume has none.
+   */
+  projects?: ResumeRole[];
   skills?: string[];
   education?: ResumeEducation[];
 };
