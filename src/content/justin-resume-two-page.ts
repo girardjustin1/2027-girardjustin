@@ -38,7 +38,7 @@ export const RESUME_TWO_PAGE = {
       ],
       "about": "Client websites, started alongside EventPipe and Nimbus; a Meraki Spa inventory app is in progress.",
       "bullets": [
-        "[[win|[[action|Launched]] websites for [[metric|two]] clients, Meraki Spa (merakispainc.com) and the new restaurant Rollin' Asia]], by designing and building each site with [[tool|SEO]], [[soft|user interviews]] and testing, and creating Rollin' Asia's brand and marketing from the owner's logo."
+        "[[win|[[action|Launched]] websites for [[metric|two]] clients, Meraki Spa (merakispainc.com) and the new restaurant Rollin' Asia]], by designing and building each site with [[tool|Claude Code]] and [[tool|Storybook]], backed by [[tool|SEO]], [[soft|user interviews]] and testing."
       ]
     },
     {
@@ -58,9 +58,9 @@ export const RESUME_TWO_PAGE = {
       "dates": "Jul 2026 – Dec 2026",
       "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
       "bullets": [
+        "[[win|[[action|Turned]] Nimbus design feedback around in hours, down from days and weeks]], by sharing clickable prototypes of the full application, [[metric|92]] screens on the Nimbus system, checked by AI review agents in [[tool|Claude Code]].",
         "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
         "[[win|[[action|Took]] Nimbus's Deal Activation System from a five-step wizard to a one-page setup, which Nimbus released]], over [[metric|six]] review rounds of clickable prototypes with search as the one way into every picker.",
-        "[[win|[[action|Turned]] Nimbus design feedback around in [[metric|hours, down from days and weeks]]]], by sharing clickable, high-fidelity prototypes of the full application, [[metric|92]] screens built on the Nimbus system.",
         "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
         "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
         "[[win|[[action|Put]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
@@ -73,13 +73,13 @@ export const RESUME_TWO_PAGE = {
       "dates": "Feb 2024 – Dec 2026",
       "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
       "bullets": [
+        "[[win|[[action|Turned]] design feedback around in hours, down from [[metric|weeks]]]], by building working prototypes in code with AI agents in [[tool|Claude Code]] and sharing [[tool|Storybook]] links with product owners and developers in place of static designs.",
         "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[metric|five]] [[tool|design systems]] as working code [[soft|that product and engineering built from]].",
-        "[[win|[[action|Turned]] design feedback around in [[metric|hours, down from weeks]]]], by [[tool|prototyping in code]] and sharing working [[tool|Storybook]] links [[soft|with product owners and developers]] in place of static designs.",
         "[[win|[[action|Shipped]] [[metric|two]] admin features to production]], GB Reminder Controls and most of Teams Management Communications, by designing them as working [[tool|Storybook]] prototypes [[soft|that engineering built from]].",
         "[[win|[[action|Drove]] adoption of EventPipe's design systems across [[metric|five]] teams and [[metric|eight]] engineers]] by writing [[tool|Storybook]] usage docs for the components and [[tool|interaction patterns]] and [[soft|reviewing their builds against the designs]].",
         "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] library of [[tool|reusable components]].",
         "[[win|[[action|Prototyped]] [[metric|three]] high-fidelity booking flows]] by building the Presto 2026 [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
-        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI]] page creator that builds them from a user's prompt.",
+        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI]] page creator that builds them from a prompt.",
         "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
       ]
     },
@@ -184,7 +184,7 @@ export const RESUME_TWO_PAGE = {
     },
     {
       "label": "Build and tools",
-      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, HTML and CSS, Claude Code, Jira"
+      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, HTML and CSS, Claude Code, AI-assisted documentation automation, Jira"
     }
   ]
 } as const;
