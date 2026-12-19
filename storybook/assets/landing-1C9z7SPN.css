@@ -1,0 +1,1 @@
+@keyframes what-i-do-float{0%,to{transform:translateY(0)}50%{transform:translateY(-16px)}}[data-in] [data-float]{animation:2.8s ease-in-out 1.6s infinite what-i-do-float}[data-art-paused] [data-float]{animation-play-state:paused}@media (prefers-reduced-motion:reduce){[data-in] [data-float]{animation:none}}

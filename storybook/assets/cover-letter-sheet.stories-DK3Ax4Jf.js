@@ -1,0 +1,19 @@
+import{n as e}from"./rolldown-runtime-Dxh6kD9_.js";import{E as t,G as n,K as r,n as i,r as a}from"./iframe-0CB2prsV.js";import{a as o,n as s}from"./resume-sheets-BsL0D2WC.js";import{a as c,c as l,g as u,h as d,n as f,o as p,p as m,r as h,s as g,t as _}from"./letter-fixtures-5Ju756KZ.js";var v,y,b,x,S,C,w,T;function E(){return(E=e((()=>{n(),i(),o(),l(),d(),p(),v=t(),r(),{expect:y}=__STORYBOOK_MODULE_TEST__,b=m(f,h,c),x=a.meta({component:g,parameters:{layout:`fullscreen`},args:{name:`Jane Doe`,headline:`Product Designer, Bookings`,contacts:_,mark:(0,v.jsx)(s,{}),body:b.body,date:u(f),labels:h.parts.qualities.map(e=>e.skill)},decorators:[e=>(0,v.jsx)(`div`,{className:`bg-neutral-200 py-10`,children:(0,v.jsx)(e,{})})]}),S=x.story({play:async({canvas:e,canvasElement:t})=>{await y(e.getByRole(`region`,{name:`Cover letter`})).toHaveAttribute(`data-fits`,`true`),await y(e.getByText(`Shipping with engineering.`)).toBeVisible(),await y(t.querySelector(`[data-letter-date]`)).toHaveTextContent(`March 2027`),await y(t.querySelectorAll(`mark`).length).toBe(0)}}),C=x.story({args:{spans:b.spans,marks:[`company`,`title`,`passion`,`prevCompany`,`skill`,`quality`,`experience`,`context`,`action`,`impact`,`number`]},play:async({canvasElement:e})=>{for(let t of[`company`,`passion`,`prevCompany`,`skill`,`quality`,`impact`,`number`])await y(e.querySelector(`mark[data-letter-mark="${t}"]`)).not.toBeNull()}}),w=x.story({args:{body:`${b.body}\n\n${b.body}`},play:async({canvas:e})=>{await y(e.getByRole(`region`,{name:`Cover letter`})).toHaveAttribute(`data-fits`,`false`),await y(e.getByText(`Runs past one page`)).toBeVisible()}}),T=[`Default`,`EveryPartLit`,`RunsPastOnePage`],S.input.parameters={...S.input.parameters,docs:{...S.input.parameters?.docs,source:{originalSource:`meta.story({
+  play: async ({ canvas, canvasElement }) => {
+    await expect(canvas.getByRole('region', { name: 'Cover letter' })).toHaveAttribute('data-fits', 'true');
+    await expect(canvas.getByText('Shipping with engineering.')).toBeVisible();
+    await expect(canvasElement.querySelector('[data-letter-date]')).toHaveTextContent('March 2027');
+    await expect(canvasElement.querySelectorAll('mark').length).toBe(0);
+  },
+})`,...S.input.parameters?.docs?.source},description:{story:`The letter as it prints: no highlights, the qualities' labels in bold, the date at the foot.`,...S.input.parameters?.docs?.description}}},C.input.parameters={...C.input.parameters,docs:{...C.input.parameters?.docs,source:{originalSource:`meta.story({
+  args: { spans: demo.spans, marks: ['company', 'title', 'passion', 'prevCompany', 'skill', 'quality', 'experience', 'context', 'action', 'impact', 'number'] },
+  play: async ({ canvasElement }) => {
+    for (const part of ['company', 'passion', 'prevCompany', 'skill', 'quality', 'impact', 'number']) await expect(canvasElement.querySelector(\`mark[data-letter-mark="\${part}"]\`)).not.toBeNull();
+  },
+})`,...C.input.parameters?.docs?.source},description:{story:`Every part of the template lit, each with its own tint and underline.`,...C.input.parameters?.docs?.description}}},w.input.parameters={...w.input.parameters,docs:{...w.input.parameters?.docs,source:{originalSource:`meta.story({
+  args: { body: \`\${demo.body}\\n\\n\${demo.body}\` },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole('region', { name: 'Cover letter' })).toHaveAttribute('data-fits', 'false');
+    await expect(canvas.getByText('Runs past one page')).toBeVisible();
+  },
+})`,...w.input.parameters?.docs?.source},description:{story:`A letter too long for its page: the sheet says so (the note never prints).`,...w.input.parameters?.docs?.description}}}})))()}E();export{S as Default,C as EveryPartLit,w as RunsPastOnePage,T as __namedExportsOrder};
