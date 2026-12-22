@@ -8,8 +8,18 @@ export type MarkKind = 'action' | 'tool' | 'soft' | 'metric' | 'win';
 /** In the order the switches show them. */
 export const MARK_KINDS: MarkKind[] = ['action', 'tool', 'soft', 'metric', 'win'];
 
+/**
+ * The parts of an X-Y-Z line (result, measure, how) and a STAR line (situation, task, action, result), marked as
+ * `[[x|…]]` and so on by the Playground so its sheets can colour each writing method (Dec 22 2026). They are kept
+ * apart from MarkKind, so the live resume's switches and counts are unchanged.
+ */
+export type PartKind = 'x' | 'y' | 'z' | 's' | 't' | 'a' | 'r';
+export const PART_KINDS: PartKind[] = ['x', 'y', 'z', 's', 't', 'a', 'r'];
+/** Anything a sheet can light: a mark kind or a writing-method part. */
+export type SheetMark = MarkKind | PartKind;
+
 /** A stretch of a bullet and every kind it belongs to (none: plain text). */
-export type MarkedRun = { text: string; kinds: MarkKind[] };
+export type MarkedRun = { text: string; kinds: SheetMark[] };
 
 /** Words to look for when a bullet carries no marks of its own. */
 export type MarkTerms = {
@@ -19,7 +29,7 @@ export type MarkTerms = {
   soft?: string[];
 };
 
-const OPEN = /^\[\[(action|tool|soft|metric|win)\|/;
+const OPEN = /^\[\[(action|tool|soft|metric|win|x|y|z|s|t|a|r)\|/;
 
 /** The bullet as it prints: any `[[kind|...]]` marks taken out. */
 export function stripMarks(text: string): string {
@@ -27,14 +37,14 @@ export function stripMarks(text: string): string {
 }
 
 /** Reads `[[kind|words]]` marks, which may sit inside one another. */
-function readMarked(source: string): { text: string; kinds: MarkKind[][] } {
+function readMarked(source: string): { text: string; kinds: SheetMark[][] } {
   let text = '';
-  const kinds: MarkKind[][] = [];
-  const open: MarkKind[] = [];
+  const kinds: SheetMark[][] = [];
+  const open: SheetMark[] = [];
   for (let i = 0; i < source.length; ) {
     const start = OPEN.exec(source.slice(i, i + 10));
     if (start) {
-      open.push(start[1] as MarkKind);
+      open.push(start[1] as SheetMark);
       i += start[0].length;
     } else if (open.length > 0 && source.startsWith(']]', i)) {
       open.pop();
@@ -103,10 +113,10 @@ function readByRule(text: string, terms: MarkTerms): MarkKind[][] {
  */
 export function markBullet(source: string, terms: MarkTerms = {}): MarkedRun[] {
   const marked = readMarked(source);
-  const kinds = source.includes('[[') ? marked.kinds : readByRule(marked.text, terms);
+  const kinds: SheetMark[][] = source.includes('[[') ? marked.kinds : readByRule(marked.text, terms);
   const runs: MarkedRun[] = [];
   for (let i = 0; i < marked.text.length; i++) {
-    const here = MARK_KINDS.filter((kind) => kinds[i].includes(kind));
+    const here = [...MARK_KINDS, ...PART_KINDS].filter((kind) => kinds[i].includes(kind));
     const last = runs[runs.length - 1];
     if (last && last.kinds.join() === here.join()) last.text += marked.text[i];
     else runs.push({ text: marked.text[i], kinds: here });

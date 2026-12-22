@@ -8,7 +8,6 @@ import seaCupBadge from '@/assets/logos/color/sea-cup-2026-badge.png';
 
 import { JUSTIN_TABLE_OBJECTS, justinPhotos } from './justin-about';
 import { JUSTIN_RESUME } from './justin-resume';
-import { RESUME_TWO_PAGE } from './justin-resume-two-page';
 import { AVATAR, LANDING } from './landing';
 
 /** The words of one angle on the page's opening: its headline, the sentence under it and the introduction. */
@@ -62,7 +61,20 @@ const CONVICTION_ART = (['show', 'decide', 'plain', 'lean', 'learn'] as const).m
  * Agent's one-line company description from the two-page resume, word for word, in place of its bullets;
  * the numbers are a click away on the resume (#/resume, the "View Resume" button below the roles).
  */
-const COMPANY_LINE: Record<string, string> = Object.fromEntries(RESUME_TWO_PAGE.experience.map((role) => [role.company, role.about]));
+// Pinned to the live text on Dec 22 2026: the Revision 50 resume went live on its own while site copy was out of scope
+// (Justin: "lets take this out of scope for now"), so this page keeps the one-liners it showed before.
+const COMPANY_LINE: Record<string, string> = {
+  "Self-employed": "Client websites, started alongside EventPipe and Nimbus; a Meraki Spa inventory app is in progress.",
+  "Nimbus": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
+  "EventPipe": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
+  "Fusion Worldwide": "Electronic components distributor for OEMs and contract manufacturers, with sister brands Rocketchips and Prosemi.",
+  "Mondo (Addison Group)": "Agency placing freelance product designers with enterprise and agency clients.",
+  "Pawlicy Advisor": "Consumer pet insurance marketplace, joined as employee number three.",
+  "TowerIQ": "Freelance, alongside Barstool; insurance brokerage, acquired by ReSource Pro in 2022.",
+  "Barstool Sports": "Sports media company; the One Bite iOS app, incubator projects and e-commerce.",
+  "DraftKings, Inc.": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
+  "Tablelist": "Event and venue discovery platform for bottle service, ticketing and reservations.",
+};
 
 /** Skills and tools on this page, strategy first. Terms from the master profile, section 8. */
 const SKILL_GROUPS = [
