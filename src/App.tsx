@@ -28,7 +28,7 @@ import { AVATAR, LANDING } from '@/content/landing';
 import { HOME_MOTION, HOME_PROPS } from '@/content/home-props';
 import { listenForContactClicks, trackPage } from '@/lib/analytics';
 import { JUSTIN_RESUME } from '@/content/justin-resume';
-import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_PDF_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES, withTypographicApostrophes, JUSTIN_MORE_ROLES } from '@/content/justin-resume-sheets';
+import { JUSTIN_EXPERIENCE_NOTE, JUSTIN_TOP_SKILLS, JUSTIN_RESUME_SHEETS, JUSTIN_PDF_CONTACTS, JUSTIN_SHEET_TITLES, JUSTIN_SKILL_LINES, withTypographicApostrophes, JUSTIN_MORE_ROLES, JUSTIN_MORE_ROLES_AFTER } from '@/content/justin-resume-sheets';
 import { ROLL_LOGOS } from '@/content/logos';
 import { withSuggestedCovers } from '@/content/project-covers';
 import { FEATURED_PROJECTS } from '@/content/projects';
@@ -595,7 +595,7 @@ function Pages({ route, nav }: { route: string; nav: number }) {
     );
   }
   // The resume's two pages alone, as they print: what the downloadable PDF is made from (scripts/resume-pdf.mjs).
-  if (route === '/resume/print') return <ResumeSheets moreRoles={JUSTIN_MORE_ROLES} data={withTypographicApostrophes(JUSTIN_RESUME_SHEETS)} contacts={JUSTIN_PDF_CONTACTS} skillLines={withTypographicApostrophes(JUSTIN_SKILL_LINES)} titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={withTypographicApostrophes(JUSTIN_EXPERIENCE_NOTE)} topSkills={withTypographicApostrophes(JUSTIN_TOP_SKILLS)} className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0" />;
+  if (route === '/resume/print') return <ResumeSheets moreRoles={JUSTIN_MORE_ROLES} moreRolesAfter={JUSTIN_MORE_ROLES_AFTER} data={withTypographicApostrophes(JUSTIN_RESUME_SHEETS)} contacts={JUSTIN_PDF_CONTACTS} skillLines={withTypographicApostrophes(JUSTIN_SKILL_LINES)} titles={JUSTIN_SHEET_TITLES} mark={<ResumeAvatar />} experienceNote={withTypographicApostrophes(JUSTIN_EXPERIENCE_NOTE)} topSkills={withTypographicApostrophes(JUSTIN_TOP_SKILLS)} className="min-h-svh content-start bg-neutral-200 py-10 print:bg-white print:py-0" />;
   // The first build's scrolling home, kept for comparison.
   if (LOCAL_ONLY && route === '/first-build') return <Home />;
   // The landing page (Justin, Dec 3 2026), with the showcase over it when a project, About or Resume

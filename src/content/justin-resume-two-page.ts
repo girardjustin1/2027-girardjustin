@@ -3,44 +3,29 @@
  * copied by script from the JSON block at the end of that file. Do not edit wording here: change that
  * file, then copy again. Bullets carry marks, `[[kind|words]]` (action, tool, soft, metric, win; `win`
  * wraps the result and may hold the others); with the marks taken out, each is its master bullet.
+ *
+ * Dec 22 2026 (review branch site-true-version-2026-12-22): replaced with the TRUE site resume the GJ Copywriter Agent
+ * wrote (Studies/linkedin-designers-2026-12-19/site-resume-true-2026-12-22.json), plain text, no marks yet. Before this
+ * merges, Resume-Master/resume-two-page-2026-12-03.md and master-experience.md must carry the same text.
  */
 export const RESUME_TWO_PAGE = {
   "sections": [
     "Summary",
     "Work Experience",
+    "Projects",
     "Education",
     "Skills"
   ],
-  "summary": "Product Designer who builds design systems as working code, so teams can review an idea before anything is built. Over a decade in design and technology, focused on user-centered design. Supported five departments as EventPipe's only designer in a cross-functional role, where working prototypes took design feedback from weeks to hours. Runs usability testing and works with AI agents in Claude Code, pairing building agents with review agents that check each other, and reviews every screen himself before anyone sees it.",
+  "summary": "Product designer who takes decisions from prototype to release: Nimbus released the single-page Deal Activation System its chief product officer chose, and EventPipe's Presto cart and checkout went live. Builds design systems and prototypes with AI agents, with a human review of every screen, and works with product owners, engineering and executives through working prototypes.",
   "topSkills": [
-    "Design systems",
-    "Prototyping in code",
-    "Interaction design",
-    "Figma and design tokens",
-    "Storybook and React",
-    "AI-assisted design and development (Claude Code)"
+    "AI-assisted design and prototyping",
+    "Human-in-the-loop AI workflows",
+    "Design systems and design tokens",
+    "Complex B2B workflows",
+    "Interaction design and user research",
+    "Prototyping in code (React, Storybook)"
   ],
   "experience": [
-    {
-      "company": "Self-employed",
-      "location": "Remote",
-      "title": "Freelance Designer and Developer",
-      "dates": "2026 – Present",
-      "links": [
-        {
-          "label": "merakispainc.com",
-          "url": "https://www.merakispainc.com/"
-        },
-        {
-          "label": "rollinasiarestaurant.com",
-          "url": "https://rollinasiarestaurant.com/"
-        }
-      ],
-      "about": "Client websites, started alongside EventPipe and Nimbus; a Meraki Spa inventory app is in progress.",
-      "bullets": [
-        "[[win|[[action|Launched]] websites for [[metric|two]] clients, Meraki Spa (merakispainc.com) and the new restaurant Rollin' Asia]], by designing and building each site with [[tool|Claude Code]] and [[tool|Storybook]], backed by [[tool|SEO]], [[soft|user interviews]] and testing."
-      ]
-    },
     {
       "company": "Nimbus",
       "links": [
@@ -56,14 +41,10 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Design Systems Lead (Contract)",
       "dates": "Jul 2026 – Dec 2026",
-      "about": "Concurrent contract; publisher ad platform, design systems for its product and blog, both in daily use.",
+      "about": "Publisher ad platform: foundations, components, complex B2B workflows and AI-agent prototyping.",
       "bullets": [
-        "[[win|[[action|Turned]] Nimbus design feedback around in hours, down from days and weeks]], by sharing clickable prototypes of the full application, [[metric|92]] screens on the Nimbus system, checked by AI review agents in [[tool|Claude Code]].",
-        "[[win|[[action|Delivered]] [[metric|19]] base components, [[metric|23]] application UI components and [[metric|17]] app screens for nimbus.co]] by building the Nimbus [[tool|design system]] in [[tool|React 19]], [[tool|TypeScript]], [[tool|Tailwind CSS v4]], [[tool|React Aria]], [[tool|Recharts]] and [[tool|Storybook 10]].",
-        "[[win|[[action|Took]] Nimbus's Deal Activation System from a five-step wizard to a one-page setup, which Nimbus released]], over [[metric|six]] review rounds of clickable prototypes with search as the one way into every picker.",
-        "[[win|[[action|Launched]] the Nimbus blog at nimbus.co/news]] by doing all of its design and [[tool|Webflow]] development, from an [[metric|11-template]] [[tool|design system]].",
-        "[[win|[[action|Met]] the Nimbus content team's need for on-brand [[tool|Webflow CMS]] articles]] by building a [[tool|Rich Text Editor]] kit and [[tool|Content Style Guide]].",
-        "[[win|[[action|Put]] design and code on one set of values]] by theming the entire system from a [[tool|Figma token export]]."
+        "Took Nimbus's Deal Activation System from a five-step wizard to a released single page by designing the concepts the chief product officer chose from.",
+        "Let Nimbus's marketing team publish on its own by designing and developing the blog's CMS templates, design system and Rich Text Editor kit."
       ]
     },
     {
@@ -71,16 +52,21 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Lead Product Designer",
       "dates": "Feb 2024 – Dec 2026",
-      "about": "Full-time; event hotel booking platform. Its design systems for the core back-end app and the Presto white-label booking engine are both in daily use; a Presto ticketing feature was designed but not built.",
+      "about": "Design systems as working code and AI-agent prototypes for event hotel booking.",
       "bullets": [
-        "[[win|[[action|Turned]] design feedback around in hours, down from [[metric|weeks]]]], by building working prototypes in code with AI agents in [[tool|Claude Code]] and sharing [[tool|Storybook]] links with product owners and developers in place of static designs.",
-        "[[win|[[action|Supported]] [[metric|five]] departments]] [[soft|as the only designer]] by setting up [[metric|five]] [[tool|design systems]] as working code [[soft|that product and engineering built from]].",
-        "[[win|[[action|Shipped]] [[metric|two]] admin features to production]], GB Reminder Controls and most of Teams Management Communications, by designing them as working [[tool|Storybook]] prototypes [[soft|that engineering built from]].",
-        "[[win|[[action|Drove]] adoption of EventPipe's design systems across [[metric|five]] teams and [[metric|eight]] engineers]] by writing [[tool|Storybook]] usage docs for the components and [[tool|interaction patterns]] and [[soft|reviewing their builds against the designs]].",
-        "[[win|[[action|Gave]] EventPipe a single source of truth for UI and style]] by building EventPipe Design System v2, a shared [[tool|TypeScript]] library of [[tool|reusable components]].",
-        "[[win|[[action|Prototyped]] [[metric|three]] high-fidelity booking flows]] by building the Presto 2026 [[tool|design system]] in [[tool|Vue 3]], [[tool|Quasar]] and [[tool|Storybook]].",
-        "[[win|[[action|Gave]] sales a way to demo branded booking pages]] by building Presto Brand Studio, an [[tool|AI]] page creator that builds them from a prompt.",
-        "[[win|[[action|Produced]] [[metric|33]] slide templates that export to editable [[tool|Google Slides]]]] by building a slide [[tool|design system]] with [[tool|brand tokens]] and slide components."
+        "Drove adoption of EventPipe's design systems across five teams and eight engineers by writing usage docs and reviewing their builds against the designs.",
+        "Cleaned up the full Presto design system and designed its cart and checkout, including group-block versions, and those booking screens went live.",
+        "Gave sales an AI page creator, Presto Brand Studio, that builds demo-ready branded booking pages from a prompt, reviewed with EventPipe's executive team."
+      ]
+    },
+    {
+      "company": "Scholastic (contract via Mondo)",
+      "location": "Remote",
+      "title": "UX Designer",
+      "dates": "Aug 2023 – Feb 2024",
+      "about": "Children's publisher: metadata and digital asset tools for its content teams.",
+      "bullets": [
+        "Designed Scholastic's new metadata tool, built and used by its content teams, by creating its Figma design system library and its taxonomy tagging, metadata form and asset search and browse screens."
       ]
     },
     {
@@ -88,82 +74,82 @@ export const RESUME_TWO_PAGE = {
       "location": "Remote",
       "title": "Freelance Product Designer",
       "dates": "May 2023 – Feb 2024",
-      "about": "Electronic components distributor for OEMs and contract manufacturers, with sister brands Rocketchips and Prosemi.",
+      "about": "Electronic components distributor and its sister brands.",
       "bullets": [
-        "[[win|[[action|Built]] a scalable [[tool|Figma]] design foundation]] by converting [[metric|1,000+]] assets from [[tool|Sketch]] and creating a [[tool|style guide]] for Fusion Worldwide.",
-        "[[win|[[action|Unified]] the Fusion Worldwide, Rocketchips and Prosemi websites under one brand identity]] by establishing a single [[tool|design system]].",
-        "[[win|[[action|Shortened]] the feedback loop from [[metric|weeks to days]]]] by [[soft|partnering with product owners]] to ideate on in-scope solutions in the [[tool|design system]], then handing them off [[soft|to developers]]."
+        "Delivered a working design system for the lead front-end engineer, the front-end team and the internal CMS by partnering with that engineer.",
+        "Put Fusion's redesigned sign-up, sign-in and checkout live for OEM and contract manufacturer buyers by designing the flows inside its design team and translating specs with engineering."
+      ]
+    },
+    {
+      "company": "Nuts.com",
+      "location": "Remote",
+      "title": "UX/UI Designer",
+      "dates": "Sep 2022 – Apr 2023",
+      "about": "Contract through Mondo, then a direct hire.",
+      "bullets": [
+        "Got a refined Nuts.com header live after running a recall test where the proposed header more than doubled correct label recall, 27.6% to 59.4%."
       ]
     },
     {
       "company": "Mondo (Addison Group)",
       "location": "Remote",
       "title": "Freelance Product Designer",
-      "dates": "Apr 2020 – Apr 2023",
-      "about": "Agency placing freelance product designers with enterprise and agency clients.",
-      "bullets": [
-        "[[action|Designed]] for [[metric|10]] enterprise and agency clients over [[metric|three years]], including Korn Ferry, Prudential Financial Retirement Services, Scholastic Corporation, WebMD Corporation, Medscape Live Events, Havas Health, Dentsu Aegis Network, Church Pension Group, Smith Commerce and Nuts.com.",
-        "[[win|[[action|Upgraded]] clients' visual design]] by producing [[tool|brand identities]], [[tool|style guides]] and [[tool|component libraries]].",
-        "[[action|Matched]] designs to each client's requirements by [[tool|rapid prototyping]] in [[tool|Figma]], [[tool|Sketch]] and [[tool|Adobe XD]], from [[tool|user flows]] to [[tool|wireframes]]."
-      ]
+      "dates": "Apr 2020 – Aug 2022",
+      "about": "Enterprise and agency contracts: component libraries, style guides and brand identities.",
+      "bullets": []
     },
     {
       "company": "Pawlicy Advisor",
       "location": "New York, NY",
       "title": "Principal Designer",
       "dates": "Aug 2019 – Apr 2020",
-      "about": "Consumer pet insurance marketplace, joined as employee number three.",
+      "about": "Pet insurance marketplace. Role ended in the April 2020 COVID layoffs.",
       "bullets": [
-        "[[win|[[action|Contributed]] to a [[metric|$6.5M]] Series A]] by [[soft|partnering directly with the CEO and CTO]] on [[tool|product strategy]].",
-        "[[win|[[action|Shipped]] a redesigned purchase flow to production within [[metric|three]] months]], with the full working flow designed in one, as one of two people doing the work.",
-        "[[action|Owned]] the end-to-end user experience of the marketplace, from [[tool|user flows]] and [[tool|information architecture]] to [[tool|wireframes]] and [[tool|visual design]], and [[soft|ran the design reviews, stakeholder workshops and design sprints]] behind it.",
-        "[[win|[[action|Built out]] the veterinary channel]], a growth driver identified in [[tool|customer surveys]], with marketing materials and a YouTube series."
+        "Took Pawlicy's redesigned purchase flow into production by putting plan comparison and reviews inside the quote flow to build trust before paying.",
+        "Contributed to Pawlicy's $6.5M Series A as employee number three by working out product strategy with the CEO and CTO."
       ]
     },
     {
-      "company": "TowerIQ",
-      "location": "Remote",
-      "title": "Principal Designer (Freelance)",
-      "dates": "Dec 2017 – Nov 2018",
-      "about": "Freelance, alongside Barstool; insurance brokerage, acquired by ReSource Pro in 2022.",
-      "bullets": [
-        "[[win|[[action|Equipped]] the founders for partner and venture capital pitches]] by creating a new [[tool|brand identity]], [[tool|marketing website]] and [[tool|sales pitch decks]].",
-        "[[win|[[action|Contributed]] to TowerIQ's [[metric|$2M]] seed round]], from investors including Hyperplane and Vestigo Ventures, by overhauling the first version of its commercial insurance brokerage app [[soft|as interim design partner]]."
-      ]
-    },
-    {
-      "company": "Barstool Sports",
-      "location": "New York, NY",
-      "title": "Interdisciplinary Art Director",
-      "dates": "Dec 2017 – Aug 2019",
-      "about": "Sports media company; the One Bite iOS app, incubator projects and e-commerce.",
-      "bullets": [
-        "[[action|Directed]] production design and art for Rough N' Rowdy, Kite Battery and the Barstool Sports e-commerce redesign.",
-        "[[win|[[action|Reached]] [[metric|175,000]] downloads and [[metric|10,000+]] pizza orders in One Bite's first few months, with sponsorship deals from Slice and Frank's RedHot]].",
-        "[[win|[[action|Launched]] the One Bite [[tool|iOS]] app in [[metric|six weeks]]]] by [[soft|acting as both lead product designer and product manager]], [[soft|working with Erika Nardini, Dave Portnoy and the CTO]]."
-      ]
-    },
-    {
-      "company": "DraftKings, Inc.",
+      "company": "DraftKings",
       "location": "Boston, MA",
       "title": "Senior Product Designer",
       "dates": "Jun 2017 – Dec 2017",
-      "about": "Fantasy sports company; the new Android Fantasy Sports app, on-site in Boston.",
+      "about": "Fantasy sports app.",
       "bullets": [
-        "[[win|[[action|Unified]] the Android app with iOS and desktop]] by developing its [[tool|visual design language]] and [[tool|component library]] on [[tool|Material Design]].",
-        "[[action|Delivered]] high-fidelity UIs and prototypes [[soft|to the web and Android teams]] using [[tool|Abstract]], [[tool|InVision]] and [[tool|Jira]]."
+        "Designed the NFL and MLB Live Scoring overhaul on Material patterns and a GameCenter refresh, both released in DraftKings' Android 3.0 and 3.1."
+      ]
+    }
+  ],
+  "moreRolesAfter": "Pawlicy Advisor",
+  "projects": [
+    {
+      "company": "Meraki Spa",
+      "title": "Freelance Designer and Developer",
+      "dates": "Nov 2026 – Dec 2026",
+      "location": "Remote",
+      "links": [
+        {
+          "label": "merakispainc.com",
+          "url": "https://www.merakispainc.com/"
+        }
+      ],
+      "about": "Spa and nail salon.",
+      "bullets": [
+        "Lifted Meraki Spa's daily Google search impressions 85% by rebuilding its site on its own design system to a mobile PageSpeed score of 100."
       ]
     },
     {
-      "company": "Tablelist",
-      "location": "Boston, MA",
-      "title": "Principal Designer",
-      "dates": "Oct 2014 – Jan 2017",
-      "about": "Event and venue discovery platform for bottle service, ticketing and reservations.",
+      "company": "SEA Cup 2026 (personal project)",
+      "title": "Designer and Developer",
+      "dates": "Oct 2026",
+      "links": [
+        {
+          "label": "seacup2026.com",
+          "url": "https://seacup2026.com/"
+        }
+      ],
       "bullets": [
-        "[[win|[[action|Grew]] organic search traffic [[metric|2,100%]] and delivered a [[metric|400%]] return on investment in [[metric|six months]]]] by leading a full redesign of the event and venue discovery platform.",
-        "[[action|Redesigned]] the [[tool|iOS]] and [[tool|Android]] promoter apps, bottle service, ticketing and reservations as part of that overhaul.",
-        "[[action|Laid the groundwork]] for integration with [[tool|NightPro]] venue management software."
+        "Took the SEA Cup off pen and paper for all 45 players by designing its apps and directing the AI agents that built them."
       ]
     }
   ],
@@ -175,16 +161,16 @@ export const RESUME_TWO_PAGE = {
   },
   "skills": [
     {
-      "label": "Strategy and research",
-      "items": "Product strategy, User research, User interviews, Personas, Workshop facilitation, Design sprints, Design reviews, Agile, SEO"
-    },
-    {
       "label": "Design",
-      "items": "UX and UI design, Design systems, Design tokens, Component libraries, Interaction design, Wireframes, Prototyping and usability testing, Visual design, Mobile design (iOS and Android), Brand identity, Accessibility (WCAG AA)"
+      "items": "design systems, design tokens, component libraries, interaction design, prototyping, visual design, brand identity"
     },
     {
-      "label": "Build and tools",
-      "items": "Figma, Storybook, React, TypeScript, Vue, Tailwind CSS, Webflow, HTML and CSS, Claude Code, AI-assisted documentation automation, Jira"
+      "label": "Research",
+      "items": "user research, user interviews, usability testing, design reviews"
+    },
+    {
+      "label": "Build",
+      "items": "AI-assisted design and development (Claude Code), React, TypeScript, Storybook, Figma, HTML and CSS"
     }
   ]
 } as const;

@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import type { ResumeData, ResumeEducation, ResumeRole } from '@/components/resume/resume';
 import { cn } from '@/lib/utils';
 
-import { markBullet, stripMarks, type MarkKind, type MarkTerms } from './resume-marks';
+import { markBullet, stripMarks, type MarkKind, type MarkTerms, type PartKind, type SheetMark } from './resume-marks';
 
 /* US Letter at 96 CSS px to the inch. */
 export const SHEET_W = 816;
@@ -25,7 +25,7 @@ export type ResumeSheetsProps = {
   /** The line under the name, left to right. Kept apart from `data` so private details stay out of shared data. */
   contacts?: SheetContact[];
   /** The kinds of thing lit up in the bullets. None: the resume as it prints. */
-  marks?: MarkKind[];
+  marks?: SheetMark[];
   /** Words to find hard skills and soft skills by, in bullets that carry no marks of their own. */
   terms?: MarkTerms;
   /** Skills as labelled lines ("Design: ..."), in place of `data.skills` as one line. */
@@ -39,6 +39,11 @@ export type ResumeSheetsProps = {
   experienceNote?: string;
   /** One line after the last role, linking to the rest of the history (Justin, Dec 14 2026: "Earlier roles on LinkedIn →"). */
   moreRoles?: { label: string; href: string };
+  /**
+   * The company the `moreRoles` line follows, so it sits where the left-out roles fall in date order (Dec 21 2026). Left
+   * out, or matching no role, it follows the last role.
+   */
+  moreRolesAfter?: string;
   /** A short list of his strongest skills, set beside the summary. */
   topSkills?: readonly string[];
   /** Names for the sections. */
@@ -67,8 +72,19 @@ export const MARK_STYLE: Record<MarkKind, { tint: string; line: string }> = {
   metric: { tint: '#c4f0d6', line: 'double' },
   win: { tint: '#d3e2ff', line: 'wavy' },
 };
-/** Where kinds overlap, the one that shows: a number inside a result reads as a number. */
-const ON_TOP: MarkKind[] = ['metric', 'tool', 'soft', 'action', 'win'];
+/** The writing-method parts, in the Playground's framework colours (X/R green, Y violet, Z/A blue, S stone, T amber). */
+export const PART_STYLE: Record<PartKind, { tint: string; line: string }> = {
+  x: { tint: '#a7f3d0', line: 'none' },
+  y: { tint: '#ddd6fe', line: 'none' },
+  z: { tint: '#bae6fd', line: 'none' },
+  s: { tint: '#e7e5e4', line: 'none' },
+  t: { tint: '#fde68a', line: 'none' },
+  a: { tint: '#bae6fd', line: 'none' },
+  r: { tint: '#a7f3d0', line: 'none' },
+};
+/** Where kinds overlap, the one that shows: a number inside a result reads as a number; a measure or a "how" worded
+ *  inside a result (X, or R in STAR) shows as that part, since the result is usually the outer span. */
+const ON_TOP: SheetMark[] = ['y', 'z', 's', 't', 'a', 'x', 'r', 'metric', 'tool', 'soft', 'action', 'win'];
 
 /** Hyphenated words (e-commerce, end-to-end) never break at the hyphen: some ATS parsers read a line
  *  break there as "e- commerce". The text is unchanged; only the wrapping is held. */
@@ -87,7 +103,7 @@ const Unbroken = ({ text }: { text: string }) => (
   </>
 );
 
-function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms?: MarkTerms }) {
+function Bullet({ text, marks, terms }: { text: string; marks: SheetMark[]; terms?: MarkTerms }) {
   return (
     <>
       {markBullet(text, terms).map((run, i) => {
@@ -98,9 +114,9 @@ function Bullet({ text, marks, terms }: { text: string; marks: MarkKind[]; terms
               <Unbroken text={run.text} />
             </span>
           );
-        const look = MARK_STYLE[kind];
+        const look = kind in PART_STYLE ? PART_STYLE[kind as PartKind] : MARK_STYLE[kind as MarkKind];
         return (
-          <mark key={i} data-mark={kind} className="bg-transparent text-inherit [box-decoration-break:clone] [-webkit-box-decoration-break:clone]" style={{ backgroundColor: look.tint, textDecoration: `underline ${look.line} rgb(0 0 0 / 0.45) 1px`, textUnderlineOffset: '2px' }}>
+          <mark key={i} data-mark={kind} className="bg-transparent text-inherit [box-decoration-break:clone] [-webkit-box-decoration-break:clone]" style={{ backgroundColor: look.tint, textDecoration: look.line === 'none' ? 'none' : `underline ${look.line} rgb(0 0 0 / 0.45) 1px`, textUnderlineOffset: '2px' }}>
             <Unbroken text={run.text} />
           </mark>
         );
@@ -172,7 +188,7 @@ function Runner({ data, contacts }: { data: ResumeData; contacts: SheetContact[]
   );
 }
 
-function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block; data: ResumeData; contacts: SheetContact[]; marks: MarkKind[]; terms?: MarkTerms; mark?: ReactNode }) {
+function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block; data: ResumeData; contacts: SheetContact[]; marks: SheetMark[]; terms?: MarkTerms; mark?: ReactNode }) {
   switch (block.kind) {
     case 'header':
       return (
@@ -323,12 +339,18 @@ function BlockView({ block, data, contacts, marks, terms, mark }: { block: Block
   }
 }
 
-function blocksOf(data: ResumeData, titles: Required<NonNullable<ResumeSheetsProps['titles']>>, skillLines: NonNullable<ResumeSheetsProps['skillLines']>, note: string | undefined, topSkills: readonly string[], more?: ResumeSheetsProps['moreRoles']): Block[] {
+function blocksOf(data: ResumeData, titles: Required<NonNullable<ResumeSheetsProps['titles']>>, skillLines: NonNullable<ResumeSheetsProps['skillLines']>, note: string | undefined, topSkills: readonly string[], more?: ResumeSheetsProps['moreRoles'], moreAfter?: string): Block[] {
   const blocks: Block[] = [{ kind: 'header' }];
   if (data.summary) blocks.push({ kind: 'summary', title: titles.summary, text: data.summary, skills: topSkills });
   blocks.push({ kind: 'experience', title: titles.experience, note });
-  data.experience.forEach((role, i) => blocks.push({ kind: 'role', role, last: i === data.experience.length - 1 }));
-  if (more) blocks.push({ kind: 'more', ...more });
+  const want = moreAfter?.trim().toLowerCase();
+  const at = want ? data.experience.findIndex((r) => r.company.toLowerCase().startsWith(want)) : -1;
+  const after = at >= 0 ? at : data.experience.length - 1;
+  data.experience.forEach((role, i) => {
+    blocks.push({ kind: 'role', role, last: i === data.experience.length - 1 });
+    if (more && i === after) blocks.push({ kind: 'more', ...more });
+  });
+  if (more && data.experience.length === 0) blocks.push({ kind: 'more', ...more });
   // Projects, when the data has any (tailored resumes only): a plain "Projects" heading in reading order, for ATS.
   if (data.projects?.length) {
     blocks.push({ kind: 'experience', title: titles.projects });
@@ -384,9 +406,9 @@ function paginate(blocks: Block[], heights: number[], runner: number): Block[][]
  * `marks` lights up kinds of thing in the bullets (action words, hard skills, soft skills, numbers,
  * results): each has a tint and its own style of underline. With none, it is the resume as it prints.
  */
-export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLines = [], mark, experienceNote, moreRoles, topSkills = [], titles, onPages, className }: ResumeSheetsProps) {
+export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLines = [], mark, experienceNote, moreRoles, moreRolesAfter, topSkills = [], titles, onPages, className }: ResumeSheetsProps) {
   const names = { summary: 'Summary', experience: 'Work Experience', projects: 'Projects', education: 'Education', skills: 'Skills & Tools', ...titles };
-  const blocks = blocksOf(data, names, skillLines, experienceNote, topSkills, moreRoles);
+  const blocks = blocksOf(data, names, skillLines, experienceNote, topSkills, moreRoles, moreRolesAfter);
   const measure = useRef<HTMLDivElement>(null);
   const [pages, setPages] = useState<Block[][] | null>(null);
   const told = useRef(onPages);
@@ -394,7 +416,7 @@ export function ResumeSheets({ data, contacts = [], marks = [], terms, skillLine
     told.current = onPages;
   });
   // Laid out again when the words change, not when the marks do: a mark does not move a line.
-  const key = JSON.stringify([data, contacts, names, skillLines, experienceNote, moreRoles, topSkills, Boolean(mark)]);
+  const key = JSON.stringify([data, contacts, names, skillLines, experienceNote, moreRoles, moreRolesAfter, topSkills, Boolean(mark)]);
 
   useLayoutEffect(() => {
     let live = true;

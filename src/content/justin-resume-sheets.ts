@@ -44,7 +44,7 @@ export const JUSTIN_RESUME_SHEETS: ResumeData = {
       end,
       location: role.location || undefined,
       about: role.about || undefined,
-      links: 'links' in role ? role.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
+      links: 'links' in role && role.links ? role.links.map((link) => ({ label: link.label, href: link.url })) : undefined,
       bullets: role.bullets.filter((bullet) => !HELD_BACK.some((words) => stripMarks(bullet).includes(words))),
     };
   }),
@@ -76,6 +76,8 @@ export const JUSTIN_EXPERIENCE_NOTE: string | undefined = undefined;
 /** After the last role, a link to the rest of his history (Justin, Dec 14 2026, from the hiring-auditor's note that the
  *  roles start in 2017 while the summary says "over a decade in design and technology"). */
 export const JUSTIN_MORE_ROLES = { label: 'Earlier roles on LinkedIn →', href: 'https://www.linkedin.com/in/girardjustin/' };
+/** The role the more-roles link follows, so it sits where the left-out roles fall in date order (Dec 22 2026). */
+export const JUSTIN_MORE_ROLES_AFTER: string | undefined = 'moreRolesAfter' in RESUME_TWO_PAGE ? RESUME_TWO_PAGE.moreRolesAfter : undefined;
 
 /** His strongest skills, for beside the summary. */
 export const JUSTIN_TOP_SKILLS = RESUME_TWO_PAGE.topSkills;
